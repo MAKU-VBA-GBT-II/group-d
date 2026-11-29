@@ -1,0 +1,51 @@
+@'
+{
+    "envelope": {
+        "msg_id": "c4e3b2a1-5678-4def-9abc-111111111102",
+        "created_at": "2026-11-29T19:30:00Z",
+        "source_agent": "ajan2",
+        "target_agent": "ajan3",
+        "run_id": "a0b1c2d3-0000-4000-8000-000000000000",
+        "seq": 4,
+        "msg_type": "task_result",
+        "schema_version": "1.0"
+    },
+    "payload": {
+        "task_id": "task-ajan2-001",
+        "status": "success",
+        "output": {
+            "records": 47,
+            "data_ref": "data/ajan2-analiz-sonuc.json",
+            "summary": "Ajan 1 deprem verileri sentetik sigorta portföy verisiyle birlestirildi.",
+            "metrics": [
+                {
+                    "name": "islenecek_kayit_sayisi",
+                    "value": 47,
+                    "unit": "adet",
+                    "kaynak": "data/deprem-son-24s.json",
+                    "uretim_zamani": "2026-11-29T19:29:10Z"
+                }
+            ],
+            "review_envelope": {
+                "durum": "onay",
+                "hedef_ajan": "ajan3",
+                "gerekce": "Zorunlu alanlar ve sayisal kaynak/uretim_zamani bilgileri tam.",
+                "sorunlu_alanlar": []
+            }
+        },
+        "tool_trace": [
+            {
+                "tool": "python",
+                "command": "python src/ajan2_analiz.py",
+                "started_at": "2026-11-29T19:29:00Z",
+                "finished_at": "2026-11-29T19:29:50Z",
+                "exit_code": 0
+            }
+        ],
+        "source_ref": {
+            "url": "https://deprem.afad.gov.tr/last-earthquakes.html",
+            "fetched_at": "2026-11-29T19:29:10Z"
+        }
+    }
+}
+'@ | Set-Content -Path data/ornek-ajan2.json -Encoding utf8
