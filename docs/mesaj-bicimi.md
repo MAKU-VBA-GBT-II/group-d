@@ -296,8 +296,6 @@ Doğrulama başarısız olursa Çekirdek `error` mesajı gönderir ve iş kayded
 
 ## 6. Veri Sözlüğü — Ortak ve İçerik Alanları
 
-> Bu bolum Fatma Nisa ARSLAN (Junior Destek / Veri Sozlugu) tarafindan tamamlanmistir. Zarf alanlarina ek olarak Bolum 3.1 ve 3.2'deki icerik sozlesmesi alanlari da eklenmistir.
-
 ### 6.1 Zarf (Envelope) Ortak Alanlari
 
 | Alan Adi | Tip | Zorunlu | Aciklama | Ornek |
@@ -357,7 +355,6 @@ Doğrulama başarısız olursa Çekirdek `error` mesajı gönderir ve iş kayded
 | `hedef_ajan` | string veya null | Evet | Redde kimin duzeltmesi gerektigi; onayda null | `"ajan1"` |
 | `gerekce` | string | Evet | Insan okunabilir aciklama | `"kayitlar[3].uretim_zamani 14 gunden eski"` |
 | `sorunlu_alanlar` | string[] | Evet | Sorunlu alan yollari (onayda bos dizi) | `["kayitlar[3].uretim_zamani"]` |
-| `source_ref.fetched_at` | string (ISO 8601) | Hayır | Veri çekilme zamanı | `"2026-11-26T10:03:20Z"` |
 
 ---
 
@@ -366,4 +363,4 @@ Doğrulama başarısız olursa Çekirdek `error` mesajı gönderir ve iş kayded
 | Versiyon | Tarih | Yazar | Değişiklik |
 |---|---|---|---|
 | 1.0 | 2026-11-26 | Ayşe AYDIN | İlk taslak oluşturuldu |
-| — | — | Fatma Nisa ARSLAN | Bölüm 5 veri sözlüğü tamamlanacak |
+| 1.1 | 2026-11-30 | Fatma Nisa ARSLAN | Bölüm 3 İçerik Sözleşmesi eklendi (3.1 kayitlar[], 3.2 bolge_riskleri[], 3.3 red zarfı); Bölüm 6 Veri Sözlüğü 4 alt başlığa genişletildi; source_ref alanları zorunlu yapıldı; ornek-ajan2.json düzeltildi |
