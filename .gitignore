@@ -10,5 +10,8 @@ __pycache__/
 .Rhistory
 .RData
 
-# Geçici çıktılar
+# Geçici çıktılar ve gizli ortam dosyaları
 *.tmp
+.env
+.env.*
+*.key
