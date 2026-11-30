@@ -164,7 +164,73 @@ Her ajan (Ajan 1, Ajan 2, Ajan 3), giriş ve çıkışlarını bu biçimde forma
 
 ---
 
-## 3. Doğrulama Kuralları
+## 3. İçerik Sözleşmesi (Ajanlar Arası Çıktılar)
+
+> Her kayıtta `kaynak` ve `uretim_zamani` zorunludur. Bu iki alan olmadan kayıt geçersiz sayılır ve kırmızı zarf (red) ile geri gönderilir.
+
+### 3.1 Ajan 1 → Ajan 2: `output.kayitlar[]`
+
+| Alan | Tip | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kayit_id` | string | Evet | Kayıt kimliği (örn. `"EQ-20261129-001"`) |
+| `olay_zamani` | string (ISO 8601 UTC) | Evet | Depremin gerçekleştiği zaman |
+| `enlem` | number | Evet | Coğrafi enlem koordinatı |
+| `boylam` | number | Evet | Coğrafi boylam koordinatı |
+| `derinlik_km` | number | Evet | Derinlik (kilometre) |
+| `buyukluk` | number | Evet | Büyüklük değeri (ML, Mw vb.) |
+| `il` | string | Evet | İl adı (Türkçe, orijinal yazım) |
+| `ilce` | string | Evet | İlçe adı |
+| `il_anahtari` | string | Evet | Normalize il adı — ASCII, büyük harf (örn. `"KAHRAMANMARAS"`). Poliçe tablosuyla eşleşmede kullanılır. |
+| `kaynak` | string (`'afad'` \| `'kandilli'` \| `'mgm'`) | Evet | Verinin çekildiği kaynak |
+| `uretim_zamani` | string (ISO 8601 UTC) | Evet | Verinin çekildiği/işlendiği an |
+
+> **Not:** `ornek-ajan1.json`'da `deprem_id` alanı `kayit_id` karşılığıdır; `tarih_saat` alanı `olay_zamani` karşılığıdır. Skill yazarken bu eşleştirmeye dikkat et.
+
+### 3.2 Ajan 2 → Ajan 3: `output.bolge_riskleri[]`
+
+| Alan | Tip | Zorunlu | Açıklama |
+|---|---|---|---|
+| `il_anahtari` | string | Evet | Normalize il adı (3.1 ile aynı biçim) |
+| `ilce` | string | Evet | İlçe adı |
+| `police_turu` | string | Evet | Poliçe türü (örn. `"DASK"`, `"Konut Sigortası"`) |
+| `risk_skoru` | number (0–100) | Evet | Hesaplanan risk skoru |
+| `prim_katsayisi` | number | Evet | Önerilen prim katsayısı |
+| `kaynak` | string | Evet | Hesapta kullanılan Ajan 1 `kayit_id`'leri (virgülle ayrılmış) |
+| `uretim_zamani` | string (ISO 8601 UTC) | Evet | Hesabın yapıldığı zaman |
+
+### 3.3 Red Zarfı (Ajan 2 veya Ajan 3 döner)
+
+Bir ajan gelen veriyi geçersiz bulursa aşağıdaki zarfı döndürür. Çekirdek bu zarfı alır, `gerekce`'yi taşıyarak hedef ajana yeniden iş verir.
+
+```json
+{
+  "durum": "red",
+  "hedef_ajan": "ajan1",
+  "gerekce": "kayitlar[3].uretim_zamani 14 günden eski",
+  "sorunlu_alanlar": ["kayitlar[3].uretim_zamani"]
+}
+```
+
+| Alan | Tip | Zorunlu | Açıklama |
+|---|---|---|---|
+| `durum` | string (`'onay'` \| `'red'`) | Evet | İşlem kararı |
+| `hedef_ajan` | string \| null | Evet | Redde kimin düzeltmesi gerektiği; onayda `null` |
+| `gerekce` | string | Evet | İnsan okunabilir açıklama |
+| `sorunlu_alanlar` | string[] | Evet | Sorunlu alan yolları (onayda boş dizi `[]`) |
+
+**Onay örneği:**
+```json
+{
+  "durum": "onay",
+  "hedef_ajan": null,
+  "gerekce": "Tüm zorunlu alanlar ve kaynak/uretim_zamani bilgileri eksiksiz.",
+  "sorunlu_alanlar": []
+}
+```
+
+---
+
+## 4. Doğrulama Kuralları
 
 | # | Kural | Uygulayan |
 |---|---|---|
@@ -180,7 +246,7 @@ Doğrulama başarısız olursa Çekirdek `error` mesajı gönderir ve iş kayded
 
 ---
 
-## 4. Tam Örnek: Ajan 1 → Çekirdek Veri Teslimi
+## 5. Tam Örnek: Ajan 1 → Çekirdek Veri Teslimi
 
 ```json
 {
@@ -228,30 +294,74 @@ Doğrulama başarısız olursa Çekirdek `error` mesajı gönderir ve iş kayded
 
 ---
 
-## 5. Veri Sözlüğü — Ortak Alanlar
+## 6. Veri Sözlüğü — Ortak ve İçerik Alanları
 
-> Bu bölüm Fatma Nisa ARSLAN (Junior Destek / Veri Sözlüğü) tarafından tamamlanacaktır.
+> Bu bolum Fatma Nisa ARSLAN (Junior Destek / Veri Sozlugu) tarafindan tamamlanmistir. Zarf alanlarina ek olarak Bolum 3.1 ve 3.2'deki icerik sozlesmesi alanlari da eklenmistir.
 
-| Alan Adı | Tip | Zorunlu | Açıklama | Örnek |
+### 6.1 Zarf (Envelope) Ortak Alanlari
+
+| Alan Adi | Tip | Zorunlu | Aciklama | Ornek |
 |---|---|---|---|---|
-| `msg_id` | string (UUID4) | Evet | Mesajı benzersiz tanımlayan kimlik | `"b3d2a1f0-..."` |
-| `created_at` | string (ISO 8601) | Evet | Mesajın oluşturulma zamanı (UTC) | `"2026-11-26T10:00:00Z"` |
-| `source_agent` | enum | Evet | Gönderen ajan | `"ajan1"` |
-| `target_agent` | enum | Evet | Alıcı ajan | `"cekirdek"` |
-| `run_id` | string (UUID4) | Evet | Oturum kimliği (tüm mesajlarda aynı) | `"a0b1c2d3-..."` |
-| `seq` | integer | Evet | Sıra numarası (1'den başlar) | `3` |
-| `msg_type` | enum | Evet | Mesaj türü | `"task_result"` |
-| `schema_version` | string | Evet | Şema versiyonu | `"1.0"` |
-| `task_id` | string (UUID4) | Evet (payload) | İş birimi kimliği | `"task-ajan1-001"` |
-| `tool_trace[].tool` | string | Evet | Kullanılan araç adı | `"playwright"` |
-| `tool_trace[].command` | string | Evet | Çalıştırılan komut | `"page.goto(..."` |
-| `tool_trace[].exit_code` | integer | Evet | Araç çıkış kodu (0=başarı) | `0` |
-| `source_ref.url` | string | Hayır | Veri kaynağı URL'si | `"https://afad..."` |
+| `msg_id` | string (UUID4) | Evet | Mesaji benzersiz tanimlayan kimlik | `"b3d2a1f0-..."` |
+| `created_at` | string (ISO 8601) | Evet | Mesajin olusturulma zamani (UTC) | `"2026-11-26T10:00:00Z"` |
+| `source_agent` | enum | Evet | Gonderen ajan | `"ajan1"` |
+| `target_agent` | enum | Evet | Alici ajan | `"cekirdek"` |
+| `run_id` | string (UUID4) | Evet | Oturum kimligi (tum mesajlarda ayni) | `"a0b1c2d3-..."` |
+| `seq` | integer | Evet | Sira numarasi (1'den baslar) | `3` |
+| `msg_type` | enum | Evet | Mesaj turu | `"task_result"` |
+| `schema_version` | string | Evet | Sema versiyonu | `"1.0"` |
+| `task_id` | string (UUID4) | Evet (payload) | Is birimi kimligi | `"task-ajan1-001"` |
+| `tool_trace[].tool` | string | Evet | Kullanilan arac adi | `"playwright"` |
+| `tool_trace[].command` | string | Evet | Calistirilan komut | `"page.goto(..."` |
+| `tool_trace[].exit_code` | integer | Evet | Arac cikis kodu (0=basari) | `0` |
+| `source_ref.url` | string | **Evet** | Veri kaynagi URL'si veya dosya yolu | `"https://afad..."` |
+| `source_ref.fetched_at` | string (ISO 8601) | **Evet** | Veri cekilme zamani (Duyuru 11 geregince zorunlu) | `"2026-11-26T10:03:20Z"` |
+
+> **Guncelleme (Nisa, 2026-11-30):** `source_ref.url` ve `source_ref.fetched_at` alanlari Duyuru 11 geregince **Zorunlu** olarak guncellendi (eski: Hayir). Kayit basina `kaynak` ve `uretim_zamani` da zorunludur; bkz. 6.2 ve 6.3.
+
+### 6.2 Ajan 1 -> Ajan 2: `kayitlar[]` Alanlari (Bolum 3.1)
+
+| Alan Adi | Tip | Zorunlu | Aciklama | Ornek |
+|---|---|---|---|---|
+| `kayit_id` | string | Evet | Kayit kimligi | `"EQ-20261129-001"` |
+| `olay_zamani` | string (ISO 8601 UTC) | Evet | Depremin gerceklestigi zaman | `"2026-11-29T20:45:12Z"` |
+| `enlem` | number | Evet | Cografi enlem koordinati | `37.4812` |
+| `boylam` | number | Evet | Cografi boylam koordinati | `36.9245` |
+| `derinlik_km` | number | Evet | Derinlik (kilometre) | `7.4` |
+| `buyukluk` | number | Evet | Buyukluk degeri | `4.4` |
+| `il` | string | Evet | Il adi (Turkce, orijinal yazim) | `"Kahramanmaras"` |
+| `ilce` | string | Evet | Ilce adi | `"Pazarcik"` |
+| `il_anahtari` | string | Evet | Normalize il adi (ASCII buyuk harf, police eslesmesinde kullanilir) | `"KAHRAMANMARAS"` |
+| `kaynak` | string ('afad' veya 'kandilli' veya 'mgm') | Evet | Verinin cekildigi kaynak | `"afad"` |
+| `uretim_zamani` | string (ISO 8601 UTC) | Evet | Verinin cekilip islendigi an | `"2026-11-29T21:20:00Z"` |
+
+> **Not:** `ornek-ajan1.json`'da `deprem_id` -> `kayit_id`, `tarih_saat` -> `olay_zamani` eslesmesine dikkat et.
+
+### 6.3 Ajan 2 -> Ajan 3: `bolge_riskleri[]` Alanlari (Bolum 3.2)
+
+| Alan Adi | Tip | Zorunlu | Aciklama | Ornek |
+|---|---|---|---|---|
+| `il_anahtari` | string | Evet | Normalize il adi (6.2 ile ayni bicim) | `"KAHRAMANMARAS"` |
+| `ilce` | string | Evet | Ilce adi | `"Pazarcik"` |
+| `police_turu` | string | Evet | Police turu | `"DASK"` |
+| `risk_skoru` | number (0-100) | Evet | Hesaplanan risk skoru | `87.4` |
+| `prim_katsayisi` | number | Evet | Onerilen prim katsayisi | `1.74` |
+| `kaynak` | string | Evet | Hesapta kullanilan Ajan 1 kayit_id'leri (virgülle ayrilmis) | `"EQ-20261129-001,EQ-20261129-014"` |
+| `uretim_zamani` | string (ISO 8601 UTC) | Evet | Hesabin yapildigi zaman | `"2026-11-29T21:55:00Z"` |
+
+### 6.4 Red Zarfi Alanlari (Bolum 3.3)
+
+| Alan Adi | Tip | Zorunlu | Aciklama | Ornek |
+|---|---|---|---|---|
+| `durum` | string ('onay' veya 'red') | Evet | Islem karari | `"red"` |
+| `hedef_ajan` | string veya null | Evet | Redde kimin duzeltmesi gerektigi; onayda null | `"ajan1"` |
+| `gerekce` | string | Evet | Insan okunabilir aciklama | `"kayitlar[3].uretim_zamani 14 gunden eski"` |
+| `sorunlu_alanlar` | string[] | Evet | Sorunlu alan yollari (onayda bos dizi) | `["kayitlar[3].uretim_zamani"]` |
 | `source_ref.fetched_at` | string (ISO 8601) | Hayır | Veri çekilme zamanı | `"2026-11-26T10:03:20Z"` |
 
 ---
 
-## 6. Değişiklik Geçmişi
+## 7. Değişiklik Geçmişi
 
 | Versiyon | Tarih | Yazar | Değişiklik |
 |---|---|---|---|
