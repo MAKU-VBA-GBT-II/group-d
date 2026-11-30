@@ -61,3 +61,16 @@ python src/gorsellestir.py
 python tests/test_veri_kalitesi.py
 ```
 *`tests/test-cases.md` dosyasında tanımlanan 7 veri kalitesi senaryosunu programatik olarak sınar ve CI uyumunu doğrular.*
+
+### 5. Çekirdek ve Arayüz — Zed ACP Bağlantısı (İnşa Haftası 1)
+```bash
+# Kurulum ve gizli anahtar denetimi:
+python src/acp_cekirdek.py --check
+
+# Ayar dosyasından (config.json) seçilen Zed ACP aracıyla oturum başlatma:
+python src/acp_cekirdek.py
+
+# Çekirdek birim ve protokol testlerini çalıştırma:
+python tests/test_acp_cekirdek.py
+```
+*`config.json` içinden seçilen Zed ACP aracını (`claude-code`, `mistral-vibe`, `codex`, `gemini`, `opencode`) alt süreç olarak çalıştırır, izin isteklerini terminalde yönetir ve izleri `logs/` klasörüne yazar. Kodda/repoda API anahtarı veya `.env` bulunmaz.*

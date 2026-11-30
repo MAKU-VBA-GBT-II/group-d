@@ -9,3 +9,4 @@ Bu repodaki skill'ler ve ne işe yaradıkları. Ajan araçları bu dosyayı otom
 | dq-analiz | `skills/dq-analiz/SKILL.md` | Metrik hesabı, kırılımlar ve analiz raporu (docs/analiz-g1.md) | "dq-analiz ile veriyi analiz et ve raporu yaz" |
 | fe-gorsel | `skills/fe-gorsel/SKILL.md` | Zaman serisi ve branş kırılımı grafikleri (visuals/) | "fe-gorsel ile grafikleri üret" |
 | dq-test | `skills/dq-test/SKILL.md` | Veri kalitesi test senaryoları ve otomatik testi (tests/) | "dq-test ile testleri çalıştır ve logla" |
+| cekirdek-arayuz | `skills/cekirdek-arayuz/SKILL.md` | config.json üzerinden Zed ACP aracını başlatır, izinleri yönetir ve `logs/` oturum kaydı tutar | "cekirdek-arayuz ile ACP oturumunu başlat ve test et" |

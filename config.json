@@ -1,0 +1,41 @@
+{
+  "active_agent": "claude-code",
+  "agents": {
+    "claude-code": {
+      "title": "Claude Code (Zed ACP Adaptörü)",
+      "command": ["npx", "-y", "@agentclientprotocol/claude-agent-acp"],
+      "preferred_binaries": ["claude-agent-acp"],
+      "install_hint": "npm install -g @agentclientprotocol/claude-agent-acp (öncesinde 'claude' oturumunuz açık olmalıdır)"
+    },
+    "mistral-vibe": {
+      "title": "Mistral Vibe (Yerleşik Zed ACP)",
+      "command": ["vibe-acp"],
+      "preferred_binaries": ["vibe-acp"],
+      "install_hint": "pip install mistral-vibe (kullanıcının Vibe oturumu ile çalışır)"
+    },
+    "codex": {
+      "title": "Codex CLI (Zed ACP Adaptörü)",
+      "command": ["npx", "-y", "@agentclientprotocol/codex-acp"],
+      "preferred_binaries": ["codex-acp"],
+      "install_hint": "npm install -g @agentclientprotocol/codex-acp (ChatGPT Codex oturumu ile çalışır)"
+    },
+    "gemini": {
+      "title": "Google Gemini CLI (Zed ACP)",
+      "command": ["gemini", "--acp"],
+      "preferred_binaries": ["gemini"],
+      "install_hint": "npm install -g @google/gemini-cli (kullanıcının Google oturumu ile çalışır)"
+    },
+    "opencode": {
+      "title": "OpenCode CLI (Zed ACP)",
+      "command": ["opencode", "acp"],
+      "preferred_binaries": ["opencode"],
+      "install_hint": "opencode kurulumu ve yerel model/abonelik oturumu gerekir"
+    }
+  },
+  "session": {
+    "cwd": ".",
+    "logs_dir": "logs",
+    "timeout_sec": 180
+  },
+  "default_prompt": "Repodaki data/policeler.csv ve data/ornek-ajan1.json dosyalarını oku; src/simulasyon.py dosyasının varlığını doğrula ve İstanbul ile Kahramanmaraş illeri için özet bilgi ver."
+}
