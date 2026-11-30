@@ -12,10 +12,21 @@
   "payload": {
     "task_id": "task-ajan2-001",
     "status": "success",
+    "execution_metadata": {
+      "operator": "Gülbahar VAROL",
+      "tool": "Gemini CLI",
+      "skill_used": "skills/ajan2-isleme/SKILL.md",
+      "executed_at": "2026-11-29T21:55:00Z"
+    },
+    "input_references": {
+      "ajan1_data_ref": "data/ornek-ajan1.json",
+      "policy_dataset_ref": "data/policeler.csv",
+      "matching_key": "il_anahtari"
+    },
     "output": {
       "records": 5,
       "data_ref": "data/ornek-ajan2.json",
-      "summary": "Ajan 1 deprem verileri sentetik sigorta portföy verisiyle birleştirilerek bölge bazında risk skoru ve prim katsayısı hesaplandı; 5 il için bolge_riskleri üretildi.",
+      "summary": "Ajan 1 deprem ve meteoroloji verileri şirketin sentetik portföy verisiyle (data/policeler.csv) 'il_anahtari' üzerinden birleştirildi; 5 il ve ilçe bazında risk skorları, dinamik prim katsayıları ve revize primler hesaplandı.",
       "bolge_riskleri": [
         {
           "il_anahtari": "KAHRAMANMARAS",
@@ -38,7 +49,7 @@
         {
           "il_anahtari": "MALATYA",
           "ilce": "Yeşilyurt",
-          "police_turu": "Konut Sigortası",
+          "police_turu": "Konut",
           "risk_skoru": 72.6,
           "prim_katsayisi": 1.45,
           "kaynak": "EQ-20261129-004,EQ-20261129-021",
@@ -47,7 +58,7 @@
         {
           "il_anahtari": "IZMIR",
           "ilce": "Seferihisar",
-          "police_turu": "Konut Sigortası",
+          "police_turu": "Konut",
           "risk_skoru": 65.3,
           "prim_katsayisi": 1.31,
           "kaynak": "EQ-20261129-003,EQ-20261129-017,EQ-20261129-030",
@@ -66,9 +77,23 @@
     },
     "tool_trace": [
       {
-        "tool": "python",
-        "command": "python src/ajan2_analiz.py --input data/ornek-ajan1.json --output data/ornek-ajan2.json",
+        "tool": "pandas",
+        "command": "pd.read_csv('data/policeler.csv')",
         "started_at": "2026-11-29T21:50:00Z",
+        "finished_at": "2026-11-29T21:50:01Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "pandas",
+        "command": "pd.merge(df_policeler, df_afet, on='il_anahtari', how='left')",
+        "started_at": "2026-11-29T21:50:02Z",
+        "finished_at": "2026-11-29T21:50:03Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "python_eval",
+        "command": "calculate_dynamic_premiums(df_merged)",
+        "started_at": "2026-11-29T21:50:04Z",
         "finished_at": "2026-11-29T21:54:55Z",
         "exit_code": 0
       }
