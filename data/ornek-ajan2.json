@@ -1,0 +1,81 @@
+{
+  "envelope": {
+    "msg_id": "c4e3b2a1-5678-4def-9abc-111111111102",
+    "created_at": "2026-11-29T22:00:00Z",
+    "source_agent": "ajan2",
+    "target_agent": "ajan3",
+    "run_id": "a0b1c2d3-0000-4000-8000-000000000000",
+    "seq": 4,
+    "msg_type": "task_result",
+    "schema_version": "1.0"
+  },
+  "payload": {
+    "task_id": "task-ajan2-001",
+    "status": "success",
+    "output": {
+      "records": 5,
+      "data_ref": "data/ornek-ajan2.json",
+      "summary": "Ajan 1 deprem verileri sentetik sigorta portföy verisiyle birleştirilerek bölge bazında risk skoru ve prim katsayısı hesaplandı; 5 il için bolge_riskleri üretildi.",
+      "bolge_riskleri": [
+        {
+          "il_anahtari": "KAHRAMANMARAS",
+          "ilce": "Pazarcık",
+          "police_turu": "DASK",
+          "risk_skoru": 87.4,
+          "prim_katsayisi": 1.74,
+          "kaynak": "EQ-20261129-001,EQ-20261129-014,EQ-20261129-026",
+          "uretim_zamani": "2026-11-29T21:55:00Z"
+        },
+        {
+          "il_anahtari": "HATAY",
+          "ilce": "Antakya",
+          "police_turu": "DASK",
+          "risk_skoru": 79.1,
+          "prim_katsayisi": 1.58,
+          "kaynak": "EQ-20261129-002,EQ-20261129-015,EQ-20261129-022",
+          "uretim_zamani": "2026-11-29T21:55:00Z"
+        },
+        {
+          "il_anahtari": "MALATYA",
+          "ilce": "Yeşilyurt",
+          "police_turu": "Konut Sigortası",
+          "risk_skoru": 72.6,
+          "prim_katsayisi": 1.45,
+          "kaynak": "EQ-20261129-004,EQ-20261129-021",
+          "uretim_zamani": "2026-11-29T21:55:00Z"
+        },
+        {
+          "il_anahtari": "IZMIR",
+          "ilce": "Seferihisar",
+          "police_turu": "Konut Sigortası",
+          "risk_skoru": 65.3,
+          "prim_katsayisi": 1.31,
+          "kaynak": "EQ-20261129-003,EQ-20261129-017,EQ-20261129-030",
+          "uretim_zamani": "2026-11-29T21:55:00Z"
+        },
+        {
+          "il_anahtari": "KOCAELI",
+          "ilce": "Gölcük",
+          "police_turu": "DASK",
+          "risk_skoru": 58.2,
+          "prim_katsayisi": 1.16,
+          "kaynak": "EQ-20261129-005,EQ-20261129-029",
+          "uretim_zamani": "2026-11-29T21:55:00Z"
+        }
+      ]
+    },
+    "tool_trace": [
+      {
+        "tool": "python",
+        "command": "python src/ajan2_analiz.py --input data/ornek-ajan1.json --output data/ornek-ajan2.json",
+        "started_at": "2026-11-29T21:50:00Z",
+        "finished_at": "2026-11-29T21:54:55Z",
+        "exit_code": 0
+      }
+    ],
+    "source_ref": {
+      "url": "data/ornek-ajan1.json",
+      "fetched_at": "2026-11-29T21:50:05Z"
+    }
+  }
+}
