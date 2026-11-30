@@ -191,11 +191,78 @@ def validate_agent_message(message: Dict[str, Any], expected_seq: Optional[int] 
     if env.get("schema_version") != "1.0":
         errors.append(f"V7: desteklenmeyen schema_version ('{env.get('schema_version')}').")
 
-    # V5: task_result tool_trace zorunluluğu
+    # V5: task_result tool_trace ve source_ref + içerik sözleşmesi zorunlulukları
     if msg_type == "task_result" and isinstance(payload, dict):
         trace = payload.get("tool_trace")
         if not isinstance(trace, list) or len(trace) == 0:
             errors.append("V5: task_result mesajında tool_trace en az 1 girdi içermelidir.")
+
+        source_ref = payload.get("source_ref")
+        if not isinstance(source_ref, dict):
+            errors.append("Bölüm 6.1: task_result içinde source_ref alanı zorunludur.")
+        else:
+            if not source_ref.get("url"):
+                errors.append("Bölüm 6.1: source_ref.url boş olamaz.")
+            fetched_at = str(source_ref.get("fetched_at", ""))
+            if not ISO_UTC_RE.match(fetched_at):
+                errors.append(f"Bölüm 6.1: source_ref.fetched_at ISO 8601 UTC değil ('{fetched_at}').")
+
+        output_obj = payload.get("output")
+        if isinstance(output_obj, dict):
+            bolge_riskleri = output_obj.get("bolge_riskleri")
+            if isinstance(bolge_riskleri, list):
+                for idx, rec in enumerate(bolge_riskleri):
+                    if not isinstance(rec, dict):
+                        errors.append(f"Bölüm 3.2: bolge_riskleri[{idx}] dict olmalıdır.")
+                        continue
+                    for req_field in ("il_anahtari", "ilce", "police_turu", "risk_skoru", "prim_katsayisi", "kaynak", "uretim_zamani"):
+                        if rec.get(req_field) in (None, ""):
+                            errors.append(f"Bölüm 3.2: bolge_riskleri[{idx}].{req_field} eksik veya boş.")
+                    uz = str(rec.get("uretim_zamani", ""))
+                    if uz and not ISO_UTC_RE.match(uz):
+                        errors.append(f"Bölüm 3.2: bolge_riskleri[{idx}].uretim_zamani ISO 8601 UTC değil.")
+
+            kayitlar = output_obj.get("kayitlar") or payload.get("data")
+            if isinstance(kayitlar, list):
+                for idx, rec in enumerate(kayitlar):
+                    if not isinstance(rec, dict):
+                        errors.append(f"Bölüm 3.1: kayıt[{idx}] dict olmalıdır.")
+                        continue
+                    for req_field in ("il_anahtari", "kaynak", "uretim_zamani"):
+                        if rec.get(req_field) in (None, ""):
+                            errors.append(f"Bölüm 3.1: kayıt[{idx}].{req_field} eksik veya boş.")
+                    uz = str(rec.get("uretim_zamani", ""))
+                    if uz and not ISO_UTC_RE.match(uz):
+                        errors.append(f"Bölüm 3.1: kayıt[{idx}].uretim_zamani ISO 8601 UTC değil.")
+
+    return errors
+
+
+def validate_rejection_envelope(envelope_obj: Dict[str, Any]) -> List[str]:
+    """`docs/mesaj-bicimi.md` Bölüm 3.3 (Onay / Red Zarfı) doğrulamasını yapar."""
+    errors: List[str] = []
+    if not isinstance(envelope_obj, dict):
+        return ["Zarf bir JSON nesnesi (dict) olmalıdır."]
+
+    durum = envelope_obj.get("durum")
+    if durum not in {"onay", "red"}:
+        errors.append(f"Bölüm 3.3: durum 'onay' veya 'red' olmalıdır ('{durum}').")
+
+    hedef = envelope_obj.get("hedef_ajan")
+    if durum == "red" and hedef not in {"ajan1", "ajan2"}:
+        errors.append(f"Bölüm 3.3: red zarfında hedef_ajan 'ajan1' veya 'ajan2' olmalıdır ('{hedef}').")
+    if durum == "onay" and hedef is not None:
+        errors.append("Bölüm 3.3: onay zarfında hedef_ajan null olmalıdır.")
+
+    gerekce = envelope_obj.get("gerekce")
+    if not isinstance(gerekce, str) or not gerekce.strip():
+        errors.append("Bölüm 3.3: gerekce boş olmayan bir metin olmalıdır.")
+
+    sorunlu = envelope_obj.get("sorunlu_alanlar")
+    if not isinstance(sorunlu, list):
+        errors.append("Bölüm 3.3: sorunlu_alanlar bir liste olmalıdır.")
+    elif durum == "red" and len(sorunlu) == 0:
+        errors.append("Bölüm 3.3: red zarfında sorunlu_alanlar en az 1 alan içermelidir.")
 
     return errors
 
@@ -417,7 +484,20 @@ class ZedAcpClient:
             if method == "fs/read_text_file":
                 target = self._safe_workspace_path(params["path"])
                 content = target.read_text(encoding="utf-8", errors="replace")
-                self.logger.log_tool_call({"tool": "fs/read_text_file", "path": str(target), "exit_code": 0})
+                line_start = params.get("line")
+                limit = params.get("limit")
+                if line_start is not None or limit is not None:
+                    lines = content.splitlines(keepends=True)
+                    start_idx = max(0, (int(line_start) - 1) if line_start is not None else 0)
+                    end_idx = (start_idx + int(limit)) if limit is not None else None
+                    content = "".join(lines[start_idx:end_idx])
+                self.logger.log_tool_call({
+                    "tool": "fs/read_text_file",
+                    "path": str(target),
+                    "line": line_start,
+                    "limit": limit,
+                    "exit_code": 0,
+                })
                 self._send_result(req_id, {"content": content})
                 return
 
@@ -662,7 +742,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         msg_path = Path(args.validate_message)
         with msg_path.open("r", encoding="utf-8") as f:
             data = json.load(f)
-        errs = validate_agent_message(data)
+        if "durum" in data and "envelope" not in data:
+            errs = validate_rejection_envelope(data)
+        else:
+            errs = validate_agent_message(data)
         if errs:
             print("DOĞRULAMA HATALARI:")
             for err in errs:

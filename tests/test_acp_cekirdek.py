@@ -28,6 +28,7 @@ from acp_cekirdek import (  # noqa: E402
     load_config,
     resolve_agent_command,
     validate_agent_message,
+    validate_rejection_envelope,
     verify_no_repo_secrets,
 )
 
@@ -124,13 +125,55 @@ class TestAcpCekirdek(unittest.TestCase):
                 client._safe_workspace_path("../../Windows/System32/drivers/etc/hosts")
 
     def test_tc06_ortak_mesaj_bicimi_dogrulama(self):
-        """data/ornek-ajan1.json dosyası docs/mesaj-bicimi.md V1-V7 kurallarından geçmeli."""
+        """data/ornek-ajan1.json dosyası docs/mesaj-bicimi.md V1-V7 ve içerik kurallarından geçmeli."""
         ornek1 = json.loads((BASE_DIR / "data" / "ornek-ajan1.json").read_text(encoding="utf-8"))
         self.assertEqual(validate_agent_message(ornek1, expected_seq=1), [])
 
         bozuk = {"envelope": {"msg_id": "gecersiz"}, "payload": {}}
         errors = validate_agent_message(bozuk)
         self.assertGreaterEqual(len(errors), 4)
+
+    def test_tc07_ornek_ajan2_ve_red_zarfi_dogrulama(self):
+        """data/ornek-ajan2.json ve Onay/Red Zarfı doğrulamaları çalışmalı."""
+        ornek2 = json.loads((BASE_DIR / "data" / "ornek-ajan2.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_agent_message(ornek2, expected_seq=4), [])
+
+        red_ok = {
+            "durum": "red",
+            "hedef_ajan": "ajan1",
+            "gerekce": "kayitlar[0].uretim_zamani 14 günden eski",
+            "sorunlu_alanlar": ["kayitlar[0].uretim_zamani"],
+        }
+        self.assertEqual(validate_rejection_envelope(red_ok), [])
+
+        onay_ok = {
+            "durum": "onay",
+            "hedef_ajan": None,
+            "gerekce": "Tüm alanlar geçerli.",
+            "sorunlu_alanlar": [],
+        }
+        self.assertEqual(validate_rejection_envelope(onay_ok), [])
+
+        red_eksik = {"durum": "red", "hedef_ajan": None, "gerekce": "", "sorunlu_alanlar": []}
+        self.assertGreaterEqual(len(validate_rejection_envelope(red_eksik)), 3)
+
+    def test_tc08_fs_read_line_limit(self):
+        """fs/read_text_file line ve limit parametreleriyle kısmi okuma yapabilmeli."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sample = tmp_path / "sample.txt"
+            sample.write_text("satir1\nsatir2\nsatir3\nsatir4\n", encoding="utf-8")
+            logger = SessionLogger(logs_dir=tmp_path / "logs", agent_key="fs", command=["echo"], cwd=tmp_path)
+            sent = []
+            client = ZedAcpClient(command=["echo"], cwd=tmp_path, logger=logger)
+            client._send_result = lambda req_id, result: sent.append((req_id, result))
+            client._handle_server_request({
+                "id": 7,
+                "method": "fs/read_text_file",
+                "params": {"path": "sample.txt", "line": 2, "limit": 2},
+            })
+            self.assertEqual(sent[0][0], 7)
+            self.assertEqual(sent[0][1]["content"], "satir2\nsatir3\n")
 
 
 if __name__ == "__main__":

@@ -24,8 +24,9 @@ Bu skill, EMİN SİGORTA (Grup D) çok ajanlı sisteminin **Çekirdek ve Arayüz
    ```bash
    python src/acp_cekirdek.py
    ```
-4. Ajanlar arası mesaj zarfını `docs/mesaj-bicimi.md` kurallarına göre doğrula:
+4. Ajanlar arası mesaj zarfını ve içerik sözleşmesini `docs/mesaj-bicimi.md` kurallarına göre doğrula:
    ```bash
    python src/acp_cekirdek.py --validate-message data/ornek-ajan1.json
+   python src/acp_cekirdek.py --validate-message data/ornek-ajan2.json
    ```
 5. Oluşan oturum kaydını (`logs/oturum_*.json` ve `.jsonl`) kontrol et.

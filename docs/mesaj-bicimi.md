@@ -357,7 +357,6 @@ Doğrulama başarısız olursa Çekirdek `error` mesajı gönderir ve iş kayded
 | `hedef_ajan` | string veya null | Evet | Redde kimin duzeltmesi gerektigi; onayda null | `"ajan1"` |
 | `gerekce` | string | Evet | Insan okunabilir aciklama | `"kayitlar[3].uretim_zamani 14 gunden eski"` |
 | `sorunlu_alanlar` | string[] | Evet | Sorunlu alan yollari (onayda bos dizi) | `["kayitlar[3].uretim_zamani"]` |
-| `source_ref.fetched_at` | string (ISO 8601) | Hayır | Veri çekilme zamanı | `"2026-11-26T10:03:20Z"` |
 
 ---
 
@@ -366,4 +365,4 @@ Doğrulama başarısız olursa Çekirdek `error` mesajı gönderir ve iş kayded
 | Versiyon | Tarih | Yazar | Değişiklik |
 |---|---|---|---|
 | 1.0 | 2026-11-26 | Ayşe AYDIN | İlk taslak oluşturuldu |
-| — | — | Fatma Nisa ARSLAN | Bölüm 5 veri sözlüğü tamamlanacak |
+| 1.1 | 2026-11-30 | Fatma Nisa ARSLAN · Ayşe AYDIN | Bölüm 3 İçerik Sözleşmesi + Red Zarfı ve Bölüm 6 Veri Sözlüğü tamamlandı (PR #45) |
