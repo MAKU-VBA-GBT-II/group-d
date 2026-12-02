@@ -1,0 +1,204 @@
+"""Ajan 2 risk sonuçlarını denetler ve onaylanan girdiden yönetici raporu üretir."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import json
+import math
+from pathlib import Path
+import re
+
+if __package__:
+    from .acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
+else:
+    from acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
+
+
+AZAMI_YAS = timedelta(days=14)
+SEHIR = re.compile(r"[A-Z]+")
+
+
+def metin(deger):
+    return isinstance(deger, str) and bool(deger.strip())
+
+
+def tamsayi(deger):
+    return type(deger) is int
+
+
+def sayi(deger):
+    return type(deger) is int or (type(deger) is float and math.isfinite(deger))
+
+
+def tarih(deger):
+    if isinstance(deger, str) and ISO_UTC_RE.fullmatch(deger):
+        try:
+            return datetime.fromisoformat(deger[:-1] + "+00:00")
+        except ValueError:
+            pass
+    return None
+
+
+def karar(hatalar):
+    zarf = {
+        "durum": "red" if hatalar else "onay",
+        "hedef_ajan": "ajan2" if hatalar else None,
+        "gerekce": "; ".join(f"{alan}: {neden}" for alan, neden in hatalar.items())
+        if hatalar else "Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetimden geçti.",
+        "sorunlu_alanlar": list(hatalar),
+    }
+    if validate_rejection_envelope(zarf):
+        raise RuntimeError("Geçersiz karar zarfı üretildi.")
+    return zarf
+
+
+def denetle(mesaj, simdi):
+    hatalar = {}
+
+    def nesne(deger, yol):
+        if isinstance(deger, dict):
+            return deger
+        hatalar[yol] = "JSON nesnesi olmalı"
+        return {}
+
+    def dogrula(veri, yol, kurallar):
+        for alan, (kosul, neden) in kurallar.items():
+            if not kosul(veri.get(alan)):
+                hatalar[f"{yol}.{alan}"] = neden
+
+    zaman = (tarih, "geçerli ISO 8601 UTC zamanı olmalı")
+    yazi = (metin, "boş olmayan metin olmalı")
+    uuid4 = (lambda deger: metin(deger) and UUID4_RE.fullmatch(deger), "UUID4 olmalı")
+
+    if not isinstance(mesaj, dict):
+        return karar({"$": "Girdi bir JSON nesnesi olmalı."})
+
+    zarf = nesne(mesaj.get("envelope"), "envelope")
+    govde = nesne(mesaj.get("payload"), "payload")
+    cikti = nesne(govde.get("output"), "payload.output")
+    dogrula(zarf, "envelope", {
+        "msg_id": uuid4, "run_id": uuid4, "created_at": zaman,
+        "source_agent": (lambda v: v == "ajan2", "ajan2 olmalı"),
+        "target_agent": (lambda v: v == "ajan3", "ajan3 olmalı"),
+        "msg_type": (lambda v: v == "task_result", "task_result olmalı"),
+        "schema_version": (lambda v: v == "1.0", "1.0 olmalı"),
+        "seq": (lambda v: tamsayi(v) and v >= 1, "pozitif tamsayı olmalı"),
+    })
+    dogrula(govde, "payload", {
+        "task_id": yazi,
+        "status": (lambda v: v in ("success", "partial"), "success veya partial olmalı"),
+    })
+    dogrula(cikti, "payload.output", {
+        "records": (lambda v: tamsayi(v) and v >= 0, "negatif olmayan tamsayı olmalı"),
+        "data_ref": yazi, "summary": yazi,
+    })
+    kaynak = nesne(govde.get("source_ref"), "payload.source_ref")
+    dogrula(kaynak, "payload.source_ref", {"url": yazi, "fetched_at": zaman})
+
+    iz = govde.get("tool_trace")
+    if not isinstance(iz, list) or not iz:
+        hatalar["payload.tool_trace"] = "en az bir araç kaydı olmalı"
+    else:
+        for sira, kayit in enumerate(iz):
+            yol = f"payload.tool_trace[{sira}]"
+            adim = nesne(kayit, yol)
+            dogrula(adim, yol, {
+                "tool": yazi, "command": yazi, "started_at": zaman, "finished_at": zaman,
+                "exit_code": (tamsayi, "tamsayı olmalı"),
+            })
+            baslangic = tarih(adim.get("started_at"))
+            bitis = tarih(adim.get("finished_at"))
+            if baslangic and bitis and bitis < baslangic:
+                hatalar[f"{yol}.finished_at"] = "başlangıçtan önce olamaz"
+
+    riskler = cikti.get("bolge_riskleri")
+    risk_yolu = "payload.output.bolge_riskleri"
+    if not isinstance(riskler, list) or not riskler:
+        hatalar[risk_yolu] = "en az bir bölge riski olmalı"
+        return karar(hatalar)
+    if cikti.get("records") != len(riskler):
+        hatalar["payload.output.records"] = "bölge risklerinin sayısıyla eşleşmeli"
+
+    for sira, kayit in enumerate(riskler):
+        yol = f"{risk_yolu}[{sira}]"
+        if not isinstance(kayit, dict):
+            hatalar[yol] = "JSON nesnesi olmalı"
+            continue
+        dogrula(kayit, yol, {
+            "il_anahtari": (lambda v: metin(v) and SEHIR.fullmatch(v), "ASCII büyük harflerle yazılmalı"),
+            "ilce": yazi, "police_turu": yazi,
+            "kaynak": (lambda v: metin(v) and all(metin(k) for k in v.split(",")),
+                       "virgülle ayrılmış, boş olmayan kaynak kimlikleri içermeli"),
+            "risk_skoru": (lambda v: sayi(v) and 0 <= v <= 100, "0–100 arasında sonlu sayı olmalı"),
+            "prim_katsayisi": (lambda v: sayi(v) and v > 0, "pozitif ve sonlu sayı olmalı"),
+            "uretim_zamani": zaman,
+        })
+        uretim = tarih(kayit.get("uretim_zamani"))
+        if uretim and uretim > simdi:
+            hatalar[f"{yol}.uretim_zamani"] = "denetim zamanından sonra olamaz"
+        elif uretim and simdi - uretim > AZAMI_YAS:
+            hatalar[f"{yol}.uretim_zamani"] = "14 günden eski"
+    return karar(hatalar)
+
+
+def raporla(mesaj, girdi, simdi):
+    riskler = mesaj["payload"]["output"]["bolge_riskleri"]
+    sirali = sorted(riskler, key=lambda satir: satir["risk_skoru"], reverse=True)
+    en_yuksek = sirali[0]
+    ortalama = sum(satir["risk_skoru"] for satir in sirali) / len(sirali)
+    satirlar = [
+        "# Emin Sigorta — Nihai Yönetici Raporu", "",
+        f"Denetim zamanı (UTC) **{simdi.isoformat()}**",
+        f"Girdi **{girdi}** · Ajan 2 mesajı `{mesaj['envelope']['msg_id']}`",
+        f"Ajan 2 işlem durumu **{mesaj['payload']['status']}**",
+        "", "## Yönetici özeti", "",
+        f"**{len(sirali)}** bölge kaydı denetimden geçti. Ortalama risk skoru **{ortalama:.2f}/100**.",
+        f"En yüksek skor **{en_yuksek['risk_skoru']}/100** ile "
+        f"**{en_yuksek['il_anahtari']} / {en_yuksek['ilce']}** bölgesinde. "
+        f"Önerilen prim katsayısı **{en_yuksek['prim_katsayisi']}**.",
+        "",
+        "Bulgular prim değerlendirmesinde öncelik sıralaması için kullanılabilir. "
+        "Girdi örnek veri ise sonuçlar da örnek değerlendirmedir.",
+        "", "## Denetlenen kayıtlar", "",
+        "| İl | İlçe | Poliçe | Risk | Prim katsayısı | Kaynak | Üretim zamanı (UTC) |",
+        "| --- | --- | --- | ---: | ---: | --- | --- |",
+    ]
+    alanlar = ("il_anahtari", "ilce", "police_turu", "risk_skoru",
+               "prim_katsayisi", "kaynak", "uretim_zamani")
+    for kayit in sirali:
+        hucreler = [str(kayit[alan]).replace("|", "\\|").replace("\n", " ").replace("\r", " ")
+                    for alan in alanlar]
+        satirlar.append("| " + " | ".join(hucreler) + " |")
+    return "\n".join(satirlar) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--decision", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    args = parser.parse_args()
+    if len({path.resolve() for path in (args.input, args.decision, args.report)}) != 3:
+        parser.error("Girdi, karar ve rapor farklı dosyalar olmalı.")
+    if args.decision.exists() or args.report.exists():
+        parser.error("Karar ve rapor için bu çalıştırmaya ait yeni dosya yolları kullanın.")
+
+    simdi = datetime.now(timezone.utc)
+    try:
+        mesaj = json.loads(args.input.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        sonuc = karar({"$": f"Girdi okunamadı veya JSON çözümlenemedi ({exc})."})
+    else:
+        sonuc = denetle(mesaj, simdi)
+
+    if sonuc["durum"] == "onay":
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(raporla(mesaj, args.input, simdi), encoding="utf-8")
+    cikti = json.dumps(sonuc, ensure_ascii=False, indent=2)
+    args.decision.parent.mkdir(parents=True, exist_ok=True)
+    args.decision.write_text(cikti + "\n", encoding="utf-8")
+    print(cikti)
+    return 0 if sonuc["durum"] == "onay" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
