@@ -31,6 +31,34 @@ class TestAjan2(unittest.TestCase):
                 del data["payload"]["output"]["kayitlar"][0][field]
                 self.assertFalse(validate_input_data(data, self.now)[0])
 
+    def test_geonet_policy(self):
+        rows = self.data["payload"]["output"]["kayitlar"]
+        foreign = dict(rows[0], kayit_id="NZ-TEST", kaynak="geonet", konum="New Zealand")
+        foreign["tarih_saat"] = foreign.pop("olay_zamani")
+        foreign["eksik_alanlar"] = ["il", "ilce", "il_anahtari", "enlem", "boylam", "derinlik_km"]
+        for field in foreign["eksik_alanlar"]:
+            foreign[field] = None
+        rows.append(foreign)
+        self.data["payload"]["output"]["kayit_sayisi"] = len(rows)
+        self.assertEqual(validate_input_data(self.data, self.now), (True, []))
+        with tempfile.TemporaryDirectory() as tmp:
+            inp, out = (Path(tmp) / x for x in ("in.json", "out.json"))
+            inp.write_text(json.dumps(self.data), encoding="utf-8")
+            self.assertTrue(run_analysis(str(inp), "data/policeler.csv", str(out)))
+            result = json.loads(out.read_text(encoding="utf-8"))
+            self.assertTrue(result["payload"]["output"]["bolge_riskleri"])
+            for row in result["payload"]["output"]["bolge_riskleri"]:
+                self.assertNotIn("NZ-TEST", row["kaynak"])
+            self.data["payload"]["output"]["kayitlar"] = [foreign]
+            self.data["payload"]["output"]["kayit_sayisi"] = 1
+            inp.write_text(json.dumps(self.data), encoding="utf-8")
+            self.assertTrue(run_analysis(str(inp), "data/policeler.csv", str(out)))
+            result = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(result["payload"]["status"], "partial")
+            self.assertEqual(result["payload"]["output"]["bolge_riskleri"], [])
+        foreign["eksik_alanlar"].remove("il")
+        self.assertFalse(validate_input_data(self.data, self.now)[0])
+
     def test_stale(self):
         self.data["payload"]["output"]["kayitlar"][0]["uretim_zamani"] = (self.now - timedelta(days=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.assertFalse(validate_input_data(self.data, self.now)[0])
