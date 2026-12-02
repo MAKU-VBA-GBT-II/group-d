@@ -1,0 +1,31 @@
+{
+  "durum": "red",
+  "hedef_ajan": "ajan1",
+  "gerekce": "envelope.msg_id: UUID4 gerekli; envelope.run_id: UUID4 gerekli; payload.source_ref: nesne gerekli; payload.tool_trace: boş olmayan dizi gerekli; payload.output.kayit_sayisi: kayıt sayısı dizi uzunluğuyla eşleşmeli; payload.output.kayitlar[0].il: zorunlu metin; payload.output.kayitlar[0].ilce: zorunlu metin; payload.output.kayitlar[0].il_anahtari: zorunlu metin; payload.output.kayitlar[0].kaynak: zorunlu metin; payload.output.kayitlar[0].kaynak: geçersiz kaynak; payload.output.kayitlar[0].il_anahtari: il ile uyumsuz; payload.output.kayitlar[0].enlem: geçersiz sayısal değer; payload.output.kayitlar[0].boylam: geçersiz sayısal değer; payload.output.kayitlar[0].derinlik_km: geçersiz sayısal değer; payload.output.kayitlar[0].olay_zamani: geçersiz ISO 8601 UTC; payload.output.kayitlar[0].uretim_zamani: geçersiz ISO 8601 UTC; payload.output.kayitlar[1].il: zorunlu metin; payload.output.kayitlar[1].ilce: zorunlu metin; payload.output.kayitlar[1].kaynak: zorunlu metin; payload.output.kayitlar[1].kaynak: geçersiz kaynak; payload.output.kayitlar[1].il_anahtari: il ile uyumsuz; payload.output.kayitlar[1].enlem: geçersiz sayısal değer; payload.output.kayitlar[1].boylam: geçersiz sayısal değer; payload.output.kayitlar[1].derinlik_km: geçersiz sayısal değer; payload.output.kayitlar[1].buyukluk: geçersiz sayısal değer; payload.output.kayitlar[1].olay_zamani: geçersiz ISO 8601 UTC; payload.output.kayitlar[1].uretim_zamani: geçersiz ISO 8601 UTC",
+  "sorunlu_alanlar": [
+    "envelope.msg_id",
+    "envelope.run_id",
+    "payload.source_ref",
+    "payload.tool_trace",
+    "payload.output.kayit_sayisi",
+    "payload.output.kayitlar[0].il",
+    "payload.output.kayitlar[0].ilce",
+    "payload.output.kayitlar[0].il_anahtari",
+    "payload.output.kayitlar[0].kaynak",
+    "payload.output.kayitlar[0].enlem",
+    "payload.output.kayitlar[0].boylam",
+    "payload.output.kayitlar[0].derinlik_km",
+    "payload.output.kayitlar[0].olay_zamani",
+    "payload.output.kayitlar[0].uretim_zamani",
+    "payload.output.kayitlar[1].il",
+    "payload.output.kayitlar[1].ilce",
+    "payload.output.kayitlar[1].kaynak",
+    "payload.output.kayitlar[1].il_anahtari",
+    "payload.output.kayitlar[1].enlem",
+    "payload.output.kayitlar[1].boylam",
+    "payload.output.kayitlar[1].derinlik_km",
+    "payload.output.kayitlar[1].buyukluk",
+    "payload.output.kayitlar[1].olay_zamani",
+    "payload.output.kayitlar[1].uretim_zamani"
+  ]
+}

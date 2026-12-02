@@ -1,0 +1,36 @@
+name: Ajan 2 CI
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ajan2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas
+      - name: Ajan 2 birim testleri
+        run: python -m unittest discover -s tests -p test_ajan2.py -v
+      - name: Örnek analiz ve red çıktısı
+        run: |
+          python src/ajan2_analiz.py
+          python src/acp_cekirdek.py --validate-message data/ornek-ajan2.json
+          set +e
+          python src/ajan2_analiz.py --input tests/fixtures/ajan1_hatali_girdi.json --red-output logs/ajan2-red-kaydi.json
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+          python src/acp_cekirdek.py --validate-message logs/ajan2-red-kaydi.json
+          cat data/ornek-ajan2.json
+          cat logs/ajan2-red-kaydi.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ajan2-ciktilar
+          path: |
+            data/ornek-ajan2.json
+            logs/ajan2-red-kaydi.json
