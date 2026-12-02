@@ -22,4 +22,3 @@
 {"timestamp":"2026-12-02T18:01:17Z","event":"tool_call","data":{"timestamp":"2026-12-02T18:01:17Z","tool":"mcp/read_repo_file","path":"data/policeler.csv","exit_code":0}}
 {"timestamp":"2026-12-02T18:01:25Z","event":"agent_request","data":{"method":"mcp/message","params":{"serverId":"emin-sigorta-repo-files","method":"tools/call","params":{"name":"read_repo_file","arguments":{"path":"data/ornek-ajan1.json"}}}}}
 {"timestamp":"2026-12-02T18:01:25Z","event":"tool_call","data":{"timestamp":"2026-12-02T18:01:25Z","tool":"mcp/read_repo_file","path":"data/ornek-ajan1.json","exit_code":0}}
-
