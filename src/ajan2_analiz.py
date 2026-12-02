@@ -106,8 +106,8 @@ def validate_input_data(data, now=None):
         return False, errors + ["payload: nesne gerekli"]
     if not isinstance(payload.get("task_id"), str) or not payload["task_id"].strip():
         fail("payload.task_id", "zorunlu metin")
-    if payload.get("status") != "success":
-        fail("payload.status", "success gerekli")
+    if payload.get("status") not in ("success", "partial"):
+        fail("payload.status", "success veya partial gerekli")
     source = payload.get("source_ref")
     if not isinstance(source, dict):
         fail("payload.source_ref", "nesne gerekli")
