@@ -30,3 +30,6 @@ Doğrulama kurallarından herhangi biri ihlal edilirse işlem durdurulur ve Ajan
 * `gerekce`: Sözleşmeye aykırılık gerekçesi
 * `sorunlu_alanlar`: Hatalı veya eksik alanların listesi
 * Kayıt dosyası: `logs/ajan2-red-kaydi.json`
+
+## Kaynak bağımsız giriş
+`tarih_saat` ve `konum` kanonik alanlarını kabul et; eski `olay_zamani` biçimini koru. Yeni biçimde kaynak adı boş olmayan metindir. Coğrafi alanların null olması `eksik_alanlar` ile bildirilirse red nedeni değildir; kaynak, kimlik, büyüklük ve üretim zamanı zorunlu kalır.
