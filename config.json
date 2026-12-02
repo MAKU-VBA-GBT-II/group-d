@@ -1,5 +1,5 @@
 {
-  "active_agent": "claude-code",
+  "active_agent": "codex",
   "agents": {
     "claude-code": {
       "title": "Claude Code (Zed ACP Adaptörü)",
