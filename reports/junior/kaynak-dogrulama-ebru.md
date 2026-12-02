@@ -19,8 +19,8 @@ Bu rapor, Ajan 1 (Web Veri Toplama) kapsamında kullanılan açık deprem veri k
 | **AFAD (Deprem alt alanı)** | `https://deprem.afad.gov.tr/robots.txt` | `200` | `text/html` | Geçerli `text/plain` `robots.txt` yerine HTML fallback sayfası (`AFAD \| deprem.gov.tr`) dönüyor. | **UNKNOWN (İhtiyatlı durdurma doğru)** |
 | **AFAD (Deprem sayfası)** | `https://deprem.afad.gov.tr/last-earthquakes.html` | `200` | `text/html` | Son 100 deprem tablosu kamuya açık görüntülenebiliyor; ancak alt alanda açık bir scraping izni veya `robots.txt` direktifi yok. | Açık izin belgelenene kadar canlı tarama yapılmamalı |
 | **AFAD (Ana site)** | `https://www.afad.gov.tr/robots.txt` | `200` | `text/plain` | `User-agent: *` için yalnızca `/kullanicilar`, `/ortak_icerik`, `/kurumlar`, `/Kurumlar`, `/Kullanicilar` yasaklı; arşiv/SEO botları engelli. | `deprem.afad.gov.tr` ayrı alt alan olduğundan onun yerine geçmez |
-| **GeoNet (Web)** | `https://www.geonet.org.nz/robots.txt` | `200` | `text/plain` | `User-agent: *` için `/p/`, `/news/`, `/assets/`, `/images/`, `/app`, `/vabs/`, `/response/`, `/rss/`, `/feeds/`, `/mbl/` yasaklı. `/earthquake/weak`, `/disclaimer`, `/policy` **yasaklı değil**. | **ALLOWED** (düşük hız ve atıf şartıyla) |
-| **GeoNet (API)** | `https://api.geonet.org.nz/robots.txt` | `200` | `text/plain` | `User-agent: *` için `/p/`, `/news/`, `/assets/`, `/network/` yasaklı; kamuya açık API uç noktaları izinli. | **ALLOWED** (API dokümantasyonu ve politika uyumuyla) |
+| **GeoNet (Web)** | `https://www.geonet.org.nz/robots.txt` | `200` | `text/plain` | `User-agent: *` için `/p/`, `/news/`, `/assets/`, `/images/`, `/app`, `/vabs/`, `/response/`, `/rss/`, `/feeds/`, `/mbl/` yasaklı. `/earthquake/weak`, `/disclaimer`, `/policy` **yasaklı değil**. | **`robots.txt`: ALLOWED** *(tek başına açık scraping izni anlamına gelmez; düşük hız ve atıf şartıyla)* |
+| **GeoNet (API)** | `https://api.geonet.org.nz/robots.txt` | `200` | `text/plain` | `User-agent: *` için `/p/`, `/news/`, `/assets/`, `/network/` yasaklı; kamuya açık API uç noktaları izinli. | **`robots.txt`: ALLOWED** *(API dokümantasyonu ve politika uyumuyla)* |
 | **GeoNet (QuakeSearch)** | `https://quakesearch.geonet.org.nz/robots.txt` | `200` | `text/plain` | `User-agent: *` için `Disallow: /` (tüm alan kapalı). | **DENIED (Kesinlikle taranmamalı)** |
 | **GeoNet (Disclaimer & Policy)** | `https://www.geonet.org.nz/disclaimer` ve `/policy` | `200` | `text/html; charset=utf-8` | Veriler araştırma ve risk değerlendirmesi için ücretsiz sunuluyor; garanti verilmiyor, kaynak atfı/DOI kullanımı isteniyor. | Atıf ve sorumluluk reddi kaydıyla kullanılabilir |
 
@@ -47,4 +47,9 @@ Bu rapor, Ajan 1 (Web Veri Toplama) kapsamında kullanılan açık deprem veri k
 
 ## 4. Sonuç ve Öneri
 - **AFAD:** `deprem.afad.gov.tr/robots.txt` geçerli `text/plain` direktifi sunmadığı için mevcut ihtiyatlı `UNKNOWN` politikası korunmalıdır.
-- **GeoNet:** `www.geonet.org.nz/earthquake/weak` ve `api.geonet.org.nz` `robots.txt` açısından erişilebilir, `quakesearch.geonet.org.nz` ise `Disallow: /` ile kesinlikle kapalıdır. GeoNet verisi kullanılırken atıf metni çıktı/dokümantasyonda belirtilmelidir.
+- **GeoNet:** `www.geonet.org.nz/earthquake/weak` ve `api.geonet.org.nz` `robots.txt` açısından erişilebilir (`robots.txt: ALLOWED`, ancak tek başına açık scraping izni anlamına gelmez), `quakesearch.geonet.org.nz` ise `Disallow: /` ile kesinlikle kapalıdır. GeoNet verisi kullanılırken atıf metni çıktı/dokümantasyonda belirtilmelidir.
+
+---
+
+## 5. Ham HTTP Kanıtı
+Canlı kontroller sırasında alınan HTTP durum kodları, `Content-Type` başlıkları ve `robots.txt` içerikleri [`logs/ajan1/ebru-kaynak-dogrulama-kanit.txt`](../../logs/ajan1/ebru-kaynak-dogrulama-kanit.txt) dosyasında kayıtlıdır.
