@@ -1,32 +1,34 @@
 ---
 name: cekirdek-arayuz
-description: Zed ACP bağlantısını config.json üzerinden başlatır, izin isteklerini yönetir, oturum kaydı tutar ve ortak mesaj biçimini doğrular.
+description: Zed ACP baÄŸlantÄ±sÄ±nÄ± config.json Ã¼zerinden baÅŸlatÄ±r, izin isteklerini yÃ¶netir, oturum kaydÄ± tutar ve ortak mesaj biÃ§imini doÄŸrular.
 ---
 
-# cekirdek-arayuz: Zed ACP Çekirdek Bağlantısı ve Oturum Kaydı
+# cekirdek-arayuz: Zed ACP Ã‡ekirdek BaÄŸlantÄ±sÄ± ve Oturum KaydÄ±
 
-Bu skill, EMİN SİGORTA (Grup D) çok ajanlı sisteminin **Çekirdek ve Arayüz** katmanını çalıştırmak ve doğrulamak için kullanılır.
+Bu skill, EMÄ°N SÄ°GORTA (Grup D) Ã§ok ajanlÄ± sisteminin **Ã‡ekirdek ve ArayÃ¼z** katmanÄ±nÄ± Ã§alÄ±ÅŸtÄ±rmak ve doÄŸrulamak iÃ§in kullanÄ±lÄ±r.
 
 ## Kurallar
 
-- Protokol yalnızca **Zed ACP** (`stdin/stdout` JSON-RPC 2.0) üzerinden çalışır.
-- Kodda ve repoda **API anahtarı veya `.env` dosyası bulundurulmaz**; kullanıcı yerel ajan aboneliğini kullanır.
-- Çalıştırılan her araç ve verilen izin kararı `logs/` dizinine zaman damgasıyla kaydedilir.
+- Protokol yalnÄ±zca **Zed ACP** (`stdin/stdout` JSON-RPC 2.0) Ã¼zerinden Ã§alÄ±ÅŸÄ±r.
+- Kodda ve repoda **API anahtarÄ± veya `.env` dosyasÄ± bulundurulmaz**; kullanÄ±cÄ± yerel ajan aboneliÄŸini kullanÄ±r.
+- Ã‡alÄ±ÅŸtÄ±rÄ±lan her araÃ§ ve verilen izin kararÄ± `logs/` dizinine zaman damgasÄ±yla kaydedilir.
+- Codex ACP oturumlarÄ±nda Ã§ekirdek, MCP aracÄ±nÄ± ACP baÄŸlantÄ±sÄ± Ã¼zerinden sunar; `src/acp_readonly_mcp.py` yalnÄ±zca depo kÃ¶kÃ¼ altÄ±ndaki izinli metin dosyalarÄ±nÄ± okur ve yazma iÅŸlemi saÄŸlamaz.
 
-## Adımlar
+## AdÄ±mlar
 
-1. `config.json` dosyasında `active_agent` değerini kontrol et (`claude-code`, `mistral-vibe`, `codex`, `gemini`, `opencode`).
-2. Kurulu ACP araçlarını ve gizli anahtar güvenliğini denetle:
+1. `config.json` dosyasÄ±nda `active_agent` deÄŸerini kontrol et (`claude-code`, `mistral-vibe`, `codex`, `gemini`, `opencode`).
+2. Kurulu ACP araÃ§larÄ±nÄ± ve gizli anahtar gÃ¼venliÄŸini denetle:
    ```bash
    python src/acp_cekirdek.py --check
    ```
-3. Tek ajan ile gerçek Zed ACP oturumunu başlat, izin isteklerini onayla ve canlı çıktıyı izle:
+3. Tek ajan ile gerÃ§ek Zed ACP oturumunu baÅŸlat, izin isteklerini onayla ve canlÄ± Ã§Ä±ktÄ±yÄ± izle:
    ```bash
    python src/acp_cekirdek.py
    ```
-4. Ajanlar arası mesaj zarfını ve içerik sözleşmesini `docs/mesaj-bicimi.md` kurallarına göre doğrula:
+4. Ajanlar arasÄ± mesaj zarfÄ±nÄ± ve iÃ§erik sÃ¶zleÅŸmesini `docs/mesaj-bicimi.md` kurallarÄ±na gÃ¶re doÄŸrula:
    ```bash
    python src/acp_cekirdek.py --validate-message data/ornek-ajan1.json
    python src/acp_cekirdek.py --validate-message data/ornek-ajan2.json
    ```
-5. Oluşan oturum kaydını (`logs/oturum_*.json` ve `.jsonl`) kontrol et.
+5. OluÅŸan oturum kaydÄ±nÄ± (`logs/oturum_*.json` ve `.jsonl`) kontrol et.
+
