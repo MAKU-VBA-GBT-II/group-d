@@ -59,6 +59,21 @@ class TestAjan2(unittest.TestCase):
         foreign["eksik_alanlar"].remove("il")
         self.assertFalse(validate_input_data(self.data, self.now)[0])
 
+    def test_real_geonet_pr51(self):
+        data = json.loads(Path("tests/fixtures/ajan1_geonet_pr51.json").read_text(encoding="utf-8"))
+        now = datetime(2026, 12, 2, 18, 0, tzinfo=timezone.utc)
+        self.assertEqual(validate_input_data(data, now), (True, []))
+        self.assertEqual(len(data["payload"]["output"]["kayitlar"]), 10)
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out.json"
+            with patch("src.ajan2_analiz.validate_input_data", side_effect=lambda d: validate_input_data(d, now)):
+                self.assertTrue(run_analysis("tests/fixtures/ajan1_geonet_pr51.json", "data/policeler.csv", str(out)))
+            result = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(result["payload"]["status"], "partial")
+            self.assertEqual(result["payload"]["output"]["records"], 0)
+            self.assertEqual(result["payload"]["output"]["bolge_riskleri"], [])
+
     def test_stale(self):
         self.data["payload"]["output"]["kayitlar"][0]["uretim_zamani"] = (self.now - timedelta(days=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.assertFalse(validate_input_data(self.data, self.now)[0])
