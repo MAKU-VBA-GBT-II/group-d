@@ -118,31 +118,6 @@
     },
     {
       "timestamp": "2026-12-02T16:45:33Z",
-      "event": "notification",
-      "data": {
-        "jsonrpc": "2.0",
-        "method": "_auth/status_update",
-        "params": {
-          "authStatus": {
-            "kind": "account",
-            "label": "ChatGPT Go"
-          }
-        }
-      }
-    },
-    {
-      "timestamp": "2026-12-02T16:45:33Z",
-      "event": "notification",
-      "data": {
-        "jsonrpc": "2.0",
-        "method": "auth/status_update",
-        "params": {
-          "state": "authenticated"
-        }
-      }
-    },
-    {
-      "timestamp": "2026-12-02T16:45:33Z",
       "event": "session_created",
       "data": {}
     },
