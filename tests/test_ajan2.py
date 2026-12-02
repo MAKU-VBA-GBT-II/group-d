@@ -1,36 +1,71 @@
-import unittest
-import os
+import copy
 import json
-from src.ajan2_analiz import validate_input_data, run_analysis
+import tempfile
+import unittest
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from src.ajan2_analiz import validate_input_data, run_analysis, normalize_records
 
 class TestAjan2(unittest.TestCase):
     def setUp(self):
-        self.valid_input = "data/ornek-ajan1.json"
-        self.policeler = "data/policeler.csv"
-        self.output = "data/ornek-ajan2.json"
-        self.corrupt_input = "tests/fixtures/ajan1_hatali_girdi.json"
-        self.red_output = "logs/ajan2-red-kaydi.json"
+        self.data = json.loads(Path("data/ornek-ajan1.json").read_text(encoding="utf-8"))
+        self.now = datetime.now(timezone.utc)
+        self.data["envelope"]["created_at"] = self.now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        p = self.data["payload"]
+        stamp = self.now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        p["source_ref"]["fetched_at"] = stamp
+        rows = normalize_records(p)
+        for row in rows:
+            row["uretim_zamani"] = stamp
+        p["output"]["kayitlar"] = rows
+        p["output"]["kayit_sayisi"] = len(rows)
+        p.pop("data", None)
 
-    def test_01_valid_analysis_generates_output(self):
-        res = run_analysis(self.valid_input, self.policeler, self.output)
-        self.assertTrue(res)
-        self.assertTrue(os.path.exists(self.output))
-        with open(self.output, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        self.assertEqual(data["envelope"]["source_agent"], "ajan2")
-        self.assertEqual(data["envelope"]["target_agent"], "ajan3")
-        self.assertIn("bolge_riskleri", data["payload"]["output"])
-        self.assertGreater(len(data["payload"]["output"]["bolge_riskleri"]), 0)
+    def test_valid(self):
+        self.assertEqual(validate_input_data(self.data, self.now), (True, []))
 
-    def test_02_corrupt_input_triggers_rejection(self):
-        res = run_analysis(self.corrupt_input, self.policeler, self.output, self.red_output)
-        self.assertFalse(res)
-        self.assertTrue(os.path.exists(self.red_output))
-        with open(self.red_output, "r", encoding="utf-8") as f:
-            red_data = json.load(f)
-        self.assertEqual(red_data["payload"]["durum"], "red")
-        self.assertEqual(red_data["payload"]["hedef_ajan"], "ajan1")
-        self.assertGreater(len(red_data["payload"]["sorunlu_alanlar"]), 0)
+    def test_all_required_fields(self):
+        for field in ("kayit_id", "olay_zamani", "enlem", "boylam", "derinlik_km", "buyukluk", "il", "ilce", "il_anahtari", "kaynak", "uretim_zamani"):
+            with self.subTest(field=field):
+                data = copy.deepcopy(self.data)
+                del data["payload"]["output"]["kayitlar"][0][field]
+                self.assertFalse(validate_input_data(data, self.now)[0])
+
+    def test_stale(self):
+        self.data["payload"]["output"]["kayitlar"][0]["uretim_zamani"] = (self.now - timedelta(days=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.assertFalse(validate_input_data(self.data, self.now)[0])
+
+    def test_count(self):
+        self.data["payload"]["output"]["kayit_sayisi"] += 1
+        self.assertFalse(validate_input_data(self.data, self.now)[0])
+
+    def test_after_30(self):
+        rows = self.data["payload"]["output"]["kayitlar"]
+        row = dict(rows[0], kayit_id="TEST-31")
+        del row["kaynak"]
+        rows.extend([dict(rows[0], kayit_id=f"TEST-{i}") for i in range(30)])
+        rows.append(row)
+        self.data["payload"]["output"]["kayit_sayisi"] = len(rows)
+        self.assertFalse(validate_input_data(self.data, self.now)[0])
+
+    def test_analysis_and_red(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inp, out, red = (Path(tmp) / x for x in ("in.json", "out.json", "red.json"))
+            inp.write_text(json.dumps(self.data), encoding="utf-8")
+            self.assertTrue(run_analysis(str(inp), "data/policeler.csv", str(out), str(red)))
+            result = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(result["envelope"]["seq"], self.data["envelope"]["seq"] + 1)
+            self.assertEqual(result["envelope"]["run_id"], self.data["envelope"]["run_id"])
+            self.assertTrue(result["payload"]["output"]["bolge_riskleri"])
+            ids = {r["kayit_id"] for r in self.data["payload"]["output"]["kayitlar"]}
+            for row in result["payload"]["output"]["bolge_riskleri"]:
+                self.assertTrue(set(row["kaynak"].split(",")) <= ids)
+            del self.data["payload"]["output"]["kayitlar"][0]["kaynak"]
+            inp.write_text(json.dumps(self.data), encoding="utf-8")
+            self.assertFalse(run_analysis(str(inp), "data/policeler.csv", str(out), str(red)))
+            packet = json.loads(red.read_text(encoding="utf-8"))
+            self.assertEqual(set(packet), {"durum", "hedef_ajan", "gerekce", "sorunlu_alanlar"})
+            self.assertEqual(packet["durum"], "red")
 
 if __name__ == "__main__":
     unittest.main()

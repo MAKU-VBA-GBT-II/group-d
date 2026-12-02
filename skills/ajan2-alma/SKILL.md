@@ -7,7 +7,7 @@ version: 1.0
 # Ajan 2: Veri Alma ve Doğrulama Becerisi (Skill)
 
 **Sorumlu:** Gülbahar VAROL (Ajan 2 — Veri İşleme ve Eşleme)  
-**Araç / Çalışma Ortamı:** Google Gemini CLI (`gemini --acp`) / ACP Uyumlu Çalışma  
+**Araç / Çalışma Ortamı:** Python / ACP uyumlu ajanlarla kullanılabilir  
 
 ## Amaç
 Bu beceri, Ajan 1'den (Web Veri Toplayıcı) veya ara dosya deposundan gelen afet risk verilerinin `docs/mesaj-bicimi.md` İçerik Sözleşmesi'ne uygunluğunu denetler.
@@ -19,9 +19,9 @@ Bu beceri, Ajan 1'den (Web Veri Toplayıcı) veya ara dosya deposundan gelen afe
    * `schema_version` "1.0" ile uyuşmalıdır.
 2. **Yük Denetimi (Payload):**
    * `payload.output.kayitlar` dizisi boş olmamalıdır.
-   * Dizideki her kayıtta `kayit_id`, `il_anahtari`, `buyukluk` ve `zaman` alanları eksiksiz ve geçerli tiplerde bulunmalıdır.
+   * `payload.output.kayit_sayisi` dizi uzunluğuna eşit olmalıdır. Her kayıtta `kayit_id`, `olay_zamani`, `enlem`, `boylam`, `derinlik_km`, `buyukluk`, `il`, `ilce`, `il_anahtari`, `kaynak`, `uretim_zamani` zorunludur. Eski örnekteki `payload.data`, `deprem_id`, `tarih_saat` ve `records` alanları yalnızca geriye uyumluluk için okunur.
 3. **Zaman Damgası Kontrolü:**
-   * Kayıtlar bayat (eski) olmamalı, ISO 8601 UTC standardında olmalıdır.
+   * Üretim ve kaynak çekim zamanı 14 günden eski olmamalı, ISO 8601 UTC standardında olmalıdır.
 
 ## Hata / Red Durumu (Geri Gönderme Zarfı)
 Doğrulama kurallarından herhangi biri ihlal edilirse işlem durdurulur ve Ajan 1'e standart red zarfı iletilir:

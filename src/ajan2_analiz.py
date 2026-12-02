@@ -33,86 +33,153 @@ def parse_arguments():
 
 
 def extract_records(payload):
-    """
-    Hem payload.output.kayitlar hem de payload.data dizilerini destekler.
-    """
     output = payload.get("output", {})
-    if isinstance(output, dict) and "kayitlar" in output and isinstance(output["kayitlar"], list):
+    if isinstance(output, dict) and "kayitlar" in output:
         return output["kayitlar"]
-    if "data" in payload and isinstance(payload["data"], list):
-        return payload["data"]
-    return None
+    return payload.get("data")
 
 
-def validate_input_data(data):
+def normalize_records(payload):
+    records = extract_records(payload)
+    if not isinstance(records, list):
+        return records
+    legacy = "kayitlar" not in payload.get("output", {})
+    result = []
+    for record in records:
+        if not isinstance(record, dict):
+            result.append(record)
+            continue
+        row = dict(record)
+        if legacy:
+            for old, new in (("deprem_id", "kayit_id"), ("tarih_saat", "olay_zamani")):
+                if new not in row and old in row:
+                    row[new] = row[old]
+            if isinstance(row.get("kaynak"), str):
+                row["kaynak"] = row["kaynak"].lower()
+        result.append(row)
+    return result
+
+
+def parse_utc(value):
+    if not isinstance(value, str) or not value.endswith("Z") or "T" not in value:
+        raise ValueError("ISO 8601 UTC gerekli")
+    return datetime.fromisoformat(value[:-1] + "+00:00")
+
+
+def validate_input_data(data, now=None):
+    now = now or datetime.now(timezone.utc)
     errors = []
-    
+    def fail(path, reason):
+        errors.append(f"{path}: {reason}")
+    def timestamp(value, path, fresh=False):
+        try:
+            dt = parse_utc(value)
+            if fresh and (now - dt).total_seconds() > 14 * 86400:
+                fail(path, "14 günden eski")
+            if dt > now:
+                fail(path, "gelecek tarih")
+        except (ValueError, TypeError):
+            fail(path, "geçersiz ISO 8601 UTC")
+    def uuid4(value, path):
+        try:
+            if uuid.UUID(str(value)).version != 4:
+                raise ValueError()
+        except (ValueError, TypeError):
+            fail(path, "UUID4 gerekli")
     if not isinstance(data, dict):
-        return False, ["Girdi verisi geçerli bir JSON nesnesi değil."]
-    
-    envelope = data.get("envelope", {})
-    if not envelope:
-        errors.append("Zorunlu 'envelope' nesnesi bulunamadı.")
+        return False, ["girdi: JSON nesnesi gerekli"]
+    env = data.get("envelope")
+    if not isinstance(env, dict):
+        return False, ["envelope: nesne gerekli"]
+    for field in ("msg_id", "run_id"):
+        uuid4(env.get(field), "envelope." + field)
+    timestamp(env.get("created_at"), "envelope.created_at")
+    for field, allowed in {"source_agent": ("ajan1",), "target_agent": ("ajan2", "cekirdek"), "msg_type": ("task_result",), "schema_version": ("1.0",)}.items():
+        if env.get(field) not in allowed:
+            fail("envelope." + field, "geçersiz değer")
+    if type(env.get("seq")) is not int or env["seq"] < 1:
+        fail("envelope.seq", "pozitif tamsayı gerekli")
+    payload = data.get("payload")
+    if not isinstance(payload, dict):
+        return False, errors + ["payload: nesne gerekli"]
+    if not isinstance(payload.get("task_id"), str) or not payload["task_id"].strip():
+        fail("payload.task_id", "zorunlu metin")
+    if payload.get("status") != "success":
+        fail("payload.status", "success gerekli")
+    source = payload.get("source_ref")
+    if not isinstance(source, dict):
+        fail("payload.source_ref", "nesne gerekli")
     else:
-        for req in ["msg_id", "source_agent", "msg_type", "schema_version"]:
-            if req not in envelope:
-                errors.append(f"Envelope içinde zorunlu alan eksik: '{req}'.")
-    
-    payload = data.get("payload", {})
-    if not payload:
-        errors.append("Zorunlu 'payload' nesnesi bulunamadı.")
-        return False, errors
-    
-    kayitlar = extract_records(payload)
-    if kayitlar is None or len(kayitlar) == 0:
-        errors.append("Payload içinde deprem/afet kayıt listesi ('kayitlar' veya 'data') boş veya eksik.")
-        return False, errors
-    
-    for idx, k in enumerate(kayitlar[:30]):
-        # il veya il_anahtari
-        if not (k.get("il_anahtari") or k.get("il")):
-            errors.append(f"Kayıt #{idx+1} ('{k.get('deprem_id', k.get('kayit_id', 'Bilinmeyen'))}'): 'il_anahtari' / 'il' alanı eksik.")
-        # buyukluk veya magnitude
-        mag = k.get("buyukluk") if k.get("buyukluk") is not None else k.get("magnitude")
-        if mag is None:
-            errors.append(f"Kayıt #{idx+1}: 'buyukluk' sayısal büyüklük alanı eksik.")
-            
-    if errors:
-        return False, errors
-        
-    return True, []
+        if not isinstance(source.get("url"), str) or not source["url"].strip():
+            fail("payload.source_ref.url", "zorunlu metin")
+        timestamp(source.get("fetched_at"), "payload.source_ref.fetched_at", True)
+    trace = payload.get("tool_trace")
+    if not isinstance(trace, list) or not trace:
+        fail("payload.tool_trace", "boş olmayan dizi gerekli")
+    else:
+        for i, entry in enumerate(trace):
+            p = f"payload.tool_trace[{i}]"
+            if not isinstance(entry, dict):
+                fail(p, "nesne gerekli")
+                continue
+            for field in ("tool", "command"):
+                if not isinstance(entry.get(field), str) or not entry[field].strip():
+                    fail(p + "." + field, "zorunlu metin")
+            for field in ("started_at", "finished_at"):
+                timestamp(entry.get(field), p + "." + field)
+            if type(entry.get("exit_code")) is not int:
+                fail(p + ".exit_code", "tamsayı gerekli")
+    output = payload.get("output")
+    if not isinstance(output, dict):
+        return False, errors + ["payload.output: nesne gerekli"]
+    records = normalize_records(payload)
+    canonical = "kayitlar" in output
+    base = "payload.output.kayitlar" if canonical else "payload.data"
+    if not isinstance(records, list) or not records:
+        return False, errors + [base + ": boş olmayan dizi gerekli"]
+    count_field = "kayit_sayisi" if canonical else "records"
+    if type(output.get(count_field)) is not int or output[count_field] != len(records):
+        fail("payload.output." + count_field, "kayıt sayısı dizi uzunluğuyla eşleşmeli")
+    seen = set()
+    for i, row in enumerate(records):
+        p = f"{base}[{i}]"
+        if not isinstance(row, dict):
+            fail(p, "nesne gerekli")
+            continue
+        for field in ("kayit_id", "il", "ilce", "il_anahtari", "kaynak"):
+            if not isinstance(row.get(field), str) or not row[field].strip():
+                fail(p + "." + field, "zorunlu metin")
+        if isinstance(row.get("kayit_id"), str):
+            if row["kayit_id"] in seen:
+                fail(p + ".kayit_id", "tekrarlanan kimlik")
+            seen.add(row["kayit_id"])
+        if row.get("kaynak") not in ("afad", "kandilli", "mgm"):
+            fail(p + ".kaynak", "geçersiz kaynak")
+        if row.get("il_anahtari") != normalize_turkish_key(row.get("il")):
+            fail(p + ".il_anahtari", "il ile uyumsuz")
+        for field, low, high in (("enlem", -90, 90), ("boylam", -180, 180), ("derinlik_km", 0, 1000), ("buyukluk", -10, 10)):
+            value = row.get(field)
+            if type(value) not in (int, float) or not low <= value <= high:
+                fail(p + "." + field, "geçersiz sayısal değer")
+        timestamp(row.get("olay_zamani"), p + ".olay_zamani")
+        timestamp(row.get("uretim_zamani"), p + ".uretim_zamani", True)
+    return not errors, errors
 
 
 def create_rejection_envelope(input_data, errors, original_run_id):
-    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    rejection = {
-        "envelope": {
-            "msg_id": str(uuid.uuid4()),
-            "created_at": now_utc,
-            "source_agent": "ajan2",
-            "target_agent": "ajan1",
-            "run_id": original_run_id or str(uuid.uuid4()),
-            "seq": 2,
-            "msg_type": "error",
-            "schema_version": "1.0"
-        },
-        "payload": {
-            "durum": "red",
-            "hedef_ajan": "ajan1",
-            "gerekce": "Girdi verisi docs/mesaj-bicimi.md içerik sözleşmesini karşılamıyor.",
-            "sorunlu_alanlar": errors,
-            "original_msg_id": input_data.get("envelope", {}).get("msg_id", "bilinmiyor"),
-            "timestamp": now_utc
-        }
+    return {
+        "durum": "red",
+        "hedef_ajan": "ajan1",
+        "gerekce": "; ".join(errors),
+        "sorunlu_alanlar": list(dict.fromkeys(e.split(": ", 1)[0] for e in errors))
     }
-    return rejection
 
 
 def normalize_turkish_key(text):
     if not isinstance(text, str):
         return ""
     tr_map = str.maketrans("İIıiğĞüÜşŞöÖçÇ", "IIIIgguussoocc")
-    return text.translate(tr_map).strip().upper().replace(" ", "_")
+    return text.translate(tr_map).strip().upper().replace(" ", "_").replace("-", "_")
 
 
 def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
@@ -131,7 +198,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
             sys.exit(1)
             
     is_valid, errors = validate_input_data(input_json)
-    original_run_id = input_json.get("envelope", {}).get("run_id")
+    original_run_id = (input_json.get("envelope") or {}).get("run_id") if isinstance(input_json, dict) and isinstance(input_json.get("envelope"), dict) else None
     
     if not is_valid:
         print("[!] GİRDİ DOĞRULAMA HATASI — Ajan 1'e red zarfı üretiliyor.")
@@ -147,7 +214,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         return False
 
     # Veri geçerli: Hesaplama adımları
-    kayitlar = extract_records(input_json.get("payload", {}))
+    kayitlar = normalize_records(input_json["payload"])
     df_afet = pd.DataFrame(kayitlar)
     
     # Alanları standartlaştır
@@ -162,7 +229,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     il_afet_ozet = df_afet.groupby("il_anahtari").agg(
         maks_buyukluk=("buyukluk", "max"),
         afet_sayisi=("buyukluk", "count"),
-        kaynak_idleri=("kayit_id", lambda x: ",".join(list(str(v) for v in x)[:3]))
+        kaynak_idleri=("kayit_id", lambda x: ",".join(sorted(set(str(v) for v in x))))
     ).reset_index()
 
     # Şirket poliçelerini oku
@@ -174,8 +241,9 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     
     # Normalizasyon ve eşleme (left join)
     df_merged = pd.merge(df_policeler, il_afet_ozet, on="il_anahtari", how="left")
-    df_merged["maks_buyukluk"] = df_merged["maks_buyukluk"].fillna(3.0)
-    df_merged["afet_sayisi"] = df_merged["afet_sayisi"].fillna(1)
+    df_merged = df_merged[df_merged["kaynak_idleri"].notna()].copy()
+    if df_merged.empty:
+        raise ValueError("Poliçe ve deprem verisi arasında eşleşme yok.")
     
     # Risk skoru formülü: (maks_buyukluk * 11.5) + (afet_sayisi * 1.2) + (bina_yasi * 0.35)
     bina_yasi = df_merged["bina_yasi"].fillna(10)
@@ -198,7 +266,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     
     bolge_riskleri = []
     for _, row in bolge_gruplari.iterrows():
-        kaynak_str = str(row["kaynak"]) if pd.notna(row["kaynak"]) and str(row["kaynak"]).strip() != "" else "AFAD-GENEL"
+        kaynak_str = str(row["kaynak"]) if pd.notna(row["kaynak"]) and str(row["kaynak"]).strip() != "" else ""
         bolge_riskleri.append({
             "il_anahtari": row["il_anahtari"],
             "ilce": row["ilce"],
@@ -218,16 +286,16 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
             "source_agent": "ajan2",
             "target_agent": "ajan3",
             "run_id": original_run_id or str(uuid.uuid4()),
-            "seq": 4,
+            "seq": input_json["envelope"]["seq"] + 1,
             "msg_type": "task_result",
             "schema_version": "1.0"
         },
         "payload": {
-            "task_id": "task-ajan2-001",
+            "task_id": str(uuid.uuid4()),
             "status": "success",
             "execution_metadata": {
                 "operator": "Gülbahar VAROL",
-                "tool": "Gemini CLI",
+                "tool": "Python / pandas",
                 "skill_used": "skills/ajan2-isleme/SKILL.md",
                 "executed_at": finish_time
             },
@@ -247,14 +315,14 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
                 },
                 {
                     "tool": "pandas",
-                    "command": f"pd.merge(df_policeler, df_afet, on='il_anahtari', how='left')",
+                    "command": f"pd.merge(df_policeler, il_afet_ozet, on='il_anahtari', how='left')",
                     "started_at": start_time,
                     "finished_at": finish_time,
                     "exit_code": 0
                 },
                 {
                     "tool": "python",
-                    "command": "calculate_dynamic_premiums(df_merged)",
+                    "command": "run_analysis: risk skoru ve prim katsayısı hesabı",
                     "started_at": start_time,
                     "finished_at": finish_time,
                     "exit_code": 0
@@ -277,4 +345,4 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
 
 if __name__ == "__main__":
     args = parse_arguments()
-    run_analysis(args.input, args.policeler, args.output, args.red_output)
+    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output) else 1)

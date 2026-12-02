@@ -7,7 +7,7 @@ version: 1.0
 # Ajan 2: Veri İşleme ve Eşleme Becerisi (Skill)
 
 **Sorumlu:** Gülbahar VAROL (Ajan 2 — Veri İşleme ve Eşleme)  
-**Araç / Çalışma Ortamı:** Google Gemini CLI (`gemini --acp`) / Python Pandas  
+**Araç / Çalışma Ortamı:** Python / Pandas  
 
 ## Amaç
 Doğrulanan açık afet verileri ile Emin Sigorta'nın sentetik portföy poliçelerini birleştirerek bölgesel risk skorlarını ve revize prim katsayılarını hesaplamaktır.
@@ -25,3 +25,5 @@ Doğrulanan açık afet verileri ile Emin Sigorta'nın sentetik portföy poliçe
      $$\text{Prim Katsayısı} = 1.0 + \left(\frac{\text{Risk Skoru}}{100.0} \times 0.85\right)$$
 4. **Çıktı Formatı:**
    * Sonuçlar il/ilçe ve poliçe türü bazında gruplanarak `bolge_riskleri[]` dizisine aktarılır.
+
+Eşleşmeyen iller için risk veya kaynak uydurulmaz; yalnızca gerçek kayıt kimliği bulunan eşleşmeler hesaplanır. İl bazındaki tüm kaynak kimlikleri korunur. En yüksek riskli beş grup teslim edilir. Bina yaşı boşsa mevcut modeldeki 10 yıl varsayımı kullanılır. Bu model eğitim amaçlıdır, gerçek aktüeryal fiyatlama değildir.
