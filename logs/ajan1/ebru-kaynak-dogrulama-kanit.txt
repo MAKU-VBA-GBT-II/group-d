@@ -1,0 +1,131 @@
+# Ajan 1 Kaynak Doğrulama Ham HTTP Kanıtı
+# Kontrol Zamanı (UTC): 2026-12-02T18:16:37Z
+
+=== AFAD deprem robots.txt: https://deprem.afad.gov.tr/robots.txt ===
+HTTP Status: 200
+Content-Type: text/html
+--- Body ---
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>AFAD | deprem.gov.tr</title>
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Son Depremler - Güncel deprem verilerini ve Türkiye genelindeki depremlerle ilgili anlık bilgileri sağlayan platform. Deprem büyüklükleri, konumları ve tarihleri hakkında detaylı ve güvenilir bilgiler. AFAD Deprem Dairesi Son Deprem, Son Depremler, SonDeprem, SonDepremler, Last earthquakes, Latest earthquakes, Recent Earthquake, Earthquake, Deprem, Zelzele, Kaç büyüklüğünde, Event, Avrupanın En büyük sismik ağı, En büyük sismik ağ, ivmeölçer, kuvvetli yer hareketi, zayıf yer hareketi, sismik sensör, Deprem mi oldu, Son Depremler Listesi, Şimdi deprem mi oldu, Nerede deprem oldu">
+  <link rel="icon" type="image/x-icon" href="./assets/img/afad_fav.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <!-- Google tag (gtag.js) -->
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-81499834-3"></script>
+
+<script>
+
+  window.dataLayer = window.dataLayer 
+
+=== AFAD ana site robots.txt: https://www.afad.gov.tr/robots.txt ===
+HTTP Status: 200
+Content-Type: text/plain
+--- Body ---
+User-agent: *
+Disallow: /kullanicilar
+Disallow: /ortak_icerik
+Disallow: /kurumlar
+Disallow: /Kurumlar
+Disallow: /Kullanicilar
+
+User-agent: ia_archiver
+Disallow: /
+
+User-agent: archive.org_bot
+Disallow: /
+
+User-agent: WaybackMachine
+Disallow: /
+
+User-agent: archive.ph
+Disallow: /
+ 
+User-agent: archive.today
+Disallow: /
+ 
+User-agent: special_archiver
+Disallow: /
+ 
+User-agent: AhrefsBot
+Disallow: /
+ 
+User-agent: SemrushBot
+Disallow: /
+ 
+User-agent: MJ12bot
+Disallow: /
+ 
+User-agent: BLEXBot
+Disallow: /
+ 
+User-agent: DotBot
+Disallow: /
+ 
+User-agent: seoscanners.net
+Disallow: /
+ 
+User-agent: Screaming Frog SEO Spider
+Disallow: /
+ 
+User-agent: DataForSeoBot
+Disallow: /
+ 
+User-agent: ZoominfoBot
+Disallow: /
+
+=== GeoNet www robots.txt: https://www.geonet.org.nz/robots.txt ===
+HTTP Status: 200
+Content-Type: text/plain
+--- Body ---
+User-agent: *
+Disallow: /p/
+Disallow: /news/
+Disallow: /assets/
+Disallow: /images/
+Disallow: /app
+Disallow: /news/
+Disallow: /vabs/
+Disallow: /response/
+Disallow: /rss/
+Disallow: /feeds/
+Disallow: /mbl/
+Sitemap: https://www.geonet.org.nz/sitemap.xml
+
+=== GeoNet api robots.txt: https://api.geonet.org.nz/robots.txt ===
+HTTP Status: 200
+Content-Type: text/plain
+--- Body ---
+User-agent: *
+Disallow: /p/
+Disallow: /news/
+Disallow: /assets/
+Disallow: /network/
+
+=== GeoNet quakesearch robots.txt: https://quakesearch.geonet.org.nz/robots.txt ===
+HTTP Status: 200
+Content-Type: text/plain
+--- Body ---
+User-agent: *
+Disallow: /
+
+=== GeoNet disclaimer: https://www.geonet.org.nz/disclaimer ===
+HTTP Status: 200
+Content-Type: text/html; charset=utf-8
+Body Length: 32956 chars (HTML sayfa doğrulandı)
+
+=== GeoNet policy: https://www.geonet.org.nz/policy ===
+HTTP Status: 200
+Content-Type: text/html; charset=utf-8
+Body Length: 41793 chars (HTML sayfa doğrulandı)
+
+=== GeoNet api docs: https://api.geonet.org.nz/ ===
+HTTP Status: 200
+Content-Type: text/html; charset=utf-8
+Body Length: 85422 chars (HTML sayfa doğrulandı)
