@@ -28,8 +28,16 @@ class TestAjan2(unittest.TestCase):
         for field in ("kayit_id", "olay_zamani", "enlem", "boylam", "derinlik_km", "buyukluk", "il", "ilce", "il_anahtari", "kaynak", "uretim_zamani"):
             with self.subTest(field=field):
                 data = copy.deepcopy(self.data)
-                del data["payload"]["output"]["kayitlar"][0][field]
+                row = data["payload"]["output"]["kayitlar"][0]
+                del row[field]
+                if field == "olay_zamani":
+                    row.pop("tarih_saat", None)
                 self.assertFalse(validate_input_data(data, self.now)[0])
+
+    def test_canonical_timestamp_alias(self):
+        row = self.data["payload"]["output"]["kayitlar"][0]
+        row["tarih_saat"] = row.pop("olay_zamani")
+        self.assertEqual(validate_input_data(self.data, self.now), (True, []))
 
     def test_geonet_policy(self):
         rows = self.data["payload"]["output"]["kayitlar"]
