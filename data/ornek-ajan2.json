@@ -1,22 +1,22 @@
 {
   "envelope": {
-    "msg_id": "3fba79b7-34b7-466d-85c3-8019e3cfe6a4",
-    "created_at": "2026-11-30T16:12:56Z",
+    "msg_id": "c3791f3d-7f31-47c8-a78f-c54aa648bea9",
+    "created_at": "2026-12-02T14:58:31Z",
     "source_agent": "ajan2",
     "target_agent": "ajan3",
     "run_id": "a0b1c2d3-0000-4000-8000-000000000000",
-    "seq": 4,
+    "seq": 2,
     "msg_type": "task_result",
     "schema_version": "1.0"
   },
   "payload": {
-    "task_id": "task-ajan2-001",
+    "task_id": "e7423b3f-2fc2-40fa-9c96-cc4f5c0987ef",
     "status": "success",
     "execution_metadata": {
       "operator": "Gülbahar VAROL",
-      "tool": "Gemini CLI",
+      "tool": "Python / pandas",
       "skill_used": "skills/ajan2-isleme/SKILL.md",
-      "executed_at": "2026-11-30T16:12:56Z"
+      "executed_at": "2026-12-02T14:58:31Z"
     },
     "output": {
       "records": 5,
@@ -30,16 +30,16 @@
           "risk_skoru": 65.4,
           "prim_katsayisi": 1.56,
           "kaynak": "EQ-20261129-001,EQ-20261129-014,EQ-20261129-026",
-          "uretim_zamani": "2026-11-30T16:12:56Z"
+          "uretim_zamani": "2026-12-02T14:58:31Z"
         },
         {
           "il_anahtari": "KAHRAMANMARAS",
           "ilce": "Pazarcık",
           "police_turu": "Konut",
-          "risk_skoru": 65.0,
+          "risk_skoru": 65,
           "prim_katsayisi": 1.55,
           "kaynak": "EQ-20261129-001,EQ-20261129-014,EQ-20261129-026",
-          "uretim_zamani": "2026-11-30T16:12:56Z"
+          "uretim_zamani": "2026-12-02T14:58:31Z"
         },
         {
           "il_anahtari": "KAHRAMANMARAS",
@@ -48,7 +48,7 @@
           "risk_skoru": 60.2,
           "prim_katsayisi": 1.51,
           "kaynak": "EQ-20261129-001,EQ-20261129-014,EQ-20261129-026",
-          "uretim_zamani": "2026-11-30T16:12:56Z"
+          "uretim_zamani": "2026-12-02T14:58:31Z"
         },
         {
           "il_anahtari": "KAHRAMANMARAS",
@@ -57,7 +57,7 @@
           "risk_skoru": 58.4,
           "prim_katsayisi": 1.5,
           "kaynak": "EQ-20261129-001,EQ-20261129-014,EQ-20261129-026",
-          "uretim_zamani": "2026-11-30T16:12:56Z"
+          "uretim_zamani": "2026-12-02T14:58:31Z"
         },
         {
           "il_anahtari": "MALATYA",
@@ -66,7 +66,7 @@
           "risk_skoru": 57.8,
           "prim_katsayisi": 1.49,
           "kaynak": "EQ-20261129-004,EQ-20261129-021",
-          "uretim_zamani": "2026-11-30T16:12:56Z"
+          "uretim_zamani": "2026-12-02T14:58:31Z"
         }
       ]
     },
@@ -74,28 +74,28 @@
       {
         "tool": "pandas",
         "command": "pd.read_csv('data/policeler.csv')",
-        "started_at": "2026-11-30T16:12:56Z",
-        "finished_at": "2026-11-30T16:12:56Z",
+        "started_at": "2026-12-02T14:58:31Z",
+        "finished_at": "2026-12-02T14:58:31Z",
         "exit_code": 0
       },
       {
         "tool": "pandas",
-        "command": "pd.merge(df_policeler, df_afet, on='il_anahtari', how='left')",
-        "started_at": "2026-11-30T16:12:56Z",
-        "finished_at": "2026-11-30T16:12:56Z",
+        "command": "pd.merge(df_policeler, il_afet_ozet, on='il_anahtari', how='left')",
+        "started_at": "2026-12-02T14:58:31Z",
+        "finished_at": "2026-12-02T14:58:31Z",
         "exit_code": 0
       },
       {
         "tool": "python",
-        "command": "calculate_dynamic_premiums(df_merged)",
-        "started_at": "2026-11-30T16:12:56Z",
-        "finished_at": "2026-11-30T16:12:56Z",
+        "command": "run_analysis: risk skoru ve prim katsayısı hesabı",
+        "started_at": "2026-12-02T14:58:31Z",
+        "finished_at": "2026-12-02T14:58:31Z",
         "exit_code": 0
       }
     ],
     "source_ref": {
       "url": "data/ornek-ajan1.json",
-      "fetched_at": "2026-11-30T16:12:56Z"
+      "fetched_at": "2026-12-02T14:58:31Z"
     }
   }
 }
