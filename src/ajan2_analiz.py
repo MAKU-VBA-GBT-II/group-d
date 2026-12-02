@@ -50,6 +50,8 @@ def normalize_records(payload):
             result.append(record)
             continue
         row = dict(record)
+        if "tarih_saat" in row and "olay_zamani" not in row:
+            row["olay_zamani"] = row["tarih_saat"]
         if legacy:
             for old, new in (("deprem_id", "kayit_id"), ("tarih_saat", "olay_zamani")):
                 if new not in row and old in row:
@@ -146,19 +148,37 @@ def validate_input_data(data, now=None):
         if not isinstance(row, dict):
             fail(p, "nesne gerekli")
             continue
+        modern = "konum" in row or "eksik_alanlar" in row
+        nullable = {"enlem", "boylam", "derinlik_km", "il", "ilce", "il_anahtari"}
+        missing = row.get("eksik_alanlar", [])
+        if modern:
+            if not isinstance(row.get("konum"), str) or not row["konum"].strip():
+                fail(p + ".konum", "zorunlu metin")
+            if not isinstance(missing, list) or any(not isinstance(v, str) for v in missing):
+                fail(p + ".eksik_alanlar", "metin dizisi gerekli")
+                missing = []
+            for field in nullable:
+                if row.get(field) is None and field not in missing and not (field == "il_anahtari" and row.get("il") is None):
+                    fail(p + "." + field, "eksik alan bildirilmemiş")
+                if row.get(field) is not None and field in missing:
+                    fail(p + "." + field, "eksik alan bildirimiyle çelişiyor")
         for field in ("kayit_id", "il", "ilce", "il_anahtari", "kaynak"):
+            if modern and field in nullable and row.get(field) is None:
+                continue
             if not isinstance(row.get(field), str) or not row[field].strip():
                 fail(p + "." + field, "zorunlu metin")
         if isinstance(row.get("kayit_id"), str):
             if row["kayit_id"] in seen:
                 fail(p + ".kayit_id", "tekrarlanan kimlik")
             seen.add(row["kayit_id"])
-        if row.get("kaynak") not in ("afad", "kandilli", "mgm"):
+        if not modern and row.get("kaynak") not in ("afad", "kandilli", "mgm"):
             fail(p + ".kaynak", "geçersiz kaynak")
-        if row.get("il_anahtari") != normalize_turkish_key(row.get("il")):
+        if row.get("il") is not None and row.get("il_anahtari") is not None and row.get("il_anahtari") != normalize_turkish_key(row.get("il")):
             fail(p + ".il_anahtari", "il ile uyumsuz")
         for field, low, high in (("enlem", -90, 90), ("boylam", -180, 180), ("derinlik_km", 0, 1000), ("buyukluk", -10, 10)):
             value = row.get(field)
+            if modern and field in nullable and value is None:
+                continue
             if type(value) not in (int, float) or not low <= value <= high:
                 fail(p + "." + field, "geçersiz sayısal değer")
         timestamp(row.get("olay_zamani"), p + ".olay_zamani")
@@ -180,6 +200,16 @@ def normalize_turkish_key(text):
         return ""
     tr_map = str.maketrans("İIıiğĞüÜşŞöÖçÇ", "IIIIgguussoocc")
     return text.translate(tr_map).strip().upper().replace(" ", "_").replace("-", "_")
+
+
+def eligible_for_turkey(row):
+    # Conservative filter: no inferred geography, no foreign GeoNet records.
+    if str(row.get("kaynak", "")).strip().lower() == "geonet":
+        return False
+    if not all(isinstance(row.get(k), str) and row[k].strip() for k in ("il", "ilce", "il_anahtari")):
+        return False
+    lat, lon = row.get("enlem"), row.get("boylam")
+    return type(lat) in (int, float) and type(lon) in (int, float) and 35.8 <= lat <= 42.2 and 25.5 <= lon <= 45.0
 
 
 def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
@@ -215,7 +245,10 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
 
     # Veri geçerli: Hesaplama adımları
     kayitlar = normalize_records(input_json["payload"])
-    df_afet = pd.DataFrame(kayitlar)
+    eligible = [r for r in kayitlar if eligible_for_turkey(r)]
+    excluded = len(kayitlar) - len(eligible)
+    print(f"[*] Coğrafi filtre: {len(eligible)} uygun, {excluded} hariç")
+    df_afet = pd.DataFrame(eligible, columns=["il_anahtari", "ilce", "buyukluk", "kayit_id"])
     
     # Alanları standartlaştır
     if "buyukluk" not in df_afet.columns and "magnitude" in df_afet.columns:
@@ -243,7 +276,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     df_merged = pd.merge(df_policeler, il_afet_ozet, on="il_anahtari", how="left")
     df_merged = df_merged[df_merged["kaynak_idleri"].notna()].copy()
     if df_merged.empty:
-        raise ValueError("Poliçe ve deprem verisi arasında eşleşme yok.")
+        print("[*] Uygun eşleşme yok; boş risk listesi üretilecek.")
     
     # Risk skoru formülü: (maks_buyukluk * 11.5) + (afet_sayisi * 1.2) + (bina_yasi * 0.35)
     bina_yasi = df_merged["bina_yasi"].fillna(10)
@@ -292,7 +325,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         },
         "payload": {
             "task_id": str(uuid.uuid4()),
-            "status": "success",
+            "status": "success" if bolge_riskleri else "partial",
             "execution_metadata": {
                 "operator": "Gülbahar VAROL",
                 "tool": "Python / pandas",
@@ -302,7 +335,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
             "output": {
                 "records": len(bolge_riskleri),
                 "data_ref": output_path,
-                "summary": f"Ajan 1 verisi şirket portföyüyle ({policeler_path}) il_anahtari üzerinden birleştirildi; en yüksek riskli {len(bolge_riskleri)} bölge için dinamik prim katsayıları hesaplandı.",
+                "summary": f"Ajan 1 verisi şirket portföyüyle ({policeler_path}) il_anahtari üzerinden birleştirildi; en yüksek riskli {len(bolge_riskleri)} bölge için dinamik prim katsayıları hesaplandı. Coğrafi filtre: {excluded} kayıt hariç; uygun eşleşme yoksa risk üretilmedi.",
                 "bolge_riskleri": bolge_riskleri
             },
             "tool_trace": [
