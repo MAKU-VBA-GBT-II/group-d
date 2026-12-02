@@ -1,0 +1,29 @@
+{
+  "run_id": "ce403067-fcbc-4f6f-8741-9bf14d639df1",
+  "started_at": "2026-12-01T15:51:11Z",
+  "finished_at": "2026-12-01T15:51:11Z",
+  "source_agent": "ajan1",
+  "source_ref": {
+    "url": "https://deprem.afad.gov.tr/last-earthquakes.html",
+    "fetched_at": null
+  },
+  "status": "failed",
+  "raw_records": [],
+  "records": [],
+  "record_count": 0,
+  "raw_record_count": 0,
+  "errors": [
+    "Playwright kurulu değil. Kurulum: python -m pip install playwright && python -m playwright install chromium",
+    "ModuleNotFoundError: No module named 'playwright'"
+  ],
+  "tool_trace": [
+    {
+      "tool": "python",
+      "command": "import playwright.async_api",
+      "started_at": "2026-12-01T15:51:11Z",
+      "finished_at": "2026-12-01T15:51:11Z",
+      "exit_code": 1
+    }
+  ],
+  "log_ref": "logs\\ajan1\\afad\\ajan1-afad-20261201T155111Z.log"
+}

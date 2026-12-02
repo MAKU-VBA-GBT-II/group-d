@@ -1,0 +1,300 @@
+{
+  "envelope": {
+    "msg_id": "5d33feac-056d-4900-adb2-5a8ebcfe137c",
+    "created_at": "2026-12-02T16:04:59Z",
+    "source_agent": "ajan1",
+    "target_agent": "cekirdek",
+    "run_id": "267d2dcb-b788-4842-bfb3-1c21262ab805",
+    "seq": 1,
+    "msg_type": "task_result",
+    "schema_version": "1.0"
+  },
+  "payload": {
+    "task_id": "fc8bf828-0964-49d9-aad2-4701686298e9",
+    "status": "partial",
+    "output": {
+      "kayit_sayisi": 10,
+      "data_ref": "data/ajan1/geonet/geonet-task-result-schema-v2-20261202T160459Z.json",
+      "summary": "CC BY 3.0 New Zealand (https://creativecommons.org/licenses/by/3.0/nz/); attribution: GeoNet / Earth Sciences New Zealand. Reprocessed from previously saved Playwright DOM, no network request. 10 real GeoNet records passed required schema validation; optional unavailable fields remain null and are listed in eksik_alanlar: boylam, buyukluk_turu, enlem, il, il_anahtari, ilce. Location labels were read from saved visible DOM; timestamps remain source UTC. GeoNet/Earth Sciences New Zealand do not endorse this project.",
+      "kayitlar": [
+        {
+          "kayit_id": "2026p906318",
+          "buyukluk": 2.9,
+          "tarih_saat": "2026-12-02T08:06:35Z",
+          "konum": "15 km north-east of Paraparaumu",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 27,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-12-02T08:06:35Z",
+          "yer": "15 km north-east of Paraparaumu"
+        },
+        {
+          "kayit_id": "2026p905652",
+          "buyukluk": 3.2,
+          "tarih_saat": "2026-12-02T02:11:24Z",
+          "konum": "15 km east of Taumarunui",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 5,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-12-02T02:11:24Z",
+          "yer": "15 km east of Taumarunui"
+        },
+        {
+          "kayit_id": "2026p904724",
+          "buyukluk": 2.6,
+          "tarih_saat": "2026-12-01T17:57:30Z",
+          "konum": "10 km west of New Plymouth",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 5,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-12-01T17:57:30Z",
+          "yer": "10 km west of New Plymouth"
+        },
+        {
+          "kayit_id": "2026p903626",
+          "buyukluk": 2.9,
+          "tarih_saat": "2026-12-01T08:12:21Z",
+          "konum": "15 km north-west of Gisborne",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 27,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-12-01T08:12:21Z",
+          "yer": "15 km north-west of Gisborne"
+        },
+        {
+          "kayit_id": "2026p903202",
+          "buyukluk": 2.5,
+          "tarih_saat": "2026-12-01T04:26:32Z",
+          "konum": "Within 5 km of Porangahau",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 15,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-12-01T04:26:32Z",
+          "yer": "Within 5 km of Porangahau"
+        },
+        {
+          "kayit_id": "2026p903115",
+          "buyukluk": 2.5,
+          "tarih_saat": "2026-12-01T03:39:52Z",
+          "konum": "5 km north of Porangahau",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 15,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-12-01T03:39:52Z",
+          "yer": "5 km north of Porangahau"
+        },
+        {
+          "kayit_id": "2026p903109",
+          "buyukluk": 2.2,
+          "tarih_saat": "2026-12-01T03:36:33Z",
+          "konum": "Within 5 km of Porangahau",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 17,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-12-01T03:36:33Z",
+          "yer": "Within 5 km of Porangahau"
+        },
+        {
+          "kayit_id": "2026p901911",
+          "buyukluk": 2.8,
+          "tarih_saat": "2026-11-30T16:58:22Z",
+          "konum": "15 km south-east of Hastings",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 24,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-11-30T16:58:22Z",
+          "yer": "15 km south-east of Hastings"
+        },
+        {
+          "kayit_id": "2026p900886",
+          "buyukluk": 3.8,
+          "tarih_saat": "2026-11-30T07:52:22Z",
+          "konum": "35 km north-east of Milford Sound",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 5,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-11-30T07:52:22Z",
+          "yer": "35 km north-east of Milford Sound"
+        },
+        {
+          "kayit_id": "2026p900880",
+          "buyukluk": 5.1,
+          "tarih_saat": "2026-11-30T07:48:58Z",
+          "konum": "35 km north-east of Milford Sound",
+          "kaynak": "geonet",
+          "uretim_zamani": "2026-12-02T16:04:59Z",
+          "eksik_alanlar": [
+            "boylam",
+            "buyukluk_turu",
+            "enlem",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ],
+          "derinlik_km": 5,
+          "enlem": null,
+          "boylam": null,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "buyukluk_turu": null,
+          "olay_zamani": "2026-11-30T07:48:58Z",
+          "yer": "35 km north-east of Milford Sound"
+        }
+      ]
+    },
+    "tool_trace": [
+      {
+        "tool": "python-json-reader",
+        "command": "Read saved GeoNet browser DOM evidence data/ajan1/geonet/geonet-raw-20261202T153015Z.json; network disabled",
+        "started_at": "2026-12-02T16:04:59Z",
+        "finished_at": "2026-12-02T16:04:59Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "html-dom-parser",
+        "command": "Extract each visible earthquake location anchor from the preserved raw_html by source event ID",
+        "started_at": "2026-12-02T16:04:59Z",
+        "finished_at": "2026-12-02T16:04:59Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "ajan1-validation",
+        "command": "Normalize and validate 10 saved GeoNet DOM observations against source-independent schema v1.3",
+        "started_at": "2026-12-02T16:04:59Z",
+        "finished_at": "2026-12-02T16:04:59Z",
+        "exit_code": 0
+      }
+    ],
+    "source_ref": {
+      "url": "https://www.geonet.org.nz/earthquake/weak",
+      "fetched_at": "2026-12-02T15:30:53Z"
+    }
+  }
+}

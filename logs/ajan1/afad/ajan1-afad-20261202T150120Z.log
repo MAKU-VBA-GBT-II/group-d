@@ -1,0 +1,8 @@
+2026-12-02 18:01:20,360Z INFO Ajan 1 çalışma başladı: run_id=0c7b4350-58d3-4a10-be86-9317a727bec1 started_at=2026-12-02T15:01:20Z source_url=https://deprem.afad.gov.tr/last-earthquakes.html limit=10
+2026-12-02 18:01:20,471Z INFO AFAD erişim politikası (unknown): robots.txt okunamadı (https://deprem.afad.gov.tr/robots.txt): <urlopen error [WinError 10013] Erişim izinlerince izin verilmeyen bir şekilde bir yuvaya erişilmeye çalışıldı>
+2026-12-02 18:01:20,472Z ERROR AFAD veri toplama başarısız
+Traceback (most recent call last):
+  File "C:\Users\Lenovo\group-d\src\ajan1_afad.py", line 123, in collect
+    raise SourceAccessError(decision)
+ajan1_sources.base.SourceAccessError: unknown: robots.txt okunamadı (https://deprem.afad.gov.tr/robots.txt): <urlopen error [WinError 10013] Erişim izinlerince izin verilmeyen bir şekilde bir yuvaya erişilmeye çalışıldı>
+2026-12-02 18:01:20,507Z INFO Ajan 1 çalışma tamamlandı: started_at=2026-12-02T15:01:20Z finished_at=2026-12-02T15:01:20Z source_url=https://deprem.afad.gov.tr/last-earthquakes.html access_decision=unknown browser=not_started tool_steps=2 record_count=0 status=failed error=SourceAccessError: unknown: robots.txt okunamadı (https://deprem.afad.gov.tr/robots.txt): <urlopen error [WinError 10013] Erişim izinlerince izin verilmeyen bir şekilde bir yuvaya erişilmeye çalışıldı> task_result=data\ajan1\afad\afad-run-20261202T150120Z.json
