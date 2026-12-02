@@ -1,0 +1,86 @@
+Ajan 1 ACP sonras? do?rulama
+started_at=2026-12-02T16:37:46Z
+network_access=none
+
+command=python -B -m unittest discover -s tests -p 'test_ajan1*.py'
+..................................
+----------------------------------------------------------------------
+Ran 34 tests in 0.283s
+
+OK
+exit_code=0
+
+command=python -B src/ajan1_afad.py --self-test
+Self-test ba�ar�l�: s�zle�me serile�tirmesi, sentetik kay�t, reddetme ve ba�ar�s�z task_result do�ruland�.
+SENTET�K_TASK_RESULT_JSON=
+{
+  "envelope": {
+    "msg_id": "95dad41b-87fa-440e-9f6f-8219f487aa7b",
+    "created_at": "2026-12-02T16:37:47Z",
+    "source_agent": "ajan1",
+    "target_agent": "cekirdek",
+    "run_id": "e008e828-4016-4689-8670-69272d0edc01",
+    "seq": 1,
+    "msg_type": "task_result",
+    "schema_version": "1.0"
+  },
+  "payload": {
+    "task_id": "69d7119c-50b1-4bf8-89fc-0c75c11989ff",
+    "status": "success",
+    "output": {
+      "kayit_sayisi": 1,
+      "data_ref": "data/ornek-ajan1.json",
+      "summary": "SENTET�K TEST VER�S� � ger�ek deprem verisi de�ildir.",
+      "kayitlar": [
+        {
+          "kayit_id": "TEST-EQ-001",
+          "tarih_saat": "2026-12-02T16:32:47Z",
+          "olay_zamani": "2026-12-02T16:32:47Z",
+          "enlem": 0.1234,
+          "boylam": 0.5678,
+          "derinlik_km": 1.2,
+          "buyukluk": 1.0,
+          "il": "TEST �L�",
+          "ilce": "TEST �L�ES�",
+          "il_anahtari": "TESTILI",
+          "konum": "SENTET�K TEST KONUMU",
+          "yer": "SENTET�K TEST KONUMU",
+          "eksik_alanlar": [],
+          "kaynak": "afad",
+          "uretim_zamani": "2026-12-02T16:37:47Z",
+          "buyukluk_turu": "ML"
+        }
+      ]
+    },
+    "tool_trace": [
+      {
+        "tool": "self-test",
+        "command": "Create and validate a synthetic Ajan 1 task_result; no network access",
+        "started_at": "2026-12-02T16:37:47Z",
+        "finished_at": "2026-12-02T16:37:47Z",
+        "exit_code": 0
+      }
+    ],
+    "source_ref": {
+      "url": "data/ornek-ajan1.json",
+      "fetched_at": "2026-12-02T16:37:47Z"
+    }
+  }
+}
+exit_code=0
+
+AST_OK=9 files
+JSON_OK path=data/ornek-ajan1.json count=1 uuid4=3 duplicate_keys=0
+JSON_OK path=data/ajan1/geonet/geonet-task-result-schema-v2-20261202T160459Z.json count=10 uuid4=3 duplicate_keys=0
+REAL_GEONET_EVIDENCE=10 records; Playwright Chromium; preserved raw_html; attribution=GeoNet / Earth Sciences New Zealand
+CORE_VALIDATION=FAIL ["Bölüm 3.1: kayıt[0].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[1].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[2].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[3].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[4].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[5].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[6].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[7].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[8].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[9].il_anahtari eksik veya boş."]
+
+command=git diff --check
+
+exit_code=0
+
+acp_initialize=FAILED timeout 20s; app-server process exit code 1/blank stderr in prior attempt; see logs/ajan1/acp/acp-session-20261202T163010Z.jsonl and logs/ajan1/acp/acp-session-20261202T163212Z.jsonl and logs/ajan1/acp/acp-session-20261202T163604Z.jsonl
+session_new=NOT_REACHED
+session_prompt=NOT_REACHED
+finished_at=2026-12-02T16:37:47Z
+offline_checks_exit_code=0

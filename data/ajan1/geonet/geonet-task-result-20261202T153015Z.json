@@ -1,0 +1,56 @@
+{
+  "envelope": {
+    "msg_id": "5ab57e2b-3430-46c2-b356-4c86c916818d",
+    "created_at": "2026-12-02T15:30:53Z",
+    "source_agent": "ajan1",
+    "target_agent": "cekirdek",
+    "run_id": "73ddc953-49f1-459d-aa6f-d69465020c24",
+    "seq": 1,
+    "msg_type": "task_result",
+    "schema_version": "1.0"
+  },
+  "payload": {
+    "task_id": "88e3f4cd-87d9-4ce4-aa89-90f4f536abe1",
+    "status": "failed",
+    "output": {
+      "kayit_sayisi": 0,
+      "data_ref": "data/ajan1/geonet/geonet-raw-20261202T153015Z.json",
+      "summary": "GeoNet CC BY 3.0 NZ (https://creativecommons.org/licenses/by/3.0/nz/); attribution: GeoNet / Earth Sciences New Zealand. Erişim kararı: allowed. Gerçek tarayıcı DOM gözlemi: 10; ortak şemaya uygun kayıt: 0. Dönüşüm: DOM epoch zamanı UTC ISO 8601'e çevrildi; görünmeyen koordinat/il/ilçe uydurulmadı. GeoNet/Earth Sciences New Zealand bu projeyi desteklediği veya onayladığı iddia edilmez. Durum başarısız: Tarayıcıdan gerçek GeoNet gözlemleri alındı; ancak görünür web DOM'u ortak sözleşmenin zorunlu koordinat ve il/ilçe alanlarını sağlamadığı için hiçbir gözlem canonical kayda dönüştürülmedi.",
+      "kayitlar": []
+    },
+    "tool_trace": [
+      {
+        "tool": "python-urllib",
+        "command": "GeoNet robots.txt: www.geonet.org.nz ve api.geonet.org.nz; no redirects",
+        "started_at": "2026-12-02T15:30:15Z",
+        "finished_at": "2026-12-02T15:30:21Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "playwright",
+        "command": "chromium.launch(headless=True); goto(https://www.geonet.org.nz/earthquake/weak)",
+        "started_at": "2026-12-02T15:30:21Z",
+        "finished_at": "2026-12-02T15:30:53Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "playwright",
+        "command": "DOM sort Recent first; extract visible .card-quake cards (max 10)",
+        "started_at": "2026-12-02T15:30:21Z",
+        "finished_at": "2026-12-02T15:30:53Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "ajan1-validation",
+        "command": "GeoNet normalize: raw=10, accepted=0, rejected=10",
+        "started_at": "2026-12-02T15:30:15Z",
+        "finished_at": "2026-12-02T15:30:53Z",
+        "exit_code": 0
+      }
+    ],
+    "source_ref": {
+      "url": "https://www.geonet.org.nz/earthquake/weak",
+      "fetched_at": "2026-12-02T15:30:53Z"
+    }
+  }
+}

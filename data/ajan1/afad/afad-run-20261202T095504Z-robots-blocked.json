@@ -1,0 +1,29 @@
+{
+  "run_id": "13fde612-95a5-44a7-bbfa-e0c48db8f11e",
+  "started_at": "2026-12-02T09:55:04Z",
+  "finished_at": "2026-12-02T09:55:04Z",
+  "source_agent": "ajan1",
+  "source_ref": {
+    "url": "https://deprem.afad.gov.tr/last-earthquakes.html",
+    "fetched_at": null
+  },
+  "status": "failed",
+  "raw_page_html_ref": null,
+  "raw_table_data": [],
+  "raw_records": [],
+  "records": [],
+  "record_count": 0,
+  "raw_record_count": 0,
+  "errors": [
+    "robots.txt eri?imi ba?ar?s?z; URL: https://deprem.afad.gov.tr/robots.txt; <urlopen error [WinError 10013] eri?im izinlerince izin verilmeyen bir ?ekilde bir yuvaya eri?ilmeye ?al???ld?>. G?venlik gere?i veri toplama durduruldu."
+  ],
+  "tool_trace": [
+    {
+      "tool": "python",
+      "command": "from src.ajan1_afad import check_robots; check_robots(PAGE_URL)",
+      "started_at": "2026-12-02T09:55:04Z",
+      "finished_at": "2026-12-02T09:55:04Z",
+      "exit_code": 1
+    }
+  ]
+}

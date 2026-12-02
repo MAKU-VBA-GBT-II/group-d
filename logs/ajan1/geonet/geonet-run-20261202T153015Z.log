@@ -1,0 +1,21 @@
+Ajan 1 GeoNet canlı tarayıcı çalıştırma kaydı
+started_at=2026-12-02T15:30:15Z
+finished_at=2026-12-02T15:30:53Z
+source_url=https://www.geonet.org.nz/earthquake/weak
+final_url=https://www.geonet.org.nz/earthquake/weak
+license=CC BY 3.0 New Zealand https://creativecommons.org/licenses/by/3.0/nz/
+attribution=GeoNet / Earth Sciences New Zealand
+access_decision=allowed
+access_reason=Robots izinli; GeoNet kamuya açık veriyi CC BY 3.0 NZ ile sunuyor ve resmî dokümantasyon veri erişim hizmetini belgeliyor. Dikkatli, en fazla 10 kayıtlık tarayıcı denemesi için kullanım uygunluğu çıkarımdır; web sayfası scraping'i açıkça adlandıran izin bulunmadı. quakesearch.geonet.org.nz robots nedeniyle engellidir ve kullanılmayacaktır.
+browser=Chromium (Playwright) 159.0.8154.6
+ui_action=Recent first sort control
+http_status=200
+real_dom_records=10
+validated_records=0
+rejected_records=10
+blocked_robots_denied_requests=0
+task_result_status=failed
+raw_output=data/ajan1/geonet/geonet-raw-20261202T153015Z.json
+task_result=data/ajan1/geonet/geonet-task-result-20261202T153015Z.json
+error=Tarayıcıdan gerçek GeoNet gözlemleri alındı; ancak görünür web DOM'u ortak sözleşmenin zorunlu koordinat ve il/ilçe alanlarını sağlamadığı için hiçbir gözlem canonical kayda dönüştürülmedi.
+endorsement_claim=false

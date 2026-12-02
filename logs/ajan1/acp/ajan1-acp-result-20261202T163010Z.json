@@ -1,0 +1,7 @@
+{
+  "started_at": "2026-12-02T16:30:10.878Z",
+  "finished_at": "2026-12-02T16:30:30.900Z",
+  "failure": "Error: initialize timed out after 20000ms",
+  "stderr": "[SYSTEM_ERROR] [APP-SERVER EXIT] The Codex app-server exited with code 1: {\"generation\":1,\"pid\":18092,\"code\":1,\"signal\":null,\"uptimeMs\":187,\"intentional\":false,\"likelyOutOfMemory\":false,\"stderrTail\":\"\"}\n",
+  "transcript": "logs\\ajan1\\acp\\acp-session-20261202T163010Z.jsonl"
+}

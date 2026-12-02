@@ -1,0 +1,6 @@
+{
+  "failure": "Error: initialize timeout after 20000 ms",
+  "stderr": "",
+  "transcript": "logs\\ajan1\\acp\\acp-session-20261202T163829Z.jsonl",
+  "finished_at": "2026-12-02T16:38:49.393Z"
+}

@@ -1,0 +1,17 @@
+Ajan 1 GeoNet ?evrimd??? s?zle?me yeniden i?leme kayd?
+started_at=2026-12-02T16:04:59Z
+finished_at=2026-12-02T16:04:59Z
+source_url=https://www.geonet.org.nz/earthquake/weak
+original_fetched_at=2026-12-02T15:30:53Z
+license=CC BY 3.0 New Zealand https://creativecommons.org/licenses/by/3.0/nz/
+attribution=GeoNet / Earth Sciences New Zealand
+input_evidence=previously saved real Playwright Chromium DOM; no live network access
+raw_input=data/ajan1/geonet/geonet-raw-20261202T153015Z.json
+raw_dom_records=10
+accepted_records=10
+rejected_records=0
+missing_optional_fields=boylam,buyukluk_turu,enlem,il,il_anahtari,ilce
+task_result_status=partial
+task_result=data/ajan1/geonet/geonet-task-result-schema-v2-20261202T160459Z.json
+changes=added canonical tarih_saat/konum; preserved olay_zamani/yer aliases; optional absent values null; eksik_alanlar populated
+endorsement_claim=false
