@@ -27,3 +27,6 @@ Doğrulanan açık afet verileri ile Emin Sigorta'nın sentetik portföy poliçe
    * Sonuçlar il/ilçe ve poliçe türü bazında gruplanarak `bolge_riskleri[]` dizisine aktarılır.
 
 Eşleşmeyen iller için risk veya kaynak uydurulmaz; yalnızca gerçek kayıt kimliği bulunan eşleşmeler hesaplanır. İl bazındaki tüm kaynak kimlikleri korunur. En yüksek riskli beş grup teslim edilir. Bina yaşı boşsa mevcut modeldeki 10 yıl varsayımı kullanılır. Bu model eğitim amaçlıdır, gerçek aktüeryal fiyatlama değildir.
+
+## Coğrafi filtre
+GeoNet kayıtlarını ve il/ilçe/il anahtarı veya koordinatı eksik kayıtları Türkiye analizinden çıkar. Türkiye yaklaşık koordinat sınırları dışındaki kayıtları da çıkar; bu sınırlar kesin ülke poligonu değildir. Eşleşme yoksa risk uydurma: `partial`, `records: 0`, `bolge_riskleri: []` üret. Ajan 3 alanları değişmez.
