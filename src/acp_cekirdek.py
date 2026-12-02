@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-EMİN SİGORTA (Grup D) — Çekirdek ve Arayüz: Zed ACP İstemcisi ve Oturum Kaydedici.
+EMÄ°N SÄ°GORTA (Grup D) â€” Ã‡ekirdek ve ArayÃ¼z: Zed ACP Ä°stemcisi ve Oturum Kaydedici.
 
-Zed Agent Client Protocol (https://agentclientprotocol.com) standardını kullanarak
-`config.json` içinden seçilen ACP uyumlu ajanı alt süreç (stdin/stdout JSON-RPC 2.0)
-olarak başlatır; `initialize` -> `session/new` -> `session/prompt` akışını yürütür,
-`session/request_permission` izin isteklerini kullanıcıya sorar ve tüm araç/komut
-izlerini `logs/` dizinine zaman damgasıyla kaydeder.
+Zed Agent Client Protocol (https://agentclientprotocol.com) standardÄ±nÄ± kullanarak
+`config.json` iÃ§inden seÃ§ilen ACP uyumlu ajanÄ± alt sÃ¼reÃ§ (stdin/stdout JSON-RPC 2.0)
+olarak baÅŸlatÄ±r; `initialize` -> `session/new` -> `session/prompt` akÄ±ÅŸÄ±nÄ± yÃ¼rÃ¼tÃ¼r,
+`session/request_permission` izin isteklerini kullanÄ±cÄ±ya sorar ve tÃ¼m araÃ§/komut
+izlerini `logs/` dizinine zaman damgasÄ±yla kaydeder.
 
-Güvenlik Kuralı: Kodda ve ayarlarda hiçbir API anahtarı veya `.env` dosyası bulunmaz;
-ajanlar kullanıcının kendi yerel aboneliğiyle çalışır.
+GÃ¼venlik KuralÄ±: Kodda ve ayarlarda hiÃ§bir API anahtarÄ± veya `.env` dosyasÄ± bulunmaz;
+ajanlar kullanÄ±cÄ±nÄ±n kendi yerel aboneliÄŸiyle Ã§alÄ±ÅŸÄ±r.
 """
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from acp_readonly_mcp import read_repo_file, read_repo_file_tool
 
 
 FORBIDDEN_SECRET_KEYS = {
@@ -61,17 +63,17 @@ ALLOWED_MSG_TYPES = {
 
 
 def utc_now_iso() -> str:
-    """ISO 8601 UTC zaman damgası üretir."""
+    """ISO 8601 UTC zaman damgasÄ± Ã¼retir."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def verify_no_repo_secrets(repo_root: Path, config: Dict[str, Any]) -> None:
-    """Repoda `.env` dosyası veya `config.json` içinde gizli anahtar olmadığını doğrular."""
+    """Repoda `.env` dosyasÄ± veya `config.json` iÃ§inde gizli anahtar olmadÄ±ÄŸÄ±nÄ± doÄŸrular."""
     env_file = repo_root / ".env"
     if env_file.exists():
         raise RuntimeError(
-            "Güvenlik ihlali: Repoda `.env` dosyası bulunamaz. "
-            "Ajanlar yalnızca kullanıcının yerel aboneliğiyle çalışmalıdır."
+            "GÃ¼venlik ihlali: Repoda `.env` dosyasÄ± bulunamaz. "
+            "Ajanlar yalnÄ±zca kullanÄ±cÄ±nÄ±n yerel aboneliÄŸiyle Ã§alÄ±ÅŸmalÄ±dÄ±r."
         )
 
     def _scan_dict(obj: Any, path: str = "") -> None:
@@ -80,7 +82,7 @@ def verify_no_repo_secrets(repo_root: Path, config: Dict[str, Any]) -> None:
                 key_lower = str(k).lower()
                 if key_lower in FORBIDDEN_SECRET_KEYS and v:
                     raise RuntimeError(
-                        f"Güvenlik ihlali: config.json içinde gizli anahtar alanı tespit edildi ({path}{k})."
+                        f"GÃ¼venlik ihlali: config.json iÃ§inde gizli anahtar alanÄ± tespit edildi ({path}{k})."
                     )
                 _scan_dict(v, f"{path}{k}.")
         elif isinstance(obj, list):
@@ -91,14 +93,14 @@ def verify_no_repo_secrets(repo_root: Path, config: Dict[str, Any]) -> None:
 
 
 def load_config(config_path: Path) -> Dict[str, Any]:
-    """Ayar dosyasını yükler ve temel şema doğrulamasını yapar."""
+    """Ayar dosyasÄ±nÄ± yÃ¼kler ve temel ÅŸema doÄŸrulamasÄ±nÄ± yapar."""
     if not config_path.exists():
-        raise FileNotFoundError(f"Ayar dosyası bulunamadı: {config_path}")
+        raise FileNotFoundError(f"Ayar dosyasÄ± bulunamadÄ±: {config_path}")
     with config_path.open("r", encoding="utf-8") as f:
         config = json.load(f)
 
     if "active_agent" not in config or "agents" not in config:
-        raise ValueError("config.json içinde 'active_agent' ve 'agents' alanları zorunludur.")
+        raise ValueError("config.json iÃ§inde 'active_agent' ve 'agents' alanlarÄ± zorunludur.")
 
     verify_no_repo_secrets(config_path.parent, config)
     return config
@@ -110,102 +112,102 @@ def resolve_agent_command(
     which_fn: Callable[[str], Optional[str]] = shutil.which,
 ) -> Tuple[str, List[str], Dict[str, Any]]:
     """
-    Ayar dosyasından seçilen Zed ACP aracının çalıştırılabilir komutunu çözer.
+    Ayar dosyasÄ±ndan seÃ§ilen Zed ACP aracÄ±nÄ±n Ã§alÄ±ÅŸtÄ±rÄ±labilir komutunu Ã§Ã¶zer.
 
-    Önce `preferred_binaries` (ör. doğrudan kurulu `claude-agent-acp`), ardından
-    `command` listesinin ilk elemanı (`npx`, `vibe-acp`, `gemini` vb.) aranır.
+    Ã–nce `preferred_binaries` (Ã¶r. doÄŸrudan kurulu `claude-agent-acp`), ardÄ±ndan
+    `command` listesinin ilk elemanÄ± (`npx`, `vibe-acp`, `gemini` vb.) aranÄ±r.
     """
     agent_key = agent_override or config["active_agent"]
     agents = config.get("agents", {})
     if agent_key not in agents:
         available = ", ".join(sorted(agents.keys()))
-        raise ValueError(f"Bilinmeyen ajan '{agent_key}'. Geçerli seçenekler: {available}")
+        raise ValueError(f"Bilinmeyen ajan '{agent_key}'. GeÃ§erli seÃ§enekler: {available}")
 
     agent_cfg = agents[agent_key]
     base_cmd = list(agent_cfg.get("command", []))
     if not base_cmd:
-        raise ValueError(f"'{agent_key}' için 'command' tanımı boş olamaz.")
+        raise ValueError(f"'{agent_key}' iÃ§in 'command' tanÄ±mÄ± boÅŸ olamaz.")
 
     for binary in agent_cfg.get("preferred_binaries", []):
         resolved = which_fn(binary)
         if resolved:
-            # Eğer binary zaten adaptörün kendisiyse doğrudan başlat
+            # EÄŸer binary zaten adaptÃ¶rÃ¼n kendisiyse doÄŸrudan baÅŸlat
             return agent_key, [resolved], agent_cfg
 
     head_resolved = which_fn(base_cmd[0])
     if head_resolved:
         return agent_key, [head_resolved] + base_cmd[1:], agent_cfg
 
-    hint = agent_cfg.get("install_hint", "Aracı sistem PATH'ine kurun.")
+    hint = agent_cfg.get("install_hint", "AracÄ± sistem PATH'ine kurun.")
     raise FileNotFoundError(
-        f"Seçili ACP aracı '{agent_key}' sistemde bulunamadı (aranan: {base_cmd[0]}).\n"
-        f"Kurulum önerisi: {hint}"
+        f"SeÃ§ili ACP aracÄ± '{agent_key}' sistemde bulunamadÄ± (aranan: {base_cmd[0]}).\n"
+        f"Kurulum Ã¶nerisi: {hint}"
     )
 
 
 def validate_agent_message(message: Dict[str, Any], expected_seq: Optional[int] = None) -> List[str]:
     """
-    `docs/mesaj-bicimi.md` V1-V7 kurallarına göre ajan zarfını doğrular.
-    Hata yoksa boş liste döner.
+    `docs/mesaj-bicimi.md` V1-V7 kurallarÄ±na gÃ¶re ajan zarfÄ±nÄ± doÄŸrular.
+    Hata yoksa boÅŸ liste dÃ¶ner.
     """
     errors: List[str] = []
     env = message.get("envelope")
     payload = message.get("payload")
 
     if not isinstance(env, dict):
-        return ["envelope alanı eksik veya dict değil."]
+        return ["envelope alanÄ± eksik veya dict deÄŸil."]
     if not isinstance(payload, dict):
-        errors.append("payload alanı eksik veya dict değil.")
+        errors.append("payload alanÄ± eksik veya dict deÄŸil.")
 
     # V1: msg_id UUID4
     msg_id = str(env.get("msg_id", ""))
     if not UUID4_RE.match(msg_id):
-        errors.append(f"V1: msg_id geçerli UUID4 değil ('{msg_id}').")
+        errors.append(f"V1: msg_id geÃ§erli UUID4 deÄŸil ('{msg_id}').")
 
     # V2: created_at ISO 8601 UTC
     created_at = str(env.get("created_at", ""))
     if not ISO_UTC_RE.match(created_at):
-        errors.append(f"V2: created_at ISO 8601 UTC biçiminde değil ('{created_at}').")
+        errors.append(f"V2: created_at ISO 8601 UTC biÃ§iminde deÄŸil ('{created_at}').")
 
     # V3: source_agent & target_agent
     src = env.get("source_agent")
     dst = env.get("target_agent")
     if src not in ALLOWED_AGENTS:
-        errors.append(f"V3: geçersiz source_agent ('{src}').")
+        errors.append(f"V3: geÃ§ersiz source_agent ('{src}').")
     if dst not in ALLOWED_AGENTS:
-        errors.append(f"V3: geçersiz target_agent ('{dst}').")
+        errors.append(f"V3: geÃ§ersiz target_agent ('{dst}').")
 
     # V4: seq
     seq = env.get("seq")
     if not isinstance(seq, int) or seq < 1:
-        errors.append(f"V4: seq 1 veya büyük tamsayı olmalı ('{seq}').")
+        errors.append(f"V4: seq 1 veya bÃ¼yÃ¼k tamsayÄ± olmalÄ± ('{seq}').")
     elif expected_seq is not None and seq != expected_seq:
         errors.append(f"V4: beklenen seq={expected_seq}, gelen seq={seq}.")
 
     # V6: msg_type & payload
     msg_type = env.get("msg_type")
     if msg_type not in ALLOWED_MSG_TYPES:
-        errors.append(f"V6: geçersiz msg_type ('{msg_type}').")
+        errors.append(f"V6: geÃ§ersiz msg_type ('{msg_type}').")
 
     # V7: schema_version
     if env.get("schema_version") != "1.0":
         errors.append(f"V7: desteklenmeyen schema_version ('{env.get('schema_version')}').")
 
-    # V5: task_result tool_trace ve source_ref + içerik sözleşmesi zorunlulukları
+    # V5: task_result tool_trace ve source_ref + iÃ§erik sÃ¶zleÅŸmesi zorunluluklarÄ±
     if msg_type == "task_result" and isinstance(payload, dict):
         trace = payload.get("tool_trace")
         if not isinstance(trace, list) or len(trace) == 0:
-            errors.append("V5: task_result mesajında tool_trace en az 1 girdi içermelidir.")
+            errors.append("V5: task_result mesajÄ±nda tool_trace en az 1 girdi iÃ§ermelidir.")
 
         source_ref = payload.get("source_ref")
         if not isinstance(source_ref, dict):
-            errors.append("Bölüm 6.1: task_result içinde source_ref alanı zorunludur.")
+            errors.append("BÃ¶lÃ¼m 6.1: task_result iÃ§inde source_ref alanÄ± zorunludur.")
         else:
             if not source_ref.get("url"):
-                errors.append("Bölüm 6.1: source_ref.url boş olamaz.")
+                errors.append("BÃ¶lÃ¼m 6.1: source_ref.url boÅŸ olamaz.")
             fetched_at = str(source_ref.get("fetched_at", ""))
             if not ISO_UTC_RE.match(fetched_at):
-                errors.append(f"Bölüm 6.1: source_ref.fetched_at ISO 8601 UTC değil ('{fetched_at}').")
+                errors.append(f"BÃ¶lÃ¼m 6.1: source_ref.fetched_at ISO 8601 UTC deÄŸil ('{fetched_at}').")
 
         output_obj = payload.get("output")
         if isinstance(output_obj, dict):
@@ -213,62 +215,62 @@ def validate_agent_message(message: Dict[str, Any], expected_seq: Optional[int] 
             if isinstance(bolge_riskleri, list):
                 for idx, rec in enumerate(bolge_riskleri):
                     if not isinstance(rec, dict):
-                        errors.append(f"Bölüm 3.2: bolge_riskleri[{idx}] dict olmalıdır.")
+                        errors.append(f"BÃ¶lÃ¼m 3.2: bolge_riskleri[{idx}] dict olmalÄ±dÄ±r.")
                         continue
                     for req_field in ("il_anahtari", "ilce", "police_turu", "risk_skoru", "prim_katsayisi", "kaynak", "uretim_zamani"):
                         if rec.get(req_field) in (None, ""):
-                            errors.append(f"Bölüm 3.2: bolge_riskleri[{idx}].{req_field} eksik veya boş.")
+                            errors.append(f"BÃ¶lÃ¼m 3.2: bolge_riskleri[{idx}].{req_field} eksik veya boÅŸ.")
                     uz = str(rec.get("uretim_zamani", ""))
                     if uz and not ISO_UTC_RE.match(uz):
-                        errors.append(f"Bölüm 3.2: bolge_riskleri[{idx}].uretim_zamani ISO 8601 UTC değil.")
+                        errors.append(f"BÃ¶lÃ¼m 3.2: bolge_riskleri[{idx}].uretim_zamani ISO 8601 UTC deÄŸil.")
 
             kayitlar = output_obj.get("kayitlar") or payload.get("data")
             if isinstance(kayitlar, list):
                 for idx, rec in enumerate(kayitlar):
                     if not isinstance(rec, dict):
-                        errors.append(f"Bölüm 3.1: kayıt[{idx}] dict olmalıdır.")
+                        errors.append(f"BÃ¶lÃ¼m 3.1: kayÄ±t[{idx}] dict olmalÄ±dÄ±r.")
                         continue
                     for req_field in ("il_anahtari", "kaynak", "uretim_zamani"):
                         if rec.get(req_field) in (None, ""):
-                            errors.append(f"Bölüm 3.1: kayıt[{idx}].{req_field} eksik veya boş.")
+                            errors.append(f"BÃ¶lÃ¼m 3.1: kayÄ±t[{idx}].{req_field} eksik veya boÅŸ.")
                     uz = str(rec.get("uretim_zamani", ""))
                     if uz and not ISO_UTC_RE.match(uz):
-                        errors.append(f"Bölüm 3.1: kayıt[{idx}].uretim_zamani ISO 8601 UTC değil.")
+                        errors.append(f"BÃ¶lÃ¼m 3.1: kayÄ±t[{idx}].uretim_zamani ISO 8601 UTC deÄŸil.")
 
     return errors
 
 
 def validate_rejection_envelope(envelope_obj: Dict[str, Any]) -> List[str]:
-    """`docs/mesaj-bicimi.md` Bölüm 3.3 (Onay / Red Zarfı) doğrulamasını yapar."""
+    """`docs/mesaj-bicimi.md` BÃ¶lÃ¼m 3.3 (Onay / Red ZarfÄ±) doÄŸrulamasÄ±nÄ± yapar."""
     errors: List[str] = []
     if not isinstance(envelope_obj, dict):
-        return ["Zarf bir JSON nesnesi (dict) olmalıdır."]
+        return ["Zarf bir JSON nesnesi (dict) olmalÄ±dÄ±r."]
 
     durum = envelope_obj.get("durum")
     if durum not in {"onay", "red"}:
-        errors.append(f"Bölüm 3.3: durum 'onay' veya 'red' olmalıdır ('{durum}').")
+        errors.append(f"BÃ¶lÃ¼m 3.3: durum 'onay' veya 'red' olmalÄ±dÄ±r ('{durum}').")
 
     hedef = envelope_obj.get("hedef_ajan")
     if durum == "red" and hedef not in {"ajan1", "ajan2"}:
-        errors.append(f"Bölüm 3.3: red zarfında hedef_ajan 'ajan1' veya 'ajan2' olmalıdır ('{hedef}').")
+        errors.append(f"BÃ¶lÃ¼m 3.3: red zarfÄ±nda hedef_ajan 'ajan1' veya 'ajan2' olmalÄ±dÄ±r ('{hedef}').")
     if durum == "onay" and hedef is not None:
-        errors.append("Bölüm 3.3: onay zarfında hedef_ajan null olmalıdır.")
+        errors.append("BÃ¶lÃ¼m 3.3: onay zarfÄ±nda hedef_ajan null olmalÄ±dÄ±r.")
 
     gerekce = envelope_obj.get("gerekce")
     if not isinstance(gerekce, str) or not gerekce.strip():
-        errors.append("Bölüm 3.3: gerekce boş olmayan bir metin olmalıdır.")
+        errors.append("BÃ¶lÃ¼m 3.3: gerekce boÅŸ olmayan bir metin olmalÄ±dÄ±r.")
 
     sorunlu = envelope_obj.get("sorunlu_alanlar")
     if not isinstance(sorunlu, list):
-        errors.append("Bölüm 3.3: sorunlu_alanlar bir liste olmalıdır.")
+        errors.append("BÃ¶lÃ¼m 3.3: sorunlu_alanlar bir liste olmalÄ±dÄ±r.")
     elif durum == "red" and len(sorunlu) == 0:
-        errors.append("Bölüm 3.3: red zarfında sorunlu_alanlar en az 1 alan içermelidir.")
+        errors.append("BÃ¶lÃ¼m 3.3: red zarfÄ±nda sorunlu_alanlar en az 1 alan iÃ§ermelidir.")
 
     return errors
 
 
 class SessionLogger:
-    """ACP oturumundaki tüm mesajları, izin kararlarını ve araç izlerini kaydeder."""
+    """ACP oturumundaki tÃ¼m mesajlarÄ±, izin kararlarÄ±nÄ± ve araÃ§ izlerini kaydeder."""
 
     def __init__(self, logs_dir: Path, agent_key: str, command: List[str], cwd: Path) -> None:
         self.logs_dir = logs_dir
@@ -296,7 +298,7 @@ class SessionLogger:
         }
 
     def log_event(self, event_type: str, data: Any) -> None:
-        """Hem bellekteki oturum kaydına hem `.jsonl` akış dosyasına olay yazar."""
+        """Hem bellekteki oturum kaydÄ±na hem `.jsonl` akÄ±ÅŸ dosyasÄ±na olay yazar."""
         entry = {
             "timestamp": utc_now_iso(),
             "event": event_type,
@@ -307,13 +309,13 @@ class SessionLogger:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_tool_call(self, tool_data: Dict[str, Any]) -> None:
-        """Araç çağrısı izini zaman damgasıyla kaydeder."""
+        """AraÃ§ Ã§aÄŸrÄ±sÄ± izini zaman damgasÄ±yla kaydeder."""
         item = {"timestamp": utc_now_iso(), **tool_data}
         self.record["tool_calls"].append(item)
         self.log_event("tool_call", item)
 
     def log_permission(self, title: str, options: List[Dict[str, Any]], decision: Dict[str, Any]) -> None:
-        """İzin isteği ve kullanıcı onay kararını kaydeder."""
+        """Ä°zin isteÄŸi ve kullanÄ±cÄ± onay kararÄ±nÄ± kaydeder."""
         item = {
             "timestamp": utc_now_iso(),
             "title": title,
@@ -324,7 +326,7 @@ class SessionLogger:
         self.log_event("permission", item)
 
     def finalize(self, status: str, assistant_output: str, extra: Optional[Dict[str, Any]] = None) -> Path:
-        """Oturum özetini `.json` dosyasına yazar."""
+        """Oturum Ã¶zetini `.json` dosyasÄ±na yazar."""
         self.record["finished_at"] = utc_now_iso()
         self.record["status"] = status
         self.record["assistant_output"] = assistant_output
@@ -337,28 +339,28 @@ class SessionLogger:
 
 def default_permission_prompt(params: Dict[str, Any]) -> Dict[str, Any]:
     """
-    `session/request_permission` isteğini terminalde kullanıcıya sorar ve
-    Zed ACP `RequestPermissionResponse` yapısını döner.
+    `session/request_permission` isteÄŸini terminalde kullanÄ±cÄ±ya sorar ve
+    Zed ACP `RequestPermissionResponse` yapÄ±sÄ±nÄ± dÃ¶ner.
     """
     tool_call = params.get("toolCall", {})
-    title = tool_call.get("title") or tool_call.get("name") or "Bilinmeyen araç işlemi"
+    title = tool_call.get("title") or tool_call.get("name") or "Bilinmeyen araÃ§ iÅŸlemi"
     kind = tool_call.get("kind", "tool")
     options = params.get("options") or [
         {"optionId": "allow_once", "name": "Bir kez izin ver", "kind": "allow_once"},
         {"optionId": "reject_once", "name": "Reddet", "kind": "reject_once"},
     ]
 
-    print("\n" + "─" * 60)
-    print(f"[İZİN İSTEĞİ] ({kind}) {title}")
+    print("\n" + "â”€" * 60)
+    print(f"[Ä°ZÄ°N Ä°STEÄÄ°] ({kind}) {title}")
     raw_input = tool_call.get("rawInput")
     if raw_input:
         print(f"Detay: {json.dumps(raw_input, ensure_ascii=False)}")
     for idx, opt in enumerate(options, start=1):
         print(f"  {idx}) {opt.get('name', opt.get('optionId'))} [{opt.get('optionId')}]")
-    print("─" * 60)
+    print("â”€" * 60)
 
     try:
-        choice = input(f"Seçiminiz [1-{len(options)}, boş=1, i=iptal]: ").strip().lower()
+        choice = input(f"SeÃ§iminiz [1-{len(options)}, boÅŸ=1, i=iptal]: ").strip().lower()
     except EOFError:
         return {"outcome": {"outcome": "cancelled"}}
 
@@ -370,7 +372,7 @@ def default_permission_prompt(params: Dict[str, Any]) -> Dict[str, Any]:
     elif choice.isdigit() and 1 <= int(choice) <= len(options):
         selected_idx = int(choice) - 1
     else:
-        print("Geçersiz seçim; güvenli varsayılan olarak iptal edildi.")
+        print("GeÃ§ersiz seÃ§im; gÃ¼venli varsayÄ±lan olarak iptal edildi.")
         return {"outcome": {"outcome": "cancelled"}}
 
     return {
@@ -382,7 +384,7 @@ def default_permission_prompt(params: Dict[str, Any]) -> Dict[str, Any]:
 
 
 class ZedAcpClient:
-    """stdin/stdout JSON-RPC 2.0 üzerinden Zed ACP uyumlu ajanları yöneten istemci."""
+    """stdin/stdout JSON-RPC 2.0 Ã¼zerinden Zed ACP uyumlu ajanlarÄ± yÃ¶neten istemci."""
 
     def __init__(
         self,
@@ -392,6 +394,7 @@ class ZedAcpClient:
         permission_handler: Callable[[Dict[str, Any]], Dict[str, Any]] = default_permission_prompt,
         stream_printer: Callable[[str], None] = lambda text: print(text, end="", flush=True),
         timeout_sec: int = 180,
+        mcp_servers: Optional[List[Dict[str, Any]]] = None,
     ) -> None:
         self.command = command
         self.cwd = cwd.resolve()
@@ -399,6 +402,8 @@ class ZedAcpClient:
         self.permission_handler = permission_handler
         self.stream_printer = stream_printer
         self.timeout_sec = timeout_sec
+        self.mcp_servers = list(mcp_servers or [])
+        self.mcp_server_id = "emin-sigorta-repo-files"
 
         self._proc: Optional[subprocess.Popen[str]] = None
         self._msg_queue: queue.Queue[Tuple[str, Any]] = queue.Queue()
@@ -407,7 +412,7 @@ class ZedAcpClient:
         self._terminals: Dict[str, Dict[str, Any]] = {}
 
     def start(self) -> None:
-        """ACP ajanını alt süreç olarak başlatır ve okuma iş parçacıklarını kurar."""
+        """ACP ajanÄ±nÄ± alt sÃ¼reÃ§ olarak baÅŸlatÄ±r ve okuma iÅŸ parÃ§acÄ±klarÄ±nÄ± kurar."""
         self.logger.log_event("process_start", {"command": self.command, "cwd": str(self.cwd)})
         self._proc = subprocess.Popen(
             self.command,
@@ -462,7 +467,7 @@ class ZedAcpClient:
             candidate = self.cwd / candidate
         resolved = candidate.resolve()
         if resolved != self.cwd and self.cwd not in resolved.parents:
-            raise PermissionError(f"Çalışma dizini dışına erişim engellendi: {raw_path}")
+            raise PermissionError(f"Ã‡alÄ±ÅŸma dizini dÄ±ÅŸÄ±na eriÅŸim engellendi: {raw_path}")
         return resolved
 
     def _handle_server_request(self, msg: Dict[str, Any]) -> None:
@@ -472,6 +477,48 @@ class ZedAcpClient:
         self.logger.log_event("agent_request", {"id": req_id, "method": method, "params": params})
 
         try:
+            if method == "mcp/message":
+                if params.get("serverId") != self.mcp_server_id:
+                    self._send_error(req_id, -32602, "Bilinmeyen MCP sunucusu.")
+                    return
+                mcp_method = params.get("method")
+                mcp_params = params.get("params") or {}
+                server_info = {"io.modelcontextprotocol/serverInfo": {"name": "emin-sigorta-repo-files", "version": "1.0.0"}}
+                if mcp_method == "server/discover":
+                    self._send_result(req_id, {"result": {
+                        "resultType": "complete",
+                        "supportedVersions": ["2026-07-28"],
+                        "capabilities": {"tools": {"listChanged": False}},
+                        "_meta": server_info,
+                        "ttlMs": 0,
+                        "cacheScope": "private",
+                    }})
+                    return
+                if mcp_method == "tools/list":
+                    self._send_result(req_id, {"result": {
+                        "resultType": "complete",
+                        "tools": [read_repo_file_tool()],
+                        "ttlMs": 0,
+                        "cacheScope": "private",
+                        "_meta": server_info,
+                    }})
+                    return
+                if mcp_method == "tools/call" and (mcp_params.get("name") == "read_repo_file"):
+                    relative = mcp_params.get("arguments", {}).get("path", "")
+                    try:
+                        if not isinstance(relative, str) or not relative.strip():
+                            raise ValueError("A non-empty repository-relative path is required.")
+                        content = read_repo_file(self.cwd, relative)
+                        self.logger.log_tool_call({"tool": "mcp/read_repo_file", "path": Path(relative).as_posix(), "exit_code": 0})
+                        tool_result = {"resultType": "complete", "content": [{"type": "text", "text": content}], "isError": False, "_meta": server_info}
+                    except (OSError, UnicodeError, ValueError) as exc:
+                        self.logger.log_tool_call({"tool": "mcp/read_repo_file", "path": str(relative), "exit_code": 1, "error": str(exc)})
+                        tool_result = {"resultType": "complete", "content": [{"type": "text", "text": f"Dosya okunamadÄ±: {exc}"}], "isError": True, "_meta": server_info}
+                    self._send_result(req_id, {"result": tool_result})
+                    return
+                self._send_error(req_id, -32601, f"Desteklenmeyen MCP metodu: {mcp_method}")
+                return
+
             if method == "session/request_permission":
                 tool_call = params.get("toolCall", {})
                 title = tool_call.get("title") or tool_call.get("name") or method
@@ -583,9 +630,9 @@ class ZedAcpClient:
                 self._assistant_chunks.append(text)
                 self.stream_printer(text)
         elif kind in {"tool_call", "tool_call_update"}:
-            title = update.get("title") or update.get("toolCallId") or "araç"
+            title = update.get("title") or update.get("toolCallId") or "araÃ§"
             status = update.get("status", "")
-            print(f"\n[ARAÇ: {kind}] {title} ({status})", flush=True)
+            print(f"\n[ARAÃ‡: {kind}] {title} ({status})", flush=True)
             self.logger.log_tool_call({
                 "tool": kind,
                 "toolCallId": update.get("toolCallId"),
@@ -594,13 +641,13 @@ class ZedAcpClient:
             })
         elif kind == "plan":
             entries = update.get("entries", [])
-            print(f"\n[PLAN] {len(entries)} adım güncellendi.", flush=True)
+            print(f"\n[PLAN] {len(entries)} adÄ±m gÃ¼ncellendi.", flush=True)
             self.logger.log_event("plan_update", entries)
         else:
             self.logger.log_event("session_update", update)
 
     def call(self, method: str, params: Dict[str, Any]) -> Dict[str, Any]:
-        """JSON-RPC isteği gönderir; yanıt gelene dek ara bildirimleri ve izin isteklerini işler."""
+        """JSON-RPC isteÄŸi gÃ¶nderir; yanÄ±t gelene dek ara bildirimleri ve izin isteklerini iÅŸler."""
         req_id = self._next_id
         self._next_id += 1
         self._send_json({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params})
@@ -610,7 +657,7 @@ class ZedAcpClient:
         while True:
             remaining = max(0.1, deadline - time.monotonic())
             if time.monotonic() >= deadline:
-                raise TimeoutError(f"ACP '{method}' isteği {self.timeout_sec} sn içinde yanıtlanmadı.")
+                raise TimeoutError(f"ACP '{method}' isteÄŸi {self.timeout_sec} sn iÃ§inde yanÄ±tlanmadÄ±.")
 
             try:
                 kind, payload = self._msg_queue.get(timeout=min(1.0, remaining))
@@ -619,7 +666,7 @@ class ZedAcpClient:
 
             if kind == "eof":
                 rc = self._proc.poll() if self._proc else None
-                raise RuntimeError(f"ACP alt süreci beklenmedik biçimde sonlandı (exit_code={rc}).")
+                raise RuntimeError(f"ACP alt sÃ¼reci beklenmedik biÃ§imde sonlandÄ± (exit_code={rc}).")
             if kind == "stdout_raw":
                 self.logger.log_event("stdout_raw", payload)
                 continue
@@ -627,7 +674,7 @@ class ZedAcpClient:
             msg: Dict[str, Any] = payload
             if "id" in msg and msg["id"] == req_id and ("result" in msg or "error" in msg):
                 if "error" in msg:
-                    raise RuntimeError(f"ACP hatası ({method}): {msg['error']}")
+                    raise RuntimeError(f"ACP hatasÄ± ({method}): {msg['error']}")
                 return msg["result"]
 
             if "method" in msg and "id" in msg:
@@ -636,7 +683,7 @@ class ZedAcpClient:
                 self._handle_notification(msg)
 
     def run_session(self, prompt_text: str) -> Dict[str, Any]:
-        """initialize -> session/new -> session/prompt akışını uçtan uca yürütür."""
+        """initialize -> session/new -> session/prompt akÄ±ÅŸÄ±nÄ± uÃ§tan uca yÃ¼rÃ¼tÃ¼r."""
         self.start()
         try:
             init_res = self.call(
@@ -649,7 +696,7 @@ class ZedAcpClient:
                     },
                     "clientInfo": {
                         "name": "emin-sigorta-cekirdek",
-                        "title": "EMİN SİGORTA Çekirdek ve Arayüz",
+                        "title": "EMÄ°N SÄ°GORTA Ã‡ekirdek ve ArayÃ¼z",
                         "version": "0.1.0",
                     },
                 },
@@ -659,7 +706,7 @@ class ZedAcpClient:
 
             sess_res = self.call(
                 "session/new",
-                {"cwd": str(self.cwd), "mcpServers": []},
+                {"cwd": str(self.cwd), "mcpServers": self.mcp_servers},
             )
             session_id = sess_res["sessionId"]
             self.logger.record["session_id"] = session_id
@@ -696,7 +743,7 @@ class ZedAcpClient:
             self.close()
 
     def close(self) -> None:
-        """Açık alt süreç ve terminalleri temizler."""
+        """AÃ§Ä±k alt sÃ¼reÃ§ ve terminalleri temizler."""
         for term in list(self._terminals.values()):
             proc = term.get("proc")
             if proc and proc.poll() is None:
@@ -725,13 +772,13 @@ class ZedAcpClient:
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="EMİN SİGORTA — Zed ACP Çekirdek ve Oturum Kaydedici"
+        description="EMÄ°N SÄ°GORTA â€” Zed ACP Ã‡ekirdek ve Oturum Kaydedici"
     )
-    parser.add_argument("--config", default="config.json", help="Ayar dosyası yolu (varsayılan: config.json)")
-    parser.add_argument("--agent", default=None, help="config.json içindeki active_agent değerini geçersiz kılar")
-    parser.add_argument("--prompt", default=None, help="Ajana gönderilecek test/iş istemi")
-    parser.add_argument("--check", action="store_true", help="Ayar dosyasını, gizli anahtar yasağını ve ACP araçlarını kontrol eder")
-    parser.add_argument("--validate-message", default=None, help="Bir JSON mesaj dosyasını docs/mesaj-bicimi.md V1-V7 kurallarıyla doğrular")
+    parser.add_argument("--config", default="config.json", help="Ayar dosyasÄ± yolu (varsayÄ±lan: config.json)")
+    parser.add_argument("--agent", default=None, help="config.json iÃ§indeki active_agent deÄŸerini geÃ§ersiz kÄ±lar")
+    parser.add_argument("--prompt", default=None, help="Ajana gÃ¶nderilecek test/iÅŸ istemi")
+    parser.add_argument("--check", action="store_true", help="Ayar dosyasÄ±nÄ±, gizli anahtar yasaÄŸÄ±nÄ± ve ACP araÃ§larÄ±nÄ± kontrol eder")
+    parser.add_argument("--validate-message", default=None, help="Bir JSON mesaj dosyasÄ±nÄ± docs/mesaj-bicimi.md V1-V7 kurallarÄ±yla doÄŸrular")
     return parser.parse_args(argv)
 
 
@@ -747,19 +794,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             errs = validate_agent_message(data)
         if errs:
-            print("DOĞRULAMA HATALARI:")
+            print("DOÄRULAMA HATALARI:")
             for err in errs:
                 print(f"  - {err}")
             return 1
-        print(f"OK: {msg_path} ortak mesaj biçimine uygundur.")
+        print(f"OK: {msg_path} ortak mesaj biÃ§imine uygundur.")
         return 0
 
     config_path = Path(args.config).resolve()
     config = load_config(config_path)
 
     if args.check:
-        print(f"Ayar dosyası geçerli ve gizli anahtar içermiyor: {config_path}")
-        print(f"Varsayılan aktif ajan: {config['active_agent']}")
+        print(f"Ayar dosyasÄ± geÃ§erli ve gizli anahtar iÃ§ermiyor: {config_path}")
+        print(f"VarsayÄ±lan aktif ajan: {config['active_agent']}")
         for key in config["agents"]:
             try:
                 _, cmd, _ = resolve_agent_command(config, key)
@@ -773,22 +820,39 @@ def main(argv: Optional[List[str]] = None) -> int:
     cwd = (config_path.parent / session_cfg.get("cwd", ".")).resolve()
     logs_dir = (config_path.parent / session_cfg.get("logs_dir", "logs")).resolve()
     timeout_sec = int(session_cfg.get("timeout_sec", 180))
-    prompt_text = args.prompt or config.get("default_prompt", "Merhaba, çalışma dizinini özetle.")
+    prompt_text = args.prompt or config.get("default_prompt", "Merhaba, Ã§alÄ±ÅŸma dizinini Ã¶zetle.")
 
-    print(f"=== EMİN SİGORTA Çekirdek (Zed ACP) ===")
+    print(f"=== EMÄ°N SÄ°GORTA Ã‡ekirdek (Zed ACP) ===")
     print(f"Ajan:  {agent_key} ({agent_cfg.get('title', '')})")
     print(f"Komut: {' '.join(command)}")
     print(f"Dizin: {cwd}\n")
 
     logger = SessionLogger(logs_dir=logs_dir, agent_key=agent_key, command=command, cwd=cwd)
-    client = ZedAcpClient(command=command, cwd=cwd, logger=logger, timeout_sec=timeout_sec)
+    mcp_servers: List[Dict[str, Any]] = []
+    if agent_key == "codex":
+        mcp_servers.append(
+            {
+                "type": "acp",
+                "name": "emin-sigorta-repo-files",
+                "serverId": "emin-sigorta-repo-files",
+            }
+        )
+
+    client = ZedAcpClient(
+        command=command,
+        cwd=cwd,
+        logger=logger,
+        timeout_sec=timeout_sec,
+        mcp_servers=mcp_servers,
+    )
     result = client.run_session(prompt_text)
 
     print("\n\n=== OTURUM TAMAMLANDI ===")
-    print(f"Bitiş nedeni: {result['stop_reason']}")
-    print(f"Oturum kaydı: {result['log_path']}")
+    print(f"BitiÅŸ nedeni: {result['stop_reason']}")
+    print(f"Oturum kaydÄ±: {result['log_path']}")
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
