@@ -1,0 +1,257 @@
+{
+  "envelope": {
+    "msg_id": "19503de8-d675-4724-8699-fd101ee04de0",
+    "created_at": "2026-12-03T10:17:54Z",
+    "source_agent": "ajan1",
+    "target_agent": "cekirdek",
+    "run_id": "3c76cfc8-791a-4596-818c-e8bf0ea53c11",
+    "seq": 1,
+    "msg_type": "task_result",
+    "schema_version": "1.0"
+  },
+  "payload": {
+    "task_id": "9045d2f3-5081-4b50-9ba5-d7800e3ab3ae",
+    "status": "success",
+    "output": {
+      "kayit_sayisi": 10,
+      "data_ref": "data/data/ajan1/usgs/usgs-live-20261203T101754Z.json",
+      "summary": "USGS official real-time feed via Chromium; 10 real events from the latest past-day 2.5+ set; no synthetic or prior-run records.",
+      "kayitlar": [
+        {
+          "kayit_id": "us6000ufa4",
+          "tarih_saat": "2026-12-03T09:41:12Z",
+          "olay_zamani": "2026-12-03T09:41:12Z",
+          "enlem": 14.1947,
+          "boylam": -93.6753,
+          "derinlik_km": 10,
+          "buyukluk": 4.8,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "147 km WSW of Puerto Madero, Mexico",
+          "yer": "147 km WSW of Puerto Madero, Mexico",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "Mw",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "us6000ufa2",
+          "tarih_saat": "2026-12-03T08:54:42Z",
+          "olay_zamani": "2026-12-03T08:54:42Z",
+          "enlem": 21.374,
+          "boylam": 145.3169,
+          "derinlik_km": 63.345,
+          "buyukluk": 4.9,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "Mariana Islands region",
+          "yer": "Mariana Islands region",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "mb",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "pr71540718",
+          "tarih_saat": "2026-12-03T07:44:00Z",
+          "olay_zamani": "2026-12-03T07:44:00Z",
+          "enlem": 18.8658333333333,
+          "boylam": -65.0011666666667,
+          "derinlik_km": 23.77,
+          "buyukluk": 3.21,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "58 km N of Charlotte Amalie, U.S. Virgin Islands",
+          "yer": "58 km N of Charlotte Amalie, U.S. Virgin Islands",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "MD",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "hv75079607",
+          "tarih_saat": "2026-12-03T07:43:56Z",
+          "olay_zamani": "2026-12-03T07:43:56Z",
+          "enlem": 19.4064998626709,
+          "boylam": -155.23583984375,
+          "derinlik_km": 37.4099998474121,
+          "buyukluk": 2.47,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "4 km S of Volcano, Hawaii",
+          "yer": "4 km S of Volcano, Hawaii",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "MD",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "us6000uf9v",
+          "tarih_saat": "2026-12-03T07:37:43Z",
+          "olay_zamani": "2026-12-03T07:37:43Z",
+          "enlem": 41.315,
+          "boylam": 142.5462,
+          "derinlik_km": 10,
+          "buyukluk": 4.4,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "95 km SSW of Urakawa, Japan",
+          "yer": "95 km SSW of Urakawa, Japan",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "mb",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "us6000uf98",
+          "tarih_saat": "2026-12-03T04:01:48Z",
+          "olay_zamani": "2026-12-03T04:01:48Z",
+          "enlem": 32.4991,
+          "boylam": 130.6009,
+          "derinlik_km": 10,
+          "buyukluk": 4.4,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "0 km SSE of Honmachi, Japan",
+          "yer": "0 km SSE of Honmachi, Japan",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": null,
+          "eksik_alanlar": [
+            "buyukluk_turu",
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "aka2026xwwpsg",
+          "tarih_saat": "2026-12-03T03:37:27Z",
+          "olay_zamani": "2026-12-03T03:37:27Z",
+          "enlem": 54.994,
+          "boylam": -158.656,
+          "derinlik_km": 0.3,
+          "buyukluk": 2.8,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "106 km SSE of Perryville, Alaska",
+          "yer": "106 km SSE of Perryville, Alaska",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "ML",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "us6000uf91",
+          "tarih_saat": "2026-12-03T02:57:05Z",
+          "olay_zamani": "2026-12-03T02:57:05Z",
+          "enlem": -35.7254,
+          "boylam": -102.7044,
+          "derinlik_km": 10,
+          "buyukluk": 5.6,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "southeast of Easter Island",
+          "yer": "southeast of Easter Island",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "Mw",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "us6000uf96",
+          "tarih_saat": "2026-12-03T02:44:51Z",
+          "olay_zamani": "2026-12-03T02:44:51Z",
+          "enlem": 52.3827,
+          "boylam": -173.2346,
+          "derinlik_km": 9.058,
+          "buyukluk": 2.5,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "69 km ENE of Atka, Alaska",
+          "yer": "69 km ENE of Atka, Alaska",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "ML",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        },
+        {
+          "kayit_id": "us6000uf8v",
+          "tarih_saat": "2026-12-03T02:41:23Z",
+          "olay_zamani": "2026-12-03T02:41:23Z",
+          "enlem": 17.3124,
+          "boylam": -63.1245,
+          "derinlik_km": 145.644,
+          "buyukluk": 4.3,
+          "il": null,
+          "ilce": null,
+          "il_anahtari": null,
+          "konum": "23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba ",
+          "yer": "23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba ",
+          "kaynak": "usgs",
+          "uretim_zamani": "2026-12-03T10:17:54Z",
+          "buyukluk_turu": "mb",
+          "eksik_alanlar": [
+            "il",
+            "il_anahtari",
+            "ilce"
+          ]
+        }
+      ]
+    },
+    "tool_trace": [
+      {
+        "tool": "playwright-chromium",
+        "command": "Open JS-rendered https://earthquake.usgs.gov/earthquakes/map/; extract first 10 DOM rows and fetch official GeoJSON feed https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson in Chromium; validate v1.3 records and save evidence.",
+        "started_at": "2026-12-03T10:17:44Z",
+        "finished_at": "2026-12-03T10:17:54Z",
+        "exit_code": 0
+      }
+    ],
+    "source_ref": {
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson",
+      "fetched_at": "2026-12-03T10:17:54Z"
+    }
+  }
+}
