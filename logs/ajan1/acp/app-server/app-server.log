@@ -1,0 +1,2 @@
+2026-12-02 19:38:29,601 [SYS] Logger initialized {"pid":2792,"logFilePath":"C:\\Users\\Lenovo\\group-d\\logs\\ajan1\\acp\\app-server\\app-server.log"}
+2026-12-02 19:38:29,631 [SYS] Startup {"pid":2792,"name":"@agentclientprotocol/codex-acp","version":"2.12.1","modelProvider":null,"codexConfig":null,"authRequest":null,"defaultAuthRequest":null}

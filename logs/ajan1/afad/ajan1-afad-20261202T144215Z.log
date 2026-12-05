@@ -1,0 +1,7 @@
+2026-12-02 17:42:15,910Z INFO AFAD erişim politikası (unknown): robots.txt okunamadı (https://deprem.afad.gov.tr/robots.txt): <urlopen error [WinError 10013] Erişim izinlerince izin verilmeyen bir şekilde bir yuvaya erişilmeye çalışıldı>
+2026-12-02 17:42:15,910Z ERROR AFAD veri toplama başarısız
+Traceback (most recent call last):
+  File "C:\Users\Lenovo\group-d\src\ajan1_afad.py", line 116, in collect
+    raise SourceAccessError(decision)
+ajan1_sources.base.SourceAccessError: unknown: robots.txt okunamadı (https://deprem.afad.gov.tr/robots.txt): <urlopen error [WinError 10013] Erişim izinlerince izin verilmeyen bir şekilde bir yuvaya erişilmeye çalışıldı>
+2026-12-02 17:42:15,914Z INFO Ajan 1 task_result: data\ajan1\afad\afad-run-20261202T144215Z.json (status=failed, kayit_sayisi=0)

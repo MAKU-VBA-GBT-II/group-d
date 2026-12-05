@@ -1,0 +1,83 @@
+Ajan 1 teslim ?ncesi offline denetim
+started_at=2026-12-02T16:19:07Z
+network_access=none
+branch=feat/ajan1-ortak-mesaj-sozlesmesi
+
+command=python -B -m unittest discover -s tests -p 'test_ajan1*.py'
+..................................
+----------------------------------------------------------------------
+Ran 34 tests in 0.242s
+
+OK
+exit_code=0
+
+command=python -B src/ajan1_afad.py --self-test
+Self-test ba�ar�l�: s�zle�me serile�tirmesi, sentetik kay�t, reddetme ve ba�ar�s�z task_result do�ruland�.
+SENTET�K_TASK_RESULT_JSON=
+{
+  "envelope": {
+    "msg_id": "5e06baa5-d361-4f54-ba57-8c5bfcd18f83",
+    "created_at": "2026-12-02T16:19:08Z",
+    "source_agent": "ajan1",
+    "target_agent": "cekirdek",
+    "run_id": "b92967b3-36b2-4a9d-9b42-b64caa6317ff",
+    "seq": 1,
+    "msg_type": "task_result",
+    "schema_version": "1.0"
+  },
+  "payload": {
+    "task_id": "9ba9dc4d-3c3c-4649-a221-584cebd5ff63",
+    "status": "success",
+    "output": {
+      "kayit_sayisi": 1,
+      "data_ref": "data/ornek-ajan1.json",
+      "summary": "SENTET�K TEST VER�S� � ger�ek deprem verisi de�ildir.",
+      "kayitlar": [
+        {
+          "kayit_id": "TEST-EQ-001",
+          "tarih_saat": "2026-12-02T16:14:08Z",
+          "olay_zamani": "2026-12-02T16:14:08Z",
+          "enlem": 0.1234,
+          "boylam": 0.5678,
+          "derinlik_km": 1.2,
+          "buyukluk": 1.0,
+          "il": "TEST �L�",
+          "ilce": "TEST �L�ES�",
+          "il_anahtari": "TESTILI",
+          "konum": "SENTET�K TEST KONUMU",
+          "yer": "SENTET�K TEST KONUMU",
+          "eksik_alanlar": [],
+          "kaynak": "afad",
+          "uretim_zamani": "2026-12-02T16:19:08Z",
+          "buyukluk_turu": "ML"
+        }
+      ]
+    },
+    "tool_trace": [
+      {
+        "tool": "self-test",
+        "command": "Create and validate a synthetic Ajan 1 task_result; no network access",
+        "started_at": "2026-12-02T16:19:08Z",
+        "finished_at": "2026-12-02T16:19:08Z",
+        "exit_code": 0
+      }
+    ],
+    "source_ref": {
+      "url": "data/ornek-ajan1.json",
+      "fetched_at": "2026-12-02T16:19:08Z"
+    }
+  }
+}
+exit_code=0
+
+AST_OK files=9
+JSON_CONTRACT_OK path=data/ornek-ajan1.json records=1 uuid4=3
+JSON_CONTRACT_OK path=data/ajan1/geonet/geonet-task-result-schema-v2-20261202T160459Z.json records=10 uuid4=3
+GEONET_EVIDENCE_OK real_saved_dom_records=10 browser=Chromium (Playwright)
+CORE_VALIDATION_ERRORS=["Bölüm 3.1: kayıt[0].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[1].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[2].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[3].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[4].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[5].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[6].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[7].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[8].il_anahtari eksik veya boş.", "Bölüm 3.1: kayıt[9].il_anahtari eksik veya boş."]
+
+command=git diff --check
+exit_code=0
+
+finished_at=2026-12-02T16:19:08Z
+overall_exit_code=0

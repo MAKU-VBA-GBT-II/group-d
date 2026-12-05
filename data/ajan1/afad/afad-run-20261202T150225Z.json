@@ -1,0 +1,42 @@
+{
+  "envelope": {
+    "msg_id": "4a7468e2-cfbb-4afb-a52e-6a5fb1fa283a",
+    "created_at": "2026-12-02T15:02:25Z",
+    "source_agent": "ajan1",
+    "target_agent": "cekirdek",
+    "run_id": "01d72c03-a32e-488b-b88f-2264cc077622",
+    "seq": 1,
+    "msg_type": "task_result",
+    "schema_version": "1.0"
+  },
+  "payload": {
+    "task_id": "9c318be5-9fad-4294-905a-9a93d0757370",
+    "status": "failed",
+    "output": {
+      "kayit_sayisi": 0,
+      "data_ref": "data\\ajan1\\afad\\afad-run-20261202T150225Z.json",
+      "summary": "AFAD veri erişimi/toplama başarısız: SourceAccessError: unknown: robots.txt okunamadı (https://deprem.afad.gov.tr/robots.txt): <urlopen error [WinError 10013] Erişim izinlerince izin verilmeyen bir şekilde bir yuvaya erişilmeye çalışıldı>",
+      "kayitlar": []
+    },
+    "tool_trace": [
+      {
+        "tool": "urllib.robotparser",
+        "command": "GET AFAD robots.txt; validate last-earthquakes, map, and tutorial paths",
+        "started_at": "2026-12-02T15:02:25Z",
+        "finished_at": "2026-12-02T15:02:25Z",
+        "exit_code": 1
+      },
+      {
+        "tool": "python",
+        "command": "serialize task_result using the shared Ajan 1 contract",
+        "started_at": "2026-12-02T15:02:25Z",
+        "finished_at": "2026-12-02T15:02:25Z",
+        "exit_code": 0
+      }
+    ],
+    "source_ref": {
+      "url": "https://deprem.afad.gov.tr/last-earthquakes.html",
+      "fetched_at": "2026-12-02T15:02:25Z"
+    }
+  }
+}

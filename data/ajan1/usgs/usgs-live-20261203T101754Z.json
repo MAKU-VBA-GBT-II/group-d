@@ -1,0 +1,723 @@
+{
+  "synthetic": false,
+  "source": {
+    "agency": "U.S. Geological Survey, Earthquake Hazards Program",
+    "page_url": "https://earthquake.usgs.gov/earthquakes/map/",
+    "feed_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson",
+    "fetched_at": "2026-12-03T10:17:54Z",
+    "robots_url": "https://earthquake.usgs.gov/robots.txt",
+    "robots_status": 404
+  },
+  "browser": {
+    "engine": "Chromium",
+    "automation": "Playwright",
+    "page_http_status": 200,
+    "feed_http_status": 200,
+    "page_title": "Latest Earthquakes",
+    "dom_row_count_observed": 10
+  },
+  "raw_dom_rows": [
+    {
+      "magnitude_text": "4.8",
+      "place_text": "147 km WSW of Puerto Madero, Mexico",
+      "display_time_text": "2026-12-03 12:41:12 (UTC+03:00)",
+      "depth_text": "10.0 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item big\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">4.8</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 147 km WSW of Puerto Madero, Mexico</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 12:41:12 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 10.0 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "4.9",
+      "place_text": "Mariana Islands region",
+      "display_time_text": "2026-12-03 11:54:42 (UTC+03:00)",
+      "depth_text": "63.3 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item big\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">4.9</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> Mariana Islands region</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 11:54:42 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 63.3 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "3.2",
+      "place_text": "58 km N of Charlotte Amalie, U.S. Virgin Islands",
+      "display_time_text": "2026-12-03 10:44:00 (UTC+03:00)",
+      "depth_text": "23.8 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">3.2</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 58 km N of Charlotte Amalie, U.S. Virgin Islands</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 10:44:00 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 23.8 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "2.5",
+      "place_text": "4 km S of Volcano, Hawaii",
+      "display_time_text": "2026-12-03 10:43:56 (UTC+03:00)",
+      "depth_text": "37.4 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">2.5</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 4 km S of Volcano, Hawaii</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 10:43:56 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 37.4 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "4.4",
+      "place_text": "95 km SSW of Urakawa, Japan",
+      "display_time_text": "2026-12-03 10:37:43 (UTC+03:00)",
+      "depth_text": "10.0 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">4.4</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 95 km SSW of Urakawa, Japan</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 10:37:43 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 10.0 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "4.4",
+      "place_text": "0 km SSE of Honmachi, Japan",
+      "display_time_text": "2026-12-03 07:01:48 (UTC+03:00)",
+      "depth_text": "10.0 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">4.4</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 0 km SSE of Honmachi, Japan</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 07:01:48 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 10.0 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "2.8",
+      "place_text": "106 km SSE of Perryville, Alaska",
+      "display_time_text": "2026-12-03 06:37:27 (UTC+03:00)",
+      "depth_text": "0.3 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">2.8</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 106 km SSE of Perryville, Alaska</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 06:37:27 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 0.3 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "5.6",
+      "place_text": "southeast of Easter Island",
+      "display_time_text": "2026-12-03 05:57:05 (UTC+03:00)",
+      "depth_text": "10.0 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item big\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">5.6</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> southeast of Easter Island</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 05:57:05 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 10.0 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "2.5",
+      "place_text": "69 km ENE of Atka, Alaska",
+      "display_time_text": "2026-12-03 05:44:51 (UTC+03:00)",
+      "depth_text": "9.1 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">2.5</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 69 km ENE of Atka, Alaska</span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 05:44:51 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 9.1 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    },
+    {
+      "magnitude_text": "4.3",
+      "place_text": "23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba",
+      "display_time_text": "2026-12-03 05:41:23 (UTC+03:00)",
+      "depth_text": "145.6 km",
+      "outer_html": "<usgs-event-item _ngcontent-ng-c1451524189=\"\" _nghost-ng-c3798884084=\"\"><div _ngcontent-ng-c3798884084=\"\" class=\"event-item\"><div _ngcontent-ng-c3798884084=\"\" class=\"callout\"><!----><!----><span _ngcontent-ng-c3798884084=\"\" class=\"ng-star-inserted\">4.3</span><!----><!----><!----></div><span _ngcontent-ng-c3798884084=\"\" class=\"header\"> 23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba </span><span _ngcontent-ng-c3798884084=\"\" class=\"time\">2026-12-03 05:41:23 (UTC+03:00)</span><aside _ngcontent-ng-c3798884084=\"\" class=\"aside\"><!----> 145.6 km <!----><!----><!----><!----></aside></div></usgs-event-item>"
+    }
+  ],
+  "raw_feed_feature_count": 60,
+  "raw_feed_features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.8,
+        "place": "147 km WSW of Puerto Madero, Mexico",
+        "time": 1796290872195,
+        "updated": 1796292071040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufa4",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us6000ufa4.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 354,
+        "net": "us",
+        "code": "6000ufa4",
+        "ids": ",us6000ufa4,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": 34,
+        "dmin": 2.552,
+        "rms": 1.1,
+        "gap": 146,
+        "magType": "mww",
+        "type": "earthquake",
+        "title": "M 4.8 - 147 km WSW of Puerto Madero, Mexico"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.6753,
+          14.1947,
+          10
+        ]
+      },
+      "id": "us6000ufa4"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.9,
+        "place": "Mariana Islands region",
+        "time": 1796288082853,
+        "updated": 1796290748040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufa2",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us6000ufa2.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 369,
+        "net": "us",
+        "code": "6000ufa2",
+        "ids": ",us6000ufa2,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": 41,
+        "dmin": 6.123,
+        "rms": 0.81,
+        "gap": 122,
+        "magType": "mb",
+        "type": "earthquake",
+        "title": "M 4.9 - Mariana Islands region"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.3169,
+          21.374,
+          63.345
+        ]
+      },
+      "id": "us6000ufa2"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 3.21,
+        "place": "58 km N of Charlotte Amalie, U.S. Virgin Islands",
+        "time": 1796283840520,
+        "updated": 1796287200800,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71540718",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/pr71540718.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 159,
+        "net": "pr",
+        "code": "71540718",
+        "ids": ",pr71540718,",
+        "sources": ",pr,",
+        "types": ",origin,phase-data,",
+        "nst": 13,
+        "dmin": 0.5124,
+        "rms": 0.36,
+        "gap": 229,
+        "magType": "md",
+        "type": "earthquake",
+        "title": "M 3.2 - 58 km N of Charlotte Amalie, U.S. Virgin Islands"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -65.0011666666667,
+          18.8658333333333,
+          23.77
+        ]
+      },
+      "id": "pr71540718"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 2.47,
+        "place": "4 km S of Volcano, Hawaii",
+        "time": 1796283836890,
+        "updated": 1796284051640,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75079607",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/hv75079607.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "automatic",
+        "tsunami": 0,
+        "sig": 94,
+        "net": "hv",
+        "code": "75079607",
+        "ids": ",hv75079607,",
+        "sources": ",hv,",
+        "types": ",origin,phase-data,",
+        "nst": 35,
+        "dmin": 0.02548,
+        "rms": 0.200000003,
+        "gap": 53,
+        "magType": "md",
+        "type": "earthquake",
+        "title": "M 2.5 - 4 km S of Volcano, Hawaii"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -155.23583984375,
+          19.4064998626709,
+          37.4099998474121
+        ]
+      },
+      "id": "hv75079607"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.4,
+        "place": "95 km SSW of Urakawa, Japan",
+        "time": 1796283463410,
+        "updated": 1796292869040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf9v",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us6000uf9v.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 298,
+        "net": "us",
+        "code": "6000uf9v",
+        "ids": ",us6000uf9v,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": 24,
+        "dmin": 0.837,
+        "rms": 0.84,
+        "gap": 198,
+        "magType": "mb",
+        "type": "earthquake",
+        "title": "M 4.4 - 95 km SSW of Urakawa, Japan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          142.5462,
+          41.315,
+          10
+        ]
+      },
+      "id": "us6000uf9v"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.4,
+        "place": "0 km SSE of Honmachi, Japan",
+        "time": 1796270508513,
+        "updated": 1796271647040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf98",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us6000uf98.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 298,
+        "net": "us",
+        "code": "6000uf98",
+        "ids": ",us6000uf98,",
+        "sources": ",us,",
+        "types": ",moment-tensor,origin,phase-data,",
+        "nst": 36,
+        "dmin": 0.995,
+        "rms": 1.04,
+        "gap": 110,
+        "magType": "mwr",
+        "type": "earthquake",
+        "title": "M 4.4 - 0 km SSE of Honmachi, Japan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          130.6009,
+          32.4991,
+          10
+        ]
+      },
+      "id": "us6000uf98"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 2.8,
+        "place": "106 km SSE of Perryville, Alaska",
+        "time": 1796269047226,
+        "updated": 1796269234723,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xwwpsg",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026xwwpsg.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "automatic",
+        "tsunami": 0,
+        "sig": 121,
+        "net": "ak",
+        "code": "a2026xwwpsg",
+        "ids": ",aka2026xwwpsg,",
+        "sources": ",ak,",
+        "types": ",origin,phase-data,",
+        "nst": 9,
+        "dmin": 1.1,
+        "rms": 0.7,
+        "gap": 278,
+        "magType": "ml",
+        "type": "earthquake",
+        "title": "M 2.8 - 106 km SSE of Perryville, Alaska"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -158.656,
+          54.994,
+          0.3
+        ]
+      },
+      "id": "aka2026xwwpsg"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 5.6,
+        "place": "southeast of Easter Island",
+        "time": 1796266625510,
+        "updated": 1796274193885,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf91",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us6000uf91.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": 0,
+        "alert": "green",
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 482,
+        "net": "us",
+        "code": "6000uf91",
+        "ids": ",us6000uf91,",
+        "sources": ",us,",
+        "types": ",losspager,moment-tensor,origin,phase-data,shakemap,",
+        "nst": 35,
+        "dmin": 10.267,
+        "rms": 0.85,
+        "gap": 105,
+        "magType": "mww",
+        "type": "earthquake",
+        "title": "M 5.6 - southeast of Easter Island"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.7044,
+          -35.7254,
+          10
+        ]
+      },
+      "id": "us6000uf91"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 2.5,
+        "place": "69 km ENE of Atka, Alaska",
+        "time": 1796265891127,
+        "updated": 1796270243040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf96",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us6000uf96.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 96,
+        "net": "us",
+        "code": "6000uf96",
+        "ids": ",aka2026xwuvwu,us6000uf96,",
+        "sources": ",ak,us,",
+        "types": ",origin,phase-data,",
+        "nst": 10,
+        "dmin": 0.501,
+        "rms": 0.62,
+        "gap": 344,
+        "magType": "ml",
+        "type": "earthquake",
+        "title": "M 2.5 - 69 km ENE of Atka, Alaska"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -173.2346,
+          52.3827,
+          9.058
+        ]
+      },
+      "id": "us6000uf96"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.3,
+        "place": "23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba ",
+        "time": 1796265683855,
+        "updated": 1796267537040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf8v",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us6000uf8v.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 284,
+        "net": "us",
+        "code": "6000uf8v",
+        "ids": ",us6000uf8v,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": 46,
+        "dmin": 1.325,
+        "rms": 0.6,
+        "gap": 69,
+        "magType": "mb",
+        "type": "earthquake",
+        "title": "M 4.3 - 23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba "
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.1245,
+          17.3124,
+          145.644
+        ]
+      },
+      "id": "us6000uf8v"
+    }
+  ],
+  "raw_html_path": "data/ajan1/usgs/usgs-live-20261203T101754Z.html",
+  "records_v1_3": [
+    {
+      "kayit_id": "us6000ufa4",
+      "tarih_saat": "2026-12-03T09:41:12Z",
+      "olay_zamani": "2026-12-03T09:41:12Z",
+      "enlem": 14.1947,
+      "boylam": -93.6753,
+      "derinlik_km": 10,
+      "buyukluk": 4.8,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "147 km WSW of Puerto Madero, Mexico",
+      "yer": "147 km WSW of Puerto Madero, Mexico",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "Mw",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "us6000ufa2",
+      "tarih_saat": "2026-12-03T08:54:42Z",
+      "olay_zamani": "2026-12-03T08:54:42Z",
+      "enlem": 21.374,
+      "boylam": 145.3169,
+      "derinlik_km": 63.345,
+      "buyukluk": 4.9,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "Mariana Islands region",
+      "yer": "Mariana Islands region",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "mb",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "pr71540718",
+      "tarih_saat": "2026-12-03T07:44:00Z",
+      "olay_zamani": "2026-12-03T07:44:00Z",
+      "enlem": 18.8658333333333,
+      "boylam": -65.0011666666667,
+      "derinlik_km": 23.77,
+      "buyukluk": 3.21,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "58 km N of Charlotte Amalie, U.S. Virgin Islands",
+      "yer": "58 km N of Charlotte Amalie, U.S. Virgin Islands",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "MD",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "hv75079607",
+      "tarih_saat": "2026-12-03T07:43:56Z",
+      "olay_zamani": "2026-12-03T07:43:56Z",
+      "enlem": 19.4064998626709,
+      "boylam": -155.23583984375,
+      "derinlik_km": 37.4099998474121,
+      "buyukluk": 2.47,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "4 km S of Volcano, Hawaii",
+      "yer": "4 km S of Volcano, Hawaii",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "MD",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "us6000uf9v",
+      "tarih_saat": "2026-12-03T07:37:43Z",
+      "olay_zamani": "2026-12-03T07:37:43Z",
+      "enlem": 41.315,
+      "boylam": 142.5462,
+      "derinlik_km": 10,
+      "buyukluk": 4.4,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "95 km SSW of Urakawa, Japan",
+      "yer": "95 km SSW of Urakawa, Japan",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "mb",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "us6000uf98",
+      "tarih_saat": "2026-12-03T04:01:48Z",
+      "olay_zamani": "2026-12-03T04:01:48Z",
+      "enlem": 32.4991,
+      "boylam": 130.6009,
+      "derinlik_km": 10,
+      "buyukluk": 4.4,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "0 km SSE of Honmachi, Japan",
+      "yer": "0 km SSE of Honmachi, Japan",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": null,
+      "eksik_alanlar": [
+        "buyukluk_turu",
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "aka2026xwwpsg",
+      "tarih_saat": "2026-12-03T03:37:27Z",
+      "olay_zamani": "2026-12-03T03:37:27Z",
+      "enlem": 54.994,
+      "boylam": -158.656,
+      "derinlik_km": 0.3,
+      "buyukluk": 2.8,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "106 km SSE of Perryville, Alaska",
+      "yer": "106 km SSE of Perryville, Alaska",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "ML",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "us6000uf91",
+      "tarih_saat": "2026-12-03T02:57:05Z",
+      "olay_zamani": "2026-12-03T02:57:05Z",
+      "enlem": -35.7254,
+      "boylam": -102.7044,
+      "derinlik_km": 10,
+      "buyukluk": 5.6,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "southeast of Easter Island",
+      "yer": "southeast of Easter Island",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "Mw",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "us6000uf96",
+      "tarih_saat": "2026-12-03T02:44:51Z",
+      "olay_zamani": "2026-12-03T02:44:51Z",
+      "enlem": 52.3827,
+      "boylam": -173.2346,
+      "derinlik_km": 9.058,
+      "buyukluk": 2.5,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "69 km ENE of Atka, Alaska",
+      "yer": "69 km ENE of Atka, Alaska",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "ML",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    },
+    {
+      "kayit_id": "us6000uf8v",
+      "tarih_saat": "2026-12-03T02:41:23Z",
+      "olay_zamani": "2026-12-03T02:41:23Z",
+      "enlem": 17.3124,
+      "boylam": -63.1245,
+      "derinlik_km": 145.644,
+      "buyukluk": 4.3,
+      "il": null,
+      "ilce": null,
+      "il_anahtari": null,
+      "konum": "23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba ",
+      "yer": "23 km SW of Oranjestad, Bonaire, Saint Eustatius and Saba ",
+      "kaynak": "usgs",
+      "uretim_zamani": "2026-12-03T10:17:54Z",
+      "buyukluk_turu": "mb",
+      "eksik_alanlar": [
+        "il",
+        "il_anahtari",
+        "ilce"
+      ]
+    }
+  ],
+  "validation": {
+    "schema": "docs/mesaj-bicimi.md v1.3; source-independent validator src/ajan1_validation.py",
+    "accepted_count": 10,
+    "rejected": []
+  }
+}
