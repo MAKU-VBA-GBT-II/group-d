@@ -1,45 +1,40 @@
 ---
 name: ajan1-alma
-description: AFAD, Kandilli, GeoNet ve MGM kaynaklarından izinli ve güncel afet verisini Playwright ile toplar; her kaydın kaynak ve üretim zamanını korur.
+description: docs/oneri.md'de tanımlı AFAD (Playwright), Kandilli (HTTP GET) ve MGM açık kaynaklarından kurallara uyarak güncel afet verilerini toplar; her kaydın kaynak ve üretim zamanını korur.
 ---
 
 # Ajan 1 — Web Verisi Alma
 
-Bu skill, resmi AFAD, Kandilli Rasathanesi, GeoNet ve MGM web sayfalarından kamuya açık, görev kapsamındaki verileri toplar. Deprem gözlemleri ile meteorolojik uyarıları ayrı veri akışları olarak ele al. Ortak mesaj sözleşmesinin Bölüm 3.1'inde zorunlu olay olguları ile kaynakta bulunursa taşınacak isteğe bağlı coğrafi alanlar ayrıdır. Meteorolojik uyarıları deprem kayıtlarına dönüştürme veya bu sözleşme üzerinden teslim etme; ayrı tut ve çekirdekten uygun şema/iş akışı talep et.
+Bu skill, EMİN SİGORTA (Grup D) için `docs/oneri.md` Bölüm 2'de tanımlanan kamuya açık afet kaynaklarından güncel verileri toplar:
+
+1. **AFAD Son Depremler Portalı** (`https://deprem.afad.gov.tr/last-earthquakes.html`) — **Playwright Chromium** (dinamik JavaScript tablosu).
+2. **Kandilli Rasathanesi Sismik Arşiv** (`http://www.koeri.boun.edu.tr/scripts/lst0.asp`) — **HTTP GET (`requests`)**, *Boğaziçi Üniversitesi KRDAE-BDTİM* akademik kaynak atfıyla.
+3. **MGM MeteoUYARI** (`https://www.mgm.gov.tr/Meteouyari/turkiye.aspx`) — **Playwright Chromium** (`robots.txt` `Allow: /`; meteorolojik uyarılar deprem kayıt şemasına karıştırılmaz).
 
 ## Kaynak ve erişim kuralları
 
-- Deprem gözlemleri için görevde belirtilen AFAD/Kandilli/GeoNet sayfasını, meteorolojik uyarılar için MGM sayfasını kullan; veri türlerini karıştırma. GeoNet'in Yeni Zelanda kapsamını ve CC BY 3.0 NZ atfını koru. Kaynak kurum ve tam sayfa URL'sini kaydet.
-- Sayfa JavaScript ile oluşturuluyorsa içeriği tarayıcıda tamamlanmış biçimde almak için Playwright kullan. Sayfa hazır olana kadar uygun DOM durumunu bekle; yüklenmemiş tabloyu boş veri sayma.
-- Her kaynağa erişmeden önce ilgili `robots.txt` dosyasını ve kullanım koşullarını kontrol et. Yasaklı yolları tarama; koşullar otomatik toplamaya izin vermiyorsa dur ve çekirdekten yönlendirme iste.
-- İstekleri aralıklı ve düşük hızda gönder. Aynı sayfayı sık yenileme; sunucunun `Retry-After` talimatına uy, hata veya hız sınırında bekle. Erişim kısıtlamalarını aşmaya çalışma.
-- Kişisel veri toplama, çıkartma veya kaydetme. Yalnızca olay/gözlem, coğrafi ve teknik alanları al.
+- Yalnız herkese açık veri toplanır; giriş (login), parola veya captcha isteyen siteler seçilmez.
+- Kişisel veri (yorum, isim, profil vb.) kesinlikle toplanmaz.
+- Her kaynak için `robots.txt` ve kullanım şartları kontrol edilir; istekler arasına bekleme (`--wait-sec`) konur.
+- Erişim başarısız olursa veya sayfa zaman aşımına uğrarsa (ör. MGM timeout) uydurma/sentetik veri üretilmez; `status: "failed"` ve araç izi (`tool_trace`) ile açıkça bildirilir.
 
-## Alma adımları
+## Çalıştırma adımları (`src/ajan1_toplayici.py`)
 
-1. Görevdeki kaynakları, istenen zaman aralığını ve gözlem türünü belirle. Yalnızca izinli resmi kaynaklarda çalış.
-2. Her kaynak için erişim kurallarını kontrol et ve Playwright ile sayfanın güncel verisini al.
-3. Gözlem zamanını, koordinatları/konumu, ölçüm değerini ve kaynağın sunduğu gerekli alanları birlikte çıkar. Her sayısal değeri kendi kayıt satırıyla ve geldiği URL/kaynakla ilişkilendir; kaynak bilgisini sonradan toplu biçimde tahmin etme.
-4. Her deprem kaydına `kaynak` (`afad`, `kandilli` veya `geonet`) ve UTC `uretim_zamani` ekle. Kaynağın vermediği isteğe bağlı coğrafi alanları `null` bırak; `eksik_alanlar` listesinde belirt. Koordinattan il/ilçe tahmin etme. Meteorolojik uyarıları deprem kayıt şemasına yazma.
-5. Her kaynak isteğinde tam sayfa URL'sini ve UTC çekim zamanını kaydet. Ortak sözleşmedeki `source_ref` tek `url` ve `fetched_at` çifti taşıdığı için farklı kaynak URL'lerini tek alana sıkıştırma; her kaynak için ayrı, o kaynaktan gelen kayıtları içeren `task_result` üret. Aynı URL'den birden çok kayıt alınmışsa bu kayıtlar tek kaynak referansını paylaşabilir.
-6. Ham alanları değiştirmeden önce kaynağın anlamını koru; normalize etme ve alan eşleme `ajan1-isleme` skill'inin işidir.
-7. Hiçbir araç çağrısını izsiz bırakma: kullanılan her araç için `tool_trace` kaydı hazırla.
+```bash
+# 1. AFAD (Playwright Chromium — JS tablosu canlı veri)
+python src/ajan1_toplayici.py --source afad --output data/ajan1/afad/afad-canli-task-result.json
 
-## Eksik veya eski veri
+# 2. Kandilli (HTTP GET — B.Ü. KRDAE-BDTİM akademik atıflı canlı veri)
+python src/ajan1_toplayici.py --source kandilli --output data/ajan1/kandilli/kandilli-canli-task-result.json
 
-- `buyukluk`, `tarih_saat`, `konum`, `kaynak` veya `uretim_zamani` eksik/geçersizse kaydı reddet. Eksik isteğe bağlı alanları 0/boş metinle doldurma; `null` ve `eksik_alanlar` ile koru.
-- Görevde verilen zaman aralığının dışında kalan veya güncelliği doğrulanamayan veriyi reddet. Aralık belirtilmemişse son 14 günden eski gözlemleri eski say ve teslimata alma.
-- Sayfa boş, eski, tutarsız ya da erişilemezse bunu başarılı toplama gibi bildirme. Uygun durumda `partial` veya `failed` sonucu ve açık hata/eksik alan bilgisiyle çekirdeğe dön.
+# 3. Çevrimdışı ayrıştırma ve şema doğrulama (self-test)
+python src/ajan1_toplayici.py --self-test
+```
 
-## Araç izi
+## Araç izi (`tool_trace`)
 
-`payload.tool_trace` boş olamaz. Playwright dâhil her araç kullanımı için şu alanları doldur:
-
-- `tool`: araç adı (ör. `playwright`)
-- `command`: yapılan işlem (URL gezinmesi, bekleme veya veri çıkarma adımı)
-- `started_at`, `finished_at`: UTC ISO 8601 zamanları
-- `exit_code`: başarılı işlemde `0`, başarısız işlemde uygun sıfır dışı değer
+`payload.tool_trace` dizisi boş bırakılamaz. Playwright ve HTTP GET dâhil her araç adımı için `tool`, `command`, `started_at`, `finished_at` (ISO 8601 UTC) ve `exit_code` kaydedilir.
 
 ## Çıktı
 
-Ham gözlemleri `ajan1-isleme` skill'ine aktar. Çekirdeğe gönderilecek teslim mesajı için `ajan1-teslim` skill'ini kullan; mesaj biçimi `docs/mesaj-bicimi.md` ile uyumlu olmalıdır.
+Ham veriler `ajan1-isleme` skill'i ile doğrulanır ve `ajan1-teslim` skill'i ile `docs/mesaj-bicimi.md` sözleşmesine uygun `task_result` zarfıyla Çekirdeğe teslim edilir.

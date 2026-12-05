@@ -14,7 +14,7 @@
     "status": "success",
     "output": {
       "kayit_sayisi": 10,
-      "data_ref": "data/data/ajan1/usgs/usgs-live-20261203T101754Z.json",
+      "data_ref": "data/ajan1/usgs/usgs-live-20261203T101754Z.json",
       "summary": "USGS official real-time feed via Chromium; 10 real events from the latest past-day 2.5+ set; no synthetic or prior-run records.",
       "kayitlar": [
         {
