@@ -1,0 +1,10 @@
+{
+  "durum": "red",
+  "hedef_ajan": "ajan2",
+  "gerekce": "payload.output.bolge_riskleri[0].kaynak: virgülle ayrılmış, boş olmayan kaynak kimlikleri içermeli; payload.output.bolge_riskleri[0].risk_skoru: 0–100 arasında sonlu sayı olmalı; payload.output.bolge_riskleri[0].uretim_zamani: 14 günden eski",
+  "sorunlu_alanlar": [
+    "payload.output.bolge_riskleri[0].kaynak",
+    "payload.output.bolge_riskleri[0].risk_skoru",
+    "payload.output.bolge_riskleri[0].uretim_zamani"
+  ]
+}

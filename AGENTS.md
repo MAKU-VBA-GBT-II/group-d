@@ -10,6 +10,12 @@ Bu repodaki skill'ler ve ne işe yaradıkları. Ajan araçları bu dosyayı otom
 | fe-gorsel | `skills/fe-gorsel/SKILL.md` | Zaman serisi ve branş kırılımı grafikleri (visuals/) | "fe-gorsel ile grafikleri üret" |
 | dq-test | `skills/dq-test/SKILL.md` | Veri kalitesi test senaryoları ve otomatik testi (tests/) | "dq-test ile testleri çalıştır ve logla" |
 | cekirdek-arayuz | `skills/cekirdek-arayuz/SKILL.md` | config.json üzerinden Zed ACP aracını başlatır, izinleri yönetir ve `logs/` oturum kaydı tutar | "cekirdek-arayuz ile ACP oturumunu başlat ve test et" |
-| ajan1-alma | `skills/ajan1-alma/SKILL.md` | Robots/kullanım kapılarını koruyarak izinli kaynaklardan Playwright ile veri toplar | "ajan1-alma ile izinli deprem kaynağını tara" |
-| ajan1-isleme | `skills/ajan1-isleme/SKILL.md` | Ham gözlemleri ortak sözleşmeye göre doğrular; eksik alanı uydurmadan reddeder | "ajan1-isleme ile kayıtları doğrula" |
-| ajan1-teslim | `skills/ajan1-teslim/SKILL.md` | Doğrulanmış kayıtları ortak task_result sözleşmesiyle Çekirdeğe teslim eder | "ajan1-teslim ile task_result hazırla" |
+| ajan1-alma | `skills/ajan1-alma/SKILL.md` | AFAD (Playwright), Kandilli (HTTP GET) ve MGM açık kaynaklarından kurallara uyarak veri toplar | "ajan1-alma ile canlı deprem verilerini topla" |
+| ajan1-isleme | `skills/ajan1-isleme/SKILL.md` | Ham gözlemleri ortak sözleşmeye göre doğrular; il_anahtari normalizasyonu yapar ve eksik alanı uydurmadan reddeder | "ajan1-isleme ile kayıtları doğrula" |
+| ajan1-teslim | `skills/ajan1-teslim/SKILL.md` | Doğrulanmış kayıtları ortak task_result sözleşmesi, tool_trace ve source_ref ile Çekirdeğe teslim eder | "ajan1-teslim ile task_result hazırla" |
+| ajan2-alma | `skills/ajan2-alma/SKILL.md` | Ajan 1 girdisini doğrular, hatalı veya bayat veriyi gerekçeli red zarfıyla döndürür | "ajan2-alma ile girdiyi doğrula" |
+| ajan2-isleme | `skills/ajan2-isleme/SKILL.md` | Uygun afet kayıtlarını poliçelerle eşler, risk ve prim katsayısı hesaplar | "ajan2-isleme ile risk analizi yap" |
+| ajan2-teslim | `skills/ajan2-teslim/SKILL.md` | Ajan 3 için sözleşmeye uygun JSON ve araç izlerini hazırlar | "ajan2-teslim ile sonucu kaydet" |
+| ajan3-alma | `skills/ajan3-alma/SKILL.md` | Ajan 2 risk mesajını ortak sözleşmeye göre doğrular | "ajan3-alma ile Ajan 2 çıktısını kabul et" |
+| ajan3-isleme | `skills/ajan3-isleme/SKILL.md` | Risk ve prim sınırlarını, kaynak ve güncelliği denetler | "ajan3-isleme ile onay ve red senaryolarını çalıştır" |
+| ajan3-teslim | `skills/ajan3-teslim/SKILL.md` | Karar zarfını, onay raporunu ve araç izini teslim eder | "ajan3-teslim ile denetim kanıtlarını hazırla" |

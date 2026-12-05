@@ -50,9 +50,9 @@ Duyuru 10 kapsamında ekip üyelerinin rol dağılımı ve abonelik durumu:
 | Ad Soyad | Görevdeki Rolü | GitHub Kullanıcı Adı | Sahip Olunan AI Aboneliği | Durum |
 |---|---|---|---|---|
 | **Gülbahar VAROL** | **Ajan 2 (Veri İşleme ve Eşleme)** | [@gulbaharvarol03-lang](https://github.com/gulbaharvarol03-lang) | **Google Gemini (Advanced / Pro)** | **Kesinleşti** |
-| **Eylül ÜSTÜNKAYA** | **Ajan 3 (Denetim ve Nihai Rapor)** | [@ustunkayaeylul72](https://github.com/ustunkayaeylul72) | **Claude Code** | **Kesinleşti** |
+| **Eylül ÜSTÜNKAYA** | **Ajan 3 (Denetim ve Nihai Rapor)** | [@ustunkayaeylul72](https://github.com/ustunkayaeylul72) | **ChatGPT Plus** | **Kesinleşti** |
 | **Mehmet Emin EMEK** | **Ajan 1 (Web Veri Toplayıcı)** | [@emin-emek](https://github.com/emin-emek) | **Google Gemini (Advanced / Pro)** | **Kesinleşti** |
-| **Ayşe AYDIN** | **Çekirdek ve Arayüz** | [@ays4ydn](https://github.com/ays4ydn) | **Claude Code** | **Kesinleşti** |
+| **Ayşe AYDIN** | **Çekirdek ve Arayüz** | [@ays4ydn](https://github.com/ays4ydn) | **ChatGPT Go (Codex)** | **Kesinleşti** |
 | **Ebru GÖNÜL** | Junior Destek (Web kaynakları araştırması ve robots.txt/şartlar kontrolü) | [@ebruug-nl](https://github.com/ebruug-nl) | **Google Gemini** | **Kesinleşti** |
 | **Fatma Nisa ARSLAN** | Junior Destek (Veri sözlüğü ve doğrulama) | [@nisaar-ln](https://github.com/nisaar-ln) | **Google Gemini** | **Kesinleşti** |
 
