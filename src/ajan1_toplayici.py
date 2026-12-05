@@ -19,13 +19,20 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import requests
+
+_SRC_DIR = Path(__file__).resolve().parent
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from ajan1_sources.base import AccessDecision, AccessStatus, evaluate_robots  # noqa: E402
 
 USER_AGENT = "EminSigorta-Ajan1/1.1 (Academic; MAKU VBA-II)"
 AFAD_URL = "https://deprem.afad.gov.tr/last-earthquakes.html"
@@ -247,20 +254,15 @@ def build_task_result(
     }
 
 
-def collect_afad_live(data_ref: str, max_records: int = 20, wait_sec: float = 1.5) -> dict[str, Any]:
-    """AFAD Son Depremler Portalından Playwright Chromium ile canlı JS tablosunu çeker."""
+def _fetch_afad_dom_playwright(url: str, wait_sec: float) -> tuple[int, list[dict[str, Any]], str]:
+    """Yalnızca erişim kapısı ALLOWED döndükten sonra çağrılan Playwright DOM okuyucu."""
     from playwright.sync_api import sync_playwright
 
-    t0 = utc_now_iso()
-    raw_rows: list[dict[str, Any]] = []
-    exit_code = 0
-    error_note = ""
-
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        try:
             page = browser.new_page(user_agent=USER_AGENT)
-            resp = page.goto(AFAD_URL, wait_until="domcontentloaded", timeout=30000)
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_selector("table tbody tr", timeout=20000)
             time.sleep(wait_sec)
             raw_rows = page.evaluate("""() => {
@@ -274,22 +276,92 @@ def collect_afad_live(data_ref: str, max_records: int = 20, wait_sec: float = 1.
                     };
                 });
             }""")
-            if not resp or resp.status != 200:
-                exit_code = 1
-                error_note = f"Beklenmeyen HTTP yanıtı: {resp.status if resp else 'yok'}"
+            status = resp.status if resp else 0
+            err = "" if status == 200 else f"Beklenmeyen HTTP yanıtı: {status or 'yok'}"
+            return (0 if status == 200 else 1), raw_rows, err
+        finally:
             browser.close()
+
+
+def _navigate_mgm_playwright(url: str, timeout_ms: int) -> tuple[int, str]:
+    """Yalnızca robots.txt kararı ALLOWED döndükten sonra çağrılan MGM Playwright kontrolü."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+            time.sleep(2.0)
+            if not resp or resp.status != 200:
+                return 1, f"HTTP {resp.status if resp else 'yok'}"
+            return 1, "MGM meteorolojik uyarı verisi deprem kayıt şemasından ayrı akış gerektirir."
+        finally:
+            browser.close()
+
+
+def _fetch_kandilli_http(url: str) -> tuple[int, str, str]:
+    """Kandilli bülteni için tekil HTTP GET isteği."""
+    resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=20)
+    resp.encoding = "windows-1254"
+    if resp.status_code == 200:
+        return 0, resp.text, ""
+    return 1, "", f"HTTP {resp.status_code}"
+
+
+def collect_afad_live(
+    data_ref: str,
+    max_records: int = 20,
+    wait_sec: float = 1.5,
+    *,
+    robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
+    browser_fetcher: Callable[[str, float], tuple[int, list[dict[str, Any]], str]] = _fetch_afad_dom_playwright,
+) -> dict[str, Any]:
+    """AFAD için önce robots.txt kararını uygular; ALLOWED değilse hedef sayfayı hiç açmaz."""
+    t_rob_start = utc_now_iso()
+    decision = robots_checker(AFAD_URL, USER_AGENT)
+    t_rob_end = utc_now_iso()
+    traces: list[dict[str, Any]] = [{
+        "tool": "robots-check",
+        "command": f"evaluate_robots('{AFAD_URL}') -> {decision.status.value}: {decision.reason}",
+        "started_at": t_rob_start,
+        "finished_at": t_rob_end,
+        "exit_code": 0 if decision.status is AccessStatus.ALLOWED else 1,
+    }]
+
+    if decision.status is not AccessStatus.ALLOWED:
+        return build_task_result(
+            records=[],
+            source_url=AFAD_URL,
+            fetched_at=t_rob_end,
+            data_ref=data_ref,
+            status="failed",
+            summary=(
+                f"AFAD hedef sayfası açılmadı; robots.txt kararı '{decision.status.value}' "
+                f"({decision.reason}). Kullanım dayanağı Issue #57'de netleştirilmektedir."
+            ),
+            tool_trace=traces,
+        )
+
+    t0 = utc_now_iso()
+    raw_rows: list[dict[str, Any]] = []
+    exit_code = 0
+    error_note = ""
+
+    try:
+        exit_code, raw_rows, error_note = browser_fetcher(AFAD_URL, wait_sec)
     except Exception as exc:
         exit_code = 1
         error_note = f"{type(exc).__name__}: {exc}"
 
     t1 = utc_now_iso()
-    trace = [{
+    traces.append({
         "tool": "playwright",
         "command": f"chromium.goto('{AFAD_URL}') + wait_for_selector('table tbody tr') + DOM extract (wait={wait_sec}s)",
         "started_at": t0,
         "finished_at": t1,
         "exit_code": exit_code,
-    }]
+    })
     records = parse_afad_rows(raw_rows, t1, max_records=max_records) if exit_code == 0 else []
     summary = (
         f"AFAD Son Depremler Portalından Playwright Chromium ile {len(records)} gerçek Türkiye deprem kaydı canlı çekildi."
@@ -302,38 +374,72 @@ def collect_afad_live(data_ref: str, max_records: int = 20, wait_sec: float = 1.
         fetched_at=t1,
         data_ref=data_ref,
         summary=summary,
-        tool_trace=trace,
+        tool_trace=traces,
     )
 
 
-def collect_kandilli_live(data_ref: str, max_records: int = 20, wait_sec: float = 1.5) -> dict[str, Any]:
-    """Kandilli Rasathanesi (B.Ü. KRDAE-BDTİM) bülteninden HTTP GET ile canlı Türkiye kayıtlarını çeker."""
-    time.sleep(wait_sec)
+def collect_kandilli_live(
+    data_ref: str,
+    max_records: int = 20,
+    wait_sec: float = 1.5,
+    *,
+    robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
+    http_fetcher: Callable[[str], tuple[int, str, str]] = _fetch_kandilli_http,
+    allow_academic_404: bool = False,
+) -> dict[str, Any]:
+    """Kandilli için önce robots.txt kontrolü yapar; engel varsa hedef sayfaya istek atmaz."""
+    t_rob_start = utc_now_iso()
+    decision = robots_checker(KANDILLI_URL, USER_AGENT)
+    t_rob_end = utc_now_iso()
+    is_404_academic_ok = (
+        allow_academic_404
+        and decision.status is AccessStatus.UNKNOWN
+        and "HTTP 404" in decision.reason
+    )
+    allowed_to_proceed = decision.status is AccessStatus.ALLOWED or is_404_academic_ok
+    traces: list[dict[str, Any]] = [{
+        "tool": "robots-check",
+        "command": f"evaluate_robots('{KANDILLI_URL}') -> {decision.status.value}: {decision.reason}",
+        "started_at": t_rob_start,
+        "finished_at": t_rob_end,
+        "exit_code": 0 if allowed_to_proceed else 1,
+    }]
+
+    if not allowed_to_proceed:
+        return build_task_result(
+            records=[],
+            source_url=KANDILLI_URL,
+            fetched_at=t_rob_end,
+            data_ref=data_ref,
+            status="failed",
+            summary=(
+                f"Kandilli hedef sayfası açılmadı; robots.txt kararı '{decision.status.value}' "
+                f"({decision.reason})."
+            ),
+            tool_trace=traces,
+        )
+
+    if wait_sec > 0:
+        time.sleep(wait_sec)
     t0 = utc_now_iso()
     exit_code = 0
     error_note = ""
     text = ""
 
     try:
-        resp = requests.get(KANDILLI_URL, headers={"User-Agent": USER_AGENT}, timeout=20)
-        resp.encoding = "windows-1254"
-        if resp.status_code == 200:
-            text = resp.text
-        else:
-            exit_code = 1
-            error_note = f"HTTP {resp.status_code}"
+        exit_code, text, error_note = http_fetcher(KANDILLI_URL)
     except Exception as exc:
         exit_code = 1
         error_note = f"{type(exc).__name__}: {exc}"
 
     t1 = utc_now_iso()
-    trace = [{
+    traces.append({
         "tool": "python-requests",
         "command": f"requests.get('{KANDILLI_URL}') [Kaynak: B.Ü. KRDAE-BDTİM, ticari olmayan akademik kullanım]",
         "started_at": t0,
         "finished_at": t1,
         "exit_code": exit_code,
-    }]
+    })
     records = parse_kandilli_text(text, t1, max_records=max_records) if exit_code == 0 else []
     summary = (
         f"B.Ü. KRDAE-BDTİM Kandilli Rasathanesi bülteninden {len(records)} gerçek Türkiye deprem kaydı canlı çekildi."
@@ -346,50 +452,48 @@ def collect_kandilli_live(data_ref: str, max_records: int = 20, wait_sec: float 
         fetched_at=t1,
         data_ref=data_ref,
         summary=summary,
-        tool_trace=trace,
+        tool_trace=traces,
     )
 
 
-def collect_mgm_status(data_ref: str, timeout_ms: int = 20000) -> dict[str, Any]:
-    """MGM MeteoUYARI sayfasını robots.txt (Allow: /) sonrası Playwright ile dener; uydurma veri üretmez."""
-    from playwright.sync_api import sync_playwright
+def collect_mgm_status(
+    data_ref: str,
+    timeout_ms: int = 20000,
+    *,
+    robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
+    browser_navigator: Callable[[str, int], tuple[int, str]] = _navigate_mgm_playwright,
+) -> dict[str, Any]:
+    """MGM MeteoUYARI için önce robots.txt kararını uygular; başarısız veya yasaklıysa sayfayı hiç açmaz."""
+    t_rob_start = utc_now_iso()
+    decision = robots_checker(MGM_UYARI_URL, USER_AGENT)
+    t_rob_end = utc_now_iso()
+    traces: list[dict[str, Any]] = [{
+        "tool": "robots-check",
+        "command": f"evaluate_robots('{MGM_UYARI_URL}') -> {decision.status.value}: {decision.reason}",
+        "started_at": t_rob_start,
+        "finished_at": t_rob_end,
+        "exit_code": 0 if decision.status is AccessStatus.ALLOWED else 1,
+    }]
 
-    t0 = utc_now_iso()
-    traces: list[dict[str, Any]] = []
-    try:
-        r_rob = requests.get(MGM_ROBOTS_URL, headers={"User-Agent": USER_AGENT}, timeout=12)
-        traces.append({
-            "tool": "python-requests",
-            "command": f"requests.get('{MGM_ROBOTS_URL}') -> HTTP {r_rob.status_code}",
-            "started_at": t0,
-            "finished_at": utc_now_iso(),
-            "exit_code": 0 if r_rob.status_code == 200 else 1,
-        })
-    except Exception as exc:
-        traces.append({
-            "tool": "python-requests",
-            "command": f"requests.get('{MGM_ROBOTS_URL}') failed: {type(exc).__name__}",
-            "started_at": t0,
-            "finished_at": utc_now_iso(),
-            "exit_code": 1,
-        })
+    if decision.status is not AccessStatus.ALLOWED:
+        return build_task_result(
+            records=[],
+            source_url=MGM_UYARI_URL,
+            fetched_at=t_rob_end,
+            data_ref=data_ref,
+            status="failed",
+            summary=(
+                f"MGM MeteoUYARI hedef sayfası açılmadı; robots.txt kararı '{decision.status.value}' "
+                f"({decision.reason})."
+            ),
+            tool_trace=traces,
+        )
 
     t_nav = utc_now_iso()
     error_note = ""
     exit_code = 0
     try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
-            resp = page.goto(MGM_UYARI_URL, wait_until="domcontentloaded", timeout=timeout_ms)
-            time.sleep(2.0)
-            if not resp or resp.status != 200:
-                exit_code = 1
-                error_note = f"HTTP {resp.status if resp else 'yok'}"
-            else:
-                error_note = "MGM meteorolojik uyarı verisi deprem kayıt şemasından ayrı akış gerektirir."
-                exit_code = 1
-            browser.close()
+        exit_code, error_note = browser_navigator(MGM_UYARI_URL, timeout_ms)
     except Exception as exc:
         exit_code = 1
         error_note = f"{type(exc).__name__}: {exc}"
