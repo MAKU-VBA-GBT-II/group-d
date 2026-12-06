@@ -268,19 +268,37 @@ def parse_kandilli_text(
     return records
 
 
-def load_rejection_envelope(path: Path) -> dict[str, Any]:
-    """docs/mesaj-bicimi.md Bölüm 3.3 red zarfını okur ve temel alanlarını doğrular."""
-    data = json.loads(path.read_text(encoding="utf-8"))
+def validate_rejection_envelope_data(data: Any) -> list[str]:
+    """docs/mesaj-bicimi.md Bölüm 3.3 red zarfı verisini doğrular; hata listesi döner."""
+    errors: list[str] = []
     if not isinstance(data, dict):
-        raise ValueError("Red zarfı JSON nesnesi olmalıdır.")
+        return ["Red zarfı JSON nesnesi olmalıdır."]
     if data.get("durum") != "red":
-        raise ValueError(f"Beklenen durum 'red', gelen: {data.get('durum')!r}")
+        errors.append(f"Beklenen durum 'red', gelen: {data.get('durum')!r}")
+    hedef = data.get("hedef_ajan")
+    if not isinstance(hedef, str) or not hedef.strip():
+        errors.append("Red zarfında 'hedef_ajan' boş olmayan metin olmalıdır.")
     gerekce = data.get("gerekce")
     if not isinstance(gerekce, str) or not gerekce.strip():
-        raise ValueError("Red zarfında 'gerekce' boş olamaz.")
+        errors.append("Red zarfında 'gerekce' boş olmayan metin olmalıdır.")
     sorunlu = data.get("sorunlu_alanlar")
     if not isinstance(sorunlu, list) or not sorunlu:
-        raise ValueError("Red zarfında 'sorunlu_alanlar' boş olmayan liste olmalıdır.")
+        errors.append("Red zarfında 'sorunlu_alanlar' boş olmayan liste olmalıdır.")
+    else:
+        for idx, item in enumerate(sorunlu):
+            if not isinstance(item, str) or not item.strip():
+                errors.append(
+                    f"Red zarfında 'sorunlu_alanlar[{idx}]' boş olmayan metin olmalıdır (gelen tip: {type(item).__name__})."
+                )
+    return errors
+
+
+def load_rejection_envelope(path: Path) -> dict[str, Any]:
+    """docs/mesaj-bicimi.md Bölüm 3.3 red zarfını okur ve tüm alan/öğe tiplerini doğrular."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    errors = validate_rejection_envelope_data(data)
+    if errors:
+        raise ValueError("; ".join(errors))
     return data
 
 
@@ -332,6 +350,48 @@ def build_task_result(
     }
 
 
+def _build_invalid_red_result(
+    *,
+    error_reason: str,
+    red_turu: int,
+    max_red_tur: int,
+    source_url: str,
+    data_ref: str,
+    run_id: str | None,
+    seq: int,
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    """Geçersiz red zarfında ağa çıkmadan kontrollü failed task_result üretir."""
+    now = utc_now_iso()
+    effective_tur = max(red_turu, 1)
+    meta = {
+        "red_turu": effective_tur,
+        "max_tur": max_red_tur,
+        "limit_asildi": False,
+        "gecersiz_red_zarfi": True,
+        "hata": error_reason,
+    }
+    trace = [{
+        "tool": "red-zarfi-kontrol",
+        "command": f"Geçersiz red zarfı reddedildi (ağa çıkılmadı): {error_reason}",
+        "started_at": now,
+        "finished_at": now,
+        "exit_code": 1,
+    }]
+    early = build_task_result(
+        records=[],
+        source_url=source_url,
+        fetched_at=now,
+        data_ref=data_ref,
+        status="failed",
+        summary=f"Geçersiz red zarfı nedeniyle Ajan 1 ağa çıkmadan durduruldu: {error_reason}",
+        tool_trace=trace,
+        run_id=run_id,
+        seq=seq,
+        retry_metadata=meta,
+    )
+    return trace, meta, early
+
+
 def _evaluate_red_context(
     red_zarfi: dict[str, Any] | None,
     red_turu: int,
@@ -342,16 +402,28 @@ def _evaluate_red_context(
     seq: int,
 ) -> tuple[list[dict[str, Any]], dict[str, Any] | None, dict[str, Any] | None]:
     """
-    Red zarfını işler. Üst sınır aşıldıysa veya hedef ajan 'ajan1' değilse
-    (traces, retry_meta, early_failure_result) döner; böylece tarayıcı/ağ çağrısı yapılmaz.
+    Red zarfını doğrular ve işler. Geçersiz zarfta, üst sınır aşıldığında veya hedef ajan
+    'ajan1' değilse (traces, retry_meta, early_failure_result) döner; tarayıcı/ağ çağrısı yapılmaz.
     """
     if red_zarfi is None:
         return [], None, None
 
+    validation_errors = validate_rejection_envelope_data(red_zarfi)
+    if validation_errors:
+        return _build_invalid_red_result(
+            error_reason="; ".join(validation_errors),
+            red_turu=red_turu,
+            max_red_tur=max_red_tur,
+            source_url=source_url,
+            data_ref=data_ref,
+            run_id=run_id,
+            seq=seq,
+        )
+
     now = utc_now_iso()
-    hedef = red_zarfi.get("hedef_ajan")
-    gerekce = str(red_zarfi.get("gerekce", "")).strip()
-    sorunlu = list(red_zarfi.get("sorunlu_alanlar") or [])
+    hedef = red_zarfi["hedef_ajan"].strip()
+    gerekce = red_zarfi["gerekce"].strip()
+    sorunlu = [item.strip() for item in red_zarfi["sorunlu_alanlar"]]
     effective_tur = max(red_turu, 1)
 
     if hedef != "ajan1":
@@ -864,7 +936,7 @@ def run_self_test() -> dict[str, Any]:
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="EMİN SİGORTA — Ajan 1 Canlı Web Veri Toplayıcı (Hafta 2)")
     parser.add_argument("--source", choices=("afad", "kandilli", "mgm"), default="afad", help="Veri kaynağı")
     parser.add_argument("--output", type=Path, help="Çıktı JSON dosya yolu")
@@ -883,7 +955,7 @@ def main() -> int:
         help="Issue #57 onaylı AFAD HTML fallback ve Kandilli 404 istisnalarını devre dışı bırakır (yalnızca text/plain ALLOWED)",
     )
     parser.add_argument("--self-test", action="store_true", help="Ağ erişimi olmadan ayrıştırma ve şema doğrulaması")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         result = run_self_test()
@@ -895,12 +967,35 @@ def main() -> int:
         "kandilli": Path("data/ajan1/kandilli/kandilli-canli-task-result.json"),
         "mgm": Path("data/ajan1/mgm/mgm-durum-task-result.json"),
     }
+    source_urls = {
+        "afad": AFAD_URL,
+        "kandilli": KANDILLI_URL,
+        "mgm": MGM_UYARI_URL,
+    }
     out_path = args.output or default_outputs[args.source]
     data_ref = relative_data_ref(out_path)
-    red_envelope = load_rejection_envelope(args.red_zarfi) if args.red_zarfi else None
-    effective_tur = args.tur if args.tur > 0 else (1 if red_envelope else 0)
 
-    if args.source == "afad":
+    red_envelope: dict[str, Any] | None = None
+    red_load_error: str | None = None
+    if args.red_zarfi is not None:
+        try:
+            red_envelope = load_rejection_envelope(args.red_zarfi)
+        except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            red_load_error = f"{type(exc).__name__}: {exc}"
+
+    effective_tur = args.tur if args.tur > 0 else (1 if (red_envelope or red_load_error) else 0)
+
+    if red_load_error is not None:
+        _, _, result = _build_invalid_red_result(
+            error_reason=red_load_error,
+            red_turu=effective_tur,
+            max_red_tur=args.max_tur,
+            source_url=source_urls[args.source],
+            data_ref=data_ref,
+            run_id=args.run_id,
+            seq=args.seq,
+        )
+    elif args.source == "afad":
         result = collect_afad_live(
             data_ref=data_ref,
             max_records=args.max_records,

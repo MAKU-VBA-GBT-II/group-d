@@ -265,6 +265,118 @@ class Ajan1Hafta2ResilienceAndRedLoopTests(unittest.TestCase):
         self.assertEqual(res["payload"]["status"], "failed")
         self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
 
+    def test_invalid_red_envelope_non_string_fields_fails_cleanly_without_network(self):
+        invalid_envelopes = [
+            {
+                "durum": "red",
+                "hedef_ajan": "ajan1",
+                "gerekce": "test",
+                "sorunlu_alanlar": [123],
+            },
+            {
+                "durum": "red",
+                "hedef_ajan": "ajan1",
+                "gerekce": "test",
+                "sorunlu_alanlar": ["kayitlar[0].kaynak", 123],
+            },
+            {
+                "durum": "red",
+                "hedef_ajan": "ajan1",
+                "gerekce": "test",
+                "sorunlu_alanlar": ["   "],
+            },
+            {
+                "durum": "red",
+                "hedef_ajan": None,
+                "gerekce": "test",
+                "sorunlu_alanlar": ["kayitlar[0].kaynak"],
+            },
+            {
+                "durum": "onay",
+                "hedef_ajan": "ajan1",
+                "gerekce": "test",
+                "sorunlu_alanlar": ["kayitlar[0].kaynak"],
+            },
+            {
+                "durum": "red",
+                "hedef_ajan": "ajan1",
+                "gerekce": "",
+                "sorunlu_alanlar": ["kayitlar[0].kaynak"],
+            },
+        ]
+        for bad_env in invalid_envelopes:
+            with self.subTest(bad_env=bad_env):
+                self.assertTrue(ajan1_toplayici.validate_rejection_envelope_data(bad_env))
+                checker = mock.Mock(side_effect=AssertionError("Geçersiz red zarfında robots kontrolüne çıkılmamalı"))
+                fetcher = mock.Mock(side_effect=AssertionError("Geçersiz red zarfında tarayıcı açılmamalı"))
+                with mock.patch.dict(sys.modules, {"playwright": None, "playwright.sync_api": None}):
+                    res = ajan1_toplayici.collect_afad_live(
+                        data_ref="data/ajan1/afad/invalid-red.json",
+                        robots_checker=checker,
+                        browser_fetcher=fetcher,
+                        red_zarfi=bad_env,
+                        red_turu=1,
+                        max_red_tur=2,
+                    )
+                checker.assert_not_called()
+                fetcher.assert_not_called()
+                self.assertEqual(res["payload"]["status"], "failed")
+                self.assertEqual(res["payload"]["output"]["kayit_sayisi"], 0)
+                self.assertTrue(res["payload"]["retry_metadata"]["gecersiz_red_zarfi"])
+                self.assertEqual(res["payload"]["tool_trace"][0]["tool"], "red-zarfi-kontrol")
+                self.assertEqual(res["payload"]["tool_trace"][0]["exit_code"], 1)
+                self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
+
+    def test_cli_invalid_red_envelope_writes_failed_output_without_network_or_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            cases = [
+                (
+                    "non_string_item",
+                    json.dumps({
+                        "durum": "red",
+                        "hedef_ajan": "ajan1",
+                        "gerekce": "bozuk liste öğesi",
+                        "sorunlu_alanlar": [123],
+                    }),
+                ),
+                ("malformed_json", "{bozuk json"),
+            ]
+            for name, raw_content in cases:
+                with self.subTest(case=name):
+                    red_file = tmp_dir / f"red_{name}.json"
+                    out_file = tmp_dir / f"out_{name}.json"
+                    red_file.write_text(raw_content, encoding="utf-8")
+
+                    with mock.patch.object(
+                        ajan1_toplayici,
+                        "evaluate_robots",
+                        side_effect=AssertionError("CLI geçersiz red zarfında ağa çıkmamalı"),
+                    ) as mocked_robots, mock.patch.object(
+                        ajan1_toplayici,
+                        "collect_afad_live",
+                        side_effect=AssertionError("CLI geçersiz red zarfında toplayıcıyı çağırmamalı"),
+                    ) as mocked_collect:
+                        exit_code = ajan1_toplayici.main([
+                            "--source", "afad",
+                            "--red-zarfi", str(red_file),
+                            "--tur", "1",
+                            "--max-tur", "2",
+                            "--output", str(out_file),
+                        ])
+
+                    self.assertEqual(exit_code, 1)
+                    mocked_robots.assert_not_called()
+                    mocked_collect.assert_not_called()
+                    self.assertTrue(out_file.exists(), "Hata çıktısı dosyası yazılmalıydı")
+                    written = json.loads(out_file.read_text(encoding="utf-8"))
+                    self.assertEqual(written["payload"]["status"], "failed")
+                    self.assertEqual(written["payload"]["output"]["kayit_sayisi"], 0)
+                    self.assertTrue(written["payload"]["retry_metadata"]["gecersiz_red_zarfi"])
+                    self.assertEqual(written["payload"]["tool_trace"][0]["tool"], "red-zarfi-kontrol")
+                    self.assertEqual(written["payload"]["tool_trace"][0]["exit_code"], 1)
+                    self.assertEqual(acp_cekirdek.validate_agent_message(written, expected_seq=1), [])
+
 
 if __name__ == "__main__":
     unittest.main()
