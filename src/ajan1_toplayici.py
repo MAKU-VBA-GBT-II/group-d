@@ -493,6 +493,14 @@ def _fetch_kandilli_http(url: str) -> tuple[int, str, str]:
     return 1, "", f"HTTP {resp.status_code}"
 
 
+def _is_afad_issue57_html_fallback(decision: AccessDecision) -> bool:
+    """Issue #57 (@eofdred onayı): AFAD /robots.txt SPA HTML fallback geçerli bir Disallow değildir."""
+    if decision.status is not AccessStatus.UNKNOWN:
+        return False
+    reason = decision.reason
+    return "Content-Type text/plain değil" in reason or "HTML yanıtı alındı" in reason
+
+
 def collect_afad_live(
     data_ref: str,
     max_records: int = 20,
@@ -500,6 +508,7 @@ def collect_afad_live(
     *,
     robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
     browser_fetcher: Callable[[str, float], tuple[int, list[dict[str, Any]], str]] = _fetch_afad_dom_playwright,
+    allow_approved_html_fallback: bool = True,
     max_attempts: int = 2,
     backoff_sec: float = 2.0,
     red_zarfi: dict[str, Any] | None = None,
@@ -510,9 +519,10 @@ def collect_afad_live(
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
     """
-    AFAD için önce red üst sınırını ve robots.txt kararını uygular;
-    ALLOWED değilse hedef sayfayı hiç açmaz. Geçici gecikme/timeout/boş sonuçta
-    en fazla max_attempts kez backoff ile yeniden dener.
+    AFAD için önce red üst sınırını ve robots.txt kararını uygular.
+    Açık Disallow (DENIED) veya bağlantı/timeout/bozuk robots.txt (UNKNOWN) durumunda
+    hedef sayfayı hiç açmaz. Issue #57 (@eofdred onayı) kapsamında yalnızca AFAD'ın
+    SPA HTML fallback yanıtında düşük hız/bekleme kuralıyla Playwright'a devam eder.
     """
     traces, retry_meta, early = _evaluate_red_context(
         red_zarfi, red_turu, max_red_tur, AFAD_URL, data_ref, run_id, seq
@@ -523,15 +533,21 @@ def collect_afad_live(
     t_rob_start = utc_now_iso()
     decision = robots_checker(AFAD_URL, USER_AGENT)
     t_rob_end = utc_now_iso()
+    issue57_html_ok = allow_approved_html_fallback and _is_afad_issue57_html_fallback(decision)
+    allowed_to_proceed = decision.status is AccessStatus.ALLOWED or issue57_html_ok
+    trace_note = (
+        f"evaluate_robots('{AFAD_URL}') -> {decision.status.value}: {decision.reason}"
+        + (" [Issue #57 @eofdred onayı: SPA HTML fallback geçerli Disallow değil]" if issue57_html_ok else "")
+    )
     traces.append({
         "tool": "robots-check",
-        "command": f"evaluate_robots('{AFAD_URL}') -> {decision.status.value}: {decision.reason}",
+        "command": trace_note,
         "started_at": t_rob_start,
         "finished_at": t_rob_end,
-        "exit_code": 0 if decision.status is AccessStatus.ALLOWED else 1,
+        "exit_code": 0 if allowed_to_proceed else 1,
     })
 
-    if decision.status is not AccessStatus.ALLOWED:
+    if not allowed_to_proceed:
         return build_task_result(
             records=[],
             source_url=AFAD_URL,
@@ -540,7 +556,7 @@ def collect_afad_live(
             status="failed",
             summary=(
                 f"AFAD hedef sayfası açılmadı; robots.txt kararı '{decision.status.value}' "
-                f"({decision.reason}). Kullanım dayanağı Issue #57'de netleştirilmektedir."
+                f"({decision.reason})."
             ),
             tool_trace=traces,
             run_id=run_id,
@@ -613,6 +629,13 @@ def collect_afad_live(
     )
 
 
+def _is_kandilli_issue57_404(decision: AccessDecision) -> bool:
+    """Issue #57 (@eofdred onayı): Kandilli robots.txt HTTP 404 yanıtında akademik atıfla devam edilir."""
+    if decision.status is not AccessStatus.UNKNOWN:
+        return False
+    return bool(re.search(r"HTTP(?:\s+Error)?\s+404\b", decision.reason))
+
+
 def collect_kandilli_live(
     data_ref: str,
     max_records: int = 20,
@@ -620,7 +643,7 @@ def collect_kandilli_live(
     *,
     robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
     http_fetcher: Callable[[str], tuple[int, str, str]] = _fetch_kandilli_http,
-    allow_academic_404: bool = False,
+    allow_academic_404: bool = True,
     max_attempts: int = 2,
     backoff_sec: float = 2.0,
     red_zarfi: dict[str, Any] | None = None,
@@ -630,7 +653,7 @@ def collect_kandilli_live(
     seq: int = 1,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
-    """Kandilli için önce red üst sınırını ve robots.txt kontrolünü yapar; geçici hatalarda backoff ile dener."""
+    """Kandilli için önce red üst sınırını ve robots.txt kontrolünü yapar; Issue #57 kapsamında 404 + akademik atıfla devam eder."""
     traces, retry_meta, early = _evaluate_red_context(
         red_zarfi, red_turu, max_red_tur, KANDILLI_URL, data_ref, run_id, seq
     )
@@ -640,15 +663,15 @@ def collect_kandilli_live(
     t_rob_start = utc_now_iso()
     decision = robots_checker(KANDILLI_URL, USER_AGENT)
     t_rob_end = utc_now_iso()
-    is_404_academic_ok = (
-        allow_academic_404
-        and decision.status is AccessStatus.UNKNOWN
-        and "HTTP 404" in decision.reason
-    )
+    is_404_academic_ok = allow_academic_404 and _is_kandilli_issue57_404(decision)
     allowed_to_proceed = decision.status is AccessStatus.ALLOWED or is_404_academic_ok
+    trace_note = (
+        f"evaluate_robots('{KANDILLI_URL}') -> {decision.status.value}: {decision.reason}"
+        + (" [Issue #57 @eofdred onayı: 404 + B.Ü. KRDAE-BDTİM akademik atıf]" if is_404_academic_ok else "")
+    )
     traces.append({
         "tool": "robots-check",
-        "command": f"evaluate_robots('{KANDILLI_URL}') -> {decision.status.value}: {decision.reason}",
+        "command": trace_note,
         "started_at": t_rob_start,
         "finished_at": t_rob_end,
         "exit_code": 0 if allowed_to_proceed else 1,
@@ -855,9 +878,9 @@ def main() -> int:
     parser.add_argument("--run-id", type=str, default=None, help="Çekirdek oturum UUID4 kimliği")
     parser.add_argument("--seq", type=int, default=1, help="Mesaj sıra numarası")
     parser.add_argument(
-        "--allow-kandilli-academic-404",
+        "--strict-robots",
         action="store_true",
-        help="Kandilli robots.txt HTTP 404 durumunda akademik atıf belgesi kapsamında devam et",
+        help="Issue #57 onaylı AFAD HTML fallback ve Kandilli 404 istisnalarını devre dışı bırakır (yalnızca text/plain ALLOWED)",
     )
     parser.add_argument("--self-test", action="store_true", help="Ağ erişimi olmadan ayrıştırma ve şema doğrulaması")
     args = parser.parse_args()
@@ -882,6 +905,7 @@ def main() -> int:
             data_ref=data_ref,
             max_records=args.max_records,
             wait_sec=args.wait_sec,
+            allow_approved_html_fallback=not args.strict_robots,
             max_attempts=args.max_attempts,
             backoff_sec=args.backoff_sec,
             red_zarfi=red_envelope,
@@ -895,7 +919,7 @@ def main() -> int:
             data_ref=data_ref,
             max_records=args.max_records,
             wait_sec=args.wait_sec,
-            allow_academic_404=args.allow_kandilli_academic_404,
+            allow_academic_404=not args.strict_robots,
             max_attempts=args.max_attempts,
             backoff_sec=args.backoff_sec,
             red_zarfi=red_envelope,

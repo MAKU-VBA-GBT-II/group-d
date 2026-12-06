@@ -114,11 +114,13 @@ class Ajan1ToplayiciTests(unittest.TestCase):
 
     def test_afad_blocked_or_unknown_robots_never_opens_target_page(self):
         now = ajan1_toplayici.utc_now_iso()
-        for status, reason in (
-            (AccessStatus.DENIED, "robots.txt Disallow: /last-earthquakes.html"),
-            (AccessStatus.UNKNOWN, "robots.txt Content-Type text/plain değil (HTML fallback)"),
-        ):
-            with self.subTest(status=status):
+        cases = (
+            (AccessStatus.DENIED, "robots.txt Disallow: /last-earthquakes.html", True),
+            (AccessStatus.UNKNOWN, "robots.txt okunamadı (timeout)", True),
+            (AccessStatus.UNKNOWN, "robots.txt Content-Type text/plain değil (HTML fallback)", False),
+        )
+        for status, reason, allow_html in cases:
+            with self.subTest(status=status, allow_html=allow_html):
                 browser_fetcher = mock.Mock(side_effect=AssertionError("Hedef sayfa açılmamalıydı"))
                 checker = mock.Mock(return_value=AccessDecision(status, reason, now))
                 with mock.patch.dict(sys.modules, {"playwright": None, "playwright.sync_api": None}):
@@ -126,6 +128,7 @@ class Ajan1ToplayiciTests(unittest.TestCase):
                         data_ref="data/ajan1/afad/blocked.json",
                         robots_checker=checker,
                         browser_fetcher=browser_fetcher,
+                        allow_approved_html_fallback=allow_html,
                     )
                 checker.assert_called_once_with(ajan1_toplayici.AFAD_URL, ajan1_toplayici.USER_AGENT)
                 browser_fetcher.assert_not_called()
@@ -135,6 +138,34 @@ class Ajan1ToplayiciTests(unittest.TestCase):
                 self.assertEqual(res["payload"]["tool_trace"][0]["tool"], "robots-check")
                 self.assertEqual(res["payload"]["tool_trace"][0]["exit_code"], 1)
                 self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
+
+    def test_afad_issue57_html_fallback_proceeds_with_trace(self):
+        now = ajan1_toplayici.utc_now_iso()
+        checker = mock.Mock(return_value=AccessDecision(
+            AccessStatus.UNKNOWN,
+            "robots.txt Content-Type text/plain değil: https://deprem.afad.gov.tr/robots.txt",
+            now,
+        ))
+        browser_fetcher = mock.Mock(return_value=(
+            0,
+            [{
+                "cells": ["2026-12-05 15:41:48", "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
+                "href": "/event-detail/601233",
+            }],
+            "",
+        ))
+        res = ajan1_toplayici.collect_afad_live(
+            data_ref="data/ajan1/afad/issue57.json",
+            wait_sec=0,
+            robots_checker=checker,
+            browser_fetcher=browser_fetcher,
+        )
+        checker.assert_called_once()
+        browser_fetcher.assert_called_once_with(ajan1_toplayici.AFAD_URL, 0)
+        self.assertEqual(res["payload"]["status"], "success")
+        self.assertIn("Issue #57", res["payload"]["tool_trace"][0]["command"])
+        self.assertEqual(res["payload"]["tool_trace"][0]["exit_code"], 0)
+        self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
 
     def test_afad_allowed_robots_opens_page_and_returns_valid_result(self):
         now = ajan1_toplayici.utc_now_iso()
@@ -182,13 +213,15 @@ class Ajan1ToplayiciTests(unittest.TestCase):
                 self.assertEqual(res["payload"]["tool_trace"][0]["exit_code"], 1)
                 self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
 
-    def test_kandilli_denied_or_unknown_robots_never_fetches_without_explicit_404_opt_in(self):
+    def test_kandilli_denied_or_unknown_robots_never_fetches_when_not_approved_404(self):
         now = ajan1_toplayici.utc_now_iso()
-        for status, reason in (
-            (AccessStatus.DENIED, "robots.txt Disallow: /scripts/lst0.asp"),
-            (AccessStatus.UNKNOWN, "robots.txt HTTP 404: http://www.koeri.boun.edu.tr/robots.txt"),
-        ):
-            with self.subTest(status=status):
+        cases = (
+            (AccessStatus.DENIED, "robots.txt Disallow: /scripts/lst0.asp", True),
+            (AccessStatus.UNKNOWN, "robots.txt okunamadı (timeout)", True),
+            (AccessStatus.UNKNOWN, "robots.txt HTTP 404: http://www.koeri.boun.edu.tr/robots.txt", False),
+        )
+        for status, reason, allow_404 in cases:
+            with self.subTest(status=status, allow_404=allow_404):
                 http_fetcher = mock.Mock(side_effect=AssertionError("Kandilli hedef sayfası açılmamalıydı"))
                 checker = mock.Mock(return_value=AccessDecision(status, reason, now))
                 res = ajan1_toplayici.collect_kandilli_live(
@@ -196,11 +229,37 @@ class Ajan1ToplayiciTests(unittest.TestCase):
                     wait_sec=0,
                     robots_checker=checker,
                     http_fetcher=http_fetcher,
+                    allow_academic_404=allow_404,
                 )
                 checker.assert_called_once_with(ajan1_toplayici.KANDILLI_URL, ajan1_toplayici.USER_AGENT)
                 http_fetcher.assert_not_called()
                 self.assertEqual(res["payload"]["status"], "failed")
                 self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
+
+    def test_kandilli_issue57_404_proceeds_with_trace(self):
+        now = ajan1_toplayici.utc_now_iso()
+        checker = mock.Mock(return_value=AccessDecision(
+            AccessStatus.UNKNOWN,
+            "robots.txt okunamadı (http://www.koeri.boun.edu.tr/robots.txt): HTTP Error 404: Not Found",
+            now,
+        ))
+        bulletin = (
+            "2026.12.05 15:21:24  37.9855   36.1412        5.2      -.-  2.8  -.-   "
+            "SAIMBEYLI (ADANA)                                 İlksel\n"
+        )
+        http_fetcher = mock.Mock(return_value=(0, bulletin, ""))
+        res = ajan1_toplayici.collect_kandilli_live(
+            data_ref="data/ajan1/kandilli/issue57.json",
+            wait_sec=0,
+            robots_checker=checker,
+            http_fetcher=http_fetcher,
+        )
+        checker.assert_called_once()
+        http_fetcher.assert_called_once_with(ajan1_toplayici.KANDILLI_URL)
+        self.assertEqual(res["payload"]["status"], "success")
+        self.assertIn("Issue #57", res["payload"]["tool_trace"][0]["command"])
+        self.assertEqual(res["payload"]["tool_trace"][0]["exit_code"], 0)
+        self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
 
 
 if __name__ == "__main__":
