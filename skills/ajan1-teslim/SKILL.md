@@ -1,32 +1,31 @@
 ---
 name: ajan1-teslim
-description: Doğrulanmış Ajan 1 deprem kayıtlarını docs/mesaj-bicimi.md (v1.1) task_result sözleşmesiyle, tool_trace ve source_ref kanıtlarıyla Çekirdek ve Ajan 2'ye teslim eder.
+description: Doğrulanmış Ajan 1 deprem kayıtlarını docs/mesaj-bicimi.md (v1.1) task_result sözleşmesi, göreceli yollar, retry_metadata, tool_trace ve source_ref kanıtlarıyla Çekirdek ve Ajan 2'ye teslim eder.
 ---
 
-# Ajan 1 — Teslim
+# Ajan 1 — Teslim (İnşa Haftası 2)
 
-Bu skill, `ajan1-isleme` aşamasından geçen kayıtları `docs/mesaj-bicimi.md` (v1.1) sözleşmesine birebir uygun `task_result` JSON mesajına dönüştürür ve teslim öncesi Çekirdek + Ajan 2 doğrulamasından geçirir.
+Bu skill, `ajan1-isleme` aşamasından geçen kayıtları Çekirdek üzerinden Ajan 2'ye doğrudan aktarılabilecek `docs/mesaj-bicimi.md` (v1.1) `task_result` JSON mesajına dönüştürür.
 
 ## Zarf (`envelope`) ve Yük (`payload`) kuralları
 
-- `envelope`: `msg_id` (UUID4), `created_at` (ISO 8601 UTC), `source_agent: "ajan1"`, `target_agent: "cekirdek"`, `run_id` (UUID4), `seq` (≥ 1 tam sayı), `msg_type: "task_result"`, `schema_version: "1.0"`.
+- `envelope`: `msg_id` (UUID4), `created_at` (ISO 8601 UTC), `source_agent: "ajan1"`, `target_agent: "cekirdek"`, `run_id` (Çekirdek'ten `--run-id` ile gelen oturum UUID4'ü), `seq` (`--seq` ile gelen ardışık tamsayı), `msg_type: "task_result"`, `schema_version: "1.0"`.
 - `payload`:
   - `task_id` (UUID4), `status` (`"success"` | `"partial"` | `"failed"`).
-  - `output`: `kayit_sayisi` (= `len(kayitlar)`), `records` (= `len(kayitlar)`), `data_ref`, `summary` ve `kayitlar[]`.
-  - `tool_trace[]`: En az 1 araç kaydı (`tool`, `command`, `started_at`, `finished_at`, `exit_code`). İzsiz iş yapılmamış sayılır.
-  - `source_ref`: Tek kaynağa ait `url` ve `fetched_at` (ISO 8601 UTC). Farklı kaynaklar ayrı `task_result` dosyalarında teslim edilir.
+  - `output`: `kayit_sayisi` (= `len(kayitlar)`), `records` (= `len(kayitlar)`), göreceli POSIX `data_ref`, `summary` ve `kayitlar[]`.
+  - `tool_trace[]`: `red-zarfi-okuma` (varsa), `robots-check` ve her toplama denemesinin izini içerir. İzsiz iş yapılmamış sayılır.
+  - `source_ref`: Tek kaynağa ait `url` ve `fetched_at` (ISO 8601 UTC).
+  - `retry_metadata` *(red sonrası koşularda)*: `red_turu`, `max_tur`, `limit_asildi`, `hedef_ajan`, `onceki_gerekce`, `sorunlu_alanlar`.
 
-## Başarısız erişim ve red zarfı ayrımı
+## Başarısızlık ve üst sınırda kontrollü duruş
 
-- Canlı kaynağa erişilemezse (ör. zaman aşımı) `status: "failed"`, `kayit_sayisi: 0`, `kayitlar: []` ile tam zarf + hata açıklamalı `summary` + sıfır dışı `exit_code`'lu `tool_trace` üretilir.
-- Red zarfı (`durum: "red"`, `hedef_ajan`, `gerekce`, `sorunlu_alanlar`) Ajan 2 veya Ajan 3 tarafından döndürülür; `task_result` yerine kullanılmaz.
+- `robots.txt` engeli, zaman aşımı, boş sonuç veya geri gönderme üst sınırı aşımı (`tur > max_tur`) durumlarında program çökmez; `status: "failed"`, `kayit_sayisi: 0`, `kayitlar: []`, gerekçeli `summary` ve sıfır dışı `exit_code`'lu `tool_trace` üretir.
 
 ## Teslim öncesi zorunlu kontroller
 
-1. **Core doğrulaması (V1–V7 + Bölüm 3.1):**
-   ```bash
-   python src/acp_cekirdek.py --validate-message data/ajan1/afad/afad-canli-task-result.json
-   python src/acp_cekirdek.py --validate-message data/ajan1/kandilli/kandilli-canli-task-result.json
-   ```
-2. **Ajan 2 sözleşme uyumluluğu:** Tüm kayıtlar `src/ajan2_analiz.py` (`validate_input_data` ve `eligible_for_turkey`) üzerinden 0 hata ile geçmelidir.
-3. **Güvenlik:** Repoda `.env` dosyası veya API anahtarı bulunmadığı teyit edilir.
+```bash
+python src/acp_cekirdek.py --check
+python src/acp_cekirdek.py --validate-message data/ajan1/afad/afad-canli-task-result.json
+python src/acp_cekirdek.py --validate-message data/ajan1/kandilli/kandilli-canli-task-result.json
+python -m unittest tests/test_ajan1_toplayici.py tests/test_ajan1_hafta2.py tests/test_ajan2.py
+```

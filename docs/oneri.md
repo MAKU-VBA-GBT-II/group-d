@@ -32,6 +32,11 @@ Duyuru 10 kurallarına uygun olarak seçilen açık kaynaklar ve denetim sonuçl
 
 > **Web Verisi İlke Uyumu:** Hiçbir kaynak giriş (login), parola veya captcha gerektirmez. Yalnızca kamuya açık coğrafi/afet verileri toplanacak, hiçbir kullanıcı veya kişisel veri çekilmeyecektir.
 
+> **Kapsam Güncellemesi (2026-12-05 — Issue #57, `@eofdred` onayı):**
+> - **AFAD (`deprem.afad.gov.tr`):** `/robots.txt` SPA fallback olarak HTML döndürmekte olup geçerli bir `Disallow` kısıtı oluşturmamaktadır; kamuya açık afet verisi olduğu için düşük hız/bekleme kuralıyla Playwright üzerinden canlı veri çekimine devam edilmektedir (tarayıcı gerektiren en az 1 gerçek kaynak şartı AFAD ile karşılanmaktadır).
+> - **Kandilli (`koeri.boun.edu.tr`):** `robots.txt` HTTP 404 dönmekte olup ticari olmayan akademik kullanımda *Boğaziçi Üniversitesi KRDAE-BDTİM* kaynak gösterimiyle düşük hacimli HTTP GET kullanımına devam edilmektedir (`docs/ajan1-kaynak-izin-kandilli.md`).
+> - **MGM MeteoUYARI (Kapsam Dışı):** Headless tarayıcı erişiminde yaşanan zaman aşımı (`TimeoutError`) ve mevcut deprem kayıt şemasından ayrı bir meteorolojik şema gerektirmesi nedeniyle **İnşa Haftası 2 kapsamı dışında bırakılmıştır**. Çok ajanlı akış **AFAD (Playwright) + Kandilli (HTTP GET)** ikilisiyle deprem odağında ilerleyecektir.
+
 ---
 
 ## 3. Sentetik Veri ve Simülasyon Durumu

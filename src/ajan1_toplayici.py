@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Ajan 1 — Web Veri Toplayıcı (AFAD Playwright + Kandilli HTTP GET + MGM Durum Kontrolü)
+Ajan 1 — Web Veri Toplayıcı (Duyuru 10, Duyuru 11 & Duyuru 12 / İnşa Haftası 2)
 Yazar: Mehmet Emin EMEK (Ajan 1)
 Şirket: EMİN SİGORTA (Grup D)
-Ders: VBA II / Güncel Bilişim Teknolojileri II — Duyuru 10 & Duyuru 11
+Ders: VBA II / Güncel Bilişim Teknolojileri II
 
-Kurallar:
-- Yalnızca docs/oneri.md'de tanımlı kamuya açık afet kaynakları kullanılır.
-- Giriş (login), captcha veya kişisel veri toplanmaz.
-- İstekler arasında bekleme (rate limiting) uygulanır.
-- Kaynakta bulunmayan il/ilçe tahmin edilmez veya uydurulmaz.
-- Çıktılar docs/mesaj-bicimi.md (v1.1), src/acp_cekirdek.py ve src/ajan2_analiz.py ile tam uyumludur.
+Özellikler:
+- Fail-closed robots.txt kapısı (ALLOWED değilse hedef sayfa ve Playwright hiç açılmaz).
+- Sayfa gecikmesi, zaman aşımı ve boş sonuçlara karşı kontrollü yeniden deneme (retry + backoff).
+- Ajan 2 / Ajan 3'ten gelen red zarfını (docs/mesaj-bicimi.md Bölüm 3.3) okuyup gerekçeli yeniden toplama
+  ve üst sınır (varsayılan en fazla 2 tur) aşımında çökmeden kontrollü duruş.
+- 14 günden eski veya gelecek tarihli kayıtları Ajan 1 aşamasında ayıklama; il/ilçe uydurmama.
+- Çekirdek (src/acp_cekirdek.py), Ajan 2 (src/ajan2_analiz.py) ve Ajan 3 (src/ajan3_denetim.py) ile tam uyum.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 import time
@@ -29,18 +31,21 @@ from typing import Any, Callable
 import requests
 
 _SRC_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _SRC_DIR.parent
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
 from ajan1_sources.base import AccessDecision, AccessStatus, evaluate_robots  # noqa: E402
 
-USER_AGENT = "EminSigorta-Ajan1/1.1 (Academic; MAKU VBA-II)"
+USER_AGENT = "EminSigorta-Ajan1/1.2 (Academic; MAKU VBA-II)"
 AFAD_URL = "https://deprem.afad.gov.tr/last-earthquakes.html"
 KANDILLI_URL = "http://www.koeri.boun.edu.tr/scripts/lst0.asp"
 MGM_ROBOTS_URL = "https://www.mgm.gov.tr/robots.txt"
 MGM_UYARI_URL = "https://www.mgm.gov.tr/Meteouyari/turkiye.aspx"
 
 TRT_OFFSET = timezone(timedelta(hours=3))
+MAX_RECORD_AGE_DAYS = 14
+DEFAULT_MAX_RED_TUR = 2
 
 TURKEY_PROVINCES = {
     "ADANA", "ADIYAMAN", "AFYONKARAHISAR", "AGRI", "AKSARAY", "AMASYA", "ANKARA", "ANTALYA",
@@ -64,6 +69,18 @@ KANDILLI_LINE_RE = re.compile(
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_utc_iso(value: str) -> datetime:
+    return datetime.fromisoformat(value[:-1] + "+00:00")
+
+
+def relative_data_ref(path: Path, repo_root: Path = _REPO_ROOT) -> str:
+    """Göreceli POSIX data_ref yolu üretir (Çekirdek üzerinden farklı cwd'lerden çağrıda tutarlılık)."""
+    try:
+        return path.resolve().relative_to(repo_root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def normalize_il_anahtari(il_adi: str) -> str:
@@ -93,8 +110,35 @@ def parse_turkey_location(yer: str) -> tuple[str, str, str] | None:
     return il_raw, ilce, il_key
 
 
-def parse_afad_rows(raw_rows: list[dict[str, Any]], produced_at: str, max_records: int = 20) -> list[dict[str, Any]]:
-    """AFAD JS tablosundan okunan ham satırları sözleşme kayıtlarına dönüştürür."""
+def _is_valid_event_metrics(
+    dt_utc: datetime,
+    eval_time: datetime,
+    enlem: float,
+    boylam: float,
+    derinlik: float,
+    buyukluk: float,
+) -> bool:
+    if not all(math.isfinite(v) for v in (enlem, boylam, derinlik, buyukluk)):
+        return False
+    if not (-90.0 <= enlem <= 90.0 and -180.0 <= boylam <= 180.0):
+        return False
+    if not (0.0 <= derinlik <= 1000.0 and -10.0 <= buyukluk <= 10.0):
+        return False
+    if dt_utc > eval_time:
+        return False
+    if (eval_time - dt_utc).total_seconds() > MAX_RECORD_AGE_DAYS * 86400:
+        return False
+    return True
+
+
+def parse_afad_rows(
+    raw_rows: list[dict[str, Any]],
+    produced_at: str,
+    max_records: int = 20,
+    evaluation_time: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """AFAD JS tablosundan okunan ham satırları sözleşme kayıtlarına dönüştürür; bayat/geçersizleri eler."""
+    eval_dt = evaluation_time or parse_utc_iso(produced_at)
     records: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     for idx, item in enumerate(raw_rows):
@@ -115,7 +159,11 @@ def parse_afad_rows(raw_rows: list[dict[str, Any]], produced_at: str, max_record
         except ValueError:
             continue
 
-        dt_utc = dt_trt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        dt_utc_obj = dt_trt.astimezone(timezone.utc)
+        if not _is_valid_event_metrics(dt_utc_obj, eval_dt, enlem, boylam, derinlik, buyukluk):
+            continue
+
+        dt_utc = dt_utc_obj.strftime("%Y-%m-%dT%H:%M:%SZ")
         href = str(item.get("href") or "")
         m_id = re.search(r"(\d{4,})", href)
         rec_id = f"AFAD-{m_id.group(1)}" if m_id else f"AFAD-{dt_trt.strftime('%Y%m%d%H%M%S')}-{idx + 1:02d}"
@@ -146,8 +194,14 @@ def parse_afad_rows(raw_rows: list[dict[str, Any]], produced_at: str, max_record
     return records
 
 
-def parse_kandilli_text(bulletin_text: str, produced_at: str, max_records: int = 20) -> list[dict[str, Any]]:
-    """Kandilli Rasathanesi lst0.asp metin bültenini sözleşme kayıtlarına dönüştürür."""
+def parse_kandilli_text(
+    bulletin_text: str,
+    produced_at: str,
+    max_records: int = 20,
+    evaluation_time: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Kandilli Rasathanesi lst0.asp metin bültenini sözleşme kayıtlarına dönüştürür; bayat/geçersizleri eler."""
+    eval_dt = evaluation_time or parse_utc_iso(produced_at)
     records: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     for idx, line in enumerate(bulletin_text.splitlines()):
@@ -181,7 +235,11 @@ def parse_kandilli_text(bulletin_text: str, produced_at: str, max_records: int =
         except ValueError:
             continue
 
-        dt_utc = dt_trt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        dt_utc_obj = dt_trt.astimezone(timezone.utc)
+        if not _is_valid_event_metrics(dt_utc_obj, eval_dt, enlem, boylam, derinlik, mag_val):
+            continue
+
+        dt_utc = dt_utc_obj.strftime("%Y-%m-%dT%H:%M:%SZ")
         rec_id = f"KOERI-{dt_trt.strftime('%Y%m%d%H%M%S')}-{idx + 1:03d}"
         if rec_id in seen_ids:
             continue
@@ -210,6 +268,40 @@ def parse_kandilli_text(bulletin_text: str, produced_at: str, max_records: int =
     return records
 
 
+def validate_rejection_envelope_data(data: Any) -> list[str]:
+    """docs/mesaj-bicimi.md Bölüm 3.3 red zarfı verisini doğrular; hata listesi döner."""
+    errors: list[str] = []
+    if not isinstance(data, dict):
+        return ["Red zarfı JSON nesnesi olmalıdır."]
+    if data.get("durum") != "red":
+        errors.append(f"Beklenen durum 'red', gelen: {data.get('durum')!r}")
+    hedef = data.get("hedef_ajan")
+    if not isinstance(hedef, str) or not hedef.strip():
+        errors.append("Red zarfında 'hedef_ajan' boş olmayan metin olmalıdır.")
+    gerekce = data.get("gerekce")
+    if not isinstance(gerekce, str) or not gerekce.strip():
+        errors.append("Red zarfında 'gerekce' boş olmayan metin olmalıdır.")
+    sorunlu = data.get("sorunlu_alanlar")
+    if not isinstance(sorunlu, list) or not sorunlu:
+        errors.append("Red zarfında 'sorunlu_alanlar' boş olmayan liste olmalıdır.")
+    else:
+        for idx, item in enumerate(sorunlu):
+            if not isinstance(item, str) or not item.strip():
+                errors.append(
+                    f"Red zarfında 'sorunlu_alanlar[{idx}]' boş olmayan metin olmalıdır (gelen tip: {type(item).__name__})."
+                )
+    return errors
+
+
+def load_rejection_envelope(path: Path) -> dict[str, Any]:
+    """docs/mesaj-bicimi.md Bölüm 3.3 red zarfını okur ve tüm alan/öğe tiplerini doğrular."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    errors = validate_rejection_envelope_data(data)
+    if errors:
+        raise ValueError("; ".join(errors))
+    return data
+
+
 def build_task_result(
     *,
     records: list[dict[str, Any]],
@@ -221,9 +313,28 @@ def build_task_result(
     status: str | None = None,
     run_id: str | None = None,
     seq: int = 1,
+    retry_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """docs/mesaj-bicimi.md (v1.1) Bölüm 1, 2.2 ve 3.1 ile tam uyumlu task_result zarfı."""
     resolved_status = status or ("success" if records else "failed")
+    payload: dict[str, Any] = {
+        "task_id": str(uuid.uuid4()),
+        "status": resolved_status,
+        "output": {
+            "kayit_sayisi": len(records),
+            "records": len(records),
+            "data_ref": data_ref,
+            "summary": summary,
+            "kayitlar": records,
+        },
+        "tool_trace": tool_trace,
+        "source_ref": {
+            "url": source_url,
+            "fetched_at": fetched_at,
+        },
+    }
+    if retry_metadata is not None:
+        payload["retry_metadata"] = retry_metadata
     return {
         "envelope": {
             "msg_id": str(uuid.uuid4()),
@@ -235,23 +346,167 @@ def build_task_result(
             "msg_type": "task_result",
             "schema_version": "1.0",
         },
-        "payload": {
-            "task_id": str(uuid.uuid4()),
-            "status": resolved_status,
-            "output": {
-                "kayit_sayisi": len(records),
-                "records": len(records),
-                "data_ref": data_ref,
-                "summary": summary,
-                "kayitlar": records,
-            },
-            "tool_trace": tool_trace,
-            "source_ref": {
-                "url": source_url,
-                "fetched_at": fetched_at,
-            },
-        },
+        "payload": payload,
     }
+
+
+def _build_invalid_red_result(
+    *,
+    error_reason: str,
+    red_turu: int,
+    max_red_tur: int,
+    source_url: str,
+    data_ref: str,
+    run_id: str | None,
+    seq: int,
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    """Geçersiz red zarfında ağa çıkmadan kontrollü failed task_result üretir."""
+    now = utc_now_iso()
+    effective_tur = max(red_turu, 1)
+    meta = {
+        "red_turu": effective_tur,
+        "max_tur": max_red_tur,
+        "limit_asildi": False,
+        "gecersiz_red_zarfi": True,
+        "hata": error_reason,
+    }
+    trace = [{
+        "tool": "red-zarfi-kontrol",
+        "command": f"Geçersiz red zarfı reddedildi (ağa çıkılmadı): {error_reason}",
+        "started_at": now,
+        "finished_at": now,
+        "exit_code": 1,
+    }]
+    early = build_task_result(
+        records=[],
+        source_url=source_url,
+        fetched_at=now,
+        data_ref=data_ref,
+        status="failed",
+        summary=f"Geçersiz red zarfı nedeniyle Ajan 1 ağa çıkmadan durduruldu: {error_reason}",
+        tool_trace=trace,
+        run_id=run_id,
+        seq=seq,
+        retry_metadata=meta,
+    )
+    return trace, meta, early
+
+
+def _evaluate_red_context(
+    red_zarfi: dict[str, Any] | None,
+    red_turu: int,
+    max_red_tur: int,
+    source_url: str,
+    data_ref: str,
+    run_id: str | None,
+    seq: int,
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None, dict[str, Any] | None]:
+    """
+    Red zarfını doğrular ve işler. Geçersiz zarfta, üst sınır aşıldığında veya hedef ajan
+    'ajan1' değilse (traces, retry_meta, early_failure_result) döner; tarayıcı/ağ çağrısı yapılmaz.
+    """
+    if red_zarfi is None:
+        return [], None, None
+
+    validation_errors = validate_rejection_envelope_data(red_zarfi)
+    if validation_errors:
+        return _build_invalid_red_result(
+            error_reason="; ".join(validation_errors),
+            red_turu=red_turu,
+            max_red_tur=max_red_tur,
+            source_url=source_url,
+            data_ref=data_ref,
+            run_id=run_id,
+            seq=seq,
+        )
+
+    now = utc_now_iso()
+    hedef = red_zarfi["hedef_ajan"].strip()
+    gerekce = red_zarfi["gerekce"].strip()
+    sorunlu = [item.strip() for item in red_zarfi["sorunlu_alanlar"]]
+    effective_tur = max(red_turu, 1)
+
+    if hedef != "ajan1":
+        meta = {
+            "red_turu": effective_tur,
+            "max_tur": max_red_tur,
+            "limit_asildi": False,
+            "hedef_ajan": hedef,
+            "onceki_gerekce": gerekce,
+            "sorunlu_alanlar": sorunlu,
+        }
+        trace = [{
+            "tool": "red-zarfi-kontrol",
+            "command": f"Red zarfı hedefi '{hedef}' (ajan1 değil) — yeniden toplama başlatılmadı.",
+            "started_at": now,
+            "finished_at": now,
+            "exit_code": 1,
+        }]
+        early = build_task_result(
+            records=[],
+            source_url=source_url,
+            fetched_at=now,
+            data_ref=data_ref,
+            status="failed",
+            summary=f"Red zarfı başka ajana ({hedef}) yönelik; Ajan 1 yeniden toplama yapmadı.",
+            tool_trace=trace,
+            run_id=run_id,
+            seq=seq,
+            retry_metadata=meta,
+        )
+        return trace, meta, early
+
+    if effective_tur > max_red_tur:
+        meta = {
+            "red_turu": effective_tur,
+            "max_tur": max_red_tur,
+            "limit_asildi": True,
+            "hedef_ajan": "ajan1",
+            "onceki_gerekce": gerekce,
+            "sorunlu_alanlar": sorunlu,
+        }
+        trace = [{
+            "tool": "red-zarfi-kontrol",
+            "command": f"Geri gönderme üst sınırı aşıldı (tur={effective_tur} > max_tur={max_red_tur}); kontrollü duruş.",
+            "started_at": now,
+            "finished_at": now,
+            "exit_code": 1,
+        }]
+        early = build_task_result(
+            records=[],
+            source_url=source_url,
+            fetched_at=now,
+            data_ref=data_ref,
+            status="failed",
+            summary=(
+                f"Geri gönderme üst sınırı ({max_red_tur} tur) aşıldı (istenen tur: {effective_tur}). "
+                f"Program çökmeden durduruldu. Son gerekçe: {gerekce}"
+            ),
+            tool_trace=trace,
+            run_id=run_id,
+            seq=seq,
+            retry_metadata=meta,
+        )
+        return trace, meta, early
+
+    meta = {
+        "red_turu": effective_tur,
+        "max_tur": max_red_tur,
+        "limit_asildi": False,
+        "hedef_ajan": "ajan1",
+        "onceki_gerekce": gerekce,
+        "sorunlu_alanlar": sorunlu,
+    }
+    trace = [{
+        "tool": "red-zarfi-okuma",
+        "command": (
+            f"Red turu {effective_tur}/{max_red_tur} okundu | sorunlu={','.join(sorunlu)} | gerekce={gerekce}"
+        ),
+        "started_at": now,
+        "finished_at": now,
+        "exit_code": 0,
+    }]
+    return trace, meta, None
 
 
 def _fetch_afad_dom_playwright(url: str, wait_sec: float) -> tuple[int, list[dict[str, Any]], str]:
@@ -264,7 +519,8 @@ def _fetch_afad_dom_playwright(url: str, wait_sec: float) -> tuple[int, list[dic
             page = browser.new_page(user_agent=USER_AGENT)
             resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_selector("table tbody tr", timeout=20000)
-            time.sleep(wait_sec)
+            if wait_sec > 0:
+                time.sleep(wait_sec)
             raw_rows = page.evaluate("""() => {
                 const trs = Array.from(document.querySelectorAll('table tbody tr'));
                 return trs.slice(0, 80).map(tr => {
@@ -309,6 +565,14 @@ def _fetch_kandilli_http(url: str) -> tuple[int, str, str]:
     return 1, "", f"HTTP {resp.status_code}"
 
 
+def _is_afad_issue57_html_fallback(decision: AccessDecision) -> bool:
+    """Issue #57 (@eofdred onayı): AFAD /robots.txt SPA HTML fallback geçerli bir Disallow değildir."""
+    if decision.status is not AccessStatus.UNKNOWN:
+        return False
+    reason = decision.reason
+    return "Content-Type text/plain değil" in reason or "HTML yanıtı alındı" in reason
+
+
 def collect_afad_live(
     data_ref: str,
     max_records: int = 20,
@@ -316,20 +580,46 @@ def collect_afad_live(
     *,
     robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
     browser_fetcher: Callable[[str, float], tuple[int, list[dict[str, Any]], str]] = _fetch_afad_dom_playwright,
+    allow_approved_html_fallback: bool = True,
+    max_attempts: int = 2,
+    backoff_sec: float = 2.0,
+    red_zarfi: dict[str, Any] | None = None,
+    red_turu: int = 0,
+    max_red_tur: int = DEFAULT_MAX_RED_TUR,
+    run_id: str | None = None,
+    seq: int = 1,
+    sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
-    """AFAD için önce robots.txt kararını uygular; ALLOWED değilse hedef sayfayı hiç açmaz."""
+    """
+    AFAD için önce red üst sınırını ve robots.txt kararını uygular.
+    Açık Disallow (DENIED) veya bağlantı/timeout/bozuk robots.txt (UNKNOWN) durumunda
+    hedef sayfayı hiç açmaz. Issue #57 (@eofdred onayı) kapsamında yalnızca AFAD'ın
+    SPA HTML fallback yanıtında düşük hız/bekleme kuralıyla Playwright'a devam eder.
+    """
+    traces, retry_meta, early = _evaluate_red_context(
+        red_zarfi, red_turu, max_red_tur, AFAD_URL, data_ref, run_id, seq
+    )
+    if early is not None:
+        return early
+
     t_rob_start = utc_now_iso()
     decision = robots_checker(AFAD_URL, USER_AGENT)
     t_rob_end = utc_now_iso()
-    traces: list[dict[str, Any]] = [{
+    issue57_html_ok = allow_approved_html_fallback and _is_afad_issue57_html_fallback(decision)
+    allowed_to_proceed = decision.status is AccessStatus.ALLOWED or issue57_html_ok
+    trace_note = (
+        f"evaluate_robots('{AFAD_URL}') -> {decision.status.value}: {decision.reason}"
+        + (" [Issue #57 @eofdred onayı: SPA HTML fallback geçerli Disallow değil]" if issue57_html_ok else "")
+    )
+    traces.append({
         "tool": "robots-check",
-        "command": f"evaluate_robots('{AFAD_URL}') -> {decision.status.value}: {decision.reason}",
+        "command": trace_note,
         "started_at": t_rob_start,
         "finished_at": t_rob_end,
-        "exit_code": 0 if decision.status is AccessStatus.ALLOWED else 1,
-    }]
+        "exit_code": 0 if allowed_to_proceed else 1,
+    })
 
-    if decision.status is not AccessStatus.ALLOWED:
+    if not allowed_to_proceed:
         return build_task_result(
             records=[],
             source_url=AFAD_URL,
@@ -338,44 +628,84 @@ def collect_afad_live(
             status="failed",
             summary=(
                 f"AFAD hedef sayfası açılmadı; robots.txt kararı '{decision.status.value}' "
-                f"({decision.reason}). Kullanım dayanağı Issue #57'de netleştirilmektedir."
+                f"({decision.reason})."
             ),
             tool_trace=traces,
+            run_id=run_id,
+            seq=seq,
+            retry_metadata=retry_meta,
         )
 
-    t0 = utc_now_iso()
-    raw_rows: list[dict[str, Any]] = []
-    exit_code = 0
-    error_note = ""
+    attempts = max(1, max_attempts)
+    records: list[dict[str, Any]] = []
+    last_error = ""
+    last_ts = t_rob_end
 
-    try:
-        exit_code, raw_rows, error_note = browser_fetcher(AFAD_URL, wait_sec)
-    except Exception as exc:
-        exit_code = 1
-        error_note = f"{type(exc).__name__}: {exc}"
+    for attempt in range(1, attempts + 1):
+        t0 = utc_now_iso()
+        raw_rows: list[dict[str, Any]] = []
+        exit_code = 0
+        error_note = ""
+        try:
+            exit_code, raw_rows, error_note = browser_fetcher(AFAD_URL, wait_sec)
+        except Exception as exc:
+            exit_code = 1
+            error_note = f"{type(exc).__name__}: {exc}"
 
-    t1 = utc_now_iso()
-    traces.append({
-        "tool": "playwright",
-        "command": f"chromium.goto('{AFAD_URL}') + wait_for_selector('table tbody tr') + DOM extract (wait={wait_sec}s)",
-        "started_at": t0,
-        "finished_at": t1,
-        "exit_code": exit_code,
-    })
-    records = parse_afad_rows(raw_rows, t1, max_records=max_records) if exit_code == 0 else []
+        t1 = utc_now_iso()
+        last_ts = t1
+        parsed = parse_afad_rows(raw_rows, t1, max_records=max_records) if exit_code == 0 else []
+        if exit_code == 0 and not parsed:
+            exit_code = 1
+            error_note = error_note or "Sayfa yanıtı boş veya geçerli Türkiye kaydı bulunamadı."
+
+        traces.append({
+            "tool": "playwright",
+            "command": (
+                f"attempt={attempt}/{attempts} chromium.goto('{AFAD_URL}') "
+                f"+ DOM extract (wait={wait_sec}s, rows={len(parsed)})"
+                + (f" [hata: {error_note}]" if exit_code != 0 else "")
+            ),
+            "started_at": t0,
+            "finished_at": t1,
+            "exit_code": exit_code,
+        })
+
+        if exit_code == 0 and parsed:
+            records = parsed
+            break
+        last_error = error_note
+        if attempt < attempts and backoff_sec > 0:
+            sleep_fn(backoff_sec * attempt)
+
+    red_prefix = (
+        f"[Red turu {retry_meta['red_turu']}/{retry_meta['max_tur']} sonrası yeniden toplama] "
+        if retry_meta
+        else ""
+    )
     summary = (
-        f"AFAD Son Depremler Portalından Playwright Chromium ile {len(records)} gerçek Türkiye deprem kaydı canlı çekildi."
+        f"{red_prefix}AFAD Son Depremler Portalından Playwright Chromium ile {len(records)} gerçek Türkiye deprem kaydı canlı çekildi."
         if records
-        else f"AFAD canlı veri toplama başarısız: {error_note or 'uygun Türkiye kaydı bulunamadı.'}"
+        else f"{red_prefix}AFAD canlı veri toplama {attempts} deneme sonunda başarısız: {last_error or 'boş sonuç.'}"
     )
     return build_task_result(
         records=records,
         source_url=AFAD_URL,
-        fetched_at=t1,
+        fetched_at=last_ts,
         data_ref=data_ref,
         summary=summary,
         tool_trace=traces,
+        run_id=run_id,
+        seq=seq,
+        retry_metadata=retry_meta,
     )
+
+
+def _is_kandilli_issue57_404(decision: AccessDecision) -> bool:
+    """Issue #57 (@eofdred onayı): Kandilli robots.txt HTTP 404 yanıtında akademik atıfla devam edilir."""
+    if decision.status is not AccessStatus.UNKNOWN:
+        return False
+    return bool(re.search(r"HTTP(?:\s+Error)?\s+404\b", decision.reason))
 
 
 def collect_kandilli_live(
@@ -385,25 +715,39 @@ def collect_kandilli_live(
     *,
     robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
     http_fetcher: Callable[[str], tuple[int, str, str]] = _fetch_kandilli_http,
-    allow_academic_404: bool = False,
+    allow_academic_404: bool = True,
+    max_attempts: int = 2,
+    backoff_sec: float = 2.0,
+    red_zarfi: dict[str, Any] | None = None,
+    red_turu: int = 0,
+    max_red_tur: int = DEFAULT_MAX_RED_TUR,
+    run_id: str | None = None,
+    seq: int = 1,
+    sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
-    """Kandilli için önce robots.txt kontrolü yapar; engel varsa hedef sayfaya istek atmaz."""
+    """Kandilli için önce red üst sınırını ve robots.txt kontrolünü yapar; Issue #57 kapsamında 404 + akademik atıfla devam eder."""
+    traces, retry_meta, early = _evaluate_red_context(
+        red_zarfi, red_turu, max_red_tur, KANDILLI_URL, data_ref, run_id, seq
+    )
+    if early is not None:
+        return early
+
     t_rob_start = utc_now_iso()
     decision = robots_checker(KANDILLI_URL, USER_AGENT)
     t_rob_end = utc_now_iso()
-    is_404_academic_ok = (
-        allow_academic_404
-        and decision.status is AccessStatus.UNKNOWN
-        and "HTTP 404" in decision.reason
-    )
+    is_404_academic_ok = allow_academic_404 and _is_kandilli_issue57_404(decision)
     allowed_to_proceed = decision.status is AccessStatus.ALLOWED or is_404_academic_ok
-    traces: list[dict[str, Any]] = [{
+    trace_note = (
+        f"evaluate_robots('{KANDILLI_URL}') -> {decision.status.value}: {decision.reason}"
+        + (" [Issue #57 @eofdred onayı: 404 + B.Ü. KRDAE-BDTİM akademik atıf]" if is_404_academic_ok else "")
+    )
+    traces.append({
         "tool": "robots-check",
-        "command": f"evaluate_robots('{KANDILLI_URL}') -> {decision.status.value}: {decision.reason}",
+        "command": trace_note,
         "started_at": t_rob_start,
         "finished_at": t_rob_end,
         "exit_code": 0 if allowed_to_proceed else 1,
-    }]
+    })
 
     if not allowed_to_proceed:
         return build_task_result(
@@ -417,42 +761,76 @@ def collect_kandilli_live(
                 f"({decision.reason})."
             ),
             tool_trace=traces,
+            run_id=run_id,
+            seq=seq,
+            retry_metadata=retry_meta,
         )
 
     if wait_sec > 0:
-        time.sleep(wait_sec)
-    t0 = utc_now_iso()
-    exit_code = 0
-    error_note = ""
-    text = ""
+        sleep_fn(wait_sec)
 
-    try:
-        exit_code, text, error_note = http_fetcher(KANDILLI_URL)
-    except Exception as exc:
-        exit_code = 1
-        error_note = f"{type(exc).__name__}: {exc}"
+    attempts = max(1, max_attempts)
+    records: list[dict[str, Any]] = []
+    last_error = ""
+    last_ts = t_rob_end
 
-    t1 = utc_now_iso()
-    traces.append({
-        "tool": "python-requests",
-        "command": f"requests.get('{KANDILLI_URL}') [Kaynak: B.Ü. KRDAE-BDTİM, ticari olmayan akademik kullanım]",
-        "started_at": t0,
-        "finished_at": t1,
-        "exit_code": exit_code,
-    })
-    records = parse_kandilli_text(text, t1, max_records=max_records) if exit_code == 0 else []
+    for attempt in range(1, attempts + 1):
+        t0 = utc_now_iso()
+        exit_code = 0
+        error_note = ""
+        text = ""
+        try:
+            exit_code, text, error_note = http_fetcher(KANDILLI_URL)
+        except Exception as exc:
+            exit_code = 1
+            error_note = f"{type(exc).__name__}: {exc}"
+
+        t1 = utc_now_iso()
+        last_ts = t1
+        parsed = parse_kandilli_text(text, t1, max_records=max_records) if exit_code == 0 else []
+        if exit_code == 0 and not parsed:
+            exit_code = 1
+            error_note = error_note or "Bülten yanıtı boş veya geçerli Türkiye kaydı bulunamadı."
+
+        traces.append({
+            "tool": "python-requests",
+            "command": (
+                f"attempt={attempt}/{attempts} requests.get('{KANDILLI_URL}') "
+                f"[Kaynak: B.Ü. KRDAE-BDTİM, rows={len(parsed)}]"
+                + (f" [hata: {error_note}]" if exit_code != 0 else "")
+            ),
+            "started_at": t0,
+            "finished_at": t1,
+            "exit_code": exit_code,
+        })
+
+        if exit_code == 0 and parsed:
+            records = parsed
+            break
+        last_error = error_note
+        if attempt < attempts and backoff_sec > 0:
+            sleep_fn(backoff_sec * attempt)
+
+    red_prefix = (
+        f"[Red turu {retry_meta['red_turu']}/{retry_meta['max_tur']} sonrası yeniden toplama] "
+        if retry_meta
+        else ""
+    )
     summary = (
-        f"B.Ü. KRDAE-BDTİM Kandilli Rasathanesi bülteninden {len(records)} gerçek Türkiye deprem kaydı canlı çekildi."
+        f"{red_prefix}B.Ü. KRDAE-BDTİM Kandilli Rasathanesi bülteninden {len(records)} gerçek Türkiye deprem kaydı canlı çekildi."
         if records
-        else f"Kandilli canlı veri toplama başarısız: {error_note or 'uygun Türkiye kaydı bulunamadı.'}"
+        else f"{red_prefix}Kandilli canlı veri toplama {attempts} deneme sonunda başarısız: {last_error or 'boş sonuç.'}"
     )
     return build_task_result(
         records=records,
         source_url=KANDILLI_URL,
-        fetched_at=t1,
+        fetched_at=last_ts,
         data_ref=data_ref,
         summary=summary,
         tool_trace=traces,
+        run_id=run_id,
+        seq=seq,
+        retry_metadata=retry_meta,
     )
 
 
@@ -462,6 +840,8 @@ def collect_mgm_status(
     *,
     robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
     browser_navigator: Callable[[str, int], tuple[int, str]] = _navigate_mgm_playwright,
+    run_id: str | None = None,
+    seq: int = 1,
 ) -> dict[str, Any]:
     """MGM MeteoUYARI için önce robots.txt kararını uygular; başarısız veya yasaklıysa sayfayı hiç açmaz."""
     t_rob_start = utc_now_iso()
@@ -487,6 +867,8 @@ def collect_mgm_status(
                 f"({decision.reason})."
             ),
             tool_trace=traces,
+            run_id=run_id,
+            seq=seq,
         )
 
     t_nav = utc_now_iso()
@@ -514,18 +896,24 @@ def collect_mgm_status(
         status="failed",
         summary=f"MGM MeteoUYARI canlı çekim tamamlanamadı (deprem şemasına uydurma veri yazılmadı): {error_note}",
         tool_trace=traces,
+        run_id=run_id,
+        seq=seq,
     )
 
 
 def run_self_test() -> dict[str, Any]:
     """Ağ erişimi olmadan AFAD ve Kandilli ayrıştırma + sözleşme zarfı doğrulaması yapar."""
     now = utc_now_iso()
+    recent_trt = (datetime.now(timezone.utc) - timedelta(hours=1)).astimezone(TRT_OFFSET)
     afad_sample = [{
-        "cells": ["2026-12-05 15:41:48", "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
+        "cells": [
+            recent_trt.strftime("%Y-%m-%d %H:%M:%S"),
+            "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay",
+        ],
         "href": "/event-detail/601233",
     }]
     kandilli_sample = (
-        "2026.12.05 15:21:24  37.9855   36.1412        5.2      -.-  2.8  -.-   "
+        f"{recent_trt.strftime('%Y.%m.%d %H:%M:%S')}  37.9855   36.1412        5.2      -.-  2.8  -.-   "
         "SAIMBEYLI (ADANA)                                 İlksel\n"
     )
     afad_recs = parse_afad_rows(afad_sample, now)
@@ -537,7 +925,7 @@ def run_self_test() -> dict[str, Any]:
         source_url=AFAD_URL,
         fetched_at=now,
         data_ref="self-test",
-        summary="Ajan 1 çevrimdışı self-test başarılı (AFAD + Kandilli ayrıştırma ve sözleşme doğrulandı).",
+        summary="Ajan 1 çevrimdışı self-test başarılı (AFAD + Kandilli ayrıştırma, güncellik filtresi ve sözleşme doğrulandı).",
         tool_trace=[{
             "tool": "self-test",
             "command": "python src/ajan1_toplayici.py --self-test",
@@ -548,14 +936,26 @@ def run_self_test() -> dict[str, Any]:
     )
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="EMİN SİGORTA — Ajan 1 Canlı Web Veri Toplayıcı")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="EMİN SİGORTA — Ajan 1 Canlı Web Veri Toplayıcı (Hafta 2)")
     parser.add_argument("--source", choices=("afad", "kandilli", "mgm"), default="afad", help="Veri kaynağı")
     parser.add_argument("--output", type=Path, help="Çıktı JSON dosya yolu")
     parser.add_argument("--max-records", type=int, default=20, help="En fazla kayıt sayısı")
     parser.add_argument("--wait-sec", type=float, default=1.5, help="İstek bekleme süresi (saniye)")
+    parser.add_argument("--max-attempts", type=int, default=2, help="Geçici hata/boş sonuçta en fazla deneme sayısı")
+    parser.add_argument("--backoff-sec", type=float, default=2.0, help="Yeniden deneme taban bekleme süresi (saniye)")
+    parser.add_argument("--red-zarfi", type=Path, default=None, help="Ajan 2/3 red zarfı JSON dosya yolu")
+    parser.add_argument("--tur", type=int, default=0, help="Mevcut geri gönderme turu (1..max-tur)")
+    parser.add_argument("--max-tur", type=int, default=DEFAULT_MAX_RED_TUR, help="Geri gönderme üst sınırı (varsayılan 2)")
+    parser.add_argument("--run-id", type=str, default=None, help="Çekirdek oturum UUID4 kimliği")
+    parser.add_argument("--seq", type=int, default=1, help="Mesaj sıra numarası")
+    parser.add_argument(
+        "--strict-robots",
+        action="store_true",
+        help="Issue #57 onaylı AFAD HTML fallback ve Kandilli 404 istisnalarını devre dışı bırakır (yalnızca text/plain ALLOWED)",
+    )
     parser.add_argument("--self-test", action="store_true", help="Ağ erişimi olmadan ayrıştırma ve şema doğrulaması")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         result = run_self_test()
@@ -567,15 +967,68 @@ def main() -> int:
         "kandilli": Path("data/ajan1/kandilli/kandilli-canli-task-result.json"),
         "mgm": Path("data/ajan1/mgm/mgm-durum-task-result.json"),
     }
+    source_urls = {
+        "afad": AFAD_URL,
+        "kandilli": KANDILLI_URL,
+        "mgm": MGM_UYARI_URL,
+    }
     out_path = args.output or default_outputs[args.source]
-    data_ref = out_path.as_posix()
+    data_ref = relative_data_ref(out_path)
 
-    if args.source == "afad":
-        result = collect_afad_live(data_ref=data_ref, max_records=args.max_records, wait_sec=args.wait_sec)
+    red_envelope: dict[str, Any] | None = None
+    red_load_error: str | None = None
+    if args.red_zarfi is not None:
+        try:
+            red_envelope = load_rejection_envelope(args.red_zarfi)
+        except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            red_load_error = f"{type(exc).__name__}: {exc}"
+
+    effective_tur = args.tur if args.tur > 0 else (1 if (red_envelope or red_load_error) else 0)
+
+    if red_load_error is not None:
+        _, _, result = _build_invalid_red_result(
+            error_reason=red_load_error,
+            red_turu=effective_tur,
+            max_red_tur=args.max_tur,
+            source_url=source_urls[args.source],
+            data_ref=data_ref,
+            run_id=args.run_id,
+            seq=args.seq,
+        )
+    elif args.source == "afad":
+        result = collect_afad_live(
+            data_ref=data_ref,
+            max_records=args.max_records,
+            wait_sec=args.wait_sec,
+            allow_approved_html_fallback=not args.strict_robots,
+            max_attempts=args.max_attempts,
+            backoff_sec=args.backoff_sec,
+            red_zarfi=red_envelope,
+            red_turu=effective_tur,
+            max_red_tur=args.max_tur,
+            run_id=args.run_id,
+            seq=args.seq,
+        )
     elif args.source == "kandilli":
-        result = collect_kandilli_live(data_ref=data_ref, max_records=args.max_records, wait_sec=args.wait_sec)
+        result = collect_kandilli_live(
+            data_ref=data_ref,
+            max_records=args.max_records,
+            wait_sec=args.wait_sec,
+            allow_academic_404=not args.strict_robots,
+            max_attempts=args.max_attempts,
+            backoff_sec=args.backoff_sec,
+            red_zarfi=red_envelope,
+            red_turu=effective_tur,
+            max_red_tur=args.max_tur,
+            run_id=args.run_id,
+            seq=args.seq,
+        )
     else:
-        result = collect_mgm_status(data_ref=data_ref)
+        result = collect_mgm_status(
+            data_ref=data_ref,
+            run_id=args.run_id,
+            seq=args.seq,
+        )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
