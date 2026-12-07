@@ -1,7 +1,7 @@
 ---
 name: ajan2-alma
 description: Ajan 1 çıktısını veya ara veriyi teslim alma, girdi doğrulama ve eksik/hatalı veride red zarfı üretme kural seti.
-version: 1.0
+version: 1.1
 ---
 
 # Ajan 2: Veri Alma ve Doğrulama Becerisi (Skill)
@@ -33,3 +33,6 @@ Doğrulama kurallarından herhangi biri ihlal edilirse işlem durdurulur ve Ajan
 
 ## Kaynak bağımsız giriş
 `tarih_saat` ve `konum` kanonik alanlarını kabul et; eski `olay_zamani` biçimini koru. Yeni biçimde kaynak adı boş olmayan metindir. Coğrafi alanların null olması `eksik_alanlar` ile bildirilirse red nedeni değildir; kaynak, kimlik, büyüklük ve üretim zamanı zorunlu kalır.
+
+## Hafta 2 — Çekirdek üzerinden gerçek girdi
+Çekirdek tarafından verilen oturum/tur dosyasını `--input` ile al; örnek dosyaya kendiliğinden dönme. `--red-output` ile verilen göreceli dosyaya gerekçeli red yaz; geçersiz girdide çıkış kodu 1, geçerli girdide analiz devam eder. Red hedefi ajan1; yeniden çalıştırma ve en fazla iki tur sınırı Çekirdek sorumluluğundadır. Kaynak çekim ve üretim zamanını, kayıt kimliğini ve sayısal alanları doğrula.

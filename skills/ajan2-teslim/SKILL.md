@@ -1,7 +1,7 @@
 ---
 name: ajan2-teslim
 description: Hesaplanan risk ve prim analiz sonuçlarını docs/mesaj-bicimi.md standardında paketleme, tool_trace izlerini ekleme ve Ajan 3'e teslim etme becerisi.
-version: 1.0
+version: 1.1
 ---
 
 # Ajan 2: Çıktı Paketleme ve Teslim Becerisi (Skill)
@@ -25,3 +25,6 @@ Hesaplama çıktısını Ajan 3'ün (Denetim ve Nihai Rapor) doğrudan doğrulay
    * Çalıştırılan pandas ve python adımları, başlangıç-bitiş zaman damgaları ve çıkış kodları (0) ile eksiksiz olarak pakete gömülür.
 
 Red çıktısı Bölüm 3.3 uyarınca üst seviyede yalnızca durum, hedef_ajan, gerekce ve sorunlu_alanlar alanlarını içerir. Kullanılmayan ajan araçları çalıştırılmış gibi kaydedilmez.
+
+## Hafta 2 — Oturum bazlı teslim
+Çekirdeğin verdiği göreceli `--output` ve `--red-output` yollarını kullan; ortak örnek dosyaları gerçek koşuda değiştirme. Girdi `run_id` değerini koru, `seq` değerini bir artır. `data_ref` ve `source_ref.url` oturumun göreceli dosya yollarını göstermeli; her risk/prim çiftinde `kaynak` ve `uretim_zamani` bulunmalı. Çekirdek birleşik araç izini toplar ve red durumunda hedef ajanı yeniden çalıştırır. Başarılı ve red sonrası onay örnekleri PR #63 altındaki `runs/oturum_codex_20261206T225226Z_35028379/` ve `runs/oturum_codex_20261206T225455Z_c5de6bdd/` dizinlerindedir.

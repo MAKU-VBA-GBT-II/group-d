@@ -1,0 +1,147 @@
+﻿{
+    "agent_key":  "codex",
+    "started_at":  "2026-12-07T18:09:11Z",
+    "finished_at":  "2026-12-07T18:10:17Z",
+    "status":  "end_turn",
+    "source_log":  "oturum_codex_20261207T180911Z.json",
+    "tool_calls":  [
+                       {
+                           "timestamp":  "2026-12-07T18:09:23Z",
+                           "tool":  "tool_call",
+                           "title":  "\"\u003clocal-path\u003e\" -Command \"Get-Content skills/ajan2-alma/SKILL.md,skills/ajan2-isleme/SKILL.md,skills/ajan2-teslim/SKILL.md; rg -n \u0027argparse|add_argument|def |schema\u0027 src/ajan2_analiz.py\"",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:23Z",
+                           "tool":  "tool_call",
+                           "title":  "Guardian Review",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:28Z",
+                           "tool":  "tool_call_update",
+                           "title":  "guardian_assessment:42c9ea8b-a074-4491-a9b7-2a8845b487f1",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:30Z",
+                           "tool":  "tool_call_update",
+                           "title":  "exec-5cd120d8-918e-4572-af67-74c8146c3960",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:35Z",
+                           "tool":  "tool_call",
+                           "title":  "\"\u003clocal-path\u003e\" -Command \"rg -n \u0027def .*valid|3\\\\.3|Ajan 2|tool_trace\u0027 docs/mesaj-bicimi.md src/ajan3*; rg --files -g \u0027*schema*\u0027 -g \u0027*valid*\u0027\"",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:35Z",
+                           "tool":  "tool_call",
+                           "title":  "\"\u003clocal-path\u003e\" -Command \u0027python -B src/ajan2_analiz.py --input runs/oturum_codex_20261206T225226Z_35028379/tur_0_ajan1.json --policeler data/policeler.csv --output logs/ajan2-hafta2-acp.json --red-output logs/ajan2-hafta2-acp-red.json\u0027",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:35Z",
+                           "tool":  "tool_call",
+                           "title":  "Guardian Review",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:39Z",
+                           "tool":  "tool_call_update",
+                           "title":  "guardian_assessment:b43f82c7-a800-4330-b835-b0aeb0451e83",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:39Z",
+                           "tool":  "tool_call_update",
+                           "title":  "guardian_assessment:c58a154b-dd52-44e6-bc9f-6109c6167c7f",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:40Z",
+                           "tool":  "tool_call_update",
+                           "title":  "exec-554ae3ad-f69b-4e60-bbe4-e0faf86a358a",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:41Z",
+                           "tool":  "tool_call_update",
+                           "title":  "exec-a51b900f-2922-4c54-bca1-501455aae031",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:46Z",
+                           "tool":  "tool_call",
+                           "title":  "\"\u003clocal-path\u003e\" -Command \"rg -n \u0027def .*valid|def .*load\u0027 src; Get-Content -Encoding UTF8 docs/mesaj-bicimi.md | Select-Object -Skip 290 -First 63; Get-Content -Encoding UTF8 logs/ajan2-hafta2-acp.json -TotalCount 45; Test-Path logs/ajan2-hafta2-acp-red.json\"",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:46Z",
+                           "tool":  "tool_call",
+                           "title":  "Guardian Review",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:49Z",
+                           "tool":  "tool_call_update",
+                           "title":  "guardian_assessment:205cbac9-beba-4921-a90b-8137db5eb33e",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:51Z",
+                           "tool":  "tool_call_update",
+                           "title":  "exec-55393a75-be5b-4748-89ff-555aaf5b6fb9",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:54Z",
+                           "tool":  "tool_call",
+                           "title":  "\"\u003clocal-path\u003e\" -Command \u0027Get-Content -Encoding UTF8 src/acp_cekirdek.py | Select-Object -Skip 199 -First 98; Get-Content -Encoding UTF8 logs/ajan2-hafta2-acp.json -Tail 38\u0027",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:54Z",
+                           "tool":  "tool_call",
+                           "title":  "Guardian Review",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:57Z",
+                           "tool":  "tool_call_update",
+                           "title":  "guardian_assessment:8d6aed55-7c3c-46cb-9426-fedf25fcc052",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:09:59Z",
+                           "tool":  "tool_call_update",
+                           "title":  "exec-ec96dfcf-906a-4077-a58a-a03f858aa6fa",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:10:09Z",
+                           "tool":  "tool_call",
+                           "title":  "\"\u003clocal-path\u003e\" -Command \"@\u0027\nimport json, sys, uuid, re\nfrom pathlib import Path\nfrom datetime import datetime\nsys.path.insert(0, \u0027src\u0027)\nfrom acp_cekirdek import validate_agent_message\na,b = [json.loads(Path(p).read_text(encoding=\u0027utf-8-sig\u0027)) for p in (\u0027runs/oturum_codex_20261206T225226Z_35028379/tur_0_ajan1.json\u0027,\u0027logs/ajan2-hafta2-acp.json\u0027)]\ne,p = b[\u0027envelope\u0027], b[\u0027payload\u0027]\nassert not (errors := validate_agent_message(b, a[\u0027envelope\u0027][\u0027seq\u0027]+1)), errors\nassert e[\u0027run_id\u0027]==a[\u0027envelope\u0027][\u0027run_id\u0027] and (e[\u0027source_agent\u0027],e[\u0027target_agent\u0027],e[\u0027msg_type\u0027])==(\u0027ajan2\u0027,\u0027ajan3\u0027,\u0027task_result\u0027)\nfor v in (e[\u0027msg_id\u0027],e[\u0027run_id\u0027],p[\u0027task_id\u0027]): assert uuid.UUID(v).version==4\nrows=p[\u0027output\u0027][\u0027bolge_riskleri\u0027]\nassert len(rows)==p[\u0027output\u0027][\u0027records\u0027]==5\nsource=a[\u0027payload\u0027][\u0027output\u0027][\u0027kayitlar\u0027]\nids={r[\u0027kayit_id\u0027] for r in source if r[\u0027kaynak\u0027].lower()==\u0027kandilli\u0027}\nassert len(ids)==len(source)==20\nfor r in rows:\n assert re.fullmatch(\u0027[A-Z]+\u0027,r[\u0027il_anahtari\u0027]) and 0\u003c=r[\u0027risk_skoru\u0027]\u003c=100 and isinstance(r[\u0027prim_katsayisi\u0027],(int,float))\n assert set(r[\u0027kaynak\u0027].split(\u0027,\u0027)) \u003c= ids\n datetime.fromisoformat(r[\u0027uretim_zamani\u0027].replace(\u0027Z\u0027,\u0027+00:00\u0027))\nfor t in p[\u0027tool_trace\u0027]:\n assert t[\u0027tool\u0027] and t[\u0027command\u0027] and t[\u0027exit_code\u0027]==0 and t[\u0027started_at\u0027]\u003c=t[\u0027finished_at\u0027]\nprint(\u0027OK: V1-V7; 20 Kandilli records, 5 risk groups, 3 tool traces\u0027)\n\u0027@ | python -B -\"",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:10:09Z",
+                           "tool":  "tool_call",
+                           "title":  "Guardian Review",
+                           "status":  "in_progress"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:10:11Z",
+                           "tool":  "tool_call_update",
+                           "title":  "guardian_assessment:c4bd3459-cf59-4e82-b4f8-12ddf06ed5c4",
+                           "status":  "completed"
+                       },
+                       {
+                           "timestamp":  "2026-12-07T18:10:13Z",
+                           "tool":  "tool_call_update",
+                           "title":  "exec-737aa207-f571-4526-9dd4-c055a7b62389",
+                           "status":  "completed"
+                       }
+                   ]
+}
