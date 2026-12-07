@@ -1,7 +1,7 @@
 ---
 name: ajan2-isleme
 description: Ajan 1 afet verilerini şirket portföyü (data/policeler.csv) ile normalize edilmiş il_anahtari üzerinden birleştirme, bölgesel afet risk skoru ve dinamik prim katsayılarını hesaplama becerisi.
-version: 1.0
+version: 1.1
 ---
 
 # Ajan 2: Veri İşleme ve Eşleme Becerisi (Skill)
@@ -30,3 +30,12 @@ Eşleşmeyen iller için risk veya kaynak uydurulmaz; yalnızca gerçek kayıt k
 
 ## Coğrafi filtre
 GeoNet kayıtlarını ve il/ilçe/il anahtarı veya koordinatı eksik kayıtları Türkiye analizinden çıkar. Türkiye yaklaşık koordinat sınırları dışındaki kayıtları da çıkar; bu sınırlar kesin ülke poligonu değildir. Eşleşme yoksa risk uydurma: `partial`, `records: 0`, `bolge_riskleri: []` üret. Ajan 3 alanları değişmez.
+
+## Hafta 2 — Gerçek veri akışı
+Çekirdek tarafından sağlanan gerçek Ajan 1 çıktısını ve `data/policeler.csv` sentetik portföyünü kullan. `data/ornek-ajan1.json` yalnız bağımsız geliştirme/test içindir. Depo kökünden çalıştırma örneği (OTURUM ve N yerine Çekirdek tarafından verilen gerçek değerleri kullan):
+
+```sh
+python src/ajan2_analiz.py --input runs/OTURUM/tur_N_ajan1.json --policeler data/policeler.csv --output runs/OTURUM/tur_N_ajan2.json --red-output runs/OTURUM/tur_N_ajan2_red.json
+```
+
+Her risk ve prim çifti için gerçek Ajan 1 kayıt kimliklerini ve UTC üretim zamanını koru. Boş eşleşmede sayısal tip dönüşümü sonrası `partial` ve boş liste üret; uydurma risk üretme. PR #63 boş eşleşme düzeltmesini içerir.
