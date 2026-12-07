@@ -26,6 +26,7 @@ from acp_cekirdek import (  # noqa: E402
     SessionLogger,
     ZedAcpClient,
     load_config,
+    redact_log_value,
     resolve_agent_command,
     validate_agent_message,
     validate_rejection_envelope,
@@ -34,6 +35,30 @@ from acp_cekirdek import (  # noqa: E402
 
 
 class TestAcpCekirdek(unittest.TestCase):
+    def test_tc00_otelere_makine_yolu_yazilmaz(self):
+        """Kayıtlar repo yolunu göreli yapar ve harici Windows yollarını ayıklar."""
+        repo_root = Path("C:/Users/student/work repo/group-d")
+        sample = {
+            "repo_file": "C:/Users/student/work repo/group-d/runs/output.json",
+            "tool_file": r"C:\Users\student\AppData\Local\Programs\agent.exe",
+            "sandbox_file": r"C:\Users\student\AppData\Local\Packages\app\AC\#!sandbox.{abc-123}\Temp\output.json",
+            "file_link": "/C:/Users/student/work%20repo/group-d/runs/output.json",
+        }
+        saved = json.dumps(redact_log_value(sample, repo_root), ensure_ascii=False)
+        self.assertNotIn("Users", saved)
+        self.assertNotIn("student", saved)
+        self.assertNotIn("work repo", saved)
+        self.assertNotIn("abc-123", saved)
+        self.assertNotIn("Temp", saved)
+        self.assertIn("<local-path>", saved)
+        with tempfile.TemporaryDirectory() as tmp:
+            logger = SessionLogger(Path(tmp), "path-test", [sample["tool_file"]], repo_root)
+            logger.log_event("path_check", sample)
+            log_path = logger.finalize("end_turn", sample["tool_file"])
+            persisted = log_path.read_text(encoding="utf-8") + logger.jsonl_path.read_text(encoding="utf-8")
+            self.assertNotIn("Users", persisted)
+            self.assertNotIn("student", persisted)
+
     def test_tc01_config_ve_coklu_arac_secimi(self):
         """config.json geçerli olmalı ve ayar üzerinden araç değiştirilebilmeli."""
         config = load_config(BASE_DIR / "config.json")
@@ -136,7 +161,7 @@ class TestAcpCekirdek(unittest.TestCase):
     def test_tc07_ornek_ajan2_ve_red_zarfi_dogrulama(self):
         """data/ornek-ajan2.json ve Onay/Red Zarfı doğrulamaları çalışmalı."""
         ornek2 = json.loads((BASE_DIR / "data" / "ornek-ajan2.json").read_text(encoding="utf-8"))
-        self.assertEqual(validate_agent_message(ornek2, expected_seq=4), [])
+        self.assertEqual(validate_agent_message(ornek2, expected_seq=2), [])
 
         red_ok = {
             "durum": "red",

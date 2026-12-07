@@ -28,6 +28,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from urllib.parse import quote
 
 
 FORBIDDEN_SECRET_KEYS = {
@@ -41,6 +42,59 @@ FORBIDDEN_SECRET_KEYS = {
     "password",
     "token",
 }
+
+_LOCAL_PATH_START = re.compile(r"(?i)(?:file:///(?:[A-Z]:[\\/])|/?[A-Z]:[\\/])")
+_EMAIL_RE = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
+
+
+def _redact_local_paths(text: str) -> str:
+    """Absolute Windows/file URLs are machine-specific; replace each path span."""
+    parts: List[str] = []
+    cursor = 0
+    for match in _LOCAL_PATH_START.finditer(text):
+        if match.start() < cursor:
+            continue
+        end = len(text)
+        for delimiter in ("'", '"', "`", "<", ">", ")", "]", "\r", "\n"):
+            pos = text.find(delimiter, match.end())
+            if pos >= 0:
+                end = min(end, pos)
+        parts.append(text[cursor:match.start()])
+        parts.append("<local-path>")
+        cursor = end
+    parts.append(text[cursor:])
+    return "".join(parts)
+
+
+def redact_log_value(value: Any, repo_root: Optional[Path] = None) -> Any:
+    """Recursively remove host paths and email addresses before log persistence."""
+    if isinstance(value, str):
+        if repo_root is not None:
+            root = Path(repo_root).resolve()
+            for form in sorted(
+                {str(root), root.as_posix(), quote(root.as_posix(), safe="/:")},
+                key=len,
+                reverse=True,
+            ):
+                value = value.replace(form, ".")
+        value = _redact_local_paths(value)
+        return _EMAIL_RE.sub("<redacted-email>", value)
+    if isinstance(value, list):
+        return [redact_log_value(item, repo_root) for item in value]
+    if isinstance(value, dict):
+        return {key: redact_log_value(item, repo_root) for key, item in value.items()}
+    return value
+
+
+def safe_print(*values: Any, sep: str = " ", end: str = "\n", flush: bool = False) -> None:
+    """Write console text even when the current Windows code page lacks a glyph."""
+    text = sep.join(str(value) for value in values) + end
+    encoding = getattr(sys.stdout, "encoding", None)
+    if encoding:
+        text = text.encode(encoding, errors="backslashreplace").decode(encoding)
+    sys.stdout.write(text)
+    if flush:
+        sys.stdout.flush()
 
 UUID4_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -228,7 +282,10 @@ def validate_agent_message(message: Dict[str, Any], expected_seq: Optional[int] 
                     if not isinstance(rec, dict):
                         errors.append(f"Bölüm 3.1: kayıt[{idx}] dict olmalıdır.")
                         continue
+                    eksik_alanlar = set(rec.get("eksik_alanlar") or [])
                     for req_field in ("il_anahtari", "kaynak", "uretim_zamani"):
+                        if req_field == "il_anahtari" and ("il_anahtari" in eksik_alanlar or (rec.get("il") is None and "il" in eksik_alanlar)):
+                            continue
                         if rec.get(req_field) in (None, ""):
                             errors.append(f"Bölüm 3.1: kayıt[{idx}].{req_field} eksik veya boş.")
                     uz = str(rec.get("uretim_zamani", ""))
@@ -271,6 +328,7 @@ class SessionLogger:
     """ACP oturumundaki tüm mesajları, izin kararlarını ve araç izlerini kaydeder."""
 
     def __init__(self, logs_dir: Path, agent_key: str, command: List[str], cwd: Path) -> None:
+        self.cwd = cwd.resolve()
         self.logs_dir = logs_dir
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         self.run_id = str(uuid.uuid4())
@@ -282,7 +340,7 @@ class SessionLogger:
             "run_id": self.run_id,
             "agent_key": agent_key,
             "command": command,
-            "cwd": str(cwd),
+            "cwd": ".",
             "started_at": utc_now_iso(),
             "finished_at": None,
             "status": "running",
@@ -297,29 +355,29 @@ class SessionLogger:
 
     def log_event(self, event_type: str, data: Any) -> None:
         """Hem bellekteki oturum kaydına hem `.jsonl` akış dosyasına olay yazar."""
-        entry = {
+        entry = redact_log_value({
             "timestamp": utc_now_iso(),
             "event": event_type,
             "data": data,
-        }
+        }, self.cwd)
         self.record["events"].append(entry)
         with self.jsonl_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def log_tool_call(self, tool_data: Dict[str, Any]) -> None:
         """Araç çağrısı izini zaman damgasıyla kaydeder."""
-        item = {"timestamp": utc_now_iso(), **tool_data}
+        item = redact_log_value({"timestamp": utc_now_iso(), **tool_data}, self.cwd)
         self.record["tool_calls"].append(item)
         self.log_event("tool_call", item)
 
     def log_permission(self, title: str, options: List[Dict[str, Any]], decision: Dict[str, Any]) -> None:
         """İzin isteği ve kullanıcı onay kararını kaydeder."""
-        item = {
+        item = redact_log_value({
             "timestamp": utc_now_iso(),
             "title": title,
             "options": [o.get("optionId") for o in options],
             "decision": decision,
-        }
+        }, self.cwd)
         self.record["permissions"].append(item)
         self.log_event("permission", item)
 
@@ -331,7 +389,7 @@ class SessionLogger:
         if extra:
             self.record.update(extra)
         with self.json_path.open("w", encoding="utf-8") as f:
-            json.dump(self.record, f, ensure_ascii=False, indent=2)
+            json.dump(redact_log_value(self.record, self.cwd), f, ensure_ascii=False, indent=2)
         return self.json_path
 
 
@@ -348,14 +406,14 @@ def default_permission_prompt(params: Dict[str, Any]) -> Dict[str, Any]:
         {"optionId": "reject_once", "name": "Reddet", "kind": "reject_once"},
     ]
 
-    print("\n" + "─" * 60)
-    print(f"[İZİN İSTEĞİ] ({kind}) {title}")
+    safe_print("\n" + "─" * 60)
+    safe_print(f"[İZİN İSTEĞİ] ({kind}) {title}")
     raw_input = tool_call.get("rawInput")
     if raw_input:
-        print(f"Detay: {json.dumps(raw_input, ensure_ascii=False)}")
+        safe_print(f"Detay: {json.dumps(raw_input, ensure_ascii=False)}")
     for idx, opt in enumerate(options, start=1):
-        print(f"  {idx}) {opt.get('name', opt.get('optionId'))} [{opt.get('optionId')}]")
-    print("─" * 60)
+        safe_print(f"  {idx}) {opt.get('name', opt.get('optionId'))} [{opt.get('optionId')}]")
+    safe_print("─" * 60)
 
     try:
         choice = input(f"Seçiminiz [1-{len(options)}, boş=1, i=iptal]: ").strip().lower()
@@ -370,7 +428,7 @@ def default_permission_prompt(params: Dict[str, Any]) -> Dict[str, Any]:
     elif choice.isdigit() and 1 <= int(choice) <= len(options):
         selected_idx = int(choice) - 1
     else:
-        print("Geçersiz seçim; güvenli varsayılan olarak iptal edildi.")
+        safe_print("Geçersiz seçim; güvenli varsayılan olarak iptal edildi.")
         return {"outcome": {"outcome": "cancelled"}}
 
     return {
@@ -390,7 +448,7 @@ class ZedAcpClient:
         cwd: Path,
         logger: SessionLogger,
         permission_handler: Callable[[Dict[str, Any]], Dict[str, Any]] = default_permission_prompt,
-        stream_printer: Callable[[str], None] = lambda text: print(text, end="", flush=True),
+        stream_printer: Callable[[str], None] = lambda text: safe_print(text, end="", flush=True),
         timeout_sec: int = 180,
     ) -> None:
         self.command = command
@@ -439,10 +497,14 @@ class ZedAcpClient:
 
     def _read_stderr(self) -> None:
         assert self._proc and self._proc.stderr
-        for line in self._proc.stderr:
-            stripped = line.rstrip()
-            if stripped:
-                self.logger.log_event("stderr", stripped)
+        try:
+            for line in self._proc.stderr:
+                stripped = line.rstrip()
+                if stripped:
+                    self.logger.log_event("stderr", stripped)
+        except (OSError, ValueError):
+            # close() may close stderr while this reader is blocked at EOF.
+            return
 
     def _send_json(self, payload: Dict[str, Any]) -> None:
         assert self._proc and self._proc.stdin
@@ -585,7 +647,7 @@ class ZedAcpClient:
         elif kind in {"tool_call", "tool_call_update"}:
             title = update.get("title") or update.get("toolCallId") or "araç"
             status = update.get("status", "")
-            print(f"\n[ARAÇ: {kind}] {title} ({status})", flush=True)
+            safe_print(f"\n[ARAÇ: {kind}] {title} ({status})", flush=True)
             self.logger.log_tool_call({
                 "tool": kind,
                 "toolCallId": update.get("toolCallId"),
@@ -594,7 +656,7 @@ class ZedAcpClient:
             })
         elif kind == "plan":
             entries = update.get("entries", [])
-            print(f"\n[PLAN] {len(entries)} adım güncellendi.", flush=True)
+            safe_print(f"\n[PLAN] {len(entries)} adım güncellendi.", flush=True)
             self.logger.log_event("plan_update", entries)
         else:
             self.logger.log_event("session_update", update)
@@ -635,8 +697,8 @@ class ZedAcpClient:
             elif "method" in msg:
                 self._handle_notification(msg)
 
-    def run_session(self, prompt_text: str) -> Dict[str, Any]:
-        """initialize -> session/new -> session/prompt akışını uçtan uca yürütür."""
+    def run_session(self, prompt_text: str, session_mode: Optional[str] = None) -> Dict[str, Any]:
+        """initialize -> session/new -> (opsiyonel session/set_mode) -> session/prompt akışını uçtan uca yürütür."""
         self.start()
         try:
             init_res = self.call(
@@ -663,7 +725,19 @@ class ZedAcpClient:
             )
             session_id = sess_res["sessionId"]
             self.logger.record["session_id"] = session_id
-            self.logger.log_event("session_created", {"sessionId": session_id})
+            self.logger.log_event("session_created", {"sessionId": session_id, "modes": sess_res.get("modes")})
+
+            available_modes = {
+                m.get("id")
+                for m in ((sess_res.get("modes") or {}).get("availableModes") or [])
+                if isinstance(m, dict) and m.get("id")
+            }
+            if session_mode and session_mode in available_modes:
+                self.call(
+                    "session/set_mode",
+                    {"sessionId": session_id, "modeId": session_mode},
+                )
+                self.logger.log_event("session_mode_set", {"sessionId": session_id, "modeId": session_mode})
 
             self.logger.record["prompt"] = prompt_text
             prompt_res = self.call(
