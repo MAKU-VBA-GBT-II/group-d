@@ -14,6 +14,7 @@ Duyuru 12 dört bileşen şartı:
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 import threading
@@ -127,7 +128,15 @@ def main() -> None:
             st.warning(str(exc))
             tool_ready = False
 
-        source_choice = st.selectbox("Ajan 1 Web Kaynağı", ["afad", "kandilli"], index=0)
+        has_playwright = importlib.util.find_spec("playwright") is not None
+        default_source = str(chain_cfg.get("default_source", "afad"))
+        if default_source == "afad" and not has_playwright:
+            default_source = "kandilli"
+        source_options = ["afad", "kandilli"]
+        source_idx = source_options.index(default_source) if default_source in source_options else 0
+        source_choice = st.selectbox("Ajan 1 Web Kaynağı", source_options, index=source_idx)
+        if source_choice == "afad" and not has_playwright:
+            st.warning("`playwright` paketi kurulu görünmüyor; AFAD tarayıcı akışı için `playwright` + Chromium gereklidir.")
         max_tur = st.slider("Maksimum Geri Gönderme Turu", min_value=0, max_value=2, value=int(chain_cfg.get("max_red_turu", 2)))
         red_test_mode = st.checkbox(
             "Geri Gönderme (Red) Test Modu (ilk tur bozuk girdi ile başlar)",

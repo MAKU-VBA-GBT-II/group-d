@@ -192,12 +192,24 @@ def _build_ajan1_prompt(
     )
 
 
-def _build_ajan2_prompt(user_task: str, in_rel: str, out_rel: str, red_rel: str) -> str:
+def _build_ajan2_prompt(
+    user_task: str,
+    in_rel: str,
+    out_rel: str,
+    red_rel: str,
+    incoming_red_rel: Optional[str] = None,
+) -> str:
     py_hint = f" (Kabukta `python` PATH içinde değilse `{sys.executable}` çalıştırıcısını kullan.)"
+    red_part = ""
+    if incoming_red_rel:
+        red_part = (
+            f" Ajan 3'ten gelen red zarfı `{incoming_red_rel}` dosyasındadır; "
+            f"önce bu red gerekçesini ve `sorunlu_alanlar` listesini oku ve düzeltmeyi gözeterek yeniden analiz et."
+        )
     return (
         f"Sen EMİN SİGORTA Ajan 2 (Veri İşleme ve Eşleme) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
-        f"Önce `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md` ve `skills/ajan2-teslim/SKILL.md` dosyalarını oku. "
+        f"Önce `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md` ve `skills/ajan2-teslim/SKILL.md` dosyalarını oku.{red_part} "
         f"Ardından depo kökünde şu komutu çalıştır:\n"
         f"`python src/ajan2_analiz.py --input {in_rel} --policeler data/policeler.csv --output {out_rel} --red-output {red_rel}`\n"
         f"{py_hint}\n"
@@ -469,6 +481,7 @@ def run_chain(
                     return recorder.record
 
                 seq = int((a1_data.get("envelope") or {}).get("seq", seq)) + 1
+                pending_red_path = None
                 recorder.add_transition("ajan1", "ajan2", "forward", tur, f"{a1_rel} -> Ajan 2")
                 pending_target = "ajan2"
 
@@ -480,8 +493,16 @@ def run_chain(
                 ajan2_red_path = recorder.run_dir / f"tur_{tur}_ajan2_red.json"
                 a2_rel = _rel_or_abs(ajan2_out_path, cwd)
                 a2_red_rel = _rel_or_abs(ajan2_red_path, cwd)
+                a2_incoming_red_rel = _rel_or_abs(pending_red_path, cwd) if pending_red_path else None
+                pending_red_path = None
 
-                prompt_a2 = _build_ajan2_prompt(user_task, a1_rel, a2_rel, a2_red_rel)
+                prompt_a2 = _build_ajan2_prompt(
+                    user_task,
+                    a1_rel,
+                    a2_rel,
+                    a2_red_rel,
+                    incoming_red_rel=a2_incoming_red_rel,
+                )
                 step_info = _run_acp_step(
                     step_no=step_no,
                     agent_role="ajan2",

@@ -22,7 +22,7 @@ SRC_DIR = BASE_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from acp_zincir import run_chain  # noqa: E402
+from acp_zincir import _build_ajan2_prompt, run_chain  # noqa: E402
 
 
 class TestAcpZincir(unittest.TestCase):
@@ -136,6 +136,18 @@ class TestAcpZincir(unittest.TestCase):
 
             self.assertEqual(record["status"], "rejected_by_user")
             self.assertEqual(len(record["steps"]), 1)
+
+    def test_05_ajan2_promptu_red_zarfini_icerir(self):
+        """Ajan 3 Ajan 2'ye red döndüğünde istemde red zarfı yolu yer almalı."""
+        prompt = _build_ajan2_prompt(
+            user_task="Test",
+            in_rel="runs/demo/tur_0_ajan1.json",
+            out_rel="runs/demo/tur_1_ajan2.json",
+            red_rel="runs/demo/tur_1_ajan2_red.json",
+            incoming_red_rel="runs/demo/tur_0_ajan3_karar.json",
+        )
+        self.assertIn("runs/demo/tur_0_ajan3_karar.json", prompt)
+        self.assertIn("sorunlu_alanlar", prompt)
 
 
 if __name__ == "__main__":
