@@ -1,0 +1,154 @@
+"""
+EMİN SİGORTA (Grup D) — Çekirdek ve Arayüz: 3 Ajanlı Zincir ve Geri Gönderme Testleri.
+
+Kapsam:
+- Uçtan uca başarılı zincir (`Ajan 1 -> Ajan 2 -> Ajan 3 -> onay`)
+- Geri gönderme döngüsü (`bozuk girdi -> Ajan 2 red -> Ajan 1 yenileme -> Ajan 2 -> Ajan 3 onay`)
+- Üst sınır (max_red_turu=0/1/2) aşıldığında çökmeden kontrollü duruş (`max_retry_reached`)
+- Kullanıcı izin reddi (`rejected_by_user`)
+- Birleşik oturum kaydı (`runs/<oturum>/oturum_birlesik.json` ve `logs/birlesik_*.json`)
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+SRC_DIR = BASE_DIR / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from acp_zincir import _build_ajan2_prompt, run_chain  # noqa: E402
+
+
+class TestAcpZincir(unittest.TestCase):
+    def _write_test_config(self, tmp_dir: Path, max_red_turu: int = 2) -> Path:
+        cfg = {
+            "active_agent": "mock-chain",
+            "agents": {
+                "mock-chain": {
+                    "title": "Mock Chain ACP",
+                    "command": [sys.executable, str(BASE_DIR / "tests" / "mock_acp_chain_agent.py")],
+                }
+            },
+            "session": {
+                "cwd": str(BASE_DIR),
+                "logs_dir": str(tmp_dir / "logs"),
+                "runs_dir": str(tmp_dir / "runs"),
+                "timeout_sec": 30,
+            },
+            "chain": {
+                "max_red_turu": max_red_turu,
+                "default_source": "afad",
+                "max_records": 20,
+            },
+        }
+        cfg_path = tmp_dir / "config.json"
+        cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+        return cfg_path
+
+    def test_01_basarili_uctan_uca_zincir(self):
+        """Ajan 1 -> Ajan 2 -> Ajan 3 onay senaryosu birleşik oturum kaydı üretmeli."""
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=2)
+            cmd = [sys.executable, str(BASE_DIR / "tests" / "mock_acp_chain_agent.py")]
+            events = []
+
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="Deprem verisiyle prim raporu üret",
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "allow_once"}},
+                event_callback=events.append,
+                require_step_permission=True,
+                command_override=cmd,
+            )
+
+            self.assertEqual(record["status"], "approved")
+            self.assertEqual(record["total_red_turu"], 0)
+            self.assertEqual([s["agent"] for s in record["steps"]], ["ajan1", "ajan2", "ajan3"])
+            self.assertEqual(record["final_decision"]["durum"], "onay")
+            self.assertIn("Nihai Yönetici Raporu", record["final_report_markdown"])
+            self.assertGreaterEqual(len(record["permissions"]), 6)  # 3 step gate + 3 ACP request_permission
+            self.assertGreaterEqual(len(record["unified_tool_trace"]), 3)
+
+            run_json = Path(record["runs_dir"] if "runs_dir" in record else tmp_dir / "runs" / record["session_slug"] / "oturum_birlesik.json")
+            self.assertTrue(run_json.exists())
+
+    def test_02_geri_gonderme_dongusu_red_sonrasi_onay(self):
+        """Bozuk başlangıç girdisi Ajan 2'den red alır, Ajan 1 yeniden toplar ve Ajan 3 onaylar."""
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=2)
+            cmd = [sys.executable, str(BASE_DIR / "tests" / "mock_acp_chain_agent.py")]
+
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="Bozuk başlangıçla red döngüsü testi",
+                initial_ajan1_override=BASE_DIR / "tests" / "fixtures" / "ajan1_hatali_girdi.json",
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "allow_once"}},
+                require_step_permission=False,
+                command_override=cmd,
+            )
+
+            self.assertEqual(record["status"], "approved")
+            self.assertEqual(record["total_red_turu"], 1)
+            self.assertEqual([s["agent"] for s in record["steps"]], ["ajan1", "ajan2", "ajan1", "ajan2", "ajan3"])
+            self.assertTrue(any(tr["kind"] == "red" and tr["from"] == "ajan2" and tr["to"] == "ajan1" for tr in record["transitions"]))
+
+    def test_03_ust_sinir_asildiginda_cokmeden_durur(self):
+        """max_red_turu=0 iken red gelirse program çökmeden `max_retry_reached` ile durmalı."""
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=0)
+            cmd = [sys.executable, str(BASE_DIR / "tests" / "mock_acp_chain_agent.py")]
+
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="Üst sınır testi",
+                initial_ajan1_override=BASE_DIR / "tests" / "fixtures" / "ajan1_hatali_girdi.json",
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "allow_once"}},
+                require_step_permission=False,
+                command_override=cmd,
+            )
+
+            self.assertEqual(record["status"], "max_retry_reached")
+            self.assertEqual(record["final_decision"]["durum"], "red")
+
+    def test_04_kullanici_izin_reddi_zinciri_durdurur(self):
+        """Kullanıcı izin isteğini reddettiğinde zincir `rejected_by_user` ile durmalı."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=2)
+            cmd = [sys.executable, str(BASE_DIR / "tests" / "mock_acp_chain_agent.py")]
+
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="İzin reddi testi",
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "reject_once"}},
+                require_step_permission=True,
+                command_override=cmd,
+            )
+
+            self.assertEqual(record["status"], "rejected_by_user")
+            self.assertEqual(len(record["steps"]), 1)
+
+    def test_05_ajan2_promptu_red_zarfini_icerir(self):
+        """Ajan 3 Ajan 2'ye red döndüğünde istemde red zarfı yolu yer almalı."""
+        prompt = _build_ajan2_prompt(
+            user_task="Test",
+            in_rel="runs/demo/tur_0_ajan1.json",
+            out_rel="runs/demo/tur_1_ajan2.json",
+            red_rel="runs/demo/tur_1_ajan2_red.json",
+            incoming_red_rel="runs/demo/tur_0_ajan3_karar.json",
+        )
+        self.assertIn("runs/demo/tur_0_ajan3_karar.json", prompt)
+        self.assertIn("sorunlu_alanlar", prompt)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -62,15 +62,21 @@ python tests/test_veri_kalitesi.py
 ```
 *`tests/test-cases.md` dosyasında tanımlanan 7 veri kalitesi senaryosunu programatik olarak sınar ve CI uyumunu doğrular.*
 
-### 5. Çekirdek ve Arayüz — Zed ACP Bağlantısı (İnşa Haftası 1)
+### 5. Çekirdek ve Arayüz — Zed ACP Bağlantısı, Üçlü Zincir ve Web Arayüzü
 ```bash
 # Kurulum ve gizli anahtar denetimi:
 python src/acp_cekirdek.py --check
 
-# Ayar dosyasından (config.json) seçilen Zed ACP aracıyla oturum başlatma:
+# Tek ajan ile Zed ACP oturumu başlatma (İnşa Haftası 1):
 python src/acp_cekirdek.py
 
-# Çekirdek birim ve protokol testlerini çalıştırma:
-python tests/test_acp_cekirdek.py
+# Üç ajanlı (Ajan 1 -> Ajan 2 -> Ajan 3) zinciri geri gönderme döngüsüyle CLI'dan çalıştırma (İnşa Haftası 2):
+python src/acp_zincir.py --source afad
+
+# 4 bileşenli Streamlit Web Arayüzünü başlatma:
+streamlit run src/arayuz.py
+
+# Tüm birim ve entegrasyon testlerini çalıştırma:
+python -m unittest discover -s tests
 ```
-*`config.json` içinden seçilen Zed ACP aracını (`claude-code`, `mistral-vibe`, `codex`, `gemini`, `opencode`) alt süreç olarak çalıştırır, izin isteklerini terminalde yönetir ve izleri `logs/` klasörüne yazar. Kodda/repoda API anahtarı veya `.env` bulunmaz.*
+*`config.json` içinden seçilen Zed ACP aracıyla (`codex`, `claude-code`, `mistral-vibe`, `gemini`, `opencode`) tekli veya üç ajanlı zinciri yürütür, ara mesajları `docs/mesaj-bicimi.md` ile doğrular, `red` zarflarını en fazla 2 tur geri gönderir, izin kararlarını yönetir ve birleşik izleri `runs/<oturum-id>/` ile `logs/` altına kaydeder. Kodda/repoda API anahtarı veya `.env` bulunmaz.*

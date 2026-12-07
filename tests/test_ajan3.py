@@ -13,7 +13,7 @@ from src.ajan3_denetim import denetle
 ROOT = Path(__file__).resolve().parents[1]
 ORNEK = "data/ornek-ajan2.json"
 HATALI = "tests/fixtures/ajan3_hatali_girdi.json"
-SIMDI = datetime(2026, 12, 2, tzinfo=timezone.utc)
+SIMDI = datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc)
 RISK = "payload.output.bolge_riskleri[0]"
 
 
@@ -82,9 +82,9 @@ class TestAjan3(unittest.TestCase):
                 girdi.write_text(json.dumps(mesaj), encoding="utf-8")
                 karar, rapor = tmp / "karar.json", tmp / "rapor.md"
                 sonuc = subprocess.run([
-                    sys.executable, "src/ajan3_denetim.py", "--input", str(girdi),
+                    sys.executable, "-X", "utf8", "src/ajan3_denetim.py", "--input", str(girdi),
                     "--decision", str(karar), "--report", str(rapor),
-                ], cwd=ROOT, capture_output=True, text=True)
+                ], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
                 self.assertEqual(sonuc.returncode, int(red), sonuc.stderr)
                 self.assertEqual(rapor.exists(), not red)
                 self.assertEqual(json.loads(sonuc.stdout), json.loads(karar.read_text(encoding="utf-8")))

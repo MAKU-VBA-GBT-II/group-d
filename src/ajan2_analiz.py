@@ -279,12 +279,15 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         print("[*] Uygun eşleşme yok; boş risk listesi üretilecek.")
     
     # Risk skoru formülü: (maks_buyukluk * 11.5) + (afet_sayisi * 1.2) + (bina_yasi * 0.35)
-    bina_yasi = df_merged["bina_yasi"].fillna(10)
-    df_merged["hesaplanan_risk"] = (df_merged["maks_buyukluk"] * 11.5) + (df_merged["afet_sayisi"] * 1.2) + (bina_yasi * 0.35)
-    df_merged["hesaplanan_risk"] = df_merged["hesaplanan_risk"].clip(lower=20.0, upper=95.0).round(1)
-    
+    bina_yasi = pd.to_numeric(df_merged["bina_yasi"], errors="coerce").fillna(10.0)
+    maks_buyukluk = pd.to_numeric(df_merged["maks_buyukluk"], errors="coerce")
+    afet_sayisi = pd.to_numeric(df_merged["afet_sayisi"], errors="coerce")
+    df_merged["hesaplanan_risk"] = (
+        (maks_buyukluk * 11.5) + (afet_sayisi * 1.2) + (bina_yasi * 0.35)
+    ).astype(float).clip(lower=20.0, upper=95.0).round(1)
+
     # Prim katsayısı: 1.0 + (risk_skoru / 100) * 0.85
-    df_merged["hesaplanan_katsayi"] = (1.0 + (df_merged["hesaplanan_risk"] / 100.0) * 0.85).round(2)
+    df_merged["hesaplanan_katsayi"] = (1.0 + (df_merged["hesaplanan_risk"] / 100.0) * 0.85).astype(float).round(2)
     
     # İl ve ilçe bazında grupla ve ilk 5 temsilci bölgeyi al
     bolge_gruplari = df_merged.groupby(["il_anahtari", "ilce", "police_turu"]).agg(

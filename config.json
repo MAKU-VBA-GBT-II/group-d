@@ -35,7 +35,13 @@
   "session": {
     "cwd": ".",
     "logs_dir": "logs",
+    "runs_dir": "runs",
     "timeout_sec": 180
+  },
+  "chain": {
+    "max_red_turu": 2,
+    "default_source": "afad",
+    "max_records": 20
   },
   "default_prompt": "Repodaki data/policeler.csv ve data/ornek-ajan1.json dosyalarını oku; src/simulasyon.py dosyasının varlığını doğrula ve İstanbul ile Kahramanmaraş illeri için özet bilgi ver."
 }
