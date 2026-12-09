@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import re
+import ssl
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
@@ -11,7 +12,7 @@ from typing import Any, Awaitable, Callable, TypeVar
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from ajan1_validation import iso_utc
 
@@ -108,6 +109,21 @@ class SourceAdapter(ABC):
         return result
 
 
+def _build_ssl_context() -> ssl.SSLContext:
+    """Build a verified TLS context using system roots plus certifi bundle when installed."""
+    context = ssl.create_default_context()
+    try:
+        import certifi
+
+        cafile = certifi.where()
+        if cafile:
+            context.load_verify_locations(cafile=cafile)
+    except Exception:
+        # Keep verified system defaults if certifi is unavailable.
+        pass
+    return context
+
+
 def evaluate_robots(
     url: str,
     user_agent: str,
@@ -127,7 +143,8 @@ def evaluate_robots(
     request = Request(robots_url, headers={"User-Agent": user_agent})
     try:
         # Do not let urllib follow redirects, even briefly contacting another host.
-        with build_opener(_NoRedirectHandler()).open(request, timeout=20) as response:
+        opener = build_opener(_NoRedirectHandler(), HTTPSHandler(context=_build_ssl_context()))
+        with opener.open(request, timeout=20) as response:
             if response.geturl() != robots_url:
                 return AccessDecision(AccessStatus.UNKNOWN, "robots.txt yönlendirildi; hedefe gidilmedi.", checked_at)
             if response.status != 200:
