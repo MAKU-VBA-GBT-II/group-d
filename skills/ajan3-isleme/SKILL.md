@@ -19,3 +19,5 @@ python -m unittest discover -s tests -p test_ajan3.py -v
 - Çıkış kodu `0` onayı, `1` gerekçeli reddi gösterir. Komut ve dosya hatalarında süreç çıktısını incele.
 
 [Ortak mesaj sözleşmesi](../../docs/mesaj-bicimi.md)
+
+ACP koşusunda `--ajan1-input` ile gelen kayıtlarda her kaynak kimliğini ve ilini eşleştir. Prim katsayısını `1 + risk_skoru × 0.0085` ile iki aşamalı yuvarlama toleransı içinde karşılaştır.
