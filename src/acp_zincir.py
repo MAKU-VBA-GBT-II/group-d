@@ -218,14 +218,14 @@ def _build_ajan2_prompt(
     )
 
 
-def _build_ajan3_prompt(user_task: str, in_rel: str, decision_rel: str, report_rel: str) -> str:
+def _build_ajan3_prompt(user_task: str, in_rel: str, source_rel: str, decision_rel: str, report_rel: str) -> str:
     py_hint = f" (Kabukta `python` PATH içinde değilse `{sys.executable}` çalıştırıcısını kullan.)"
     return (
         f"Sen EMİN SİGORTA Ajan 3 (Denetim ve Nihai Rapor) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan3-alma/SKILL.md`, `skills/ajan3-isleme/SKILL.md` ve `skills/ajan3-teslim/SKILL.md` dosyalarını oku. "
         f"Ardından depo kökünde şu komutu çalıştır:\n"
-        f"`python src/ajan3_denetim.py --input {in_rel} --decision {decision_rel} --report {report_rel}`\n"
+        f"`python src/ajan3_denetim.py --input {in_rel} --ajan1-input {source_rel} --decision {decision_rel} --report {report_rel}`\n"
         f"{py_hint}\n"
         f"Denetim sonucunu (`onay` veya `red` ve varsa gerekçeyi) kısaca (en fazla 3 cümle) Türkçe özetle."
     )
@@ -564,13 +564,14 @@ def run_chain(
                 a3_dec_rel = _rel_or_abs(ajan3_dec_path, cwd)
                 a3_rep_rel = _rel_or_abs(ajan3_rep_path, cwd)
 
-                prompt_a3 = _build_ajan3_prompt(user_task, a2_rel, a3_dec_rel, a3_rep_rel)
+                a1_rel = _rel_or_abs(ajan1_out_path, cwd)
+                prompt_a3 = _build_ajan3_prompt(user_task, a2_rel, a1_rel, a3_dec_rel, a3_rep_rel)
                 step_info = _run_acp_step(
                     step_no=step_no,
                     agent_role="ajan3",
                     tur=tur,
                     prompt_text=prompt_a3,
-                    gate_cmd_desc=f"python src/ajan3_denetim.py --input {a2_rel} --decision {a3_dec_rel} --report {a3_rep_rel}",
+                    gate_cmd_desc=f"python src/ajan3_denetim.py --input {a2_rel} --ajan1-input {a1_rel} --decision {a3_dec_rel} --report {a3_rep_rel}",
                 )
                 step_info["artifact_path"] = a3_dec_rel
                 recorder.add_step(step_info)
