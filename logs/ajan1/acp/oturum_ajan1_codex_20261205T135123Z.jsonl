@@ -1,4 +1,4 @@
-{"timestamp": "2026-12-05T13:51:23Z", "event": "process_start", "data": {"command": ["C:\\Users\\Lenovo\\AppData\\Roaming\\npm\\codex-acp.CMD"], "cwd": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\n\\group-d"}}
+{"timestamp": "2026-12-05T13:51:23Z", "event": "process_start", "data": {"command": ["<local-path>"], "cwd": "."}}
 {"timestamp": "2026-12-05T13:51:23Z", "event": "client_request", "data": {"id": 1, "method": "initialize"}}
 {"timestamp": "2026-12-05T13:51:24Z", "event": "initialized", "data": {"protocolVersion": 1, "agentInfo": {"name": "@agentclientprotocol/codex-acp", "title": "Codex", "version": "2.12.1"}, "agentCapabilities": {"auth": {"logout": {}, "status": {}}, "providers": {}, "loadSession": true, "promptCapabilities": {"embeddedContext": true, "image": true}, "sessionCapabilities": {"resume": {}, "list": {}, "close": {}, "delete": {}, "fork": {}, "options": {}, "title": {}, "additionalDirectories": {}, "systemPrompt": {}}, "mcpCapabilities": {"acp": true, "http": true, "sse": false}, "_meta": {"authStatus": {}}}, "authMethods": [{"id": "api-key", "name": "API Key", "description": "Use an API key to authenticate", "_meta": {"api-key": {"provider": "openai"}}}, {"id": "chat-gpt", "name": "ChatGPT", "description": "Use ChatGPT to authenticate"}], "_meta": {"steering": {"supported": true}}}}
 {"timestamp": "2026-12-05T13:51:24Z", "event": "client_request", "data": {"id": 2, "method": "session/new"}}
@@ -112,11 +112,11 @@
 {"timestamp": "2026-12-05T13:51:53Z", "event": "session_update", "data": {"sessionUpdate": "session_info_update", "title": "Ajan 1 teslim dogrulamasi yap (hicbir dosyayi degistirme veya olusturma): skills/ajan1-alma/SKILL.md, skills/ajan1-isleme/SKILL.md, skills/ajan1-teslim/SKILL.md dosyalarinin varligini kontrol et; ardindan data/ajan1/afad/afad-canli-task-result.json ve dat…"}}
 {"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "[SYSTEM_ERROR] Failed to publish available commands for session 01a24679-5130-7481-a54c-b6876ae7004f: AppServerUnavailableError: The Codex app-server exited with code 0. The agent is shutting down."}
 {"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "AppServerUnavailableError: The Codex app-server exited with code 0. The agent is shutting down."}
-{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at appServerExitedError (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:37454:10)"}
-{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at AppServerRecovery.exitError (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48101:14)"}
-{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at AppServerRecovery.errorForGeneration (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:47681:38)"}
-{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at AppServerRecovery.mapError (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:47672:17)"}
-{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at CodexAcpServer.runWithProcessCheck (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:57843:29)"}
+{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at appServerExitedError (<local-path>)"}
+{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at AppServerRecovery.exitError (<local-path>)"}
+{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at AppServerRecovery.errorForGeneration (<local-path>)"}
+{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at AppServerRecovery.mapError (<local-path>)"}
+{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at CodexAcpServer.runWithProcessCheck (<local-path>)"}
 {"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
-{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at async CodexCommands.loadCommands (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48901:28)"}
-{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at async CodexCommands.publish (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48917:57)"}
+{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at async CodexCommands.loadCommands (<local-path>)"}
+{"timestamp": "2026-12-05T13:51:54Z", "event": "stderr", "data": "    at async CodexCommands.publish (<local-path>)"}

@@ -2,9 +2,9 @@
   "run_id": "ddf86939-14c3-491f-9f79-eb4b60e3afa2",
   "agent_key": "ajan1_codex",
   "command": [
-    "C:\\Users\\Lenovo\\AppData\\Roaming\\npm\\codex-acp.CMD"
+    "<local-path>"
   ],
-  "cwd": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\n\\group-d",
+  "cwd": ".",
   "started_at": "2026-12-05T13:51:23Z",
   "finished_at": "2026-12-05T13:51:55Z",
   "status": "end_turn",
@@ -704,9 +704,9 @@
       "event": "process_start",
       "data": {
         "command": [
-          "C:\\Users\\Lenovo\\AppData\\Roaming\\npm\\codex-acp.CMD"
+          "<local-path>"
         ],
-        "cwd": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\n\\group-d"
+        "cwd": "."
       }
     },
     {
@@ -2251,27 +2251,27 @@
     {
       "timestamp": "2026-12-05T13:51:54Z",
       "event": "stderr",
-      "data": "    at appServerExitedError (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:37454:10)"
+      "data": "    at appServerExitedError (<local-path>)"
     },
     {
       "timestamp": "2026-12-05T13:51:54Z",
       "event": "stderr",
-      "data": "    at AppServerRecovery.exitError (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48101:14)"
+      "data": "    at AppServerRecovery.exitError (<local-path>)"
     },
     {
       "timestamp": "2026-12-05T13:51:54Z",
       "event": "stderr",
-      "data": "    at AppServerRecovery.errorForGeneration (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:47681:38)"
+      "data": "    at AppServerRecovery.errorForGeneration (<local-path>)"
     },
     {
       "timestamp": "2026-12-05T13:51:54Z",
       "event": "stderr",
-      "data": "    at AppServerRecovery.mapError (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:47672:17)"
+      "data": "    at AppServerRecovery.mapError (<local-path>)"
     },
     {
       "timestamp": "2026-12-05T13:51:54Z",
       "event": "stderr",
-      "data": "    at CodexAcpServer.runWithProcessCheck (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:57843:29)"
+      "data": "    at CodexAcpServer.runWithProcessCheck (<local-path>)"
     },
     {
       "timestamp": "2026-12-05T13:51:54Z",
@@ -2281,12 +2281,12 @@
     {
       "timestamp": "2026-12-05T13:51:54Z",
       "event": "stderr",
-      "data": "    at async CodexCommands.loadCommands (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48901:28)"
+      "data": "    at async CodexCommands.loadCommands (<local-path>)"
     },
     {
       "timestamp": "2026-12-05T13:51:54Z",
       "event": "stderr",
-      "data": "    at async CodexCommands.publish (file:///C:/Users/Lenovo/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48917:57)"
+      "data": "    at async CodexCommands.publish (<local-path>)"
     }
   ],
   "role": "ajan1",
