@@ -135,7 +135,17 @@ def ensure_environment(
 
     env = build_venv_env(venv_dir)
     _run_checked(
-        [str(venv_python), "-m", "pip", "install", "-r", str(req_path)],
+        [
+            str(venv_python),
+            "-m",
+            "pip",
+            "install",
+            "--disable-pip-version-check",
+            "--progress-bar",
+            "off",
+            "-r",
+            str(req_path),
+        ],
         cwd=repo_root,
         env=env,
         step_label="Python bağımlılıkları kuruluyor (requirements.txt)",
