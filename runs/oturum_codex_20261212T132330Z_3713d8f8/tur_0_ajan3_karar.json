@@ -1,0 +1,9 @@
+{
+  "durum": "red",
+  "hedef_ajan": "ajan2",
+  "gerekce": "payload.output.bolge_riskleri[0].kaynak: aynı koşudaki Ajan 1 kaydı ve il ile eşleşmiyor: BILINMEYEN; payload.output.bolge_riskleri[0].prim_katsayisi: risk skoru ile uyumsuz (beklenen yaklaşık 1.4216)",
+  "sorunlu_alanlar": [
+    "payload.output.bolge_riskleri[0].kaynak",
+    "payload.output.bolge_riskleri[0].prim_katsayisi"
+  ]
+}
