@@ -12,3 +12,5 @@ description: Ajan 2 risk mesajını ortak sözleşmeye göre kabul et veya gerek
 Ajan 2 örneğindeki `task_id` metin referansı desteklenir. Mesaj ve oturum kimlikleri UUID4 olmalıdır. Tek dosya provasındaki sıra numarası pozitif tamsayı olmalıdır. Ardışık mesaj kontrolü oturum bağlamını tutan Çekirdek'e aittir.
 
 [Ortak mesaj sözleşmesi](../../docs/mesaj-bicimi.md)
+
+ACP koşusunda Çekirdek, aynı oturumun Ajan 1 çıktısını `--ajan1-input` ile verir.

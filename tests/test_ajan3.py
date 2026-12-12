@@ -69,6 +69,29 @@ class TestAjan3(unittest.TestCase):
             "payload.tool_trace", "payload.source_ref.url", "payload.output.records",
         })
 
+    def test_gercek_akista_kaynak_ve_prim_tutarliligi(self):
+        riskler = self.cikti["bolge_riskleri"]
+        kaynaklar = [
+            {"kayit_id": kaynak.strip(), "il_anahtari": kayit["il_anahtari"]}
+            for kayit in riskler for kaynak in kayit["kaynak"].split(",")
+        ]
+        ajan1 = {
+            "envelope": {"source_agent": "ajan1", "run_id": self.mesaj["envelope"]["run_id"]},
+            "payload": {"output": {"kayitlar": kaynaklar}},
+        }
+        self.assertEqual(denetle(self.mesaj, SIMDI, ajan1)["durum"], "onay")
+
+        self.risk["kaynak"] = "BILINMEYEN"
+        self.risk["prim_katsayisi"] = 2
+        sonuc = denetle(self.mesaj, SIMDI, ajan1)
+        self.assertEqual(sonuc["hedef_ajan"], "ajan2")
+        self.assertEqual(set(sonuc["sorunlu_alanlar"]), {f"{RISK}.kaynak", f"{RISK}.prim_katsayisi"})
+
+        self.risk["kaynak"] = kaynaklar[-1]["kayit_id"]
+        self.assertIn(f"{RISK}.kaynak", denetle(self.mesaj, SIMDI, ajan1)["sorunlu_alanlar"])
+        ajan1["envelope"]["run_id"] = "baska-oturum"
+        self.assertEqual(denetle(self.mesaj, SIMDI, ajan1)["durum"], "red")
+
     def test_cli_onayda_rapor_uretir_redde_uretmez(self):
         for red in (False, True):
             with self.subTest(red=red), TemporaryDirectory() as tmp:

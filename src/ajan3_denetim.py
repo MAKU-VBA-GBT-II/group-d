@@ -14,6 +14,8 @@ else:
 
 
 AZAMI_YAS = timedelta(days=14)
+# Poliçe başına ve grup sonucunda 0.005, risk skorunda 0.05 yuvarlama.
+PRIM_TOLERANSI = 0.005 + 0.005 + 0.05 * 0.0085
 SEHIR = re.compile(r"[A-Z]+")
 
 
@@ -51,7 +53,32 @@ def karar(hatalar):
     return zarf
 
 
-def denetle(mesaj, simdi):
+def kaynak_indeksi(mesaj, run_id):
+    if not isinstance(mesaj, dict):
+        return {}
+    zarf = mesaj.get("envelope")
+    if not isinstance(zarf, dict) or zarf.get("run_id") != run_id or zarf.get("source_agent") != "ajan1":
+        return {}
+    payload = mesaj.get("payload")
+    if not isinstance(payload, dict):
+        return {}
+    cikti = payload.get("output")
+    kayitlar = cikti.get("kayitlar") if isinstance(cikti, dict) else None
+    if kayitlar is None:
+        kayitlar = payload.get("data")
+    if not isinstance(kayitlar, list):
+        return {}
+    indeks = {}
+    for kayit in kayitlar:
+        if isinstance(kayit, dict):
+            kimlik = kayit.get("kayit_id") or kayit.get("deprem_id")
+            il = kayit.get("il_anahtari")
+            if metin(kimlik) and metin(il):
+                indeks.setdefault(kimlik, set()).add(il)
+    return indeks
+
+
+def denetle(mesaj, simdi, ajan1_mesaji=None):
     hatalar = {}
 
     def nesne(deger, yol):
@@ -118,6 +145,7 @@ def denetle(mesaj, simdi):
     if cikti.get("records") != len(riskler):
         hatalar["payload.output.records"] = "bölge risklerinin sayısıyla eşleşmeli"
 
+    kaynaklar = kaynak_indeksi(ajan1_mesaji, zarf.get("run_id")) if ajan1_mesaji is not None else None
     for sira, kayit in enumerate(riskler):
         yol = f"{risk_yolu}[{sira}]"
         if not isinstance(kayit, dict):
@@ -132,6 +160,20 @@ def denetle(mesaj, simdi):
             "prim_katsayisi": (lambda v: sayi(v) and v > 0, "pozitif ve sonlu sayı olmalı"),
             "uretim_zamani": zaman,
         })
+        kaynak_yolu = f"{yol}.kaynak"
+        if kaynaklar is not None and kaynak_yolu not in hatalar:
+            il = kayit.get("il_anahtari")
+            uyumsuz = [k.strip() for k in kayit["kaynak"].split(",")
+                       if kaynaklar.get(k.strip()) != {str(il)}]
+            if uyumsuz:
+                hatalar[kaynak_yolu] = "aynı koşudaki Ajan 1 kaydı ve il ile eşleşmiyor: " + ", ".join(uyumsuz)
+        risk_yolu_satir = f"{yol}.risk_skoru"
+        prim_yolu = f"{yol}.prim_katsayisi"
+        if kaynaklar is not None and risk_yolu_satir not in hatalar and prim_yolu not in hatalar:
+            beklenen = 1 + kayit["risk_skoru"] * 0.0085
+            tolerans = PRIM_TOLERANSI + 1e-12
+            if not beklenen - tolerans <= kayit["prim_katsayisi"] <= beklenen + tolerans:
+                hatalar[prim_yolu] = f"risk skoru ile uyumsuz (beklenen yaklaşık {beklenen:.4f})"
         uretim = tarih(kayit.get("uretim_zamani"))
         if uretim and uretim > simdi:
             hatalar[f"{yol}.uretim_zamani"] = "denetim zamanından sonra olamaz"
@@ -174,10 +216,14 @@ def raporla(mesaj, girdi, simdi):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--ajan1-input", type=Path, help="Aynı ACP koşusundaki Ajan 1 JSON çıktısı")
     parser.add_argument("--decision", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    if len({path.resolve() for path in (args.input, args.decision, args.report)}) != 3:
+    yollar = [args.input, args.decision, args.report]
+    if args.ajan1_input is not None:
+        yollar.append(args.ajan1_input)
+    if len({path.resolve() for path in yollar}) != len(yollar):
         parser.error("Girdi, karar ve rapor farklı dosyalar olmalı.")
     if args.decision.exists() or args.report.exists():
         parser.error("Karar ve rapor için bu çalıştırmaya ait yeni dosya yolları kullanın.")
@@ -185,10 +231,15 @@ def main():
     simdi = datetime.now(timezone.utc)
     try:
         mesaj = json.loads(args.input.read_text(encoding="utf-8"))
+        ajan1_mesaji = None
+        if args.ajan1_input is not None:
+            ajan1_mesaji = json.loads(args.ajan1_input.read_text(encoding="utf-8"))
+            if not isinstance(ajan1_mesaji, dict):
+                raise ValueError("Ajan 1 çıktısı JSON nesnesi olmalı")
     except (OSError, ValueError) as exc:
         sonuc = karar({"$": f"Girdi okunamadı veya JSON çözümlenemedi ({exc})."})
     else:
-        sonuc = denetle(mesaj, simdi)
+        sonuc = denetle(mesaj, simdi, ajan1_mesaji)
 
     if sonuc["durum"] == "onay":
         args.report.parent.mkdir(parents=True, exist_ok=True)

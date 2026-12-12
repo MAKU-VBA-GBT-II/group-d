@@ -124,6 +124,12 @@ def main() -> int:
                 out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
                 rc = 0
             else:
+                if "Ajan 3 red regresyonu" in prompt_text and "--decision" in parts and "tur_0_ajan3_karar.json" in parts[parts.index("--decision") + 1]:
+                    analiz = cwd / parts[parts.index("--input") + 1]
+                    veri = json.loads(analiz.read_text(encoding="utf-8"))
+                    kayit = veri["payload"]["output"]["bolge_riskleri"][0]
+                    kayit.update(kaynak="BILINMEYEN", prim_katsayisi=9)
+                    analiz.write_text(json.dumps(veri), encoding="utf-8")
                 proc = subprocess.run(parts, cwd=cwd, capture_output=True, text=True)
                 rc = proc.returncode
 

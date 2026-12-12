@@ -100,6 +100,26 @@ class TestAcpZincir(unittest.TestCase):
             self.assertEqual([s["agent"] for s in record["steps"]], ["ajan1", "ajan2", "ajan1", "ajan2", "ajan3"])
             self.assertTrue(any(tr["kind"] == "red" and tr["from"] == "ajan2" and tr["to"] == "ajan1" for tr in record["transitions"]))
 
+    def test_ajan3_red_sonrasi_ajan2_tekrar_ve_onay(self):
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=2)
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="Ajan 3 red regresyonu",
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "allow_once"}},
+                require_step_permission=False,
+                command_override=[sys.executable, str(BASE_DIR / "tests" / "mock_acp_chain_agent.py")],
+            )
+            self.assertEqual(record["status"], "approved", record["status_reason"])
+            self.assertEqual([s["agent"] for s in record["steps"]], ["ajan1", "ajan2", "ajan3", "ajan2", "ajan3"])
+            self.assertEqual(record["total_red_turu"], 1)
+            self.assertTrue(any(t["kind"] == "red" and t["from"] == "ajan3" and t["to"] == "ajan2"
+                                for t in record["transitions"]))
+            karar = json.loads((tmp_dir / "runs" / record["session_slug"] / "tur_0_ajan3_karar.json").read_text())
+            self.assertEqual(karar["hedef_ajan"], "ajan2")
+            self.assertEqual({p.rsplit(".", 1)[-1] for p in karar["sorunlu_alanlar"]}, {"kaynak", "prim_katsayisi"})
+
     def test_03_ust_sinir_asildiginda_cokmeden_durur(self):
         """max_red_turu=0 iken red gelirse program çökmeden `max_retry_reached` ile durmalı."""
         with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:

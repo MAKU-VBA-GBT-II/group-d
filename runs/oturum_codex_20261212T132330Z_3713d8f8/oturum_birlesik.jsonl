@@ -1,0 +1,1044 @@
+{"timestamp": "2026-12-12T13:23:30Z", "event": "ui_chain_start", "data": {"run_id": "3713d8f8-fb7a-4f89-ab9b-7e95485c0b85", "session_slug": "oturum_codex_20261212T132330Z_3713d8f8", "agent_key": "codex", "max_red_turu": 2, "user_task": "AFAD veya Kandilli açık kaynaklarından güncel deprem verilerini topla, 250 şirket poliçemizle (data/policeler.csv) eşleştirip bölgesel risk ve dinamik prim katsayılarını hesapla, ardından denetimden geçirerek nihai yönetici raporunu üret."}}
+{"timestamp": "2026-12-12T13:23:30Z", "event": "ui_step_start", "data": {"step_no": 1, "agent": "ajan1", "tur": 0, "max_tur": 2}}
+{"timestamp": "2026-12-12T13:23:30Z", "event": "ui_permission_request", "data": {"agent": "ajan1", "tur": 0, "params": {"sessionId": "3713d8f8-fb7a-4f89-ab9b-7e95485c0b85", "toolCall": {"toolCallId": "gate-1-ajan1", "title": "AJAN1 (Tur 0) araç/komut çalıştırma izni", "kind": "execute", "rawInput": {"agent": "ajan1", "tur": 0, "command": "python src/ajan1_toplayici.py --source kandilli --output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json"}}, "options": [{"optionId": "allow_once", "name": "Onayla ve ajanı çalıştır", "kind": "allow_once"}, {"optionId": "reject_once", "name": "Reddet ve durdur", "kind": "reject_once"}]}}}
+{"timestamp": "2026-12-12T13:23:30Z", "event": "ui_permission_decision", "data": {"agent": "ajan1", "tur": 0, "decision": {"outcome": {"outcome": "selected", "optionId": "allow_once"}}}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "İ"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "stenen"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " üç"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " skill"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " dos"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "yas"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ını"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " okuy"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "up"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " ardından"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " belirtil"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "en"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " to"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "play"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ıcı"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " kom"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ut"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "unu"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "tır"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "acağ"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ım"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": ";"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " çıkt"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ıy"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ı"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " doğr"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ul"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "adı"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ktan"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " sonra"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " en"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " fazla"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " üç"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " c"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "üm"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "le"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "yle"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " ö"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "zet"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "le"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ye"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ce"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ğim"}}
+{"timestamp": "2026-12-12T13:23:39Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "K"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "and"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "illi"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " açık"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " kay"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "na"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ğ"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ından"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "20"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " dep"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "rem"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " kay"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "dı"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " başarı"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "yla"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " topl"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "andı"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " ve"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " is"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ten"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "en"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " dos"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "y"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "aya"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " kay"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ded"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ildi"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": ": ["}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "tur"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "0"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ajan"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "1"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": ".json"}}
+{"timestamp": "2026-12-12T13:23:53Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "]"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "(/"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "C"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": ":/"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "Users"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "AY"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "Ş"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "E"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "One"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "Drive"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/Desktop"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/k"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ag"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "gle"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "%"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "20"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "home"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "%"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "20"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "data"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/group"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "-d"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/r"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "uns"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ot"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "urum"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "_cod"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ex"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "202"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "612"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "12"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "T"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "132"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "330"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "Z"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "371"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "3"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "d"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "8"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "f"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "8"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "/t"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ur"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "0"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ajan"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "1"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": ".json"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": ")."}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " Bu"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " ad"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ım"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " yalnız"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ca"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " A"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "jan"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "1"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " veri"}}
+{"timestamp": "2026-12-12T13:23:54Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " topl"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "amas"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ını"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " tamam"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ladı"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": ";"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " poli"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ç"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "eler"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "le"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " eş"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "le"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "şt"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "irme"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " ve"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " nih"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ai"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " den"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "et"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "im"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " rap"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "oru"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " bu"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " kom"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ut"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "un"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " kapsamında"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": " değ"}}
+{"timestamp": "2026-12-12T13:23:55Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "ildi"}}
+{"timestamp": "2026-12-12T13:23:56Z", "event": "ui_stream", "data": {"agent": "ajan1", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:42Z", "tool": "tool_call", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "Get-Content -Raw skills/ajan1-alma/SKILL.md; Get-Content -Raw skills/ajan1-isleme/SKILL.md; Get-Content -Raw skills/ajan1-teslim/SKILL.md", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:43Z", "tool": "tool_call_update", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "exec-6eae430e-4998-4b37-b154-62af495a499a", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:43Z", "tool": "tool_call_update", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "exec-6eae430e-4998-4b37-b154-62af495a499a", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:43Z", "tool": "tool_call_update", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "exec-6eae430e-4998-4b37-b154-62af495a499a", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:43Z", "tool": "tool_call_update", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "exec-6eae430e-4998-4b37-b154-62af495a499a", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:43Z", "tool": "tool_call_update", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "exec-6eae430e-4998-4b37-b154-62af495a499a", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:43Z", "tool": "tool_call_update", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "exec-6eae430e-4998-4b37-b154-62af495a499a", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:43Z", "tool": "tool_call_update", "toolCallId": "exec-6eae430e-4998-4b37-b154-62af495a499a", "title": "exec-6eae430e-4998-4b37-b154-62af495a499a", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:47Z", "tool": "tool_call", "toolCallId": "exec-d80fe8dc-63c9-473c-9bd1-8581b9c19532", "title": "python src/ajan1_toplayici.py --source kandilli --output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --max-records 20 --run-id 3713d8f8-fb7a-4f89-ab9b-7e95485c0b85 --seq 1", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:51Z", "tool": "tool_call_update", "toolCallId": "exec-d80fe8dc-63c9-473c-9bd1-8581b9c19532", "title": "exec-d80fe8dc-63c9-473c-9bd1-8581b9c19532", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_tool_call", "data": {"agent": "ajan1", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:23:52Z", "tool": "tool_call_update", "toolCallId": "exec-d80fe8dc-63c9-473c-9bd1-8581b9c19532", "title": "exec-d80fe8dc-63c9-473c-9bd1-8581b9c19532", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "step_completed", "data": {"agent": "ajan1", "tur": 0, "status": "end_turn"}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_validation", "data": {"agent": "ajan1", "tur": 0, "ok": true, "errors": []}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "transition", "data": {"timestamp": "2026-12-12T13:24:00Z", "from": "ajan1", "to": "ajan2", "kind": "forward", "tur": 0, "detail": "runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json -> Ajan 2"}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_step_start", "data": {"step_no": 2, "agent": "ajan2", "tur": 0, "max_tur": 2}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_permission_request", "data": {"agent": "ajan2", "tur": 0, "params": {"sessionId": "3713d8f8-fb7a-4f89-ab9b-7e95485c0b85", "toolCall": {"toolCallId": "gate-2-ajan2", "title": "AJAN2 (Tur 0) araç/komut çalıştırma izni", "kind": "execute", "rawInput": {"agent": "ajan2", "tur": 0, "command": "python src/ajan2_analiz.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan2.json --red-output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan2_red.json"}}, "options": [{"optionId": "allow_once", "name": "Onayla ve ajanı çalıştır", "kind": "allow_once"}, {"optionId": "reject_once", "name": "Reddet ve durdur", "kind": "reject_once"}]}}}
+{"timestamp": "2026-12-12T13:24:00Z", "event": "ui_permission_decision", "data": {"agent": "ajan2", "tur": 0, "decision": {"outcome": {"outcome": "selected", "optionId": "allow_once"}}}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "Ö"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "n"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ce"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " A"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "jan"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "2"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "’nin"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " alma"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ","}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " iş"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "leme"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " ve"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " teslim"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " kur"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "allar"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ını"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " okuy"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "up"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " sonra"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " verilen"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " kom"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "utu"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " depo"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " kö"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "k"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ünde"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " ayn"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "en"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "tır"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "acağ"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ım"}}
+{"timestamp": "2026-12-12T13:24:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "Kur"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "allar"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ","}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " eski"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " veya"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " eks"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ik"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " gird"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ide"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " işle"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "mi"}}
+{"timestamp": "2026-12-12T13:24:12Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " dur"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "dur"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "up"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " red"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " z"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "arf"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ı"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " yaz"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "mayı"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " ve"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " exit"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " code"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "1"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " kullan"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "mayı"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " gere"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ktir"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "iyor"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " Ş"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "imdi"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " ot"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "urum"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " gird"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "isi"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "yle"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " poli"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ç"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "eleri"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " verilen"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " kom"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "utta"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " belir"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "tti"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ğiniz"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " yollar"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " üzerinden"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " iş"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "li"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "yorum"}}
+{"timestamp": "2026-12-12T13:24:13Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "İ"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ş"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "lem"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " başarılı"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " tamam"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "landı"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " ("}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "exit"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " code"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "0"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ")."}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " G"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "irdi"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " doğr"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ul"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "amas"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ından"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " sonra"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "20"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " dep"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "rem"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " kay"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "dı"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " co"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ğraf"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "i"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " filt"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "reden"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " geçti"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ","}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " hiç"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "b"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "iri"}}
+{"timestamp": "2026-12-12T13:24:21Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " dış"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "lan"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "mad"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ı"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ";"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " A"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "jan"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "2"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " çıkt"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ısı"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " ["}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "tur"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "0"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ajan"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "2"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ".json"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "]("}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "C"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ":/"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "Users"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "AY"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "Ş"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "E"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "One"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "Drive"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/Desktop"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/k"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ag"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "gle"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "%"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "20"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "home"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "%"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "20"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "data"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/group"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "-d"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/r"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "uns"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ot"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "urum"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "_cod"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ex"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "202"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "612"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "12"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "T"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "132"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "330"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "Z"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "371"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "3"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "d"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "8"}}
+{"timestamp": "2026-12-12T13:24:22Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "f"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "8"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "/t"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ur"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "0"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "_"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ajan"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "2"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ".json"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": ")"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " dos"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "yas"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ına"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": " yaz"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "ıldı"}}
+{"timestamp": "2026-12-12T13:24:23Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:09Z", "tool": "tool_call", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "Get-Content -Raw skills/ajan2-alma/SKILL.md; Get-Content -Raw skills/ajan2-isleme/SKILL.md; Get-Content -Raw skills/ajan2-teslim/SKILL.md", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:10Z", "tool": "tool_call_update", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:11Z", "tool": "tool_call_update", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:11Z", "tool": "tool_call_update", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:11Z", "tool": "tool_call_update", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:11Z", "tool": "tool_call_update", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:11Z", "tool": "tool_call_update", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:11Z", "tool": "tool_call_update", "toolCallId": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "title": "exec-0110a6ca-ec0f-4083-aedf-11a191ae2c9f", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:16Z", "tool": "tool_call", "toolCallId": "exec-05ae1d97-2573-45b9-ad54-22ad2ff0ac5c", "title": "python src/ajan2_analiz.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --policeler data/policeler.csv --output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan2.json --red-output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan2_red.json", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:19Z", "tool": "tool_call_update", "toolCallId": "exec-05ae1d97-2573-45b9-ad54-22ad2ff0ac5c", "title": "exec-05ae1d97-2573-45b9-ad54-22ad2ff0ac5c", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:20Z", "tool": "tool_call_update", "toolCallId": "exec-05ae1d97-2573-45b9-ad54-22ad2ff0ac5c", "title": "exec-05ae1d97-2573-45b9-ad54-22ad2ff0ac5c", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "step_completed", "data": {"agent": "ajan2", "tur": 0, "status": "end_turn"}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_validation", "data": {"agent": "ajan2", "tur": 0, "ok": true, "errors": []}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "transition", "data": {"timestamp": "2026-12-12T13:24:25Z", "from": "ajan2", "to": "ajan3", "kind": "forward", "tur": 0, "detail": "runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan2.json -> Ajan 3"}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_step_start", "data": {"step_no": 3, "agent": "ajan3", "tur": 0, "max_tur": 2}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_permission_request", "data": {"agent": "ajan3", "tur": 0, "params": {"sessionId": "3713d8f8-fb7a-4f89-ab9b-7e95485c0b85", "toolCall": {"toolCallId": "gate-3-ajan3", "title": "AJAN3 (Tur 0) araç/komut çalıştırma izni", "kind": "execute", "rawInput": {"agent": "ajan3", "tur": 0, "command": "python src/ajan3_denetim.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan2.json --ajan1-input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --decision runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan3_karar.json --report runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_nihai_rapor.md"}}, "options": [{"optionId": "allow_once", "name": "Onayla ve ajanı çalıştır", "kind": "allow_once"}, {"optionId": "reject_once", "name": "Reddet ve durdur", "kind": "reject_once"}]}}}
+{"timestamp": "2026-12-12T13:24:25Z", "event": "ui_permission_decision", "data": {"agent": "ajan3", "tur": 0, "decision": {"outcome": {"outcome": "selected", "optionId": "allow_once"}}}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "Ö"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "n"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ce"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " A"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "jan"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "3"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "’"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ün"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " alma"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": ","}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " iş"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "leme"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " ve"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " teslim"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " kur"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "allar"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ını"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " okuy"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "acağ"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ım"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": ";"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " ardından"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " belirtil"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "en"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " den"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "et"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "im"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " kom"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ut"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "unu"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "tır"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ıp"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " sonucu"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " ö"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "zet"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "le"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ye"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ce"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ğim"}}
+{"timestamp": "2026-12-12T13:24:38Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "Den"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "et"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "im"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " sonucu"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " **"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "red"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "**"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": ";"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " karar"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " z"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "arf"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ı"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " A"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "jan"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "2"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "’ye"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " yön"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "l"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "endir"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ildi"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "."}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " İlk"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " böl"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ge"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " kay"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "d"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ındaki"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " kaynak"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " ve"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " il"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": ","}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " aynı"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " koş"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ud"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "aki"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " A"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "jan"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " "}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "1"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " kay"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "dı"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "yla"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " eş"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "leş"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "m"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "iyor"}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " ("}}
+{"timestamp": "2026-12-12T13:24:49Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "`B"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "IL"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "IN"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ME"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "Y"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "EN"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "`);"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " ayrıca"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " prim"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " kats"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ay"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ısı"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " risk"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " skor"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "uyla"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " uy"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "ums"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "uz"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " ("}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "bek"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "lenen"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " yaklaşık"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": " **"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "1"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": ","}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "421"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "6"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": "**"}}
+{"timestamp": "2026-12-12T13:24:50Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 0, "text": ")."}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:39Z", "tool": "tool_call", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "Get-Content -Raw skills/ajan3-alma/SKILL.md; Get-Content -Raw skills/ajan3-isleme/SKILL.md; Get-Content -Raw skills/ajan3-teslim/SKILL.md", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:40Z", "tool": "tool_call_update", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:40Z", "tool": "tool_call_update", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:40Z", "tool": "tool_call_update", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:40Z", "tool": "tool_call_update", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:40Z", "tool": "tool_call_update", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:40Z", "tool": "tool_call_update", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:40Z", "tool": "tool_call_update", "toolCallId": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "title": "exec-31ffbd65-ad71-4658-9273-d1e242437ba0", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:46Z", "tool": "tool_call", "toolCallId": "exec-ad9f1596-c0c5-4487-8531-0fe4d4eceb87", "title": "python src/ajan3_denetim.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan2.json --ajan1-input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --decision runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan3_karar.json --report runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_nihai_rapor.md", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:47Z", "tool": "tool_call_update", "toolCallId": "exec-ad9f1596-c0c5-4487-8531-0fe4d4eceb87", "title": "exec-ad9f1596-c0c5-4487-8531-0fe4d4eceb87", "status": ""}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 0, "tool_call": {"timestamp": "2026-12-12T13:24:47Z", "tool": "tool_call_update", "toolCallId": "exec-ad9f1596-c0c5-4487-8531-0fe4d4eceb87", "title": "exec-ad9f1596-c0c5-4487-8531-0fe4d4eceb87", "status": "failed"}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "step_completed", "data": {"agent": "ajan3", "tur": 0, "status": "end_turn"}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "transition", "data": {"timestamp": "2026-12-12T13:24:53Z", "from": "ajan3", "to": "ajan2", "kind": "red", "tur": 1, "detail": "payload.output.bolge_riskleri[0].kaynak: aynı koşudaki Ajan 1 kaydı ve il ile eşleşmiyor: BILINMEYEN; payload.output.bolge_riskleri[0].prim_katsayisi: risk skoru ile uyumsuz (beklenen yaklaşık 1.4216)"}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_retry", "data": {"from_agent": "ajan3", "to_agent": "ajan2", "tur": 1, "max_tur": 2, "decision": {"durum": "red", "hedef_ajan": "ajan2", "gerekce": "payload.output.bolge_riskleri[0].kaynak: aynı koşudaki Ajan 1 kaydı ve il ile eşleşmiyor: BILINMEYEN; payload.output.bolge_riskleri[0].prim_katsayisi: risk skoru ile uyumsuz (beklenen yaklaşık 1.4216)", "sorunlu_alanlar": ["payload.output.bolge_riskleri[0].kaynak", "payload.output.bolge_riskleri[0].prim_katsayisi"]}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_step_start", "data": {"step_no": 4, "agent": "ajan2", "tur": 1, "max_tur": 2}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_permission_request", "data": {"agent": "ajan2", "tur": 1, "params": {"sessionId": "3713d8f8-fb7a-4f89-ab9b-7e95485c0b85", "toolCall": {"toolCallId": "gate-4-ajan2", "title": "AJAN2 (Tur 1) araç/komut çalıştırma izni", "kind": "execute", "rawInput": {"agent": "ajan2", "tur": 1, "command": "python src/ajan2_analiz.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan2.json --red-output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan2_red.json"}}, "options": [{"optionId": "allow_once", "name": "Onayla ve ajanı çalıştır", "kind": "allow_once"}, {"optionId": "reject_once", "name": "Reddet ve durdur", "kind": "reject_once"}]}}}
+{"timestamp": "2026-12-12T13:24:53Z", "event": "ui_permission_decision", "data": {"agent": "ajan2", "tur": 1, "decision": {"outcome": {"outcome": "selected", "optionId": "allow_once"}}}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "Ö"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "n"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ce"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " A"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "jan"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "2"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "’nin"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " üç"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " bec"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "eri"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " dos"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "yas"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ını"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ve"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " A"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "jan"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "3"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " red"}}
+{"timestamp": "2026-12-12T13:24:59Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " z"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "arf"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ındaki"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " gerek"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "çe"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "alan"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " listes"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ini"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " okuy"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "acağ"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ım"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ";"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ardından"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " is"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ten"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "en"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " analiz"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kom"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ut"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "unu"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ayn"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "en"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "tır"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ıp"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " sonucu"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " rap"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "or"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "lay"}}
+{"timestamp": "2026-12-12T13:25:00Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "acağ"}}
+{"timestamp": "2026-12-12T13:25:01Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ım"}}
+{"timestamp": "2026-12-12T13:25:01Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "Red"}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " z"}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "arf"}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ı"}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " iki"}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " som"}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ut"}}
+{"timestamp": "2026-12-12T13:25:06Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " uyu"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ş"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "maz"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "lığı"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " göster"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "iyor"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ": risk"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " grub"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "unun"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kaynak"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kayıt"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ları"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " aynı"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " tur"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "daki"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " A"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "jan"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "1"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kay"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "dı"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "il"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ile"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " eş"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "leş"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "mem"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "iş"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ve"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " prim"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kats"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ay"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ısı"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " risk"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " skor"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "undan"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " bek"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "lenen"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " değ"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "erden"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " farklı"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " B"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ecer"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "iler"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " bu"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " alan"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ları"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " gerçek"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kayıt"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kim"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "lik"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "leri"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "yle"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kur"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "mayı"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ve"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " form"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ülü"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kor"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "um"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ayı"}}
+{"timestamp": "2026-12-12T13:25:07Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " gere"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ktir"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "iyor"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ";"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " şimdi"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " belirtil"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "en"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " g"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "irdi"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "yle"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " analiz"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " bet"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "i"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ğini"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "tır"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ıyorum"}}
+{"timestamp": "2026-12-12T13:25:08Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "A"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "jan"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "3"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "’"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ün"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " red"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " gerek"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ç"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "es"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ini"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " dikk"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ate"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " al"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "arak"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " anal"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "izi"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " yeniden"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "tır"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "d"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ım"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " Kom"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ut"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " **"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "exit"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " code"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "0"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "**"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ile"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " tamam"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "landı"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ";"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "20"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " dep"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "rem"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " kay"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "dı"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " co"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ğraf"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "i"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " filt"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "reden"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " geçti"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ve"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " A"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "jan"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "2"}}
+{"timestamp": "2026-12-12T13:25:16Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " çıkt"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ısı"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " ["}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "tur"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "_"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "1"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "_"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ajan"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "2"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ".json"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "]("}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "C"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ":/"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "Users"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "AY"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "%C"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "5"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "%"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "9"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "EE"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "One"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "Drive"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/Desktop"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/k"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ag"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "gle"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "%"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "20"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "home"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "%"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "20"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "data"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/group"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "-d"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/r"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "uns"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ot"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "urum"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "_cod"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ex"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "_"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "202"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "612"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "12"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "T"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "132"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "330"}}
+{"timestamp": "2026-12-12T13:25:17Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "Z"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "_"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "371"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "3"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "d"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "8"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "f"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "8"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "/t"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ur"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "_"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "1"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "_"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ajan"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "2"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ".json"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": ")"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " dos"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "yas"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ına"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": " yaz"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "ıldı"}}
+{"timestamp": "2026-12-12T13:25:18Z", "event": "ui_stream", "data": {"agent": "ajan2", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:04Z", "tool": "tool_call", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "Get-Content -Raw skills/ajan2-alma/SKILL.md; Get-Content -Raw skills/ajan2-isleme/SKILL.md; Get-Content -Raw skills/ajan2-teslim/SKILL.md; Get-Content -Raw runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan3_karar.json", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:05Z", "tool": "tool_call_update", "toolCallId": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "title": "exec-f3a35e9c-f7d3-4d0b-a5a8-e1faa67a58c2", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:11Z", "tool": "tool_call", "toolCallId": "exec-49d7ca7e-7543-49f8-bff7-b5fd342c1fc5", "title": "python src/ajan2_analiz.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --policeler data/policeler.csv --output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan2.json --red-output runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan2_red.json", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:14Z", "tool": "tool_call_update", "toolCallId": "exec-49d7ca7e-7543-49f8-bff7-b5fd342c1fc5", "title": "exec-49d7ca7e-7543-49f8-bff7-b5fd342c1fc5", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_tool_call", "data": {"agent": "ajan2", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:14Z", "tool": "tool_call_update", "toolCallId": "exec-49d7ca7e-7543-49f8-bff7-b5fd342c1fc5", "title": "exec-49d7ca7e-7543-49f8-bff7-b5fd342c1fc5", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "step_completed", "data": {"agent": "ajan2", "tur": 1, "status": "end_turn"}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_validation", "data": {"agent": "ajan2", "tur": 1, "ok": true, "errors": []}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "transition", "data": {"timestamp": "2026-12-12T13:25:22Z", "from": "ajan2", "to": "ajan3", "kind": "forward", "tur": 1, "detail": "runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan2.json -> Ajan 3"}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_step_start", "data": {"step_no": 5, "agent": "ajan3", "tur": 1, "max_tur": 2}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_permission_request", "data": {"agent": "ajan3", "tur": 1, "params": {"sessionId": "3713d8f8-fb7a-4f89-ab9b-7e95485c0b85", "toolCall": {"toolCallId": "gate-5-ajan3", "title": "AJAN3 (Tur 1) araç/komut çalıştırma izni", "kind": "execute", "rawInput": {"agent": "ajan3", "tur": 1, "command": "python src/ajan3_denetim.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan2.json --ajan1-input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --decision runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan3_karar.json --report runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_nihai_rapor.md"}}, "options": [{"optionId": "allow_once", "name": "Onayla ve ajanı çalıştır", "kind": "allow_once"}, {"optionId": "reject_once", "name": "Reddet ve durdur", "kind": "reject_once"}]}}}
+{"timestamp": "2026-12-12T13:25:22Z", "event": "ui_permission_decision", "data": {"agent": "ajan3", "tur": 1, "decision": {"outcome": {"outcome": "selected", "optionId": "allow_once"}}}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "Ö"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "n"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ce"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " A"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "jan"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " "}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "3"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "’"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ün"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " üç"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " skill"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " dos"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "yas"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ını"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " okuy"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "up"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " yö"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "nerg"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "elerine"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " göre"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " den"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "et"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "im"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kom"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ut"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "unu"}}
+{"timestamp": "2026-12-12T13:25:29Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:25:30Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "tır"}}
+{"timestamp": "2026-12-12T13:25:30Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "acağ"}}
+{"timestamp": "2026-12-12T13:25:30Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ım"}}
+{"timestamp": "2026-12-12T13:25:30Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "Skill"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "’"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ler"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": ","}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kom"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ut"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "un"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " on"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ay"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "/red"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " çık"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ış"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kod"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "unu"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " karar"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " olarak"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kullan"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "masını"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " ve"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "tır"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ma"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " zaman"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ıyla"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " stdout"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "/st"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "derr"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kay"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "d"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ını"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " tut"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "mayı"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " söyl"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "üyor"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " İ"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "stenen"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kom"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "utu"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " şimdi"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " çalış"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "tır"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ıp"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " ü"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "re"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "til"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "en"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " karar"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " z"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "arf"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ını"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kontrol"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " edece"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ğim"}}
+{"timestamp": "2026-12-12T13:25:40Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "Den"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "et"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "im"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " sonucu"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " **"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "on"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ay"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "**"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " G"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "erek"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "çe"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": ": mesaj"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": ","}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kayıt"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " say"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ısı"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": ","}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " risk"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " ve"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " prim"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " sın"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ır"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ları"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": ","}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kaynak"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "lar"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " ve"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " gün"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "cell"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "ik"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " kont"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "roller"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "i"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": " geçti"}}
+{"timestamp": "2026-12-12T13:25:52Z", "event": "ui_stream", "data": {"agent": "ajan3", "tur": 1, "text": "."}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:32Z", "tool": "tool_call", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "Get-Content -Raw skills/ajan3-alma/SKILL.md; Get-Content -Raw skills/ajan3-isleme/SKILL.md; Get-Content -Raw skills/ajan3-teslim/SKILL.md", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:34Z", "tool": "tool_call_update", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:34Z", "tool": "tool_call_update", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:34Z", "tool": "tool_call_update", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:34Z", "tool": "tool_call_update", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:34Z", "tool": "tool_call_update", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:34Z", "tool": "tool_call_update", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:34Z", "tool": "tool_call_update", "toolCallId": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "title": "exec-346d594e-3971-43c7-b5c9-f3d5b68764f9", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:48Z", "tool": "tool_call", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "$start = [DateTime]::UtcNow.ToString('o')\n$pythonCmd = Get-Command python -ErrorAction SilentlyContinue\nif ($pythonCmd) { $exe = 'python' } else { $exe = '<local-path>' }\n$outFile = Join-Path $env:TEMP 'ajan3_stdout.txt'\n$errFile = Join-Path $env:TEMP 'ajan3_stderr.txt'\n& $exe src/ajan3_denetim.py --input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan2.json --ajan1-input runs/oturum_codex_20261212T132330Z_3713d8f8/tur_0_ajan1.json --decision runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan3_karar.json --report runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_nihai_rapor.md 1> $outFile 2> $errFile\n$exitCode = $LASTEXITCODE\n$end = [DateTime]::UtcNow.ToString('o')\n$stdout = Get-Content -Raw $outFile -ErrorAction SilentlyContinue\n$stderr = Get-Content -Raw $errFile -ErrorAction SilentlyContinue\n[PSCustomObject]@{start_utc=$start; end_utc=$end; exit_code=$exitCode; stdout=$stdout; stderr=$stderr} | ConvertTo-Json -Depth 4\nif (Test-Path 'runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan3_karar.json') { Get-Content -Raw 'runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_ajan3_karar.json' }", "status": "in_progress"}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:50Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:51Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:51Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": ""}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_tool_call", "data": {"agent": "ajan3", "tur": 1, "tool_call": {"timestamp": "2026-12-12T13:25:51Z", "tool": "tool_call_update", "toolCallId": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "title": "exec-b8e1656e-6029-4991-8f3e-14b6acfd7b5b", "status": "completed"}}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "step_completed", "data": {"agent": "ajan3", "tur": 1, "status": "end_turn"}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "chain_finished", "data": {"status": "approved", "reason": "Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetimden geçti."}}
+{"timestamp": "2026-12-12T13:25:55Z", "event": "ui_chain_end", "data": {"status": "approved", "reason": "Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetimden geçti.", "decision": {"durum": "onay", "hedef_ajan": null, "gerekce": "Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetimden geçti.", "sorunlu_alanlar": []}, "report_path": "runs/oturum_codex_20261212T132330Z_3713d8f8/tur_1_nihai_rapor.md", "report_markdown": "# Emin Sigorta — Nihai Yönetici Raporu\n\nDenetim zamanı (UTC) **2026-12-12T13:25:50.024812+00:00**\nGirdi **runs\\oturum_codex_20261212T132330Z_3713d8f8\\tur_1_ajan2.json** · Ajan 2 mesajı `b1ad5033-8950-481b-b442-fa808e2bfdb8`\nAjan 2 işlem durumu **success**\n\n## Yönetici özeti\n\n**5** bölge kaydı denetimden geçti. Ortalama risk skoru **43.70/100**.\nEn yüksek skor **49.6/100** ile **IZMIR / Konak** bölgesinde. Önerilen prim katsayısı **1.42**.\n\nBulgular prim değerlendirmesinde öncelik sıralaması için kullanılabilir. Girdi örnek veri ise sonuçlar da örnek değerlendirmedir.\n\n## Denetlenen kayıtlar\n\n| İl | İlçe | Poliçe | Risk | Prim katsayısı | Kaynak | Üretim zamanı (UTC) |\n| --- | --- | --- | ---: | ---: | --- | --- |\n| IZMIR | Konak | Konut | 49.6 | 1.42 | KOERI-20261212085139-137,KOERI-20261212100117-133 | 2026-12-12T13:25:14Z |\n| IZMIR | Seferihisar | İş Yeri | 44.5 | 1.38 | KOERI-20261212085139-137,KOERI-20261212100117-133 | 2026-12-12T13:25:14Z |\n| IZMIR | Bornova | Konut | 42.4 | 1.36 | KOERI-20261212085139-137,KOERI-20261212100117-133 | 2026-12-12T13:25:14Z |\n| KAHRAMANMARAS | Elbistan | Konut | 41.2 | 1.35 | KOERI-20261212090023-135,KOERI-20261212111406-125 | 2026-12-12T13:25:14Z |\n| KAHRAMANMARAS | Pazarcık | Konut | 40.8 | 1.35 | KOERI-20261212090023-135,KOERI-20261212111406-125 | 2026-12-12T13:25:14Z |\n", "log_path": ".\\runs\\oturum_codex_20261212T132330Z_3713d8f8\\oturum_birlesik.json"}}

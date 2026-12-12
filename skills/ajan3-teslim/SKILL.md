@@ -11,3 +11,5 @@ description: Karar zarfını, onaylanan yönetici raporunu ve gerçek çalışt�
 - Duyuru 11 kanıtına kodu, üç skill'i, onay ve red zarflarını, yönetici raporunu ve otomatik test kaydını ekle.
 
 [Ortak mesaj sözleşmesi](../../docs/mesaj-bicimi.md)
+
+Ajan 3 red verirse Çekirdek gerekçeyi Ajan 2’ye aktarır. Yeniden analizden sonra Ajan 3 yeni karar ve varsa rapor üretir. Her iki denetimi aynı ACP oturumunda kaydet.
