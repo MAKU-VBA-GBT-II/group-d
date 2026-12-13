@@ -15,7 +15,7 @@ Bu betik:
 """
 
 import sys
-import os
+from pathlib import Path
 import json
 import argparse
 import uuid
@@ -212,15 +212,26 @@ def eligible_for_turkey(row):
     return type(lat) in (int, float) and type(lon) in (int, float) and 35.8 <= lat <= 42.2 and 25.5 <= lon <= 45.0
 
 
+
+def portable_path(value):
+    path = Path(value)
+    try:
+        return path.resolve().relative_to(
+            Path(__file__).resolve().parent.parent
+        ).as_posix()
+    except ValueError:
+        return "<external-path>/" + path.name
+
+
 def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     start_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"[*] Ajan 2 Analiz Başlıyor: {start_time}")
     
-    if not os.path.exists(input_path):
+    if not Path(input_path).exists():
         print(f"[!] HATA: Girdi dosyası bulunamadı: {input_path}")
         sys.exit(1)
         
-    with open(input_path, "r", encoding="utf-8") as f:
+    with Path(input_path).open("r", encoding="utf-8") as f:
         try:
             input_json = json.load(f)
         except Exception as e:
@@ -237,8 +248,8 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         rejection_packet = create_rejection_envelope(input_json, errors, original_run_id)
         
         target_red_file = red_output_path or "logs/ajan2-red-kaydi.json"
-        os.makedirs(os.path.dirname(target_red_file) if os.path.dirname(target_red_file) else ".", exist_ok=True)
-        with open(target_red_file, "w", encoding="utf-8") as rf:
+        Path(target_red_file).parent.mkdir(parents=True, exist_ok=True)
+        with Path(target_red_file).open("w", encoding="utf-8") as rf:
             json.dump(rejection_packet, rf, ensure_ascii=False, indent=2)
         print(f"[+] Red zarfı başarıyla kaydedildi: {target_red_file}")
         return False
@@ -266,7 +277,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     ).reset_index()
 
     # Şirket poliçelerini oku
-    if not os.path.exists(policeler_path):
+    if not Path(policeler_path).exists():
         print(f"[!] HATA: Poliçeler dosyası bulunamadı: {policeler_path}")
         sys.exit(1)
         
@@ -337,14 +348,14 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
             },
             "output": {
                 "records": len(bolge_riskleri),
-                "data_ref": output_path,
-                "summary": f"Ajan 1 verisi şirket portföyüyle ({policeler_path}) il_anahtari üzerinden birleştirildi; en yüksek riskli {len(bolge_riskleri)} bölge için dinamik prim katsayıları hesaplandı. Coğrafi filtre: {excluded} kayıt hariç; uygun eşleşme yoksa risk üretilmedi.",
+                "data_ref": portable_path(output_path),
+                "summary": f"Ajan 1 verisi şirket portföyüyle ({portable_path(policeler_path)}) il_anahtari üzerinden birleştirildi; en yüksek riskli {len(bolge_riskleri)} bölge için dinamik prim katsayıları hesaplandı. Coğrafi filtre: {excluded} kayıt hariç; uygun eşleşme yoksa risk üretilmedi.",
                 "bolge_riskleri": bolge_riskleri
             },
             "tool_trace": [
                 {
                     "tool": "pandas",
-                    "command": f"pd.read_csv('{policeler_path}')",
+                    "command": f"pd.read_csv('{portable_path(policeler_path)}')",
                     "started_at": start_time,
                     "finished_at": finish_time,
                     "exit_code": 0
@@ -365,14 +376,14 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
                 }
             ],
             "source_ref": {
-                "url": input_path,
+                "url": portable_path(input_path),
                 "fetched_at": start_time
             }
         }
     }
     
-    os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else ".", exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as out_f:
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    with Path(output_path).open("w", encoding="utf-8") as out_f:
         json.dump(result_packet, out_f, ensure_ascii=False, indent=2)
         
     print(f"[+] Başarılı! Ajan 2 çıktısı üretildi: {output_path}")
