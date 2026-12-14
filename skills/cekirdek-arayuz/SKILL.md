@@ -5,7 +5,7 @@ description: Zed ACP bağlantısını config.json üzerinden başlatır, üç aj
 
 # cekirdek-arayuz: Zed ACP Çekirdek Zinciri, Geri Gönderme ve Arayüz
 
-Bu skill, EMİN SİGORTA (Grup D) çok ajanlı sisteminin **Çekirdek ve Arayüz** katmanını (Hafta 1 + Hafta 2) çalıştırmak ve doğrulamak için kullanılır.
+Bu skill, EMİN SİGORTA (Grup D) çok ajanlı sisteminin **Çekirdek ve Arayüz** katmanını (Hafta 1–3) çalıştırmak ve doğrulamak için kullanılır.
 
 ## Kurallar
 
@@ -22,11 +22,12 @@ Bu skill, EMİN SİGORTA (Grup D) çok ajanlı sisteminin **Çekirdek ve Arayüz
    ```bash
    python src/acp_cekirdek.py --check
    ```
-3. Üç ajanlı Zed ACP zincirini terminalden başlat:
+3. Üç ajanlı Zed ACP zincirini terminalden başlat (farklı ACP araçları `--agent` ile seçilebilir):
    ```bash
    python src/acp_zincir.py --source afad
+   python src/acp_zincir.py --agent opencode --source afad
    ```
-   *(Geri gönderme testini görmek için `--initial-ajan1 tests/fixtures/ajan1_hatali_girdi.json --max-tur 2` parametresini kullan.)*
+   *(Geri gönderme testini görmek için `--initial-ajan1 tests/fixtures/ajan1_hatali_girdi.json --max-tur 2` parametresini, çoklu araç karşılaştırması için `docs/coklu-arac-testi.md` belgesini kullan.)*
 4. Dört bileşenli Streamlit web arayüzünü başlat:
    ```bash
    streamlit run src/arayuz.py
