@@ -120,7 +120,7 @@ def main() -> None:
         selected_agent = st.selectbox("Zed ACP Aracı", agent_keys, index=default_idx)
 
         try:
-            _, resolved_cmd, agent_meta = resolve_agent_command(config, selected_agent)
+            _, resolved_cmd, agent_meta = resolve_agent_command(config, selected_agent, repo_root=_REPO_ROOT)
             st.success(f"Hazır: `{agent_meta.get('title', selected_agent)}`")
             st.code(" ".join(resolved_cmd), language="bash")
             tool_ready = True
