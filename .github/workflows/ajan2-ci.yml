@@ -18,7 +18,24 @@ jobs:
         run: python -m unittest discover -s tests -p test_ajan2.py -v
       - name: Örnek analiz ve red çıktısı
         run: |
-          python src/ajan2_analiz.py
+          # Depodaki örnek veri tarihsel tutulur. Duman testi için yalnızca
+          # geçerlilik zamanlarını geçici CI kopyasında güncelle.
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          source = json.loads(Path("data/ornek-ajan1.json").read_text(encoding="utf-8"))
+          now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+          source["envelope"]["created_at"] = now
+          source["payload"]["source_ref"]["fetched_at"] = now
+          for record in source["payload"]["data"]:
+              record["uretim_zamani"] = now
+          Path("logs/ajan1-ci-fresh.json").write_text(
+              json.dumps(source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          python src/ajan2_analiz.py --input logs/ajan1-ci-fresh.json
           python src/acp_cekirdek.py --validate-message data/ornek-ajan2.json
           set +e
           python src/ajan2_analiz.py --input tests/fixtures/ajan1_hatali_girdi.json --red-output logs/ajan2-red-kaydi.json
