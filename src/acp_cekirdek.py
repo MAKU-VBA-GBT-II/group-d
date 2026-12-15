@@ -43,8 +43,43 @@ FORBIDDEN_SECRET_KEYS = {
     "token",
 }
 
-_LOCAL_PATH_START = re.compile(r"(?i)(?:file:///(?:[A-Z]:[\\/])|/?[A-Z]:[\\/])")
+_LOCAL_PATH_START = re.compile(
+    r"(?i)(?:file:///(?:[A-Z]:[\\/]|Users/|home/)|/?[A-Z]:[\\/]|/(?:Users|home)/)"
+)
 _EMAIL_RE = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
+
+
+def build_acp_subprocess_env(
+    repo_root: Path,
+    base_env: Optional[Dict[str, str]] = None,
+    is_windows: Optional[bool] = None,
+) -> Dict[str, str]:
+    """
+    ACP alt süreci için çapraz-OS ortam değişkenlerini hazırlar.
+
+    `.venv/Scripts` (Windows) veya `.venv/bin` (Linux/macOS) klasörü mevcutsa
+    `PATH` değişkeninin en başına eklenir ve `PYTHONUTF8=1` zorunlu olarak tanımlanır.
+    """
+    env = dict(os.environ if base_env is None else base_env)
+    win = (os.name == "nt") if is_windows is None else is_windows
+    sep = ";" if win else ":"
+
+    venv_dir = Path(repo_root).resolve() / ".venv"
+    venv_bin = venv_dir / ("Scripts" if win else "bin")
+
+    path_key = next((k for k in env if k.upper() == "PATH"), "PATH")
+    current_path = env.get(path_key, "")
+    parts = [p for p in current_path.split(sep) if p]
+
+    if venv_bin.is_dir():
+        bin_str = str(venv_bin)
+        filtered = [p for p in parts if p != bin_str]
+        env[path_key] = sep.join([bin_str] + filtered) if filtered else bin_str
+        env["VIRTUAL_ENV"] = str(venv_dir)
+
+    env["PYTHONUTF8"] = "1"
+    env.setdefault("PYTHONIOENCODING", "utf-8")
+    return env
 
 
 def _redact_local_paths(text: str) -> str:
@@ -162,6 +197,7 @@ def resolve_agent_command(
     config: Dict[str, Any],
     agent_override: Optional[str] = None,
     which_fn: Callable[[str], Optional[str]] = shutil.which,
+    repo_root: Optional[Path] = None,
 ) -> Tuple[str, List[str], Dict[str, Any]]:
     """
     Ayar dosyasından seçilen Zed ACP aracının çalıştırılabilir komutunu çözer.
@@ -180,13 +216,22 @@ def resolve_agent_command(
     if not base_cmd:
         raise ValueError(f"'{agent_key}' için 'command' tanımı boş olamaz.")
 
+    search_path = None
+    if repo_root is not None and which_fn is shutil.which:
+        search_path = build_acp_subprocess_env(Path(repo_root))["PATH"]
+
+    def find_binary(binary: str) -> Optional[str]:
+        if search_path is not None:
+            return which_fn(binary, path=search_path)
+        return which_fn(binary)
+
     for binary in agent_cfg.get("preferred_binaries", []):
-        resolved = which_fn(binary)
+        resolved = find_binary(binary)
         if resolved:
             # Eğer binary zaten adaptörün kendisiyse doğrudan başlat
             return agent_key, [resolved], agent_cfg
 
-    head_resolved = which_fn(base_cmd[0])
+    head_resolved = find_binary(base_cmd[0])
     if head_resolved:
         return agent_key, [head_resolved] + base_cmd[1:], agent_cfg
 
@@ -467,9 +512,11 @@ class ZedAcpClient:
     def start(self) -> None:
         """ACP ajanını alt süreç olarak başlatır ve okuma iş parçacıklarını kurar."""
         self.logger.log_event("process_start", {"command": self.command, "cwd": str(self.cwd)})
+        proc_env = build_acp_subprocess_env(self.cwd)
         self._proc = subprocess.Popen(
             self.command,
             cwd=str(self.cwd),
+            env=proc_env,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -579,6 +626,7 @@ class ZedAcpClient:
                 proc = subprocess.Popen(
                     full_cmd,
                     cwd=str(self.cwd),
+                    env=build_acp_subprocess_env(self.cwd),
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                     text=True,
@@ -836,13 +884,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Varsayılan aktif ajan: {config['active_agent']}")
         for key in config["agents"]:
             try:
-                _, cmd, _ = resolve_agent_command(config, key)
+                _, cmd, _ = resolve_agent_command(config, key, repo_root=config_path.parent)
                 print(f"  [HAZIR]   {key:14} -> {' '.join(cmd)}")
             except FileNotFoundError as exc:
                 print(f"  [KURULMADI] {key:12} -> {str(exc).splitlines()[0]}")
         return 0
 
-    agent_key, command, agent_cfg = resolve_agent_command(config, args.agent)
+    agent_key, command, agent_cfg = resolve_agent_command(config, args.agent, repo_root=config_path.parent)
     session_cfg = config.get("session", {})
     cwd = (config_path.parent / session_cfg.get("cwd", ".")).resolve()
     logs_dir = (config_path.parent / session_cfg.get("logs_dir", "logs")).resolve()

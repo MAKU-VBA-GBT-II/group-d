@@ -69,6 +69,32 @@ class TestAcpCekirdek(unittest.TestCase):
             key, cmd, _ = resolve_agent_command(config, agent_override=agent_name, which_fn=fake_which)
             self.assertEqual(key, agent_name)
             self.assertTrue(len(cmd) >= 1)
+        _, gemini_cmd, _ = resolve_agent_command(config, "gemini", which_fn=fake_which)
+        self.assertEqual(gemini_cmd, ["/usr/bin/gemini", "--acp"])
+        _, opencode_cmd, _ = resolve_agent_command(config, "opencode", which_fn=fake_which)
+        self.assertEqual(opencode_cmd, ["/usr/bin/opencode", "acp"])
+        for config_name in ("config.json", "config.example.json"):
+            packaged = load_config(BASE_DIR / config_name)
+            self.assertEqual(packaged["agents"]["gemini"]["preferred_binaries"], [])
+            self.assertEqual(packaged["agents"]["opencode"]["preferred_binaries"], [])
+
+    def test_tc01b_ajan_cozumu_venv_yolunda_arar(self):
+        """Kurulu ACP çalıştırıcısı sistem PATH'inde olmasa da repo .venv içinden bulunmalı."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bin_dir = root / ".venv" / ("Scripts" if os.name == "nt" else "bin")
+            bin_dir.mkdir(parents=True)
+            binary = "fixture-acp"
+            executable = bin_dir / (binary + ".cmd" if os.name == "nt" else binary)
+            executable.write_text("@echo off\r\n" if os.name == "nt" else "#!/bin/sh\nexit 0\n", encoding="utf-8")
+            if os.name != "nt":
+                executable.chmod(0o755)
+
+            config = load_config(BASE_DIR / "config.json")
+            config["agents"]["codex"]["preferred_binaries"] = [binary]
+            _, command, _ = resolve_agent_command(config, "codex", repo_root=root)
+
+            self.assertEqual(Path(command[0]).resolve(), executable.resolve())
 
     def test_tc02_gizli_anahtar_ve_env_yasagi(self):
         """Repoda .env dosyası veya config içinde API anahtarı varsa hata fırlatmalı."""
