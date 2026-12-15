@@ -18,36 +18,37 @@ jobs:
         run: python -m unittest discover -s tests -p test_ajan2.py -v
       - name: Örnek analiz ve red çıktısı
         run: |
-          # Depodaki örnek veri tarihsel tutulur. Duman testi için yalnızca
-          # geçerlilik zamanlarını geçici CI kopyasında güncelle.
+          # Yalnız CI için sentetik test kopyası; arşiv verisi değiştirilmez.
+          mkdir -p ci-ajan2
           python - <<'PY'
           import json
           from datetime import datetime, timezone
           from pathlib import Path
-
-          source = json.loads(Path("data/ornek-ajan1.json").read_text(encoding="utf-8"))
-          now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-          source["envelope"]["created_at"] = now
-          source["payload"]["source_ref"]["fetched_at"] = now
-          for record in source["payload"]["data"]:
-              record["uretim_zamani"] = now
-          Path("logs/ajan1-ci-fresh.json").write_text(
-              json.dumps(source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-          )
+          data = json.loads(Path("data/ornek-ajan1.json").read_text(encoding="utf-8"))
+          stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          data["envelope"]["created_at"] = stamp
+          p = data["payload"]
+          p["source_ref"] = {"url": "ci-ajan2/sentetik-girdi.json", "fetched_at": stamp}
+          p["tool_trace"] = [{"tool": "python", "command": "CI synthetic fixture preparation (not live collection)", "started_at": stamp, "finished_at": stamp, "exit_code": 0}]
+          rows = p["output"].get("kayitlar", p.get("data"))
+          for row in rows:
+              row["uretim_zamani"] = stamp
+          Path("ci-ajan2/sentetik-girdi.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
           PY
-          python src/ajan2_analiz.py --input logs/ajan1-ci-fresh.json
-          python src/acp_cekirdek.py --validate-message data/ornek-ajan2.json
+          python src/ajan2_analiz.py --input ci-ajan2/sentetik-girdi.json --output ci-ajan2/analiz.json
+          python src/acp_cekirdek.py --validate-message ci-ajan2/analiz.json
           set +e
-          python src/ajan2_analiz.py --input tests/fixtures/ajan1_hatali_girdi.json --red-output logs/ajan2-red-kaydi.json
+          python src/ajan2_analiz.py --input tests/fixtures/ajan1_hatali_girdi.json --red-output ci-ajan2/red.json
           rc=$?
           set -e
           test "$rc" -eq 1
-          python src/acp_cekirdek.py --validate-message logs/ajan2-red-kaydi.json
-          cat data/ornek-ajan2.json
-          cat logs/ajan2-red-kaydi.json
+          python src/acp_cekirdek.py --validate-message ci-ajan2/red.json
+          cat ci-ajan2/analiz.json
+          cat ci-ajan2/red.json
       - uses: actions/upload-artifact@v4
         with:
           name: ajan2-ciktilar
           path: |
-            data/ornek-ajan2.json
-            logs/ajan2-red-kaydi.json
+            ci-ajan2/sentetik-girdi.json
+            ci-ajan2/analiz.json
+            ci-ajan2/red.json

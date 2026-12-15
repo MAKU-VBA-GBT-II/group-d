@@ -114,6 +114,26 @@ def _run_checked(cmd: List[str], cwd: Path, env: Dict[str, str], step_label: str
         raise RuntimeError(f"Adım başarısız oldu ({step_label}), çıkış kodu: {result.returncode}")
 
 
+def build_pip_install_cmd(venv_python: Path, req_path: Path) -> List[str]:
+    """Python 3.13+ ortamlarında sdist derleme hatası ve ağ zaman aşımını önleyen pip komutunu kurar."""
+    return [
+        str(venv_python),
+        "-m",
+        "pip",
+        "install",
+        "--prefer-binary",
+        "--timeout",
+        "60",
+        "--retries",
+        "5",
+        "--disable-pip-version-check",
+        "--progress-bar",
+        "off",
+        "-r",
+        str(req_path),
+    ]
+
+
 def ensure_environment(
     repo_root: Path = REPO_ROOT,
     force_reinstall: bool = False,
@@ -135,43 +155,7 @@ def ensure_environment(
 
     env = build_venv_env(venv_dir)
     _run_checked(
-        [
-            str(venv_python),
-            "-m",
-            "pip",
-            "install",
-            "--upgrade",
-            "--disable-pip-version-check",
-            "--progress-bar",
-            "off",
-            "--retries",
-            "8",
-            "--timeout",
-            "60",
-            "pip",
-        ],
-        cwd=repo_root,
-        env=env,
-        step_label="pip güncelleniyor",
-    )
-    _run_checked(
-        [
-            str(venv_python),
-            "-m",
-            "pip",
-            "install",
-            "--disable-pip-version-check",
-            "--progress-bar",
-            "off",
-            "--prefer-binary",
-            "--only-binary=matplotlib,numpy,pandas",
-            "--retries",
-            "8",
-            "--timeout",
-            "60",
-            "-r",
-            str(req_path),
-        ],
+        build_pip_install_cmd(venv_python, req_path),
         cwd=repo_root,
         env=env,
         step_label="Python bağımlılıkları kuruluyor (requirements.txt)",
