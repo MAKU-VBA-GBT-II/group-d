@@ -61,6 +61,19 @@ class TestCaprazOsPaketleme(unittest.TestCase):
         for pkg in ("pandas", "numpy", "matplotlib", "requests", "playwright", "streamlit", "certifi"):
             self.assertIn(pkg, req_text)
 
+    def test_requirements_python313_wheel_sinirlarini_korur(self):
+        req_text = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
+        for spec in (
+            "pandas>=2.3.3,<3.0",
+            "numpy>=2.3.4,<3.0",
+            "matplotlib>=3.10.7,<3.11",
+            "streamlit>=1.68.0,<2.0",
+        ):
+            self.assertIn(spec, req_text)
+
+        workflow = (REPO_ROOT / ".github" / "workflows" / "capraz-os-test.yml").read_text(encoding="utf-8")
+        self.assertIn('python-version: ["3.11", "3.13"]', workflow)
+
     def test_baslat_bayraklari_ve_config_yedegi(self):
         args1 = baslat.parse_args(["--sadece-kur"])
         self.assertTrue(args1.setup_only)
