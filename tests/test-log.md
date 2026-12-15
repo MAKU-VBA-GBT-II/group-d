@@ -123,3 +123,50 @@ Test senaryoları depoda mevcut olan `tests/test_veri_kalitesi.py` üzerinden pr
 *Ebru ve Fatma Nisa kendi doğrulama satırını buraya ekleyecektir:*
 - **Ebru Gönül (Junior):** TC-05 - 2026-10-27 - Kendi doğrulama sonucu: **GEÇTİ** - Ayşe'nin sonucu ile **aynı** - Commit: `0312db8` - Not: "150 kayıtta ödeme tutarı 0.0, diğerleri boş, kurallara uygun." (Issue #29)
 - **Fatma Nisa Arslan (Junior):** TC-03 - 2026-10-27 - Kendi doğrulama sonucu: **GEÇTİ** - Ayşe'nin sonucu ile **aynı** - Commit: `338be0a` - Not: "Kendi kontrolümde senaryo başarılı geçti." (Issue #30)
+
+---
+
+## 7. Insa Haftasi 3 - Ajan 2 Yerel Test Dogrulamasi
+
+- Test eden: Gulbahar VAROL (Ajan 2)
+- Tarih: 2026-12-13 (TSI)
+- Isletim sistemi: Windows
+- Ortam: PowerShell, Python 3.13.7, Pandas
+- Dal: feat/ajan2-hafta3-final
+- Ilgili Issue: #75
+- Kaynak kod commit: 69d1818
+- Skill guncelleme commit: a2f7c27
+
+### Test sonuclari
+
+| Test | Sonuc | Sure |
+|---|---|---|
+| Ajan 2 birim testleri | 9/9 basarili | 0.309 s |
+| Son kaynak kod degisikligi sonrasi tum testler | 99/99 basarili | 7.225 s |
+
+Test komutlari:
+
+- `python -m unittest discover -s tests -p "test_ajan2.py" -v`
+- `python -m unittest discover -s tests -v`
+
+### Dogrulanan islemler
+
+- Pathlib ile dosya yolu islemleri.
+- Mevcut risk ve prim hesaplama testleri.
+- Hatali girdide gerekceli red.
+- Bos eslesmede partial sonuc.
+- GeoNet cografi filtreleme.
+- Mock ACP zinciri ve sinirli red dongusu.
+- PYTHONUTF8=1 ile Turkce terminal karakterleri.
+- Ajan 2 kanit JSON dosyasinda BOM temizligi.
+
+### Bekleyen dogrulamalar
+
+- README uzerinden yeni klasorde temiz kurulum.
+- Otomatik sanal ortam ve baslat.py kontrolu.
+- Gercek ACP zinciri ve coklu arac testi.
+- Windows, macOS ve Linux CI sonuclari.
+- Ekip incelemesi ve PR onayi.
+
+Bu kayit yerel otomatik test sonucudur. Gercek ACP
+oturumu veya temiz kurulum kaniti yerine gecmez.

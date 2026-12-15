@@ -1,82 +1,127 @@
 # EMİN SİGORTA — Grup D
 
-VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyonu** çalışma deposu.
+VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **Çok Ajanlı Veri Şirketi Simülasyonu** deposu.
 
-## Şirket
+## Şirket ve Senaryo
 
 | Alan | Değer |
 |---|---|
-| Şirket adı | EMİN SİGORTA |
-| Sektör | Sigorta |
-| Teknoloji kararı | Dil: Python · Kütüphaneler: pandas, numpy, matplotlib, seaborn, Faker · Görselleştirme: PNG |
+| Şirket adı | **EMİN SİGORTA** |
+| Sektör | Sigorta (Afet Riski & Dinamik Prim Değerlendirme) |
+| Teknoloji | Python 3.10+ · Zed ACP · Playwright · Streamlit · pandas, numpy, matplotlib |
 
-> Teknoloji serbesttir; karar Hafta 1'de şirketçe verilip buraya yazılır.
+### 3 Ajanlı Sistem Özeti
+Kullanıcı tek bir iş verir; **Çekirdek (`src/acp_zincir.py` / `src/arayuz.py`)**, seçilen Zed ACP aracı üzerinden üç uzman ajanı ortak mesaj sözleşmesi ([docs/mesaj-bicimi.md](docs/mesaj-bicimi.md)) ve izin kapılarıyla sırayla yürütür:
 
-## Üyeler
+1. **Ajan 1 — Web Veri Toplama (`src/ajan1_toplayici.py`):** AFAD (Playwright) ve Kandilli (HTTP GET) açık kaynaklarından `robots.txt` kurallarına uyarak güncel deprem kayıtlarını toplar, 14 gün filtresi ve `il_anahtari` normalizasyonu uygular.
+2. **Ajan 2 — Veri İşleme & Risk Analizi (`src/ajan2_analiz.py`):** Ajan 1 çıktısını doğrular (hatalı/bayat veride Ajan 1'e gerekçeli `red` zarfı üretir), 250 şirket poliçesiyle (`data/policeler.csv`) eşleştirerek bölgesel risk skoru ve dinamik prim katsayısı hesaplar.
+3. **Ajan 3 — Denetim & Yönetici Raporu (`src/ajan3_denetim.py`):** Ajan 2 çıktısını Ajan 1 kaynak kimlikleri, risk–prim tutarlılığı ve güncellik açısından denetler; hata varsa Ajan 2'ye gerekçeli `red` zarfı döndürür (en fazla 2 tur), uygunsa `onay` verip nihai yönetici raporunu (`.md`) üretir.
 
-Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer üç üye PM'nin işe alımıyla başlangıç rollerine yerleştirilir. Roller Görev 1–3 boyunca dönem planı §1.3'e göre döner:
+## Üyeler ve Roller
 
-- Eylül ÜSTÜNKAYA — PM (lider) [@ustunkayaeylul72](https://github.com/ustunkayaeylul72)
-- Mehmet Emin EMEK — BE (başlangıç rolü) [@emin-emek](https://github.com/emin-emek)
-- Gülbahar VAROL — FE (başlangıç rolü) [@gulbaharvarol03-lang](https://github.com/gulbaharvarol03-lang)
-- Ayşe AYDIN — DQ (başlangıç rolü, veri analisti ve kalite) [@ays4ydn](https://github.com/ays4ydn)
-- Ebru GÖNÜL — Junior Veri Analisti [@ebruug-nl](https://github.com/ebruug-nl)
-- Fatma Nisa ARSLAN — Junior Veri Analisti [@nisaar-ln](https://github.com/nisaar-ln)
+- **Eylül ÜSTÜNKAYA** — PM & Ajan 3 (Denetim ve Nihai Rapor) [@ustunkayaeylul72](https://github.com/ustunkayaeylul72)
+- **Ayşe AYDIN** — Çekirdek ve Arayüz (Zed ACP, Orkestrasyon, Web UI) [@ays4ydn](https://github.com/ays4ydn)
+- **Mehmet Emin EMEK** — Ajan 1 (Web Veri Toplama ve Doğrulama) [@emin-emek](https://github.com/emin-emek)
+- **Gülbahar VAROL** — Ajan 2 (Veri İşleme, Eşleme ve Risk Hesabı) [@gulbaharvarol03-lang](https://github.com/gulbaharvarol03-lang)
+- **Ebru GÖNÜL** — Junior Veri Analisti (Ajan 1 kaynak ve `robots.txt` desteği) [@ebruug-nl](https://github.com/ebruug-nl)
+- **Fatma Nisa ARSLAN** — Junior Veri Analisti (Veri sözlüğü ve mesaj biçimi desteği) [@nisaar-ln](https://github.com/nisaar-ln)
+
+---
+
+## Ön Koşullar
+
+- **Python 3.10+** (`python` veya `python3`)
+- **Node.js 18+ / `npx`** (Codex veya Claude Code Zed ACP adaptörleri için)
+- **Yerel oturumu açık en az 1 Zed ACP aracı** (repoda API anahtarı veya `.env` bulunmaz):
+  - **Mistral Vibe:** `vibe-acp`
+  - **Claude Code:** `npx -y @agentclientprotocol/claude-agent-acp` (veya kurulu `claude-agent-acp`)
+  - **Codex (ChatGPT):** `npx -y @agentclientprotocol/codex-acp` (veya kurulu `codex-acp`)
+
+---
+
+## İndirip Doğrudan Çalıştırma (Windows · macOS · Linux)
+
+Depoyu klonladıktan (veya `final` Release ZIP'ini açtıktan) sonra tek komutla kurulum yapıp arayüzü açabilirsiniz:
+
+```bash
+git clone https://github.com/MAKU-VBA-GBT-II/group-d.git
+cd group-d
+
+# Windows:
+python baslat.py
+
+# macOS / Linux:
+python3 baslat.py
+```
+
+`baslat.py` yalnızca Python standart kütüphanesini kullanır ve ilk çalışmada şunları otomatik yapar:
+- Repo içinde izole **`.venv`** oluşturur (sistem Python'una dokunmaz; PEP 668 güvenli).
+- `requirements.txt` bağımlılıklarını ve **Playwright Chromium** tarayıcısını kurar.
+- `config.json` yoksa `config.example.json` şablonundan oluşturur.
+- Sonraki çalıştırmalarda kurulumu atlayıp doğrudan 4 bileşenli Streamlit arayüzünü başlatır.
+
+### Yararlı Başlatıcı Seçenekleri
+```bash
+# Arayüzü açmadan yalnız kurulum ve ortam/güvenlik doğrulaması (CI ve temiz kurulum testi):
+python baslat.py --sadece-kur
+
+# Web arayüzü yerine doğrudan 3 ajanlı CLI zincirini çalıştırma:
+python baslat.py --cli
+
+# Tüm birim ve sahte ACP entegrasyon testlerini .venv içinde çalıştırma:
+# Windows:
+.venv\Scripts\python.exe -m unittest discover -s tests
+# macOS / Linux:
+.venv/bin/python -m unittest discover -s tests
+```
+
+---
+
+## Yapılandırma (`config.example.json` / `config.json`)
+
+Örnek ayar dosyası ([config.example.json](config.example.json)) UTF-8 BOM'suz, anahtarsızdır ve 3 demo Zed ACP aracını resmî komutlarıyla hazır içerir:
+
+- `mistral-vibe` → `["vibe-acp"]`
+- `claude-code` → `["npx", "-y", "@agentclientprotocol/claude-agent-acp"]`
+- `codex` → `["npx", "-y", "@agentclientprotocol/codex-acp"]`
+
+Çekirdek (`src/acp_cekirdek.py`), ACP alt süreçlerini başlatırken `.venv/Scripts` (Windows) veya `.venv/bin` (Linux/macOS) dizinini `PATH` başına ekler ve `PYTHONUTF8=1` tanımlar.
+
+---
+
+## Gerçek Uçtan Uca Koşudan Örnek Çıktı
+
+Aşağıdaki çıktı, AFAD Playwright + Codex ACP ile yapılan gerçek 3 ajanlı koşudan ([oturum_birlesik.json](runs/oturum_codex_20261208T083239Z_cb12b39f/oturum_birlesik.json) · [tur_0_nihai_rapor.md](runs/oturum_codex_20261208T083239Z_cb12b39f/tur_0_nihai_rapor.md)) alınmıştır:
+
+> **Yönetici Özeti:** **5** bölge kaydı denetimden geçti. Ortalama risk skoru **47.76/100**.  
+> En yüksek skor **54.4/100** ile **IZMIR / Konak** bölgesinde. Önerilen prim katsayısı **1.46**.
+
+| İl | İlçe | Poliçe | Risk | Prim katsayısı | Kaynak |
+| --- | --- | --- | ---: | ---: | --- |
+| IZMIR | Konak | Konut | 54.4 | 1.46 | AFAD-601477..601488 |
+| IZMIR | Seferihisar | İş Yeri | 49.2 | 1.42 | AFAD-601477..601488 |
+| IZMIR | Bornova | Konut | 47.2 | 1.40 | AFAD-601477..601488 |
+| IZMIR | Buca | Trafik | 44.0 | 1.37 | AFAD-601477..601488 |
+| IZMIR | Çiğli | Trafik | 44.0 | 1.37 | AFAD-601477..601488 |
+
+Geri gönderme (red → yeniden çalışma → onay) kanıtları:
+- Ajan 2 → Ajan 1 geri gönderme ve onay: [runs/oturum_codex_20261206T225455Z_c5de6bdd](runs/oturum_codex_20261206T225455Z_c5de6bdd)
+- Ajan 3 → Ajan 2 geri gönderme ve onay: [runs/oturum_codex_20261212T132330Z_3713d8f8](runs/oturum_codex_20261212T132330Z_3713d8f8)
+
+---
 
 ## Klasör Yapısı
 
 | Yol | Amaç |
 |---|---|
-| `src/` | Kod: simülasyon, analiz ve görselleştirme betikleri |
-| `data/` | Üretilen veri dosyaları (`.csv`, `.json`) |
-| `visuals/` | Dışa aktarılmış grafikler (`.png`) |
-| `docs/` | `veri-sozlugu-g1.md`, `analiz-g1.md`, `requirements.md` |
-| `tests/` | `test-cases.md`, `test-log.md`, `test_veri_kalitesi.py` |
-| `reports/` | Haftalık sprint raporları (`report-wXX.md`) |
-| `skills/` | Ajan becerileri ve talimat paketleri (`SKILL.md`) |
-| `exchange/` | Görev 3 veri değişimi (`output.csv`) |
-
-## Hızlı Başlangıç & Çalıştırma Talimatları
-
-### 1. Sentetik Veri Üretimi (BE)
-```bash
-python src/veri-uret.py
-```
-*`docs/veri-sozlugu-g1.md` şemasına uygun 200 satırlık sigorta talep ve ödeme veri kümesini (`data/talepler-odemeler.csv`) üretir.*
-
-### 2. Veri Analizi ve Metrik Hesaplama (DQ)
-```bash
-python src/analiz.py
-```
-*Tüm temel metrikleri, 36 aylık ve 12 çeyreklik zaman serisi trendini ve branş kırılımlarını hesaplar; bulguları konsola ve rapora döker.*
-
-### 3. Veri Görselleştirme ve Grafik Üretimi (FE)
-```bash
-python src/gorsellestir.py
-```
-*Zaman serisi (`visuals/ceyreklik-trend.png`) ve branş kırılımı (`visuals/talep-turu-kirilimi.png`) grafiklerini 300 DPI yüksek çözünürlükte üretir.*
-
-### 4. Otomatik Veri Kalitesi Testlerini Koşma (DQ)
-```bash
-python tests/test_veri_kalitesi.py
-```
-*`tests/test-cases.md` dosyasında tanımlanan 7 veri kalitesi senaryosunu programatik olarak sınar ve CI uyumunu doğrular.*
-
-### 5. Çekirdek ve Arayüz — Zed ACP Bağlantısı, Üçlü Zincir ve Web Arayüzü
-```bash
-# Kurulum ve gizli anahtar denetimi:
-python src/acp_cekirdek.py --check
-
-# Tek ajan ile Zed ACP oturumu başlatma (İnşa Haftası 1):
-python src/acp_cekirdek.py
-
-# Üç ajanlı (Ajan 1 -> Ajan 2 -> Ajan 3) zinciri geri gönderme döngüsüyle CLI'dan çalıştırma (İnşa Haftası 2):
-python src/acp_zincir.py --source afad
-
-# 4 bileşenli Streamlit Web Arayüzünü başlatma:
-streamlit run src/arayuz.py
-
-# Tüm birim ve entegrasyon testlerini çalıştırma:
-python -m unittest discover -s tests
-```
-*`config.json` içinden seçilen Zed ACP aracıyla (`codex`, `claude-code`, `mistral-vibe`, `gemini`, `opencode`) tekli veya üç ajanlı zinciri yürütür, ara mesajları `docs/mesaj-bicimi.md` ile doğrular, `red` zarflarını en fazla 2 tur geri gönderir, izin kararlarını yönetir ve birleşik izleri `runs/<oturum-id>/` ile `logs/` altına kaydeder. Kodda/repoda API anahtarı veya `.env` bulunmaz.*
+| `baslat.py` | Windows · macOS · Linux tek komutlu başlatıcı (`.venv` + Playwright + arayüz) |
+| `requirements.txt` | Standart Python bağımlılık listesi |
+| `config.example.json` / `config.json` | Anahtarsız Zed ACP araç ayarları |
+| `AGENTS.md` | Tüm ajan beceri (`SKILL.md`) envanteri |
+| `src/` | Çekirdek (`acp_cekirdek.py`, `acp_zincir.py`), arayüz (`arayuz.py`), Ajan 1–3 ve G1 betikleri |
+| `skills/` | Ajan 1–3 (`alma`, `isleme`, `teslim`) ve Çekirdek beceri talimatları |
+| `data/` | Şirket poliçe verisi (`policeler.csv`) ve örnek ara dosyalar |
+| `docs/` | Mesaj sözleşmesi (`mesaj-bicimi.md`), öneri, veri sözlüğü ve analiz raporları |
+| `runs/` & `logs/` | Gerçek birleşik ACP oturum kanıtları ve nihai yönetici raporları |
+| `tests/` | Otomatik birim/entegrasyon testleri ve `test-log.md` |
+| `.github/workflows/` | 3-OS (`capraz-os-test.yml`), Ajan 2 ve veri kalitesi CI iş akışları |
