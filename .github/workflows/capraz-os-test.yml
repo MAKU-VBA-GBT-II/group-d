@@ -9,21 +9,22 @@ on:
 
 jobs:
   capraz-os-test:
-    name: ${{ matrix.os }} (Python 3.11)
+    name: ${{ matrix.os }} (Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.13"]
 
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Python 3.11 kur
+      - name: Python ${{ matrix.python-version }} kur
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: Tek komutlu temiz kurulum (baslat.py --sadece-kur)
         run: python baslat.py --sadece-kur

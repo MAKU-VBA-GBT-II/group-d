@@ -60,6 +60,15 @@ class TestCaprazOsPaketleme(unittest.TestCase):
         req_text = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
         for pkg in ("pandas", "numpy", "matplotlib", "requests", "playwright", "streamlit", "certifi"):
             self.assertIn(pkg, req_text)
+        # Python 3.13+ Windows ortamında matplotlib 3.9 sdist geri dönüşünü engelle
+        self.assertIn("matplotlib>=3.10.7", req_text)
+        self.assertIn("pandas>=2.3.3", req_text)
+
+    def test_build_pip_install_cmd_prefer_binary_ve_timeout(self):
+        cmd = baslat.build_pip_install_cmd(Path(".venv/Scripts/python.exe"), Path("requirements.txt"))
+        self.assertIn("--prefer-binary", cmd)
+        self.assertIn("--timeout", cmd)
+        self.assertIn("--retries", cmd)
 
     def test_baslat_bayraklari_ve_config_yedegi(self):
         args1 = baslat.parse_args(["--sadece-kur"])
