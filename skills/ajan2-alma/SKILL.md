@@ -1,7 +1,7 @@
 ---
 name: ajan2-alma
 description: Ajan 1 çıktısını veya ara veriyi teslim alma, girdi doğrulama ve eksik/hatalı veride red zarfı üretme kural seti.
-version: 1.1
+version: 1.2
 ---
 
 # Ajan 2: Veri Alma ve Doğrulama Becerisi (Skill)
@@ -36,3 +36,11 @@ Doğrulama kurallarından herhangi biri ihlal edilirse işlem durdurulur ve Ajan
 
 ## Hafta 2 — Çekirdek üzerinden gerçek girdi
 Çekirdek tarafından verilen oturum/tur dosyasını `--input` ile al; örnek dosyaya kendiliğinden dönme. `--red-output` ile verilen göreceli dosyaya gerekçeli red yaz; geçersiz girdide çıkış kodu 1, geçerli girdide analiz devam eder. Red hedefi ajan1; yeniden çalıştırma ve en fazla iki tur sınırı Çekirdek sorumluluğundadır. Kaynak çekim ve üretim zamanını, kayıt kimliğini ve sayısal alanları doğrula.
+
+## Hafta 3 - Capraz OS uyumlulugu
+- Windows, macOS ve Linux icin proje kokune gore goreli dosya yollari kullan.
+- Dosya yollarini pathlib ile isle; sabit makine yolu kullanma.
+- JSON girdilerini ve red zarflarini BOM icermeyen UTF-8 biciminde isle.
+- ACP calismalarinda Cekirdek tarafindan hazirlanan sanal ortam ve PYTHONUTF8=1 ayarini kullan.
+- Oturum kayitlarina kisisel klasor yollarini veya gizli bilgileri yazma.
+- Girdi dogrulama ve red kurallarini isletim sistemine gore degistirme.

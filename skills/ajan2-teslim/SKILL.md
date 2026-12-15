@@ -1,7 +1,7 @@
 ---
 name: ajan2-teslim
 description: Hesaplanan risk ve prim analiz sonuçlarını docs/mesaj-bicimi.md standardında paketleme, tool_trace izlerini ekleme ve Ajan 3'e teslim etme becerisi.
-version: 1.1
+version: 1.2
 ---
 
 # Ajan 2: Çıktı Paketleme ve Teslim Becerisi (Skill)
@@ -28,3 +28,13 @@ Red çıktısı Bölüm 3.3 uyarınca üst seviyede yalnızca durum, hedef_ajan,
 
 ## Hafta 2 — Oturum bazlı teslim
 Çekirdeğin verdiği göreceli `--output` ve `--red-output` yollarını kullan; ortak örnek dosyaları gerçek koşuda değiştirme. Girdi `run_id` değerini koru, `seq` değerini bir artır. `data_ref` ve `source_ref.url` oturumun göreceli dosya yollarını göstermeli; her risk/prim çiftinde `kaynak` ve `uretim_zamani` bulunmalı. Çekirdek birleşik araç izini toplar ve red durumunda hedef ajanı yeniden çalıştırır. Başarılı ve red sonrası onay örnekleri PR #63 altındaki `runs/oturum_codex_20261206T225226Z_35028379/` ve `runs/oturum_codex_20261206T225455Z_c5de6bdd/` dizinlerindedir.
+
+## Hafta 3 - Capraz OS uyumlulugu
+- JSON ciktilarini BOM icermeyen UTF-8 biciminde yaz.
+- Depo icindeki dosya referanslarini goreli ve POSIX biciminde tut.
+- Harici dosya referanslarinda kisisel klasor yollarini maskele.
+- Maskelenmis harici referanslarin dogrudan acilabilir olmadigini dikkate al.
+- Oturum kayitlarina API anahtari veya kisisel bilgi ekleme.
+- Gercek arac izlerini, UTC zamanlarini ve cikis kodlarini koru.
+- Ham oturum kayitlarini degistirme veya yapay kanit uretme.
+- Ajan 3 teslim sozlesmesini ve red dongusunu koru.

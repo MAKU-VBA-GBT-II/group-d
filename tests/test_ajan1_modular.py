@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import builtins
 import json
+import ssl
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ from datetime import timedelta
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 from urllib.error import HTTPError, URLError
+from urllib.request import HTTPSHandler
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
@@ -22,6 +24,7 @@ from ajan1_sources.base import (  # noqa: E402
     SourceAdapter,
     SourceAccessError,
     _NoRedirectHandler,
+    _build_ssl_context,
     evaluate_robots,
 )
 from ajan1_sources.afad import (
@@ -197,7 +200,13 @@ class AccessGateTests(unittest.TestCase):
         mocked_build_opener.return_value.open.assert_called_once()
         handler = mocked_build_opener.call_args.args[0]
         self.assertIsInstance(handler, _NoRedirectHandler)
+        self.assertIsInstance(mocked_build_opener.call_args.args[1], HTTPSHandler)
         self.assertIsNone(handler.redirect_request(None, None, 302, "Found", {}, "https://other.invalid/"))
+
+    def test_ssl_context_keeps_verification_enabled(self):
+        ctx = _build_ssl_context()
+        self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(ctx.check_hostname)
 
     def _mock_robots_response(self, content: bytes, content_type: str = "text/plain"):
         response = MagicMock()

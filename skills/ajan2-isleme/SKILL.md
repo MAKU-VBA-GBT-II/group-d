@@ -1,7 +1,7 @@
 ---
 name: ajan2-isleme
 description: Ajan 1 afet verilerini şirket portföyü (data/policeler.csv) ile normalize edilmiş il_anahtari üzerinden birleştirme, bölgesel afet risk skoru ve dinamik prim katsayılarını hesaplama becerisi.
-version: 1.1
+version: 1.2
 ---
 
 # Ajan 2: Veri İşleme ve Eşleme Becerisi (Skill)
@@ -39,3 +39,13 @@ python src/ajan2_analiz.py --input runs/OTURUM/tur_N_ajan1.json --policeler data
 ```
 
 Her risk ve prim çifti için gerçek Ajan 1 kayıt kimliklerini ve UTC üretim zamanını koru. Boş eşleşmede sayısal tip dönüşümü sonrası `partial` ve boş liste üret; uydurma risk üretme. PR #63 boş eşleşme düzeltmesini içerir.
+
+## Hafta 3 - Capraz OS uyumlulugu
+- Analizi depo kokunden ve Cekirdek tarafindan hazirlanan sanal ortamda calistir.
+- ACP alt sureclerinde sanal ortam PATH ayarini ve PYTHONUTF8=1 degerini kullan.
+- Dosya islemlerinde pathlib ve goreli yollar kullan.
+- Police CSV dosyasini utf-8-sig kodlamasi ile oku.
+- JSON ciktilarini BOM icermeyen UTF-8 biciminde yaz.
+- JSON referanslarinda kisisel makine yollarini kullanma.
+- Risk ve prim formullerini, cografi filtreyi ve mesaj sozlesmesini koru.
+- Isletim sistemine ozel hesaplama veya sabit dosya yolu ekleme.
