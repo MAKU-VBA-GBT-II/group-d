@@ -170,3 +170,26 @@ Test komutlari:
 
 Bu kayit yerel otomatik test sonucudur. Gercek ACP
 oturumu veya temiz kurulum kaniti yerine gecmez.
+
+---
+
+## 8. İnşa Haftası 3 — Ajan 2 final kurulum ve gerçek ACP doğrulaması (#75)
+
+- Test eden: Gülbahar VAROL (Ajan 2, çekirdek dışı ekip üyesi).
+- Ortam: Windows / PowerShell / Python 3.13.7; Codex ACP, AFAD.
+- 15 Aralık 2026: Yeni klonda README ve `python baslat.py` ile .venv, bağımlılıklar ve Chromium kurulumu tamamlandı. İlk canlı koşu SSL doğrulama hatasıyla 2/2 kontrollü durdu; #72 düzeltmesi yerel entegrasyona alındıktan sonra gerçek koşu 15:28:38–15:30:42 UTC arasında onaylandı (0/2). Ayrıntılar [#75 test yorumu](https://github.com/MAKU-VBA-GBT-II/group-d/issues/75#issuecomment-7740423352). Bu ilk başarılı koşu nihai main üzerinde değildi.
+- #76, #72 ve #73 birleştirildikten sonra `git switch --detach origin/main` ile `8fbe536734a8676cf1896636f84db7aaece606b3` sürümüne geçildi ve `python baslat.py` ile gerçek uçtan uca prova tekrarlandı. Mevcut .venv, Node/Codex oturumu ve tarayıcı önbelleği kullanıldı; ikinci koşu yeni temiz kurulum değildir.
+
+| Nihai prova | Sonuç |
+|---|---|
+| Oturum | `oturum_codex_20261215T162504Z_a44ba28a` |
+| Run ID | `a44ba28a-68c0-4839-b0bf-7d28b842053c` |
+| UTC | 16:25:04–16:28:08 (184 saniye) |
+| Ajan 1 | 13 il, 20 AFAD kaydı; end_turn |
+| Ajan 2 | 20 kayıt, 250 sentetik poliçe, 5 risk grubu; çıkış kodu 0 (ajan bildirimi), end_turn |
+| Ajan 3 | 5 kayıt denetimden geçti; end_turn |
+| İzinler ve geçişler | 3 allow_once; Ajan 1 → 2 → 3, tur 0 |
+| Nihai karar | approved / onay; red 0/2, sorunlu alan yok |
+| Rapor | Ortalama risk 53.10; Balıkesir/Karesi İş Yeri 56.9, prim 1.48 |
+
+Birleşik oturum JSON'u ve rapor içeriği incelendi. Ham kayıt yerelde korunmaktadır; bu bölüm doğrulanmış alanların özeti olup ham log yerine geçmez. Gerçek AFAD verisi sentetik poliçelerle eşleştirilmiştir. #76 PR CI 5/5, #72 ve #73 PR CI 8/8 başarılı; çapraz inceleme onayları mevcut. Ekip çoklu araç kanıtı: [docs/coklu-arac-testi.md](../docs/coklu-arac-testi.md). Nihai release ve bu belge PR'ının CI/incelemesi ayrıca takip edilmelidir.
