@@ -69,6 +69,10 @@ class TestAcpCekirdek(unittest.TestCase):
             key, cmd, _ = resolve_agent_command(config, agent_override=agent_name, which_fn=fake_which)
             self.assertEqual(key, agent_name)
             self.assertTrue(len(cmd) >= 1)
+        _, gemini_cmd, _ = resolve_agent_command(config, agent_override="gemini", which_fn=fake_which)
+        self.assertEqual(gemini_cmd, ["/usr/bin/gemini", "--acp"])
+        _, opencode_cmd, _ = resolve_agent_command(config, agent_override="opencode", which_fn=fake_which)
+        self.assertEqual(opencode_cmd, ["/usr/bin/opencode", "acp"])
 
     def test_tc02_gizli_anahtar_ve_env_yasagi(self):
         """Repoda .env dosyası veya config içinde API anahtarı varsa hata fırlatmalı."""
