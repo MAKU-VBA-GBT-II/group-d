@@ -43,8 +43,43 @@ FORBIDDEN_SECRET_KEYS = {
     "token",
 }
 
-_LOCAL_PATH_START = re.compile(r"(?i)(?:file:///(?:[A-Z]:[\\/])|/?[A-Z]:[\\/])")
+_LOCAL_PATH_START = re.compile(
+    r"(?i)(?:file:///(?:[A-Z]:[\\/]|Users/|home/)|/?[A-Z]:[\\/]|/(?:Users|home)/)"
+)
 _EMAIL_RE = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
+
+
+def build_acp_subprocess_env(
+    repo_root: Path,
+    base_env: Optional[Dict[str, str]] = None,
+    is_windows: Optional[bool] = None,
+) -> Dict[str, str]:
+    """
+    ACP alt süreci için çapraz-OS ortam değişkenlerini hazırlar.
+
+    `.venv/Scripts` (Windows) veya `.venv/bin` (Linux/macOS) klasörü mevcutsa
+    `PATH` değişkeninin en başına eklenir ve `PYTHONUTF8=1` zorunlu olarak tanımlanır.
+    """
+    env = dict(os.environ if base_env is None else base_env)
+    win = (os.name == "nt") if is_windows is None else is_windows
+    sep = ";" if win else ":"
+
+    venv_dir = Path(repo_root).resolve() / ".venv"
+    venv_bin = venv_dir / ("Scripts" if win else "bin")
+
+    path_key = next((k for k in env if k.upper() == "PATH"), "PATH")
+    current_path = env.get(path_key, "")
+    parts = [p for p in current_path.split(sep) if p]
+
+    if venv_bin.is_dir():
+        bin_str = str(venv_bin)
+        filtered = [p for p in parts if p != bin_str]
+        env[path_key] = sep.join([bin_str] + filtered) if filtered else bin_str
+        env["VIRTUAL_ENV"] = str(venv_dir)
+
+    env["PYTHONUTF8"] = "1"
+    env.setdefault("PYTHONIOENCODING", "utf-8")
+    return env
 
 
 def _redact_local_paths(text: str) -> str:
@@ -467,9 +502,11 @@ class ZedAcpClient:
     def start(self) -> None:
         """ACP ajanını alt süreç olarak başlatır ve okuma iş parçacıklarını kurar."""
         self.logger.log_event("process_start", {"command": self.command, "cwd": str(self.cwd)})
+        proc_env = build_acp_subprocess_env(self.cwd)
         self._proc = subprocess.Popen(
             self.command,
             cwd=str(self.cwd),
+            env=proc_env,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -579,6 +616,7 @@ class ZedAcpClient:
                 proc = subprocess.Popen(
                     full_cmd,
                     cwd=str(self.cwd),
+                    env=build_acp_subprocess_env(self.cwd),
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                     text=True,
