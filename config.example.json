@@ -22,14 +22,14 @@
     "gemini": {
       "title": "Google Gemini CLI (Zed ACP)",
       "command": ["gemini", "--acp"],
-      "preferred_binaries": ["gemini"],
+      "preferred_binaries": [],
       "install_hint": "npm install -g @google/gemini-cli (kullanıcının Google oturumu ile çalışır)"
     },
     "opencode": {
       "title": "OpenCode CLI (Zed ACP)",
       "command": ["opencode", "acp"],
-      "preferred_binaries": ["opencode"],
-      "install_hint": "opencode kurulumu ve yerel model/abonelik oturumu gerekir"
+      "preferred_binaries": [],
+      "install_hint": "npm install -g opencode-ai (yerleşik ücretsiz modeller veya yerel model ile çalışır)"
     }
   },
   "session": {

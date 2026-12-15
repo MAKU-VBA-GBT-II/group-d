@@ -279,7 +279,7 @@ def run_chain(
         agent_key = agent_override or config["active_agent"]
         command = list(command_override)
     else:
-        agent_key, command, _ = resolve_agent_command(config, agent_override)
+        agent_key, command, _ = resolve_agent_command(config, agent_override, repo_root=repo_root)
 
     recorder = UnifiedSessionRecorder(
         runs_dir=runs_dir,

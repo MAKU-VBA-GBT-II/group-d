@@ -197,6 +197,7 @@ def resolve_agent_command(
     config: Dict[str, Any],
     agent_override: Optional[str] = None,
     which_fn: Callable[[str], Optional[str]] = shutil.which,
+    repo_root: Optional[Path] = None,
 ) -> Tuple[str, List[str], Dict[str, Any]]:
     """
     Ayar dosyasından seçilen Zed ACP aracının çalıştırılabilir komutunu çözer.
@@ -215,13 +216,22 @@ def resolve_agent_command(
     if not base_cmd:
         raise ValueError(f"'{agent_key}' için 'command' tanımı boş olamaz.")
 
+    search_path = None
+    if repo_root is not None and which_fn is shutil.which:
+        search_path = build_acp_subprocess_env(Path(repo_root))["PATH"]
+
+    def find_binary(binary: str) -> Optional[str]:
+        if search_path is not None:
+            return which_fn(binary, path=search_path)
+        return which_fn(binary)
+
     for binary in agent_cfg.get("preferred_binaries", []):
-        resolved = which_fn(binary)
+        resolved = find_binary(binary)
         if resolved:
             # Eğer binary zaten adaptörün kendisiyse doğrudan başlat
             return agent_key, [resolved], agent_cfg
 
-    head_resolved = which_fn(base_cmd[0])
+    head_resolved = find_binary(base_cmd[0])
     if head_resolved:
         return agent_key, [head_resolved] + base_cmd[1:], agent_cfg
 
@@ -874,13 +884,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Varsayılan aktif ajan: {config['active_agent']}")
         for key in config["agents"]:
             try:
-                _, cmd, _ = resolve_agent_command(config, key)
+                _, cmd, _ = resolve_agent_command(config, key, repo_root=config_path.parent)
                 print(f"  [HAZIR]   {key:14} -> {' '.join(cmd)}")
             except FileNotFoundError as exc:
                 print(f"  [KURULMADI] {key:12} -> {str(exc).splitlines()[0]}")
         return 0
 
-    agent_key, command, agent_cfg = resolve_agent_command(config, args.agent)
+    agent_key, command, agent_cfg = resolve_agent_command(config, args.agent, repo_root=config_path.parent)
     session_cfg = config.get("session", {})
     cwd = (config_path.parent / session_cfg.get("cwd", ".")).resolve()
     logs_dir = (config_path.parent / session_cfg.get("logs_dir", "logs")).resolve()
