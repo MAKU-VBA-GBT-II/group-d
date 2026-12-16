@@ -1,4 +1,4 @@
-﻿police_id,il,ilce,il_anahtari,police_turu,teminat_tutari,prim_tutari,baslangic_tarihi,bitis_tarihi,bina_yasi,deprem_teminati
+police_id,il,ilce,il_anahtari,police_turu,teminat_tutari,prim_tutari,baslangic_tarihi,bitis_tarihi,bina_yasi,deprem_teminati
 POL-00001,Şanlıurfa,Haliliye,SANLIURFA,Konut,3836977.25,10492.89,2024-10-12,2025-10-12,7,Evet
 POL-00002,Tekirdağ,Süleymanpaşa,TEKIRDAG,Trafik,268768.73,2807.82,2025-03-23,2026-03-23,,Hayır
 POL-00003,Gaziantep,Nurdağı,GAZIANTEP,Trafik,110614.39,1436.06,2026-05-09,2027-05-09,,Hayır
