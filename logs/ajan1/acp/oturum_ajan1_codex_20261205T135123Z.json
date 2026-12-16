@@ -801,7 +801,7 @@
             "kind": "account",
             "label": "ChatGPT Go",
             "account": {
-              "email": "mehmeteminemek09@gmail.com",
+              "email": "<redacted-email>",
               "plan": "go"
             }
           }
@@ -820,7 +820,7 @@
             {
               "label": "ChatGPT Go",
               "active": true,
-              "email": "mehmeteminemek09@gmail.com"
+              "email": "<redacted-email>"
             }
           ]
         }
