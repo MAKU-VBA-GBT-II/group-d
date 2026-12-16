@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -14,6 +15,16 @@ import acp_cekirdek  # noqa: E402
 import ajan1_toplayici  # noqa: E402
 import ajan2_analiz  # noqa: E402
 from ajan1_sources.base import AccessDecision, AccessStatus  # noqa: E402
+
+
+def _recent_trt_and_utc(hours_ago: int = 1) -> tuple[str, str, str]:
+    dt_utc = (datetime.now(timezone.utc) - timedelta(hours=hours_ago)).replace(microsecond=0)
+    dt_trt = dt_utc.astimezone(ajan1_toplayici.TRT_OFFSET)
+    return (
+        dt_trt.strftime("%Y-%m-%d %H:%M:%S"),
+        dt_trt.strftime("%Y.%m.%d %H:%M:%S"),
+        dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    )
 
 
 class Ajan1ToplayiciTests(unittest.TestCase):
@@ -37,20 +48,22 @@ class Ajan1ToplayiciTests(unittest.TestCase):
 
     def test_afad_parse_and_core_ajan2_compatibility(self):
         now = ajan1_toplayici.utc_now_iso()
+        trt_1, _, utc_1 = _recent_trt_and_utc(1)
+        trt_2, _, _ = _recent_trt_and_utc(2)
         sample = [
             {
-                "cells": ["2026-12-05 15:41:48", "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
+                "cells": [trt_1, "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
                 "href": "/event-detail/601233",
             },
             {
-                "cells": ["2026-12-05 15:30:00", "35.10", "25.20", "10.0", "ML", "3.1", "Ege Denizi", "Detay"],
+                "cells": [trt_2, "35.10", "25.20", "10.0", "ML", "3.1", "Ege Denizi", "Detay"],
                 "href": "/event-detail/601230",
             },
         ]
         recs = ajan1_toplayici.parse_afad_rows(sample, now)
         self.assertEqual(len(recs), 1)
         self.assertEqual(recs[0]["kayit_id"], "AFAD-601233")
-        self.assertEqual(recs[0]["olay_zamani"], "2026-12-05T12:41:48Z")
+        self.assertEqual(recs[0]["olay_zamani"], utc_1)
         self.assertEqual(recs[0]["il_anahtari"], "MALATYA")
 
         msg = ajan1_toplayici.build_task_result(
@@ -74,17 +87,19 @@ class Ajan1ToplayiciTests(unittest.TestCase):
 
     def test_kandilli_parse_and_core_ajan2_compatibility(self):
         now = ajan1_toplayici.utc_now_iso()
+        _, kandilli_1, _ = _recent_trt_and_utc(1)
+        _, kandilli_2, utc_2 = _recent_trt_and_utc(2)
         bulletin = (
-            "2026.12.05 15:40:51  35.4893   24.8223       11.9      -.-  2.0  -.-   "
+            f"{kandilli_1}  35.4893   24.8223       11.9      -.-  2.0  -.-   "
             "GIRIT ADASI (AKDENIZ)                             İlksel\n"
-            "2026.12.05 15:21:24  37.9855   36.1412        5.2      -.-  2.8  -.-   "
+            f"{kandilli_2}  37.9855   36.1412        5.2      -.-  2.8  -.-   "
             "SAIMBEYLI (ADANA)                                 İlksel\n"
         )
         recs = ajan1_toplayici.parse_kandilli_text(bulletin, now)
         self.assertEqual(len(recs), 1)
         self.assertEqual(recs[0]["kaynak"], "kandilli")
         self.assertEqual(recs[0]["il_anahtari"], "ADANA")
-        self.assertEqual(recs[0]["olay_zamani"], "2026-12-05T12:21:24Z")
+        self.assertEqual(recs[0]["olay_zamani"], utc_2)
 
         msg = ajan1_toplayici.build_task_result(
             records=recs,
@@ -141,6 +156,7 @@ class Ajan1ToplayiciTests(unittest.TestCase):
 
     def test_afad_issue57_html_fallback_proceeds_with_trace(self):
         now = ajan1_toplayici.utc_now_iso()
+        trt_1, _, _ = _recent_trt_and_utc(1)
         checker = mock.Mock(return_value=AccessDecision(
             AccessStatus.UNKNOWN,
             "robots.txt Content-Type text/plain değil: https://deprem.afad.gov.tr/robots.txt",
@@ -149,7 +165,7 @@ class Ajan1ToplayiciTests(unittest.TestCase):
         browser_fetcher = mock.Mock(return_value=(
             0,
             [{
-                "cells": ["2026-12-05 15:41:48", "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
+                "cells": [trt_1, "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
                 "href": "/event-detail/601233",
             }],
             "",
@@ -169,11 +185,12 @@ class Ajan1ToplayiciTests(unittest.TestCase):
 
     def test_afad_allowed_robots_opens_page_and_returns_valid_result(self):
         now = ajan1_toplayici.utc_now_iso()
+        trt_1, _, _ = _recent_trt_and_utc(1)
         checker = mock.Mock(return_value=AccessDecision(AccessStatus.ALLOWED, "robots.txt izinli", now))
         browser_fetcher = mock.Mock(return_value=(
             0,
             [{
-                "cells": ["2026-12-05 15:41:48", "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
+                "cells": [trt_1, "38.13683", "38.11867", "7.0", "ML", "2.9", "Yeşilyurt (Malatya)", "Detay"],
                 "href": "/event-detail/601233",
             }],
             "",
@@ -238,13 +255,14 @@ class Ajan1ToplayiciTests(unittest.TestCase):
 
     def test_kandilli_issue57_404_proceeds_with_trace(self):
         now = ajan1_toplayici.utc_now_iso()
+        _, kandilli_1, _ = _recent_trt_and_utc(1)
         checker = mock.Mock(return_value=AccessDecision(
             AccessStatus.UNKNOWN,
             "robots.txt okunamadı (http://www.koeri.boun.edu.tr/robots.txt): HTTP Error 404: Not Found",
             now,
         ))
         bulletin = (
-            "2026.12.05 15:21:24  37.9855   36.1412        5.2      -.-  2.8  -.-   "
+            f"{kandilli_1}  37.9855   36.1412        5.2      -.-  2.8  -.-   "
             "SAIMBEYLI (ADANA)                                 İlksel\n"
         )
         http_fetcher = mock.Mock(return_value=(0, bulletin, ""))
