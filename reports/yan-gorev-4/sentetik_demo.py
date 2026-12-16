@@ -14,6 +14,7 @@ Adımlar:
 7. Baseline karşılaştırması
 """
 
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
@@ -553,7 +554,7 @@ ax.set_ylim(0, 1)
 ax.axhline(y=0.5, color='gray', linestyle='--', alpha=0.5)
 
 plt.tight_layout()
-output_path = r'c:\Users\Eylül\Desktop\TÜBİTAK 2209-A\sentetik_demo_sonuclari.png'
+output_path = Path(__file__).resolve().parent / "sentetik_demo_sonuclari.png"
 plt.savefig(output_path, dpi=150, bbox_inches='tight')
 print(f"\nGrafik kaydedildi: {output_path}")
 

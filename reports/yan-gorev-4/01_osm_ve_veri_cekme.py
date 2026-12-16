@@ -9,7 +9,7 @@ from shapely.geometry import Point
 
 warnings.filterwarnings("ignore")
 
-BASE_DIR = r"C:\Users\Eylül\Desktop\TÜBİTAK 2209-A"
+BASE_DIR = os.environ.get("TUBITAK_BASE_DIR", os.path.dirname(os.path.abspath(__file__)))
 RAW_OSM = os.path.join(BASE_DIR, "data", "raw", "osm_geofabrik")
 PROC_DIR = os.path.join(BASE_DIR, "data", "processed")
 os.makedirs(RAW_OSM, exist_ok=True)

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ajan1_sources.base import AccessDecision, AccessStatus, SourceAccessError
 from ajan1_sources.geonet import GeoNetSourceAdapter, MAX_LIVE_RECORDS, extract_location_from_html
 from ajan1_task_result import serialize_task_result
-from ajan1_validation import validate_task_result
+from ajan1_validation import iso_utc, utc_now, validate_task_result
 
 
 class FakePage:
@@ -148,7 +148,7 @@ class GeoNetDomTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(uuid.UUID(value).version, 4)
 
     def test_task_result_accepts_source_optional_nulls_and_enforces_uuid4(self):
-        now = "2026-12-02T00:00:00Z"
+        now = iso_utc(utc_now().replace(microsecond=0))
         records, rejected = GeoNetSourceAdapter().normalize_records([{
             "event_id": "2026p000001", "event_time_utc": now, "magnitude_text": "2.9",
             "location_text": "15 km north-east of Paraparaumu", "depth_km": None,
