@@ -60,6 +60,10 @@ TURKEY_PROVINCES = {
     "TOKAT", "TRABZON", "TUNCELI", "USAK", "VAN", "YALOVA", "YOZGAT", "ZONGULDAK",
 }
 
+REGION_PROVINCES: dict[str, frozenset[str]] = {
+    "TR61": frozenset({"ANTALYA", "ISPARTA", "BURDUR"}),
+}
+
 KANDILLI_LINE_RE = re.compile(
     r"^(\d{4}\.\d{2}\.\d{2})\s+(\d{2}:\d{2}:\d{2})\s+"
     r"([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s+"
@@ -89,10 +93,14 @@ def normalize_il_anahtari(il_adi: str) -> str:
     return il_adi.translate(tr_map).strip().upper().replace(" ", "_").replace("-", "_")
 
 
-def parse_turkey_location(yer: str) -> tuple[str, str, str] | None:
+def parse_turkey_location(
+    yer: str,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
+) -> tuple[str, str, str] | None:
     """
     'İlçe (İl)' veya Kandilli 'KÖY-İLÇE (İL)' biçimindeki yer metninden
-    yalnızca açıkça Türkiye'nin 81 ilinden biri yazılıysa (il, ilce, il_anahtari) döner.
+    yalnızca açıkça Türkiye'nin 81 ilinden (veya allowed_provinces kümesinden) biri
+    yazılıysa (il, ilce, il_anahtari) döner.
     Deniz/yurt dışı kayıtlarda tahmin veya uydurma yapmaz; None döner.
     """
     if not isinstance(yer, str):
@@ -102,9 +110,11 @@ def parse_turkey_location(yer: str) -> tuple[str, str, str] | None:
         return None
     sol, il_raw = m.group(1).strip(), m.group(2).strip()
     il_key = normalize_il_anahtari(il_raw)
-    if il_key not in TURKEY_PROVINCES:
+    valid_provinces = allowed_provinces if allowed_provinces is not None else TURKEY_PROVINCES
+    if il_key not in valid_provinces:
         return None
-    ilce = sol.split("-")[-1].strip() if "-" in sol else sol
+    parts = [p.strip() for p in sol.split("-") if p.strip()]
+    ilce = parts[-1] if parts else ""
     if not ilce:
         return None
     return il_raw, ilce, il_key
@@ -117,6 +127,7 @@ def _is_valid_event_metrics(
     boylam: float,
     derinlik: float,
     buyukluk: float,
+    max_age_days: int | None = MAX_RECORD_AGE_DAYS,
 ) -> bool:
     if not all(math.isfinite(v) for v in (enlem, boylam, derinlik, buyukluk)):
         return False
@@ -126,7 +137,7 @@ def _is_valid_event_metrics(
         return False
     if dt_utc > eval_time:
         return False
-    if (eval_time - dt_utc).total_seconds() > MAX_RECORD_AGE_DAYS * 86400:
+    if max_age_days is not None and (eval_time - dt_utc).total_seconds() > max_age_days * 86400:
         return False
     return True
 
@@ -136,6 +147,8 @@ def parse_afad_rows(
     produced_at: str,
     max_records: int = 20,
     evaluation_time: datetime | None = None,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
+    max_age_days: int | None = MAX_RECORD_AGE_DAYS,
 ) -> list[dict[str, Any]]:
     """AFAD JS tablosundan okunan ham satırları sözleşme kayıtlarına dönüştürür; bayat/geçersizleri eler."""
     eval_dt = evaluation_time or parse_utc_iso(produced_at)
@@ -146,7 +159,7 @@ def parse_afad_rows(
         if len(cells) < 7:
             continue
         tarih_ts, enlem_s, boylam_s, derinlik_s, tip, mag_s, yer = cells[:7]
-        loc = parse_turkey_location(yer)
+        loc = parse_turkey_location(yer, allowed_provinces=allowed_provinces)
         if not loc:
             continue
         il, ilce, il_key = loc
@@ -160,7 +173,9 @@ def parse_afad_rows(
             continue
 
         dt_utc_obj = dt_trt.astimezone(timezone.utc)
-        if not _is_valid_event_metrics(dt_utc_obj, eval_dt, enlem, boylam, derinlik, buyukluk):
+        if not _is_valid_event_metrics(
+            dt_utc_obj, eval_dt, enlem, boylam, derinlik, buyukluk, max_age_days=max_age_days
+        ):
             continue
 
         dt_utc = dt_utc_obj.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -189,7 +204,7 @@ def parse_afad_rows(
             "uretim_zamani": produced_at,
             "eksik_alanlar": [],
         })
-        if len(records) >= max_records:
+        if max_records > 0 and len(records) >= max_records:
             break
     return records
 
@@ -199,6 +214,8 @@ def parse_kandilli_text(
     produced_at: str,
     max_records: int = 20,
     evaluation_time: datetime | None = None,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
+    max_age_days: int | None = MAX_RECORD_AGE_DAYS,
 ) -> list[dict[str, Any]]:
     """Kandilli Rasathanesi lst0.asp metin bültenini sözleşme kayıtlarına dönüştürür; bayat/geçersizleri eler."""
     eval_dt = evaluation_time or parse_utc_iso(produced_at)
@@ -209,7 +226,7 @@ def parse_kandilli_text(
         if not m:
             continue
         date_s, time_s, lat_s, lon_s, dep_s, md_s, ml_s, mw_s, yer, _ = m.groups()
-        loc = parse_turkey_location(yer)
+        loc = parse_turkey_location(yer, allowed_provinces=allowed_provinces)
         if not loc:
             continue
         il, ilce, il_key = loc
@@ -236,7 +253,9 @@ def parse_kandilli_text(
             continue
 
         dt_utc_obj = dt_trt.astimezone(timezone.utc)
-        if not _is_valid_event_metrics(dt_utc_obj, eval_dt, enlem, boylam, derinlik, mag_val):
+        if not _is_valid_event_metrics(
+            dt_utc_obj, eval_dt, enlem, boylam, derinlik, mag_val, max_age_days=max_age_days
+        ):
             continue
 
         dt_utc = dt_utc_obj.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -263,7 +282,7 @@ def parse_kandilli_text(
             "uretim_zamani": produced_at,
             "eksik_alanlar": [],
         })
-        if len(records) >= max_records:
+        if max_records > 0 and len(records) >= max_records:
             break
     return records
 
@@ -578,6 +597,7 @@ def collect_afad_live(
     max_records: int = 20,
     wait_sec: float = 1.5,
     *,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
     robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
     browser_fetcher: Callable[[str, float], tuple[int, list[dict[str, Any]], str]] = _fetch_afad_dom_playwright,
     allow_approved_html_fallback: bool = True,
@@ -654,7 +674,11 @@ def collect_afad_live(
 
         t1 = utc_now_iso()
         last_ts = t1
-        parsed = parse_afad_rows(raw_rows, t1, max_records=max_records) if exit_code == 0 else []
+        parsed = (
+            parse_afad_rows(raw_rows, t1, max_records=max_records, allowed_provinces=allowed_provinces)
+            if exit_code == 0
+            else []
+        )
         if exit_code == 0 and not parsed:
             exit_code = 1
             error_note = error_note or "Sayfa yanıtı boş veya geçerli Türkiye kaydı bulunamadı."
@@ -713,6 +737,7 @@ def collect_kandilli_live(
     max_records: int = 20,
     wait_sec: float = 1.5,
     *,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
     robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
     http_fetcher: Callable[[str], tuple[int, str, str]] = _fetch_kandilli_http,
     allow_academic_404: bool = True,
@@ -787,7 +812,11 @@ def collect_kandilli_live(
 
         t1 = utc_now_iso()
         last_ts = t1
-        parsed = parse_kandilli_text(text, t1, max_records=max_records) if exit_code == 0 else []
+        parsed = (
+            parse_kandilli_text(text, t1, max_records=max_records, allowed_provinces=allowed_provinces)
+            if exit_code == 0
+            else []
+        )
         if exit_code == 0 and not parsed:
             exit_code = 1
             error_note = error_note or "Bülten yanıtı boş veya geçerli Türkiye kaydı bulunamadı."
@@ -936,11 +965,33 @@ def run_self_test() -> dict[str, Any]:
     )
 
 
+def _resolve_province_filter(region: str | None, provinces_csv: str | None) -> frozenset[str] | None:
+    selected: set[str] = set()
+    if region:
+        code = region.strip().upper()
+        if code not in REGION_PROVINCES:
+            raise ValueError(f"Desteklenmeyen bölge kodu: {region!r} (desteklenen: {sorted(REGION_PROVINCES)})")
+        selected.update(REGION_PROVINCES[code])
+    if provinces_csv:
+        for item in provinces_csv.split(","):
+            key = normalize_il_anahtari(item)
+            if key in TURKEY_PROVINCES:
+                selected.add(key)
+    return frozenset(selected) if selected else None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="EMİN SİGORTA — Ajan 1 Canlı Web Veri Toplayıcı (Hafta 2)")
-    parser.add_argument("--source", choices=("afad", "kandilli", "mgm"), default="afad", help="Veri kaynağı")
+    parser.add_argument(
+        "--source",
+        choices=("afad", "kandilli", "mgm", "tr61-arsiv"),
+        default="afad",
+        help="Veri kaynağı (tr61-arsiv: TR61 1900-günümüz tarihsel arşiv)",
+    )
     parser.add_argument("--output", type=Path, help="Çıktı JSON dosya yolu")
-    parser.add_argument("--max-records", type=int, default=20, help="En fazla kayıt sayısı")
+    parser.add_argument("--max-records", type=int, default=20, help="En fazla kayıt sayısı (0 = sınırsız)")
+    parser.add_argument("--region", type=str, default=None, help="İBBS-2 bölge filtresi (ör. TR61)")
+    parser.add_argument("--provinces", type=str, default=None, help="Virgülle ayrılmış il listesi (ör. Antalya,Isparta,Burdur)")
     parser.add_argument("--wait-sec", type=float, default=1.5, help="İstek bekleme süresi (saniye)")
     parser.add_argument("--max-attempts", type=int, default=2, help="Geçici hata/boş sonuçta en fazla deneme sayısı")
     parser.add_argument("--backoff-sec", type=float, default=2.0, help="Yeniden deneme taban bekleme süresi (saniye)")
@@ -961,6 +1012,21 @@ def main(argv: list[str] | None = None) -> int:
         result = run_self_test()
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
+
+    if args.source == "tr61-arsiv":
+        from ajan1_arsiv import main as arsiv_main  # noqa: E402
+
+        arsiv_argv = ["--region", (args.region or "TR61").upper(), "--wait-sec", str(args.wait_sec)]
+        if args.output:
+            arsiv_argv.extend(["--output", str(args.output)])
+        if args.run_id:
+            arsiv_argv.extend(["--run-id", args.run_id])
+        arsiv_argv.extend(["--seq", str(args.seq)])
+        if args.strict_robots:
+            arsiv_argv.append("--strict-robots")
+        return arsiv_main(arsiv_argv)
+
+    allowed_provinces = _resolve_province_filter(args.region, args.provinces)
 
     default_outputs = {
         "afad": Path("data/ajan1/afad/afad-canli-task-result.json"),
@@ -1000,6 +1066,7 @@ def main(argv: list[str] | None = None) -> int:
             data_ref=data_ref,
             max_records=args.max_records,
             wait_sec=args.wait_sec,
+            allowed_provinces=allowed_provinces,
             allow_approved_html_fallback=not args.strict_robots,
             max_attempts=args.max_attempts,
             backoff_sec=args.backoff_sec,
@@ -1014,6 +1081,7 @@ def main(argv: list[str] | None = None) -> int:
             data_ref=data_ref,
             max_records=args.max_records,
             wait_sec=args.wait_sec,
+            allowed_provinces=allowed_provinces,
             allow_academic_404=not args.strict_robots,
             max_attempts=args.max_attempts,
             backoff_sec=args.backoff_sec,

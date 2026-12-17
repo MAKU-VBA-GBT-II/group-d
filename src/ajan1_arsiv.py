@@ -1,0 +1,888 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Ajan 1 — Bölgesel Tarihsel Deprem Arşivi Toplayıcı (TR61: Antalya, Isparta, Burdur)
+Şirket: EMİN SİGORTA (Grup D)
+Ders: VBA II / Güncel Bilişim Teknolojileri II
+
+Kaynaklar (tamamı herkese açık, oturum/parola/CAPTCHA gerektirmez, akademik kullanım onaylı):
+1. Boğaziçi Üniversitesi KRDAE-BDTİM (Kandilli Rasathanesi) Deprem Veritabanı (zeqdb):
+   http://www.koeri.boun.edu.tr/sismo/zeqdb/submitRecSearchT.asp (1900'den günümüze tarihsel arşiv, UTC)
+2. Boğaziçi Üniversitesi KRDAE-BDTİM Kandilli Son Depremler Bülteni:
+   http://www.koeri.boun.edu.tr/scripts/lst0.asp (güncel canlı kayıtlar, TRT -> UTC)
+3. AFAD Deprem API v2 (son 1000 kayıt havuzu):
+   https://servisnet.afad.gov.tr/apigateway/deprem/apiv2/event/filter (güncel canlı kayıtlar, UTC)
+
+Özellikler:
+- Yalnızca hedef bölgedeki (ör. TR61: ANTALYA, ISPARTA, BURDUR) açıkça il adı belirtilmiş kayıtları alır;
+  deniz veya komşu il kayıtlarında koordinattan il/ilçe uydurmaz.
+- 50.000 satırlık KOERI sorgu tavanına yaklaşan zaman pencerelerini otomatik ikiye bölerek veri kaybını önler.
+- Fail-closed robots.txt kapısı (Issue #57 onaylı Kandilli 404 ve AFAD HTML fallback kurallarıyla uyumlu).
+- Çıktıları hem ortak Ajan 1 task_result JSON zarfı, hem Excel uyumlu UTF-8-SIG CSV, hem de özet JSON olarak üretir.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+import time
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+import requests
+
+_SRC_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _SRC_DIR.parent
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from ajan1_sources.base import AccessDecision, AccessStatus, evaluate_robots  # noqa: E402
+from ajan1_toplayici import (  # noqa: E402
+    AFAD_URL,
+    KANDILLI_URL,
+    TURKEY_PROVINCES,
+    USER_AGENT,
+    _fetch_kandilli_http,
+    _is_afad_issue57_html_fallback,
+    _is_kandilli_issue57_404,
+    build_task_result,
+    normalize_il_anahtari,
+    parse_kandilli_text,
+    relative_data_ref,
+    utc_now_iso,
+)
+
+KOERI_ZEQDB_URL = "http://www.koeri.boun.edu.tr/sismo/zeqdb/submitRecSearchT.asp"
+AFAD_APIV2_URL = "https://servisnet.afad.gov.tr/apigateway/deprem/apiv2/event/filter"
+
+# KOERI zeqdb tek sorguda 50.000 satır sınırı koyar; 45.000 üstü gelirse pencere ikiye bölünür.
+ZEQDB_SPLIT_THRESHOLD = 45000
+
+REGION_DEFINITIONS: dict[str, dict[str, Any]] = {
+    "TR61": {
+        "kod": "TR61",
+        "ad": "TR61 — Batı Akdeniz (Antalya, Isparta, Burdur)",
+        "iller": frozenset({"ANTALYA", "ISPARTA", "BURDUR"}),
+        "il_adlari": {
+            "ANTALYA": "Antalya",
+            "ISPARTA": "Isparta",
+            "BURDUR": "Burdur",
+        },
+        # Antalya, Isparta ve Burdur'un tamamını tampon payıyla kapsayan sorgu kutusu
+        "bbox": (35.80, 38.70, 29.00, 32.80),  # (min_lat, max_lat, min_lon, max_lon)
+    },
+}
+
+DEFAULT_ARCHIVE_WINDOWS: tuple[tuple[date, date], ...] = (
+    (date(1900, 1, 1), date(1999, 12, 31)),
+    (date(2000, 1, 1), date(2009, 12, 31)),
+    (date(2010, 1, 1), date(2015, 12, 31)),
+    (date(2016, 1, 1), date(2020, 12, 31)),
+    (date(2021, 1, 1), date(2023, 12, 31)),
+)
+
+_DISTANCE_SUFFIX_RE = re.compile(r"\s*\[[^\]]*\]\s*$")
+_ROW_PREFIX_RE = re.compile(r"^\d{6}\t")
+
+CSV_COLUMNS = [
+    "kayit_id",
+    "olay_zamani",
+    "enlem",
+    "boylam",
+    "derinlik_km",
+    "buyukluk",
+    "buyukluk_turu",
+    "il",
+    "ilce",
+    "il_anahtari",
+    "konum",
+    "kaynak",
+    "uretim_zamani",
+]
+
+
+def parse_archive_location(
+    yer: str,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
+) -> tuple[str, str, str] | None:
+    """
+    KOERI zeqdb yer metnini ayrıştırır:
+    - 'GUNEY-YESILOVA (BURDUR) [North East  2.7 km]' -> ('Burdur', 'YESILOVA', 'BURDUR')
+    - 'YAYLABELI-(BURDUR) [South 1.2 km]'            -> ('Burdur', 'YAYLABELI', 'BURDUR')
+    - 'BURDUR [North 3.0 km]'                        -> ('Burdur', 'Merkez', 'BURDUR')
+    Deniz ('AKDENIZ') veya hedef dışı il kayıtlarında None döner; koordinattan il uydurmaz.
+    """
+    if not isinstance(yer, str) or not yer.strip():
+        return None
+    cleaned = _DISTANCE_SUFFIX_RE.sub("", yer.strip()).strip()
+    if not cleaned:
+        return None
+
+    valid_provinces = allowed_provinces if allowed_provinces is not None else TURKEY_PROVINCES
+
+    m = re.match(r"^(.*?)\s*\(([^()]+)\)\s*$", cleaned)
+    if m:
+        sol, il_raw = m.group(1).strip(), m.group(2).strip()
+        il_key = normalize_il_anahtari(il_raw)
+        if il_key not in valid_provinces:
+            return None
+        parts = [p.strip() for p in sol.split("-") if p.strip()]
+        ilce = parts[-1] if parts else "Merkez"
+        return il_raw, ilce, il_key
+
+    # Parantezsiz eski arşiv satırları: ör. "BURDUR" veya "ANTALYA" (il adı açıkça yazılıysa)
+    bare_key = normalize_il_anahtari(cleaned)
+    if bare_key in valid_provinces:
+        return cleaned, "Merkez", bare_key
+
+    # "ANTALYA-MERKEZ" veya "ELMALI-ANTALYA" gibi sonu tireyle il adı taşıyan nadir eski kayıtlar
+    if "-" in cleaned:
+        parts = [p.strip() for p in cleaned.split("-") if p.strip()]
+        if len(parts) >= 2:
+            tail_key = normalize_il_anahtari(parts[-1])
+            if tail_key in valid_provinces:
+                return parts[-1], parts[-2], tail_key
+
+    return None
+
+
+def _safe_float(val: str) -> float | None:
+    s = (val or "").strip()
+    if not s or s in ("-.-", "-", "null", "None"):
+        return None
+    try:
+        num = float(s.replace(",", "."))
+        return num if math.isfinite(num) else None
+    except ValueError:
+        return None
+
+
+def _pick_zeqdb_magnitude(cols: list[str]) -> tuple[float, str] | None:
+    """
+    KOERI zeqdb sütunları:
+      [7]=xM, [8]=MD, [9]=ML, [10]=Mw, [11]=Ms, [12]=Mb
+    Öncelikli büyüklük türünü belirler; geçerli pozitif/sonlu değer yoksa None döner.
+    """
+    xm = _safe_float(cols[7]) if len(cols) > 7 else None
+    typed: list[tuple[str, float | None]] = [
+        ("Mw", _safe_float(cols[10]) if len(cols) > 10 else None),
+        ("ML", _safe_float(cols[9]) if len(cols) > 9 else None),
+        ("MD", _safe_float(cols[8]) if len(cols) > 8 else None),
+        ("Ms", _safe_float(cols[11]) if len(cols) > 11 else None),
+        ("Mb", _safe_float(cols[12]) if len(cols) > 12 else None),
+    ]
+    if xm is not None and xm > 0:
+        for mag_type, val in typed:
+            if val is not None and val > 0 and abs(val - xm) < 1e-6:
+                return xm, mag_type
+        for mag_type, val in typed:
+            if val is not None and val > 0:
+                return xm, mag_type
+        return xm, "xM"
+
+    for mag_type, val in typed:
+        if val is not None and val > 0:
+            return val, mag_type
+    return None
+
+
+def parse_zeqdb_html(
+    html_text: str,
+    produced_at: str,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
+    *,
+    earthquake_only: bool = True,
+) -> tuple[list[dict[str, Any]], int]:
+    """
+    KOERI zeqdb HTML çıktısını ayrıştırır.
+    Dönüş: (bölgeye_uyan_kayıtlar, toplam_ham_satır_sayısı)
+    Not: KOERI zeqdb zamanları UTC'dir (USGS ile doğrulandı).
+    """
+    parts = re.split(r"<br\s*/?>", html_text, flags=re.I)
+    total_raw_rows = 0
+    records: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    for raw_line in parts:
+        line = raw_line.strip()
+        if not _ROW_PREFIX_RE.match(line):
+            continue
+        total_raw_rows += 1
+        cols = line.split("\t")
+        if len(cols) < 15:
+            continue
+
+        deprem_kodu = cols[1].strip()
+        date_s = cols[2].strip()
+        time_s = cols[3].strip()
+        lat = _safe_float(cols[4])
+        lon = _safe_float(cols[5])
+        depth = _safe_float(cols[6])
+        tip = cols[13].strip()
+        yer = re.sub(r"<[^>]+>", "", cols[14]).strip()
+
+        # Patlatma (Sm) vb. deprem dışı kayıtları istenirse ele
+        if earthquake_only and tip and tip.lower() not in ("ke", "eq", "deprem"):
+            continue
+
+        loc = parse_archive_location(yer, allowed_provinces=allowed_provinces)
+        if not loc:
+            continue
+        il_raw, ilce, il_key = loc
+
+        mag_pair = _pick_zeqdb_magnitude(cols)
+        if mag_pair is None or lat is None or lon is None or depth is None:
+            continue
+        buyukluk, buyukluk_turu = mag_pair
+
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+            continue
+        if not (0.0 <= depth <= 1000.0 and -10.0 <= buyukluk <= 10.0):
+            continue
+
+        # Zaman formatı: YYYY.MM.DD ve HH:MM:SS.ff (UTC)
+        time_base = time_s.split(".")[0].strip()
+        try:
+            dt_utc_obj = datetime.strptime(f"{date_s} {time_base}", "%Y.%m.%d %H:%M:%S").replace(
+                tzinfo=timezone.utc
+            )
+        except ValueError:
+            continue
+
+        dt_utc = dt_utc_obj.strftime("%Y-%m-%dT%H:%M:%SZ")
+        rec_id = f"KOERI-ZEQDB-{deprem_kodu}" if deprem_kodu else f"KOERI-ZEQDB-{dt_utc_obj.strftime('%Y%m%d%H%M%S')}"
+        if rec_id in seen_ids:
+            continue
+        seen_ids.add(rec_id)
+
+        records.append({
+            "kayit_id": rec_id,
+            "olay_zamani": dt_utc,
+            "tarih_saat": dt_utc,
+            "enlem": lat,
+            "boylam": lon,
+            "derinlik_km": depth,
+            "buyukluk": buyukluk,
+            "buyukluk_turu": buyukluk_turu,
+            "il": il_raw,
+            "ilce": ilce,
+            "il_anahtari": il_key,
+            "konum": yer,
+            "yer": yer,
+            "kaynak": "kandilli",
+            "uretim_zamani": produced_at,
+            "eksik_alanlar": [],
+        })
+
+    return records, total_raw_rows
+
+
+def parse_afad_apiv2_items(
+    items: list[dict[str, Any]],
+    produced_at: str,
+    allowed_provinces: frozenset[str] | set[str] | None = None,
+) -> list[dict[str, Any]]:
+    """AFAD APIv2 JSON event listesini ortak Ajan 1 kayıt şemasına dönüştürür."""
+    valid_provinces = allowed_provinces if allowed_provinces is not None else TURKEY_PROVINCES
+    records: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        prov_raw = str(item.get("province") or "").strip()
+        if not prov_raw:
+            continue
+        il_key = normalize_il_anahtari(prov_raw)
+        if il_key not in valid_provinces:
+            continue
+
+        district_raw = str(item.get("district") or "").strip() or "Merkez"
+        lat = _safe_float(str(item.get("latitude", "")))
+        lon = _safe_float(str(item.get("longitude", "")))
+        depth = _safe_float(str(item.get("depth", "")))
+        mag = _safe_float(str(item.get("magnitude", "")))
+        if None in (lat, lon, depth, mag):
+            continue
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+            continue
+        if not (0.0 <= depth <= 1000.0 and -10.0 <= mag <= 10.0):
+            continue
+
+        raw_date = str(item.get("date") or "").strip()
+        try:
+            dt_base = raw_date.replace("Z", "").split(".")[0]
+            dt_utc_obj = datetime.strptime(dt_base, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        dt_utc = dt_utc_obj.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        ev_id = str(item.get("eventID") or "").strip()
+        rec_id = f"AFAD-{ev_id}" if ev_id else f"AFAD-{dt_utc_obj.strftime('%Y%m%d%H%M%S')}"
+        if rec_id in seen_ids:
+            continue
+        seen_ids.add(rec_id)
+
+        yer = str(item.get("location") or f"{district_raw} ({prov_raw})").strip()
+        records.append({
+            "kayit_id": rec_id,
+            "olay_zamani": dt_utc,
+            "tarih_saat": dt_utc,
+            "enlem": lat,
+            "boylam": lon,
+            "derinlik_km": depth,
+            "buyukluk": mag,
+            "buyukluk_turu": str(item.get("type") or "ML").strip(),
+            "il": prov_raw,
+            "ilce": district_raw,
+            "il_anahtari": il_key,
+            "konum": yer,
+            "yer": yer,
+            "kaynak": "afad",
+            "uretim_zamani": produced_at,
+            "eksik_alanlar": [],
+        })
+    return records
+
+
+def _fetch_zeqdb_http(
+    start_date: date,
+    end_date: date,
+    bbox: tuple[float, float, float, float],
+    tip: str = "Deprem",
+    timeout: int = 90,
+) -> tuple[int, str, str]:
+    min_lat, max_lat, min_lon, max_lon = bbox
+    params = {
+        "bYear": f"{start_date.year:04d}",
+        "bMont": f"{start_date.month:02d}",
+        "bDay": f"{start_date.day:02d}",
+        "eYear": f"{end_date.year:04d}",
+        "eMont": f"{end_date.month:02d}",
+        "eDay": f"{end_date.day:02d}",
+        "EnMin": f"{min_lat:.2f}",
+        "EnMax": f"{max_lat:.2f}",
+        "BoyMin": f"{min_lon:.2f}",
+        "BoyMax": f"{max_lon:.2f}",
+        "MAGMin": "0.0",
+        "MAGMax": "9.0",
+        "DerMin": "0",
+        "DerMax": "500",
+        "Tip": tip,
+        "ofName": f"tr61_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.txt",
+    }
+    resp = requests.get(
+        KOERI_ZEQDB_URL,
+        params=params,
+        headers={"User-Agent": USER_AGENT},
+        timeout=timeout,
+    )
+    resp.encoding = "windows-1254"
+    if resp.status_code == 200:
+        return 0, resp.text, ""
+    return 1, "", f"HTTP {resp.status_code}"
+
+
+def _fetch_afad_apiv2_http(limit: int = 1000, timeout: int = 30) -> tuple[int, list[dict[str, Any]], str]:
+    resp = requests.get(
+        AFAD_APIV2_URL,
+        params={"limit": str(limit), "format": "json"},
+        headers={"User-Agent": USER_AGENT},
+        timeout=timeout,
+    )
+    if resp.status_code != 200:
+        return 1, [], f"HTTP {resp.status_code}"
+    data = resp.json()
+    if not isinstance(data, list):
+        return 1, [], "AFAD APIv2 beklenmeyen JSON gövdesi döndürdü."
+    return 0, data, ""
+
+
+def build_date_windows(start_date: date, end_date: date) -> list[tuple[date, date]]:
+    """Verilen başlangıç-bitiş tarih aralığını KOERI zeqdb için güvenli pencerelere böler."""
+    if start_date > end_date:
+        return []
+    windows: list[tuple[date, date]] = []
+    preset = list(DEFAULT_ARCHIVE_WINDOWS)
+    if end_date >= date(2024, 1, 1):
+        preset.append((date(2024, 1, 1), end_date))
+
+    for w_start, w_end in preset:
+        lo = max(start_date, w_start)
+        hi = min(end_date, w_end)
+        if lo <= hi:
+            windows.append((lo, hi))
+    if not windows:
+        windows.append((start_date, end_date))
+    return windows
+
+
+def deduplicate_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    1. Aynı kayit_id'leri eler.
+    2. Farklı kaynaklar (ör. Kandilli canlı bülten ile AFAD APIv2) aynı fiziksel depremi
+       bildirdiyse ±15 saniye ve ±0.25 derece eşiğinde tekilleştirir.
+    Sonucu en yeniden en eskiye sıralı döndürür.
+    """
+    sorted_recs = sorted(records, key=lambda r: (r["olay_zamani"], r["kayit_id"]), reverse=True)
+    by_id: dict[str, dict[str, Any]] = {}
+    for rec in sorted_recs:
+        by_id.setdefault(rec["kayit_id"], rec)
+
+    unique: list[dict[str, Any]] = []
+    # Yakın zamanlı çapraz kaynak kontrolü için (epoch_sec, lat, lon, kaynak)
+    indexed: list[tuple[float, float, float, str]] = []
+
+    for rec in sorted(by_id.values(), key=lambda r: (r["olay_zamani"], r["kayit_id"]), reverse=True):
+        ts = datetime.fromisoformat(rec["olay_zamani"][:-1] + "+00:00").timestamp()
+        lat = float(rec["enlem"])
+        lon = float(rec["boylam"])
+        src = str(rec.get("kaynak", ""))
+
+        is_dup = False
+        for prev_ts, prev_lat, prev_lon, prev_src in indexed:
+            if abs(prev_ts - ts) > 15.0:
+                # Liste zamana göre azalan sıralı; 15 saniyeden eski olanları atla
+                if prev_ts - ts > 15.0:
+                    continue
+                break
+            if abs(prev_lat - lat) <= 0.25 and abs(prev_lon - lon) <= 0.25:
+                # Aynı kaynak içinde (ör. zeqdb + lst0) veya farklı kaynakta aynı deprem
+                if prev_src != src or abs(prev_ts - ts) <= 2.0:
+                    is_dup = True
+                    break
+        if not is_dup:
+            unique.append(rec)
+            indexed.append((ts, lat, lon, src))
+
+    return unique
+
+
+def summarize_records(
+    records: list[dict[str, Any]],
+    region_code: str,
+    region_name: str,
+    provinces: frozenset[str],
+) -> dict[str, Any]:
+    """Toplanan bölgesel deprem verisi için özet istatistik sözlüğü üretir."""
+    by_province = Counter(r["il_anahtari"] for r in records)
+    by_source = Counter(r["kaynak"] for r in records)
+    by_year = Counter(r["olay_zamani"][:4] for r in records)
+    by_mag_band = Counter()
+    for r in records:
+        m = float(r["buyukluk"])
+        if m < 2.0:
+            by_mag_band["<2.0"] += 1
+        elif m < 3.0:
+            by_mag_band["2.0-2.9"] += 1
+        elif m < 4.0:
+            by_mag_band["3.0-3.9"] += 1
+        elif m < 5.0:
+            by_mag_band["4.0-4.9"] += 1
+        else:
+            by_mag_band[">=5.0"] += 1
+
+    dates = [r["olay_zamani"] for r in records]
+    top_events = sorted(records, key=lambda r: (float(r["buyukluk"]), r["olay_zamani"]), reverse=True)[:10]
+
+    return {
+        "bolge_kodu": region_code,
+        "bolge_adi": region_name,
+        "hedef_iller": sorted(provinces),
+        "toplam_kayit": len(records),
+        "tarih_araligi_utc": {
+            "en_eski": min(dates) if dates else None,
+            "en_yeni": max(dates) if dates else None,
+        },
+        "il_dagilimi": {p: by_province.get(p, 0) for p in sorted(provinces)},
+        "kaynak_dagilimi": dict(sorted(by_source.items())),
+        "buyukluk_dagilimi": {
+            k: by_mag_band.get(k, 0) for k in ("<2.0", "2.0-2.9", "3.0-3.9", "4.0-4.9", ">=5.0")
+        },
+        "yillara_gore_kayit": dict(sorted(by_year.items())),
+        "en_buyuk_10_deprem": [
+            {
+                "kayit_id": e["kayit_id"],
+                "olay_zamani": e["olay_zamani"],
+                "il_anahtari": e["il_anahtari"],
+                "ilce": e["ilce"],
+                "buyukluk": e["buyukluk"],
+                "buyukluk_turu": e["buyukluk_turu"],
+                "derinlik_km": e["derinlik_km"],
+                "konum": e["konum"],
+                "kaynak": e["kaynak"],
+            }
+            for e in top_events
+        ],
+    }
+
+
+def write_records_csv(records: list[dict[str, Any]], csv_path: Path) -> None:
+    """Kayıtları BOM'suz UTF-8 CSV dosyasına yazar."""
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    with csv_path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+        writer.writeheader()
+        for rec in records:
+            writer.writerow(rec)
+
+
+def collect_region_archive(
+    region_code: str = "TR61",
+    data_ref: str = "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json",
+    *,
+    start_date: date = date(1900, 1, 1),
+    end_date: date | None = None,
+    include_live: bool = True,
+    wait_sec: float = 1.0,
+    max_attempts: int = 2,
+    backoff_sec: float = 2.0,
+    allow_issue57_exceptions: bool = True,
+    robots_checker: Callable[[str, str], AccessDecision] = evaluate_robots,
+    zeqdb_fetcher: Callable[[date, date, tuple[float, float, float, float], str], tuple[int, str, str]] | None = None,
+    kandilli_live_fetcher: Callable[[str], tuple[int, str, str]] = _fetch_kandilli_http,
+    afad_apiv2_fetcher: Callable[[int], tuple[int, list[dict[str, Any]], str]] | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    run_id: str | None = None,
+    seq: int = 1,
+    progress_cb: Callable[[str], None] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """
+    Hedef İBBS-2 bölgesi (varsayılan TR61: Antalya, Isparta, Burdur) için
+    KOERI zeqdb tarihsel arşivi + (isteğe bağlı) Kandilli canlı bülten ve AFAD APIv2 son kayıtlarını toplar.
+    Dönüş: (task_result_dict, summary_dict)
+    """
+    code = region_code.strip().upper()
+    if code not in REGION_DEFINITIONS:
+        raise ValueError(f"Desteklenmeyen bölge kodu: {region_code!r}. Desteklenenler: {sorted(REGION_DEFINITIONS)}")
+
+    region = REGION_DEFINITIONS[code]
+    provinces: frozenset[str] = region["iller"]
+    bbox: tuple[float, float, float, float] = region["bbox"]
+    resolved_end = end_date or datetime.now(timezone.utc).date()
+
+    _zeqdb_fetch = zeqdb_fetcher or (lambda s, e, b, t: _fetch_zeqdb_http(s, e, b, t))
+    _afad_fetch = afad_apiv2_fetcher or (lambda lim: _fetch_afad_apiv2_http(lim))
+
+    traces: list[dict[str, Any]] = []
+    all_records: list[dict[str, Any]] = []
+
+    # 1. KOERI robots.txt kontrolü (fail-closed + Issue #57 404 akademik atıf)
+    t_rob0 = utc_now_iso()
+    koeri_dec = robots_checker(KOERI_ZEQDB_URL, USER_AGENT)
+    t_rob1 = utc_now_iso()
+    koeri_404_ok = allow_issue57_exceptions and _is_kandilli_issue57_404(koeri_dec)
+    koeri_allowed = koeri_dec.status is AccessStatus.ALLOWED or koeri_404_ok
+    traces.append({
+        "tool": "robots-check",
+        "command": (
+            f"evaluate_robots('{KOERI_ZEQDB_URL}') -> {koeri_dec.status.value}: {koeri_dec.reason}"
+            + (" [Issue #57 @eofdred onayı: 404 + B.Ü. KRDAE-BDTİM akademik atıf]" if koeri_404_ok else "")
+        ),
+        "started_at": t_rob0,
+        "finished_at": t_rob1,
+        "exit_code": 0 if koeri_allowed else 1,
+    })
+
+    if not koeri_allowed:
+        summary_stats = summarize_records([], code, region["ad"], provinces)
+        res = build_task_result(
+            records=[],
+            source_url=KOERI_ZEQDB_URL,
+            fetched_at=t_rob1,
+            data_ref=data_ref,
+            status="failed",
+            summary=f"KOERI zeqdb arşivi açılmadı; robots.txt kararı '{koeri_dec.status.value}' ({koeri_dec.reason}).",
+            tool_trace=traces,
+            run_id=run_id,
+            seq=seq,
+        )
+        return res, summary_stats
+
+    # 2. Tarih pencerelerini kuyrukla çek (50.000 tavanına yaklaşırsa otomatik ikiye böl)
+    pending_windows = build_date_windows(start_date, resolved_end)
+    queue: list[tuple[date, date]] = list(pending_windows)
+    first_req = True
+
+    while queue:
+        w_start, w_end = queue.pop(0)
+        if not first_req and wait_sec > 0:
+            sleep_fn(wait_sec)
+        first_req = False
+
+        if progress_cb:
+            progress_cb(f"[KOERI-ZEQDB] {code} sorgulanıyor: {w_start.isoformat()} .. {w_end.isoformat()}")
+
+        attempts = max(1, max_attempts)
+        exit_code = 1
+        html_body = ""
+        error_note = ""
+        t0 = utc_now_iso()
+        t1 = t0
+
+        for attempt in range(1, attempts + 1):
+            t0 = utc_now_iso()
+            try:
+                exit_code, html_body, error_note = _zeqdb_fetch(w_start, w_end, bbox, "Deprem")
+            except Exception as exc:
+                exit_code = 1
+                html_body = ""
+                error_note = f"{type(exc).__name__}: {exc}"
+            t1 = utc_now_iso()
+            if exit_code == 0:
+                break
+            if attempt < attempts and backoff_sec > 0:
+                sleep_fn(backoff_sec * attempt)
+
+        if exit_code != 0:
+            traces.append({
+                "tool": "python-requests",
+                "command": (
+                    f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
+                    f"bbox={bbox} [hata: {error_note}]"
+                ),
+                "started_at": t0,
+                "finished_at": t1,
+                "exit_code": exit_code,
+            })
+            continue
+
+        parsed_chunk, raw_count = parse_zeqdb_html(
+            html_body,
+            t1,
+            allowed_provinces=provinces,
+            earthquake_only=True,
+        )
+
+        # 50.000 satır tavanına yaklaşıldıysa pencereyi ikiye böl ve tekrar kuyruğa ekle
+        if raw_count >= ZEQDB_SPLIT_THRESHOLD and (w_end - w_start).days >= 2:
+            mid = w_start + timedelta(days=(w_end - w_start).days // 2)
+            traces.append({
+                "tool": "python-requests",
+                "command": (
+                    f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
+                    f"ham_satir={raw_count} >= {ZEQDB_SPLIT_THRESHOLD} -> pencere ikiye bölündü"
+                ),
+                "started_at": t0,
+                "finished_at": t1,
+                "exit_code": 0,
+            })
+            queue.insert(0, (mid + timedelta(days=1), w_end))
+            queue.insert(0, (w_start, mid))
+            continue
+
+        all_records.extend(parsed_chunk)
+        traces.append({
+            "tool": "python-requests",
+            "command": (
+                f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
+                f"[Kaynak: B.Ü. KRDAE-BDTİM, ham={raw_count}, {code}={len(parsed_chunk)}]"
+            ),
+            "started_at": t0,
+            "finished_at": t1,
+            "exit_code": 0,
+        })
+        if progress_cb:
+            progress_cb(
+                f"  -> {w_start.isoformat()}..{w_end.isoformat()}: ham={raw_count}, {code}={len(parsed_chunk)}"
+            )
+
+    # 3. Güncel canlı tamamlayıcılar (zeqdb revizyon gecikmesini kapatmak için)
+    if include_live:
+        # 3a. Kandilli canlı bülten (lst0.asp)
+        if wait_sec > 0:
+            sleep_fn(wait_sec)
+        t0 = utc_now_iso()
+        try:
+            k_code, k_text, k_err = kandilli_live_fetcher(KANDILLI_URL)
+        except Exception as exc:
+            k_code, k_text, k_err = 1, "", f"{type(exc).__name__}: {exc}"
+        t1 = utc_now_iso()
+        k_recs = (
+            parse_kandilli_text(
+                k_text,
+                t1,
+                max_records=0,
+                allowed_provinces=provinces,
+                max_age_days=None,
+            )
+            if k_code == 0
+            else []
+        )
+        all_records.extend(k_recs)
+        traces.append({
+            "tool": "python-requests",
+            "command": (
+                f"requests.get('{KANDILLI_URL}') [Kaynak: B.Ü. KRDAE-BDTİM canlı, {code}={len(k_recs)}]"
+                + (f" [hata: {k_err}]" if k_code != 0 else "")
+            ),
+            "started_at": t0,
+            "finished_at": t1,
+            "exit_code": k_code,
+        })
+        if progress_cb:
+            progress_cb(f"[KOERI-CANLI] {code}={len(k_recs)}")
+
+        # 3b. AFAD APIv2 son 1000 kayıt havuzu
+        t_ar0 = utc_now_iso()
+        afad_dec = robots_checker(AFAD_URL, USER_AGENT)
+        t_ar1 = utc_now_iso()
+        afad_html_ok = allow_issue57_exceptions and _is_afad_issue57_html_fallback(afad_dec)
+        afad_allowed = afad_dec.status is AccessStatus.ALLOWED or afad_html_ok
+        traces.append({
+            "tool": "robots-check",
+            "command": (
+                f"evaluate_robots('{AFAD_URL}') -> {afad_dec.status.value}: {afad_dec.reason}"
+                + (" [Issue #57 @eofdred onayı: SPA HTML fallback]" if afad_html_ok else "")
+            ),
+            "started_at": t_ar0,
+            "finished_at": t_ar1,
+            "exit_code": 0 if afad_allowed else 1,
+        })
+        if afad_allowed:
+            if wait_sec > 0:
+                sleep_fn(wait_sec)
+            t0 = utc_now_iso()
+            try:
+                a_code, a_items, a_err = _afad_fetch(1000)
+            except Exception as exc:
+                a_code, a_items, a_err = 1, [], f"{type(exc).__name__}: {exc}"
+            t1 = utc_now_iso()
+            a_recs = parse_afad_apiv2_items(a_items, t1, allowed_provinces=provinces) if a_code == 0 else []
+            all_records.extend(a_recs)
+            traces.append({
+                "tool": "python-requests",
+                "command": (
+                    f"requests.get('{AFAD_APIV2_URL}?limit=1000&format=json') "
+                    f"[AFAD canlı havuz, {code}={len(a_recs)}]"
+                    + (f" [hata: {a_err}]" if a_code != 0 else "")
+                ),
+                "started_at": t0,
+                "finished_at": t1,
+                "exit_code": a_code,
+            })
+            if progress_cb:
+                progress_cb(f"[AFAD-APIV2] {code}={len(a_recs)}")
+
+    deduped = deduplicate_records(all_records)
+    fetched_at = utc_now_iso()
+    summary_stats = summarize_records(deduped, code, region["ad"], provinces)
+
+    il_ozet = ", ".join(f"{k}: {v}" for k, v in summary_stats["il_dagilimi"].items())
+    date_rng = summary_stats["tarih_araligi_utc"]
+    summary_text = (
+        f"{region['ad']} için toplam {len(deduped)} tekil deprem kaydı çekildi "
+        f"({il_ozet}; tarih aralığı UTC: {date_rng['en_eski']} .. {date_rng['en_yeni']}). "
+        f"Kaynaklar: B.Ü. KRDAE-BDTİM (Kandilli) arşivi + canlı bülten ve AFAD APIv2."
+        if deduped
+        else f"{region['ad']} için kayıt bulunamadı."
+    )
+
+    task_result = build_task_result(
+        records=deduped,
+        source_url=KOERI_ZEQDB_URL,
+        fetched_at=fetched_at,
+        data_ref=data_ref,
+        summary=summary_text,
+        tool_trace=traces,
+        run_id=run_id,
+        seq=seq,
+    )
+    task_result["payload"]["output"]["bolge"] = {
+        "kod": code,
+        "ad": region["ad"],
+        "iller": sorted(provinces),
+        "il_dagilimi": summary_stats["il_dagilimi"],
+        "tarih_araligi_utc": date_rng,
+    }
+    return task_result, summary_stats
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="EMİN SİGORTA — Ajan 1 Bölgesel Tarihsel Deprem Arşivi Toplayıcı (varsayılan: TR61)"
+    )
+    parser.add_argument(
+        "--region",
+        default="TR61",
+        choices=sorted(REGION_DEFINITIONS.keys()),
+        help="İBBS-2 bölge kodu (varsayılan: TR61 — Antalya, Isparta, Burdur)",
+    )
+    parser.add_argument("--start-year", type=int, default=1900, help="Başlangıç yılı (varsayılan: 1900)")
+    parser.add_argument("--end-year", type=int, default=None, help="Bitiş yılı (varsayılan: bugün)")
+    parser.add_argument("--no-live", action="store_true", help="Canlı Kandilli/AFAD tamamlayıcılarını atla")
+    parser.add_argument("--wait-sec", type=float, default=1.0, help="İstekler arası bekleme süresi (sn)")
+    parser.add_argument("--max-attempts", type=int, default=2, help="Geçici hatada en fazla deneme sayısı")
+    parser.add_argument("--strict-robots", action="store_true", help="Issue #57 istisnalarını devre dışı bırak")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Çıktı task_result JSON yolu (varsayılan: data/ajan1/<bolge>/<bolge>-deprem-arsivi-task-result.json)",
+    )
+    parser.add_argument(
+        "--csv-output",
+        type=Path,
+        default=None,
+        help="Çıktı CSV yolu (varsayılan: data/ajan1/<bolge>/<bolge>-deprem-arsivi.csv)",
+    )
+    parser.add_argument(
+        "--summary-output",
+        type=Path,
+        default=None,
+        help="Çıktı özet JSON yolu (varsayılan: data/ajan1/<bolge>/<bolge>-deprem-ozet.json)",
+    )
+    parser.add_argument("--run-id", type=str, default=None, help="Çekirdek oturum UUID4 kimliği")
+    parser.add_argument("--seq", type=int, default=1, help="Mesaj sıra numarası")
+    args = parser.parse_args(argv)
+
+    slug = args.region.lower()
+    base_dir = _REPO_ROOT / "data" / "ajan1" / slug
+    out_json = args.output or (base_dir / f"{slug}-deprem-arsivi-task-result.json")
+    out_csv = args.csv_output or (base_dir / f"{slug}-deprem-arsivi.csv")
+    out_summary = args.summary_output or (base_dir / f"{slug}-deprem-ozet.json")
+
+    start_d = date(args.start_year, 1, 1)
+    end_d = date(args.end_year, 12, 31) if args.end_year else datetime.now(timezone.utc).date()
+
+    result, summary_stats = collect_region_archive(
+        region_code=args.region,
+        data_ref=relative_data_ref(out_json),
+        start_date=start_d,
+        end_date=end_d,
+        include_live=not args.no_live,
+        wait_sec=args.wait_sec,
+        max_attempts=args.max_attempts,
+        allow_issue57_exceptions=not args.strict_robots,
+        run_id=args.run_id,
+        seq=args.seq,
+        progress_cb=lambda msg: print(msg, flush=True),
+    )
+
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    records = result["payload"]["output"]["kayitlar"]
+    write_records_csv(records, out_csv)
+
+    out_summary.parent.mkdir(parents=True, exist_ok=True)
+    out_summary.write_text(json.dumps(summary_stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(
+        f"[{args.region}] status={result['payload']['status']} "
+        f"records={len(records)} il_dagilimi={summary_stats['il_dagilimi']}"
+    )
+    print(f"  JSON : {out_json}")
+    print(f"  CSV  : {out_csv}")
+    print(f"  ÖZET : {out_summary}")
+    return 0 if result["payload"]["status"] == "success" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
