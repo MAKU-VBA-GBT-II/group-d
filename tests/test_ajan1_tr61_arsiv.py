@@ -26,23 +26,32 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
     def test_parse_archive_location_tr61_and_exclusions(self):
         self.assertEqual(
             ajan1_arsiv.parse_archive_location("GUNEY-YESILOVA (BURDUR) [North East  2.7 km]", TR61),
-            ("BURDUR", "YESILOVA", "BURDUR"),
+            ("Burdur", "Yeşilova", "BURDUR"),
         )
+        # Sonda tireli KOERI merkez köy kayıtları (HALICILAR-, YAYLABELI-) Burdur Merkez ilçeye eşlenir
         self.assertEqual(
             ajan1_arsiv.parse_archive_location("YAYLABELI-(BURDUR) [South 1.1 km]", TR61),
-            ("BURDUR", "YAYLABELI", "BURDUR"),
+            ("Burdur", "Merkez", "BURDUR"),
+        )
+        self.assertEqual(
+            ajan1_arsiv.parse_archive_location("HALICILAR- (BURDUR) [South 0.7 km]", TR61),
+            ("Burdur", "Merkez", "BURDUR"),
         )
         self.assertEqual(
             ajan1_arsiv.parse_archive_location("SUSUZSAHAP-AKSEKI (ANTALYA)", TR61),
-            ("ANTALYA", "AKSEKI", "ANTALYA"),
+            ("Antalya", "Akseki", "ANTALYA"),
         )
         self.assertEqual(
             ajan1_arsiv.parse_archive_location("KIRKBAS-YALVAC (ISPARTA) [West 3.2 km]", TR61),
-            ("ISPARTA", "YALVAC", "ISPARTA"),
+            ("Isparta", "Yalvaç", "ISPARTA"),
         )
         self.assertEqual(
             ajan1_arsiv.parse_archive_location("BURDUR [South 4.0 km]", TR61),
-            ("BURDUR", "Merkez", "BURDUR"),
+            ("Burdur", "Merkez", "BURDUR"),
+        )
+        self.assertEqual(
+            ajan1_arsiv.parse_archive_location("KALE (ANTALYA)", TR61),
+            ("Antalya", "Demre", "ANTALYA"),
         )
         # Komşu iller ve deniz kayıtları TR61'e dahil edilmez
         self.assertIsNone(ajan1_arsiv.parse_archive_location("DENIZLER-CAL (DENIZLI) [North East 5.0 km]", TR61))
@@ -204,6 +213,7 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
                 start_date=date(2024, 1, 1),
                 end_date=date(2024, 12, 31),
                 include_live=False,
+                include_hazard=False,
                 wait_sec=0,
                 robots_checker=checker,
                 zeqdb_fetcher=fake_fetch,
@@ -242,7 +252,121 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
         )
         self.assertEqual(len(recs), 1)
         self.assertEqual(recs[0]["il_anahtari"], "BURDUR")
-        self.assertEqual(recs[0]["ilce"], "YAYLABELI")
+        self.assertEqual(recs[0]["ilce"], "Merkez")
+
+    def test_collect_region_archive_respects_red_envelope_max_tur(self):
+        red = {
+            "durum": "red",
+            "hedef_ajan": "ajan1",
+            "gerekce": "uretim_zamani bayat",
+            "sorunlu_alanlar": ["payload.source_ref.fetched_at"],
+        }
+        fetcher = mock.Mock(side_effect=AssertionError("üst sınır aşıldığında ağa çıkılmamalı"))
+        res, summary = ajan1_arsiv.collect_region_archive(
+            region_code="TR61",
+            include_live=False,
+            include_hazard=False,
+            red_zarfi=red,
+            red_turu=3,
+            max_red_tur=2,
+            zeqdb_fetcher=fetcher,
+        )
+        fetcher.assert_not_called()
+        self.assertEqual(res["payload"]["status"], "failed")
+        self.assertTrue(res["payload"]["retry_metadata"]["limit_asildi"])
+        self.assertEqual(summary["toplam_kayit"], 0)
+        self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
+
+    def test_collect_region_archive_baseline_merge_and_hazard_embed(self):
+        import json
+        import acp_zincir
+
+        now = ajan1_toplayici.utc_now_iso()
+        checker = mock.Mock(return_value=AccessDecision(AccessStatus.UNKNOWN, "HTTP 404", now))
+        fake_gem = {
+            "type": "FeatureCollection",
+            "features": [{
+                "type": "Feature",
+                "properties": {
+                    "catalog_id": "ME_TRCS_TEST",
+                    "catalog_name": "EMME",
+                    "slip_type": "Normal",
+                    "net_slip_rate": "(1.2,0.5,2.0)",
+                },
+                "geometry": {"type": "LineString", "coordinates": [[30.25, 37.70], [30.35, 37.75]]},
+            }],
+        }
+        fake_curve = [
+            {"iml": 0.05, "poe": 0.70},
+            {"iml": 0.10, "poe": 0.50},
+            {"iml": 0.30, "poe": 0.10},
+            {"iml": 0.70, "poe": 0.02},
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            baseline_path = tmp_dir / "baseline.json"
+            baseline_msg = ajan1_toplayici.build_task_result(
+                records=[{
+                    "kayit_id": "KOERI-ZEQDB-19141003220702",
+                    "olay_zamani": "1914-10-03T22:07:02Z",
+                    "tarih_saat": "1914-10-03T22:07:02Z",
+                    "enlem": 37.70,
+                    "boylam": 30.27,
+                    "derinlik_km": 14.0,
+                    "buyukluk": 6.9,
+                    "buyukluk_turu": "Ms",
+                    "il": "BURDUR",
+                    "ilce": "HALICILAR",
+                    "il_anahtari": "BURDUR",
+                    "konum": "HALICILAR- (BURDUR) [South 0.7 km]",
+                    "kaynak": "kandilli",
+                    "uretim_zamani": "2026-12-01T00:00:00Z",
+                    "eksik_alanlar": [],
+                }],
+                source_url=ajan1_arsiv.KOERI_ZEQDB_URL,
+                fetched_at="2026-12-01T00:00:00Z",
+                data_ref="baseline.json",
+                summary="test baseline",
+                tool_trace=[{"tool": "test", "command": "test", "started_at": now, "finished_at": now, "exit_code": 0}],
+            )
+            baseline_path.write_text(json.dumps(baseline_msg), encoding="utf-8")
+
+            res, summary = ajan1_arsiv.collect_region_archive(
+                region_code="TR61",
+                include_live=False,
+                include_hazard=True,
+                refresh_hazard=True,
+                full_refresh=False,
+                baseline_json_path=baseline_path,
+                hazard_json_path=tmp_dir / "haz.json",
+                hazard_csv_path=tmp_dir / "haz.csv",
+                faults_geojson_path=tmp_dir / "faults.geojson",
+                wait_sec=0,
+                robots_checker=checker,
+                gem_fetcher=lambda: (0, fake_gem, ""),
+                efehr_fetcher=lambda lat, lon, imt: (0, fake_curve, ""),
+                sleep_fn=lambda _: None,
+            )
+            self.assertEqual(res["payload"]["status"], "success")
+            recs = res["payload"]["output"]["kayitlar"]
+            self.assertEqual(len(recs), 1)
+            self.assertEqual(recs[0]["ilce"], "Merkez")
+            self.assertEqual(recs[0]["ilce_anahtari"], "MERKEZ")
+            self.assertTrue(recs[0]["resmi_ilce_eslesti"])
+            self.assertEqual(len(res["payload"]["output"]["ilce_tehlike_ozeti"]), 43)
+            self.assertEqual(summary["resmi_ilce_eslesen_kayit"], 1)
+            self.assertEqual(acp_cekirdek.validate_agent_message(res, expected_seq=1), [])
+
+        prompt = acp_zincir._build_ajan1_prompt(
+            user_task="TR61 görevi",
+            source="tr61-arsiv",
+            out_rel="runs/demo/tur_0_ajan1.json",
+            run_id="11111111-1111-4111-8111-111111111111",
+            seq=1,
+            max_records=0,
+        )
+        self.assertIn("--source tr61-arsiv --region TR61", prompt)
 
 
 if __name__ == "__main__":

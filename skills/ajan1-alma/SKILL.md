@@ -1,39 +1,44 @@
 ---
 name: ajan1-alma
-description: docs/oneri.md'de tanımlı AFAD (Playwright), Kandilli (HTTP GET) ve MGM açık kaynaklarından fail-closed robots.txt kapısı, gecikme/zaman aşımı dayanıklılığı ve red zarfıyla yeniden toplama desteğiyle veri toplar.
+description: TR61 (Burdur, Isparta, Antalya) tarihsel deprem arşivi (KOERI zeqdb + Kandilli canlı + AFAD APIv2), GEM/EMME diri fay segmentleri ve EFEHR ESHM20 PGA/Ss/S1 tehlike eğrilerini fail-closed robots.txt kapısı ve red zarfı desteğiyle toplar.
 ---
 
-# Ajan 1 — Web Verisi Alma (İnşa Haftası 2)
+# Ajan 1 — Web Verisi Alma (TR61 Perspektif Değişikliği — Issue #89)
 
-Bu skill, EMİN SİGORTA (Grup D) için `docs/oneri.md` Bölüm 2'de tanımlanan kamuya açık afet kaynaklarından güncel verileri Çekirdek (Zed ACP) üzerinden kesintisiz biçimde toplar:
+Bu skill, EMİN SİGORTA (Grup D) için Çekirdek (Zed ACP) üzerinden **TR61 bölgesine (Burdur, Isparta, Antalya)** ait açık, oturum/parola/CAPTCHA gerektirmeyen tarihsel deprem ve jeolojik tehlike verilerini toplar:
 
-1. **AFAD Son Depremler Portalı** (`https://deprem.afad.gov.tr/last-earthquakes.html`) — **Playwright Chromium** (dinamik JavaScript tablosu; Issue #57 `@eofdred` onayı: SPA HTML fallback `/robots.txt` geçerli `Disallow` değildir).
-2. **Kandilli Rasathanesi Sismik Arşiv** (`http://www.koeri.boun.edu.tr/scripts/lst0.asp`) — **HTTP GET (`requests`)**, *Boğaziçi Üniversitesi KRDAE-BDTİM* akademik kaynak atfıyla (Issue #57 `@eofdred` onayı).
-3. **MGM MeteoUYARI** — Issue #57 (`@eofdred`) yönlendirmesi gereği zaman aşımı ve şema ayrımı nedeniyle **İnşa Haftası 2 kapsamı dışında bırakılmıştır** (`docs/oneri.md`).
+1. **KOERI Tarihsel Deprem Veritabanı (`zeqdb`) + Kandilli Canlı Bülten (`lst0.asp`)** (`http://www.koeri.boun.edu.tr/sismo/zeqdb/submitRecSearchT.asp`, `http://www.koeri.boun.edu.tr/scripts/lst0.asp`) — 1900'den günümüze TR61 deprem arşivi, *Boğaziçi Üniversitesi KRDAE-BDTİM* akademik atfıyla (Issue #57 `@eofdred` onayı).
+2. **AFAD Deprem API v2 / Son Depremler Portalı** (`https://servisnet.afad.gov.tr/apigateway/deprem/apiv2/event/filter`, `https://deprem.afad.gov.tr/last-earthquakes.html`) — Güncel canlı tamamlayıcı kayıtlar (Issue #57 `@eofdred` onayı).
+3. **GEM Global Active Faults Database (EMME / MTA Emre vd.)** (`https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults.geojson`) — TR61 + 50 km tampon bölgesindeki diri fay segmentleri, fay türleri ve kayma hızları (`mm/yıl`).
+4. **EFEHR / ETH Zürich ESHM20 Sismik Tehlike REST API** (`https://efehr-services.ethz.ch/hazard/api/v1/curves`, `modelid=81`) — 43 resmi TR61 ilçesi için referans kaya ($V_{s30}=800\text{ m/s}$) PGA (475y / 2475y / 72y), $S_s$ (`SA[0.20s]`) ve $S_1$ (`SA[1.00s]`) olasılıksal yer ivmesi değerleri.
 
 ## Kaynak, erişim ve dayanıklılık kuralları
 
-- **Fail-closed `robots.txt` kapısı:** Hedef sayfa ve Playwright başlatılmadan önce `evaluate_robots()` çalıştırılır. Açık `Disallow` (`DENIED`), ağ/timeout hatası veya bozuk yanıt durumunda hedef sayfa **hiç açılmaz**, retry yapılmaz ve `robots-check` iziyle `status: "failed"` dönülür. Yalnızca Issue #57'de öğretim elemanının onayladığı AFAD SPA HTML fallback ve Kandilli HTTP 404 durumlarında (düşük hız/bekleme kuralıyla) devam edilir (`--strict-robots` ile kapatılabilir).
-- Yalnız herkese açık veri toplanır; giriş (login), parola veya captcha isteyen siteler seçilmez; kişisel veri toplanmaz.
-- **Sayfa gecikmesi, zaman aşımı ve boş sonuç dayanıklılığı:** İzinli kaynakta geçici zaman aşımı veya boş tablo geldiğinde `--max-attempts` (varsayılan `2`) ve `--backoff-sec` (varsayılan `2.0`) ile kontrollü yeniden deneme yapılır; tüm denemeler ayrı `tool_trace` girdisiyle kaydedilir. Tüm denemeler başarısız olursa çökmeden `status: "failed"` dönülür.
-- **Geri gönderme (red) döngüsü:** Ajan 2 veya Ajan 3'ten gelen red zarfı `--red-zarfi <yol>` ile okunur; `--tur` > `--max-tur` (varsayılan `2`) olduğunda sonsuz döngüyü önlemek için tarayıcı/ağ çağrısı yapılmadan kontrollü durulur.
+- **Fail-closed `robots.txt` kapısı:** Her kaynak için ağ çağrısı öncesi `evaluate_robots()` çalıştırılır. Açık `Disallow` (`DENIED`), ağ/timeout hatası veya bozuk yanıt durumunda hedef sayfa hiç açılmaz ve `robots-check` iziyle `status: "failed"` dönülür.
+- **50.000 satır pencere bölme:** KOERI `zeqdb` sorgusu 45.000 satır eşiğine ulaştığında tarih penceresi otomatik ikiye bölünür; veri kaybı önlenir.
+- **Hızlı artımlı canlı tazeleme vs. tam yenileme:** Zincir içi varsayılan `tr61-arsiv` çağrısı yerel 1914–günümüz tabanını yükleyip canlı Kandilli + AFAD APIv2 verileriyle birleştirir ve taze UTC `uretim_zamani` damgalar. `--full-refresh` tüm 1900–günümüz KOERI + GEM + EFEHR verilerini sıfırdan çeker.
+- **Geri gönderme (red) döngüsü:** Ajan 2 veya Ajan 3'ten gelen red zarfı `--red-zarfi <yol>` ile okunur; `--tur` > `--max-tur` (varsayılan `2`) olduğunda ağ çağrısı yapılmadan kontrollü durulur.
 
-## Çekirdek üzerinden çalıştırma komutları (`src/ajan1_toplayici.py`)
+## Çekirdek üzerinden çalıştırma komutları
 
 ```bash
-# 1. AFAD (Playwright Chromium — canlı veri)
-python src/ajan1_toplayici.py --source afad --output data/ajan1/afad/afad-canli-task-result.json --run-id <UUID4> --seq 1 --max-attempts 2 --backoff-sec 2.0
+# 1. Birincil akış — TR61 tarihsel deprem + canlı güncelleme + 43 ilçe fay/PGA tehlike özeti
+python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --run-id <UUID4> --seq 1
 
-# 2. Kandilli (HTTP GET — B.Ü. KRDAE-BDTİM akademik atıflı canlı veri)
-python src/ajan1_toplayici.py --source kandilli --output data/ajan1/kandilli/kandilli-canli-task-result.json --run-id <UUID4> --seq 1
+# 2. Tüm 1900-günümüz KOERI arşivi + GEM diri fay + EFEHR ESHM20 PGA tam yenileme
+python src/ajan1_arsiv.py --region TR61 --full-refresh
 
-# 3. Ajan 2 veya Ajan 3 red zarfı sonrası yeniden toplama (en fazla 2 tur)
-python src/ajan1_toplayici.py --source afad --red-zarfi logs/ajan2-red-kaydi.json --tur 1 --max-tur 2 --run-id <UUID4> --seq 3 --output data/ajan1/afad/afad-yeniden-task-result.json
+# 3. Yalnızca 43 ilçe diri fay ve ESHM20 PGA tehlike katmanını güncelleme
+python src/ajan1_tehlike.py
 
-# 4. Çevrimdışı self-test
+# 4. Geriye dönük uyumlu canlı AFAD / Kandilli kaynakları
+python src/ajan1_toplayici.py --source afad --region TR61 --output data/ajan1/afad/afad-canli-task-result.json --run-id <UUID4> --seq 1
+python src/ajan1_toplayici.py --source kandilli --region TR61 --output data/ajan1/kandilli/kandilli-canli-task-result.json --run-id <UUID4> --seq 1
+
+# 5. Çevrimdışı self-test
 python src/ajan1_toplayici.py --self-test
 ```
 
 ## Araç izi (`tool_trace`)
 
-`payload.tool_trace` dizisi boş bırakılamaz. `red-zarfi-okuma`, `robots-check`, `playwright` ve `python-requests` adımlarının her biri zaman damgası (`started_at`, `finished_at` UTC) ve `exit_code` ile kaydedilir.
+`payload.tool_trace` dizisi boş bırakılamaz. `red-zarfi-okuma`, `robots-check`, `tr61-archive-baseline`, `python-requests` (KOERI/AFAD/GEM/EFEHR) ve `tr61-hazard-merge` adımlarının her biri UTC zaman damgası ve `exit_code` ile kaydedilir.

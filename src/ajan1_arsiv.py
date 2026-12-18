@@ -43,15 +43,27 @@ if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
 from ajan1_sources.base import AccessDecision, AccessStatus, evaluate_robots  # noqa: E402
+from ajan1_tehlike import (  # noqa: E402
+    TR61_DISTRICT_CATALOG,
+    collect_tr61_hazard_and_faults,
+    load_cached_tr61_hazard,
+    merge_earthquake_stats_into_hazard,
+    resolve_tr61_district,
+    write_hazard_csv,
+)
 from ajan1_toplayici import (  # noqa: E402
     AFAD_URL,
+    DEFAULT_MAX_RED_TUR,
     KANDILLI_URL,
     TURKEY_PROVINCES,
     USER_AGENT,
+    _build_invalid_red_result,
     _fetch_kandilli_http,
     _is_afad_issue57_html_fallback,
     _is_kandilli_issue57_404,
+    _evaluate_red_context,
     build_task_result,
+    load_rejection_envelope,
     normalize_il_anahtari,
     parse_kandilli_text,
     relative_data_ref,
@@ -100,6 +112,8 @@ CSV_COLUMNS = [
     "buyukluk_turu",
     "il",
     "ilce",
+    "ilce_anahtari",
+    "resmi_ilce_eslesti",
     "il_anahtari",
     "konum",
     "kaynak",
@@ -107,16 +121,52 @@ CSV_COLUMNS = [
 ]
 
 
+def _resolve_district_for_record(
+    il_key: str,
+    raw_ilce: str,
+    *,
+    trailing_hyphen_merkez: bool = False,
+) -> tuple[str, str, bool]:
+    if il_key in REGION_DEFINITIONS["TR61"]["iller"]:
+        return resolve_tr61_district(il_key, raw_ilce, trailing_hyphen_merkez=trailing_hyphen_merkez)
+    ilce_clean = (raw_ilce or "").strip() or "Merkez"
+    return ilce_clean, normalize_il_anahtari(ilce_clean), True
+
+
+def enrich_district_fields(record: dict[str, Any]) -> dict[str, Any]:
+    """Kayıtta ilce, ilce_anahtari ve resmi_ilce_eslesti alanlarını TR61 43-ilçe kataloğuna göre tutarlılaştırır."""
+    rec = dict(record)
+    il_key = normalize_il_anahtari(str(rec.get("il_anahtari") or rec.get("il") or ""))
+    konum = str(rec.get("konum") or rec.get("yer") or "")
+    cleaned_konum = _DISTANCE_SUFFIX_RE.sub("", konum.strip()).strip()
+    m = re.match(r"^(.*?)\s*\(([^()]+)\)\s*$", cleaned_konum)
+    trailing_hyphen = bool(m and m.group(1).strip().endswith("-"))
+
+    ilce_display, ilce_key, matched = _resolve_district_for_record(
+        il_key,
+        str(rec.get("ilce") or ""),
+        trailing_hyphen_merkez=trailing_hyphen,
+    )
+    rec["ilce"] = ilce_display
+    rec["ilce_anahtari"] = ilce_key
+    rec["resmi_ilce_eslesti"] = matched
+    if il_key in REGION_DEFINITIONS["TR61"]["il_adlari"]:
+        rec["il"] = REGION_DEFINITIONS["TR61"]["il_adlari"][il_key]
+    rec["il_anahtari"] = il_key
+    return rec
+
+
 def parse_archive_location(
     yer: str,
     allowed_provinces: frozenset[str] | set[str] | None = None,
 ) -> tuple[str, str, str] | None:
     """
-    KOERI zeqdb yer metnini ayrıştırır:
-    - 'GUNEY-YESILOVA (BURDUR) [North East  2.7 km]' -> ('Burdur', 'YESILOVA', 'BURDUR')
-    - 'YAYLABELI-(BURDUR) [South 1.2 km]'            -> ('Burdur', 'YAYLABELI', 'BURDUR')
+    KOERI zeqdb yer metnini ayrıştırır ve TR61 illerinde 43 resmi ilçeye normalleştirir:
+    - 'GUNEY-YESILOVA (BURDUR) [North East  2.7 km]' -> ('Burdur', 'Yeşilova', 'BURDUR')
+    - 'YAYLABELI-(BURDUR) [South 1.2 km]'            -> ('Burdur', 'Merkez', 'BURDUR')
+    - 'HALICILAR- (BURDUR) [South 0.7 km]'           -> ('Burdur', 'Merkez', 'BURDUR')
     - 'BURDUR [North 3.0 km]'                        -> ('Burdur', 'Merkez', 'BURDUR')
-    Deniz ('AKDENIZ') veya hedef dışı il kayıtlarında None döner; koordinattan il uydurmaz.
+    Deniz ('AKDENIZ') veya hedef dışı il kayıtlarında None döner; koordinattan il/ilçe uydurmaz.
     """
     if not isinstance(yer, str) or not yer.strip():
         return None
@@ -126,20 +176,30 @@ def parse_archive_location(
 
     valid_provinces = allowed_provinces if allowed_provinces is not None else TURKEY_PROVINCES
 
+    def _canonical_il(il_raw: str, il_key: str) -> str:
+        return REGION_DEFINITIONS["TR61"]["il_adlari"].get(il_key, il_raw)
+
     m = re.match(r"^(.*?)\s*\(([^()]+)\)\s*$", cleaned)
     if m:
         sol, il_raw = m.group(1).strip(), m.group(2).strip()
         il_key = normalize_il_anahtari(il_raw)
         if il_key not in valid_provinces:
             return None
+        trailing_hyphen = sol.endswith("-")
         parts = [p.strip() for p in sol.split("-") if p.strip()]
-        ilce = parts[-1] if parts else "Merkez"
-        return il_raw, ilce, il_key
+        raw_ilce = parts[-1] if parts else "Merkez"
+        ilce_display, _, _ = _resolve_district_for_record(
+            il_key,
+            raw_ilce,
+            trailing_hyphen_merkez=trailing_hyphen,
+        )
+        return _canonical_il(il_raw, il_key), ilce_display, il_key
 
     # Parantezsiz eski arşiv satırları: ör. "BURDUR" veya "ANTALYA" (il adı açıkça yazılıysa)
     bare_key = normalize_il_anahtari(cleaned)
     if bare_key in valid_provinces:
-        return cleaned, "Merkez", bare_key
+        ilce_display, _, _ = _resolve_district_for_record(bare_key, "Merkez")
+        return _canonical_il(cleaned, bare_key), ilce_display, bare_key
 
     # "ANTALYA-MERKEZ" veya "ELMALI-ANTALYA" gibi sonu tireyle il adı taşıyan nadir eski kayıtlar
     if "-" in cleaned:
@@ -147,7 +207,8 @@ def parse_archive_location(
         if len(parts) >= 2:
             tail_key = normalize_il_anahtari(parts[-1])
             if tail_key in valid_provinces:
-                return parts[-1], parts[-2], tail_key
+                ilce_display, _, _ = _resolve_district_for_record(tail_key, parts[-2])
+                return _canonical_il(parts[-1], tail_key), ilce_display, tail_key
 
     return None
 
@@ -261,7 +322,7 @@ def parse_zeqdb_html(
             continue
         seen_ids.add(rec_id)
 
-        records.append({
+        records.append(enrich_district_fields({
             "kayit_id": rec_id,
             "olay_zamani": dt_utc,
             "tarih_saat": dt_utc,
@@ -278,7 +339,7 @@ def parse_zeqdb_html(
             "kaynak": "kandilli",
             "uretim_zamani": produced_at,
             "eksik_alanlar": [],
-        })
+        }))
 
     return records, total_raw_rows
 
@@ -330,7 +391,7 @@ def parse_afad_apiv2_items(
         seen_ids.add(rec_id)
 
         yer = str(item.get("location") or f"{district_raw} ({prov_raw})").strip()
-        records.append({
+        records.append(enrich_district_fields({
             "kayit_id": rec_id,
             "olay_zamani": dt_utc,
             "tarih_saat": dt_utc,
@@ -347,7 +408,7 @@ def parse_afad_apiv2_items(
             "kaynak": "afad",
             "uretim_zamani": produced_at,
             "eksik_alanlar": [],
-        })
+        }))
     return records
 
 
@@ -475,7 +536,22 @@ def summarize_records(
     by_source = Counter(r["kaynak"] for r in records)
     by_year = Counter(r["olay_zamani"][:4] for r in records)
     by_mag_band = Counter()
+    by_district: dict[str, Counter[str]] = {p: Counter() for p in sorted(provinces)}
+    matched_count = 0
+    unmatched_count = 0
+    if region_code == "TR61":
+        for d in TR61_DISTRICT_CATALOG:
+            if d["il_anahtari"] in by_district:
+                by_district[d["il_anahtari"]][d["ilce"]] = 0
+
     for r in records:
+        il_k = r["il_anahtari"]
+        if il_k in by_district:
+            by_district[il_k][r["ilce"]] += 1
+        if r.get("resmi_ilce_eslesti", True):
+            matched_count += 1
+        else:
+            unmatched_count += 1
         m = float(r["buyukluk"])
         if m < 2.0:
             by_mag_band["<2.0"] += 1
@@ -496,11 +572,17 @@ def summarize_records(
         "bolge_adi": region_name,
         "hedef_iller": sorted(provinces),
         "toplam_kayit": len(records),
+        "resmi_ilce_eslesen_kayit": matched_count,
+        "resmi_ilce_eslesmeyen_kayit": unmatched_count,
         "tarih_araligi_utc": {
             "en_eski": min(dates) if dates else None,
             "en_yeni": max(dates) if dates else None,
         },
         "il_dagilimi": {p: by_province.get(p, 0) for p in sorted(provinces)},
+        "ilce_dagilimi": {
+            p: dict(sorted(by_district[p].items(), key=lambda kv: (-kv[1], kv[0])))
+            for p in sorted(provinces)
+        },
         "kaynak_dagilimi": dict(sorted(by_source.items())),
         "buyukluk_dagilimi": {
             k: by_mag_band.get(k, 0) for k in ("<2.0", "2.0-2.9", "3.0-3.9", "4.0-4.9", ">=5.0")
@@ -512,6 +594,7 @@ def summarize_records(
                 "olay_zamani": e["olay_zamani"],
                 "il_anahtari": e["il_anahtari"],
                 "ilce": e["ilce"],
+                "ilce_anahtari": e.get("ilce_anahtari", ""),
                 "buyukluk": e["buyukluk"],
                 "buyukluk_turu": e["buyukluk_turu"],
                 "derinlik_km": e["derinlik_km"],
@@ -533,6 +616,31 @@ def write_records_csv(records: list[dict[str, Any]], csv_path: Path) -> None:
             writer.writerow(rec)
 
 
+def _load_baseline_records(baseline_path: Path, allowed_provinces: frozenset[str], produced_at: str) -> list[dict[str, Any]]:
+    """Yerel tarihsel TR61 arşivinden kayıtları yükler, ilçe normalizasyonu ve taze uretim_zamani uygular."""
+    if not baseline_path.exists():
+        return []
+    try:
+        raw = json.loads(baseline_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    recs = (((raw or {}).get("payload") or {}).get("output") or {}).get("kayitlar")
+    if not isinstance(recs, list):
+        return []
+    cleaned: list[dict[str, Any]] = []
+    for item in recs:
+        if not isinstance(item, dict):
+            continue
+        il_k = normalize_il_anahtari(str(item.get("il_anahtari") or item.get("il") or ""))
+        if il_k not in allowed_provinces:
+            continue
+        row = enrich_district_fields(item)
+        row["uretim_zamani"] = produced_at
+        row.setdefault("eksik_alanlar", [])
+        cleaned.append(row)
+    return cleaned
+
+
 def collect_region_archive(
     region_code: str = "TR61",
     data_ref: str = "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json",
@@ -540,6 +648,13 @@ def collect_region_archive(
     start_date: date = date(1900, 1, 1),
     end_date: date | None = None,
     include_live: bool = True,
+    include_hazard: bool = True,
+    refresh_hazard: bool = False,
+    full_refresh: bool = True,
+    baseline_json_path: Path | None = None,
+    hazard_json_path: Path | None = None,
+    hazard_csv_path: Path | None = None,
+    faults_geojson_path: Path | None = None,
     wait_sec: float = 1.0,
     max_attempts: int = 2,
     backoff_sec: float = 2.0,
@@ -548,14 +663,20 @@ def collect_region_archive(
     zeqdb_fetcher: Callable[[date, date, tuple[float, float, float, float], str], tuple[int, str, str]] | None = None,
     kandilli_live_fetcher: Callable[[str], tuple[int, str, str]] = _fetch_kandilli_http,
     afad_apiv2_fetcher: Callable[[int], tuple[int, list[dict[str, Any]], str]] | None = None,
+    gem_fetcher: Callable[[], tuple[int, dict[str, Any] | None, str]] | None = None,
+    efehr_fetcher: Callable[[float, float, str], tuple[int, list[dict[str, Any]], str]] | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
+    red_zarfi: dict[str, Any] | None = None,
+    red_turu: int = 0,
+    max_red_tur: int = DEFAULT_MAX_RED_TUR,
     run_id: str | None = None,
     seq: int = 1,
     progress_cb: Callable[[str], None] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """
     Hedef İBBS-2 bölgesi (varsayılan TR61: Antalya, Isparta, Burdur) için
-    KOERI zeqdb tarihsel arşivi + (isteğe bağlı) Kandilli canlı bülten ve AFAD APIv2 son kayıtlarını toplar.
+    KOERI zeqdb tarihsel arşivi (veya yerel taban + canlı Kandilli/AFAD artımlı tazeleme)
+    ve TR61 ilçe bazlı diri fay + EFEHR ESHM20 PGA/Ss/S1 sismik tehlike özetini toplar.
     Dönüş: (task_result_dict, summary_dict)
     """
     code = region_code.strip().upper()
@@ -567,10 +688,23 @@ def collect_region_archive(
     bbox: tuple[float, float, float, float] = region["bbox"]
     resolved_end = end_date or datetime.now(timezone.utc).date()
 
+    # 0. Red zarfı doğrulaması ve geri gönderme üst sınır kontrolü
+    retry_traces, retry_meta, early_failure = _evaluate_red_context(
+        red_zarfi=red_zarfi,
+        red_turu=red_turu,
+        max_red_tur=max_red_tur,
+        source_url=KOERI_ZEQDB_URL,
+        data_ref=data_ref,
+        run_id=run_id,
+        seq=seq,
+    )
+    if early_failure is not None:
+        return early_failure, summarize_records([], code, region["ad"], provinces)
+
     _zeqdb_fetch = zeqdb_fetcher or (lambda s, e, b, t: _fetch_zeqdb_http(s, e, b, t))
     _afad_fetch = afad_apiv2_fetcher or (lambda lim: _fetch_afad_apiv2_http(lim))
 
-    traces: list[dict[str, Any]] = []
+    traces: list[dict[str, Any]] = list(retry_traces)
     all_records: list[dict[str, Any]] = []
 
     # 1. KOERI robots.txt kontrolü (fail-closed + Issue #57 404 akademik atıf)
@@ -602,101 +736,124 @@ def collect_region_archive(
             tool_trace=traces,
             run_id=run_id,
             seq=seq,
+            retry_metadata=retry_meta,
         )
         return res, summary_stats
 
-    # 2. Tarih pencerelerini kuyrukla çek (50.000 tavanına yaklaşırsa otomatik ikiye böl)
-    pending_windows = build_date_windows(start_date, resolved_end)
-    queue: list[tuple[date, date]] = list(pending_windows)
-    first_req = True
-
-    while queue:
-        w_start, w_end = queue.pop(0)
-        if not first_req and wait_sec > 0:
-            sleep_fn(wait_sec)
-        first_req = False
-
-        if progress_cb:
-            progress_cb(f"[KOERI-ZEQDB] {code} sorgulanıyor: {w_start.isoformat()} .. {w_end.isoformat()}")
-
-        attempts = max(1, max_attempts)
-        exit_code = 1
-        html_body = ""
-        error_note = ""
-        t0 = utc_now_iso()
-        t1 = t0
-
-        for attempt in range(1, attempts + 1):
-            t0 = utc_now_iso()
-            try:
-                exit_code, html_body, error_note = _zeqdb_fetch(w_start, w_end, bbox, "Deprem")
-            except Exception as exc:
-                exit_code = 1
-                html_body = ""
-                error_note = f"{type(exc).__name__}: {exc}"
-            t1 = utc_now_iso()
-            if exit_code == 0:
-                break
-            if attempt < attempts and backoff_sec > 0:
-                sleep_fn(backoff_sec * attempt)
-
-        if exit_code != 0:
+    # 2. Tarihsel taban: artımlı modda yerel arşivden yükle, aksi hâlde KOERI zeqdb'den tüm pencereleri çek
+    used_baseline = False
+    if not full_refresh and baseline_json_path is not None and baseline_json_path.exists():
+        t_base0 = utc_now_iso()
+        base_recs = _load_baseline_records(baseline_json_path, provinces, t_base0)
+        t_base1 = utc_now_iso()
+        if base_recs:
+            used_baseline = True
+            all_records.extend(base_recs)
             traces.append({
-                "tool": "python-requests",
+                "tool": "tr61-archive-baseline",
                 "command": (
-                    f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
-                    f"bbox={bbox} [hata: {error_note}]"
+                    f"load_baseline('{relative_data_ref(baseline_json_path)}') "
+                    f"[KOERI zeqdb 1914-günümüz tabanı={len(base_recs)} kayıt, canlı tamamlayıcıyla birleştirilecek]"
                 ),
-                "started_at": t0,
-                "finished_at": t1,
-                "exit_code": exit_code,
+                "started_at": t_base0,
+                "finished_at": t_base1,
+                "exit_code": 0,
             })
-            continue
+            if progress_cb:
+                progress_cb(f"[TR61-TABAN] Yerel tarihsel arşiv yüklendi: {len(base_recs)} kayıt")
 
-        parsed_chunk, raw_count = parse_zeqdb_html(
-            html_body,
-            t1,
-            allowed_provinces=provinces,
-            earthquake_only=True,
-        )
+    if not used_baseline:
+        pending_windows = build_date_windows(start_date, resolved_end)
+        queue: list[tuple[date, date]] = list(pending_windows)
+        first_req = True
 
-        # 50.000 satır tavanına yaklaşıldıysa pencereyi ikiye böl ve tekrar kuyruğa ekle
-        if raw_count >= ZEQDB_SPLIT_THRESHOLD and (w_end - w_start).days >= 2:
-            mid = w_start + timedelta(days=(w_end - w_start).days // 2)
+        while queue:
+            w_start, w_end = queue.pop(0)
+            if not first_req and wait_sec > 0:
+                sleep_fn(wait_sec)
+            first_req = False
+
+            if progress_cb:
+                progress_cb(f"[KOERI-ZEQDB] {code} sorgulanıyor: {w_start.isoformat()} .. {w_end.isoformat()}")
+
+            attempts = max(1, max_attempts)
+            exit_code = 1
+            html_body = ""
+            error_note = ""
+            t0 = utc_now_iso()
+            t1 = t0
+
+            for attempt in range(1, attempts + 1):
+                t0 = utc_now_iso()
+                try:
+                    exit_code, html_body, error_note = _zeqdb_fetch(w_start, w_end, bbox, "Deprem")
+                except Exception as exc:
+                    exit_code = 1
+                    html_body = ""
+                    error_note = f"{type(exc).__name__}: {exc}"
+                t1 = utc_now_iso()
+                if exit_code == 0:
+                    break
+                if attempt < attempts and backoff_sec > 0:
+                    sleep_fn(backoff_sec * attempt)
+
+            if exit_code != 0:
+                traces.append({
+                    "tool": "python-requests",
+                    "command": (
+                        f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
+                        f"bbox={bbox} [hata: {error_note}]"
+                    ),
+                    "started_at": t0,
+                    "finished_at": t1,
+                    "exit_code": exit_code,
+                })
+                continue
+
+            parsed_chunk, raw_count = parse_zeqdb_html(
+                html_body,
+                t1,
+                allowed_provinces=provinces,
+                earthquake_only=True,
+            )
+
+            # 50.000 satır tavanına yaklaşıldıysa pencereyi ikiye böl ve tekrar kuyruğa ekle
+            if raw_count >= ZEQDB_SPLIT_THRESHOLD and (w_end - w_start).days >= 2:
+                mid = w_start + timedelta(days=(w_end - w_start).days // 2)
+                traces.append({
+                    "tool": "python-requests",
+                    "command": (
+                        f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
+                        f"ham_satir={raw_count} >= {ZEQDB_SPLIT_THRESHOLD} -> pencere ikiye bölündü"
+                    ),
+                    "started_at": t0,
+                    "finished_at": t1,
+                    "exit_code": 0,
+                })
+                queue.insert(0, (mid + timedelta(days=1), w_end))
+                queue.insert(0, (w_start, mid))
+                continue
+
+            all_records.extend(parsed_chunk)
             traces.append({
                 "tool": "python-requests",
                 "command": (
                     f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
-                    f"ham_satir={raw_count} >= {ZEQDB_SPLIT_THRESHOLD} -> pencere ikiye bölündü"
+                    f"[Kaynak: B.Ü. KRDAE-BDTİM, ham={raw_count}, {code}={len(parsed_chunk)}]"
                 ),
                 "started_at": t0,
                 "finished_at": t1,
                 "exit_code": 0,
             })
-            queue.insert(0, (mid + timedelta(days=1), w_end))
-            queue.insert(0, (w_start, mid))
-            continue
-
-        all_records.extend(parsed_chunk)
-        traces.append({
-            "tool": "python-requests",
-            "command": (
-                f"KOERI zeqdb {w_start.isoformat()}..{w_end.isoformat()} "
-                f"[Kaynak: B.Ü. KRDAE-BDTİM, ham={raw_count}, {code}={len(parsed_chunk)}]"
-            ),
-            "started_at": t0,
-            "finished_at": t1,
-            "exit_code": 0,
-        })
-        if progress_cb:
-            progress_cb(
-                f"  -> {w_start.isoformat()}..{w_end.isoformat()}: ham={raw_count}, {code}={len(parsed_chunk)}"
-            )
+            if progress_cb:
+                progress_cb(
+                    f"  -> {w_start.isoformat()}..{w_end.isoformat()}: ham={raw_count}, {code}={len(parsed_chunk)}"
+                )
 
     # 3. Güncel canlı tamamlayıcılar (zeqdb revizyon gecikmesini kapatmak için)
     if include_live:
         # 3a. Kandilli canlı bülten (lst0.asp)
-        if wait_sec > 0:
+        if wait_sec > 0 and not used_baseline:
             sleep_fn(wait_sec)
         t0 = utc_now_iso()
         try:
@@ -705,13 +862,16 @@ def collect_region_archive(
             k_code, k_text, k_err = 1, "", f"{type(exc).__name__}: {exc}"
         t1 = utc_now_iso()
         k_recs = (
-            parse_kandilli_text(
-                k_text,
-                t1,
-                max_records=0,
-                allowed_provinces=provinces,
-                max_age_days=None,
-            )
+            [
+                enrich_district_fields(r)
+                for r in parse_kandilli_text(
+                    k_text,
+                    t1,
+                    max_records=0,
+                    allowed_provinces=provinces,
+                    max_age_days=None,
+                )
+            ]
             if k_code == 0
             else []
         )
@@ -770,16 +930,78 @@ def collect_region_archive(
             if progress_cb:
                 progress_cb(f"[AFAD-APIV2] {code}={len(a_recs)}")
 
-    deduped = deduplicate_records(all_records)
+    deduped = [enrich_district_fields(r) for r in deduplicate_records(all_records)]
     fetched_at = utc_now_iso()
+    for rec in deduped:
+        rec["uretim_zamani"] = fetched_at
+
+    # 4. TR61 ilçe bazlı diri fay + EFEHR ESHM20 PGA/Ss/S1 tehlike özetini ekle
+    hazard_paket: dict[str, Any] | None = None
+    default_h_json = _REPO_ROOT / "data" / "ajan1" / code.lower() / f"{code.lower()}-ilce-tehlike.json"
+    default_h_csv = _REPO_ROOT / "data" / "ajan1" / code.lower() / f"{code.lower()}-ilce-tehlike.csv"
+    default_f_geojson = _REPO_ROOT / "data" / "ajan1" / code.lower() / f"{code.lower()}-diri-faylar.geojson"
+    resolved_h_json = hazard_json_path or default_h_json
+    resolved_h_csv = hazard_csv_path or default_h_csv
+    resolved_f_geojson = faults_geojson_path or default_f_geojson
+
+    if include_hazard and code == "TR61":
+        cached_hazard = None if refresh_hazard else load_cached_tr61_hazard(resolved_h_json)
+        if cached_hazard is not None and gem_fetcher is None and efehr_fetcher is None:
+            t_hz0 = utc_now_iso()
+            hazard_paket = merge_earthquake_stats_into_hazard(cached_hazard, deduped, produced_at=fetched_at)
+            t_hz1 = utc_now_iso()
+            traces.append({
+                "tool": "tr61-hazard-merge",
+                "command": (
+                    f"merge_earthquake_stats_into_hazard('{relative_data_ref(resolved_h_json)}') "
+                    f"[43 ilçe fay + ESHM20 PGA/Ss/S1 özeti güncel deprem arşiviyle birleştirildi]"
+                ),
+                "started_at": t_hz0,
+                "finished_at": t_hz1,
+                "exit_code": 0,
+            })
+        else:
+            hazard_paket, faults_fc = collect_tr61_hazard_and_faults(
+                earthquake_records=deduped,
+                wait_sec=min(wait_sec, 0.25),
+                max_attempts=max_attempts,
+                backoff_sec=backoff_sec,
+                allow_404_robots=allow_issue57_exceptions,
+                robots_checker=robots_checker,
+                gem_fetcher=gem_fetcher,
+                efehr_fetcher=efehr_fetcher,
+                sleep_fn=sleep_fn,
+                progress_cb=progress_cb,
+            )
+            traces.extend(hazard_paket.get("tool_trace") or [])
+            if hazard_paket.get("status") in ("success", "partial") and (
+                hazard_json_path is not None or (gem_fetcher is None and efehr_fetcher is None)
+            ):
+                resolved_h_json.parent.mkdir(parents=True, exist_ok=True)
+                resolved_h_json.write_text(json.dumps(hazard_paket, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                write_hazard_csv(hazard_paket["ilceler"], resolved_h_csv)
+                resolved_f_geojson.parent.mkdir(parents=True, exist_ok=True)
+                resolved_f_geojson.write_text(json.dumps(faults_fc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     summary_stats = summarize_records(deduped, code, region["ad"], provinces)
+    if hazard_paket is not None:
+        summary_stats["diri_fay_segment_sayisi"] = hazard_paket.get("diri_fay_segment_sayisi", 0)
+        summary_stats["pga_475_ozet_g"] = hazard_paket.get("pga_475_ozet_g", {})
+        summary_stats["tehlike_kaynaklari"] = hazard_paket.get("kaynaklar", [])
 
     il_ozet = ", ".join(f"{k}: {v}" for k, v in summary_stats["il_dagilimi"].items())
     date_rng = summary_stats["tarih_araligi_utc"]
+    hazard_note = (
+        f" Ayrıca 43 resmi TR61 ilçesi için {hazard_paket.get('diri_fay_segment_sayisi', 0)} diri fay segmenti "
+        f"(GEM/EMME-MTA) ve EFEHR ESHM20 PGA/Ss/S1 sismik tehlike metrikleri eklendi."
+        if hazard_paket is not None
+        else ""
+    )
     summary_text = (
         f"{region['ad']} için toplam {len(deduped)} tekil deprem kaydı çekildi "
-        f"({il_ozet}; tarih aralığı UTC: {date_rng['en_eski']} .. {date_rng['en_yeni']}). "
-        f"Kaynaklar: B.Ü. KRDAE-BDTİM (Kandilli) arşivi + canlı bülten ve AFAD APIv2."
+        f"({il_ozet}; resmi ilçe eşleşen: {summary_stats['resmi_ilce_eslesen_kayit']}; "
+        f"tarih aralığı UTC: {date_rng['en_eski']} .. {date_rng['en_yeni']}). "
+        f"Kaynaklar: B.Ü. KRDAE-BDTİM (Kandilli) arşivi + canlı bülten ve AFAD APIv2.{hazard_note}"
         if deduped
         else f"{region['ad']} için kayıt bulunamadı."
     )
@@ -793,20 +1015,30 @@ def collect_region_archive(
         tool_trace=traces,
         run_id=run_id,
         seq=seq,
+        retry_metadata=retry_meta,
     )
     task_result["payload"]["output"]["bolge"] = {
         "kod": code,
         "ad": region["ad"],
         "iller": sorted(provinces),
         "il_dagilimi": summary_stats["il_dagilimi"],
+        "ilce_sayisi": len(TR61_DISTRICT_CATALOG) if code == "TR61" else 0,
+        "resmi_ilce_eslesen_kayit": summary_stats["resmi_ilce_eslesen_kayit"],
+        "resmi_ilce_eslesmeyen_kayit": summary_stats["resmi_ilce_eslesmeyen_kayit"],
         "tarih_araligi_utc": date_rng,
     }
+    if hazard_paket is not None:
+        task_result["payload"]["output"]["ilce_tehlike_ozeti"] = hazard_paket.get("ilceler", [])
+        task_result["payload"]["output"]["tehlike_kaynaklari"] = hazard_paket.get("kaynaklar", [])
+        task_result["payload"]["output"]["ilce_tehlike_data_ref"] = relative_data_ref(resolved_h_json)
+        task_result["payload"]["output"]["diri_fay_geojson_ref"] = relative_data_ref(resolved_f_geojson)
+
     return task_result, summary_stats
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="EMİN SİGORTA — Ajan 1 Bölgesel Tarihsel Deprem Arşivi Toplayıcı (varsayılan: TR61)"
+        description="EMİN SİGORTA — Ajan 1 Bölgesel Tarihsel Deprem Arşivi + Diri Fay & PGA Toplayıcı (varsayılan: TR61)"
     )
     parser.add_argument(
         "--region",
@@ -817,9 +1049,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--start-year", type=int, default=1900, help="Başlangıç yılı (varsayılan: 1900)")
     parser.add_argument("--end-year", type=int, default=None, help="Bitiş yılı (varsayılan: bugün)")
     parser.add_argument("--no-live", action="store_true", help="Canlı Kandilli/AFAD tamamlayıcılarını atla")
+    parser.add_argument("--no-hazard", action="store_true", help="Diri fay / ESHM20 PGA tehlike özetini atla")
+    parser.add_argument("--refresh-hazard", action="store_true", help="GEM diri fay ve EFEHR PGA verilerini canlı yeniden çek")
+    parser.add_argument(
+        "--full-refresh",
+        action="store_true",
+        help="Yerel tarihsel taban yerine 1900-günümüz KOERI zeqdb + GEM + EFEHR verilerini sıfırdan çeker",
+    )
+    parser.add_argument("--baseline-json", type=Path, default=None, help="Artımlı modda kullanılacak yerel TR61 arşiv JSON yolu")
     parser.add_argument("--wait-sec", type=float, default=1.0, help="İstekler arası bekleme süresi (sn)")
     parser.add_argument("--max-attempts", type=int, default=2, help="Geçici hatada en fazla deneme sayısı")
     parser.add_argument("--strict-robots", action="store_true", help="Issue #57 istisnalarını devre dışı bırak")
+    parser.add_argument("--red-zarfi", type=Path, default=None, help="Ajan 2/3 red zarfı JSON dosya yolu")
+    parser.add_argument("--tur", type=int, default=0, help="Mevcut geri gönderme turu (1..max-tur)")
+    parser.add_argument("--max-tur", type=int, default=DEFAULT_MAX_RED_TUR, help="Geri gönderme üst sınırı (varsayılan 2)")
     parser.add_argument(
         "--output",
         type=Path,
@@ -844,43 +1087,80 @@ def main(argv: list[str] | None = None) -> int:
 
     slug = args.region.lower()
     base_dir = _REPO_ROOT / "data" / "ajan1" / slug
-    out_json = args.output or (base_dir / f"{slug}-deprem-arsivi-task-result.json")
+    default_json = base_dir / f"{slug}-deprem-arsivi-task-result.json"
+    out_json = args.output or default_json
     out_csv = args.csv_output or (base_dir / f"{slug}-deprem-arsivi.csv")
     out_summary = args.summary_output or (base_dir / f"{slug}-deprem-ozet.json")
+    baseline_path = args.baseline_json or default_json
 
     start_d = date(args.start_year, 1, 1)
     end_d = date(args.end_year, 12, 31) if args.end_year else datetime.now(timezone.utc).date()
 
-    result, summary_stats = collect_region_archive(
-        region_code=args.region,
-        data_ref=relative_data_ref(out_json),
-        start_date=start_d,
-        end_date=end_d,
-        include_live=not args.no_live,
-        wait_sec=args.wait_sec,
-        max_attempts=args.max_attempts,
-        allow_issue57_exceptions=not args.strict_robots,
-        run_id=args.run_id,
-        seq=args.seq,
-        progress_cb=lambda msg: print(msg, flush=True),
-    )
+    red_envelope: dict[str, Any] | None = None
+    red_load_error: str | None = None
+    if args.red_zarfi is not None:
+        try:
+            red_envelope = load_rejection_envelope(args.red_zarfi)
+        except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            red_load_error = f"{type(exc).__name__}: {exc}"
+
+    effective_tur = args.tur if args.tur > 0 else (1 if (red_envelope or red_load_error) else 0)
+    if red_load_error is not None:
+        _, _, result = _build_invalid_red_result(
+            error_reason=red_load_error,
+            red_turu=effective_tur,
+            max_red_tur=args.max_tur,
+            source_url=KOERI_ZEQDB_URL,
+            data_ref=relative_data_ref(out_json),
+            run_id=args.run_id,
+            seq=args.seq,
+        )
+        summary_stats = summarize_records([], args.region, REGION_DEFINITIONS[args.region]["ad"], REGION_DEFINITIONS[args.region]["iller"])
+    else:
+        result, summary_stats = collect_region_archive(
+            region_code=args.region,
+            data_ref=relative_data_ref(out_json),
+            start_date=start_d,
+            end_date=end_d,
+            include_live=not args.no_live,
+            include_hazard=not args.no_hazard,
+            refresh_hazard=args.refresh_hazard or args.full_refresh,
+            full_refresh=args.full_refresh or (not baseline_path.exists()),
+            baseline_json_path=baseline_path,
+            wait_sec=args.wait_sec,
+            max_attempts=args.max_attempts,
+            allow_issue57_exceptions=not args.strict_robots,
+            red_zarfi=red_envelope,
+            red_turu=effective_tur,
+            max_red_tur=args.max_tur,
+            run_id=args.run_id,
+            seq=args.seq,
+            progress_cb=lambda msg: print(msg, flush=True),
+        )
+
+    records = result["payload"]["output"]["kayitlar"]
+    if args.output is None and result["payload"]["status"] == "failed" and not records and out_json.exists():
+        print(f"[{args.region}] status=failed records=0 (mevcut taban korunuyor: {out_json})")
+        return 1
 
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    records = result["payload"]["output"]["kayitlar"]
-    write_records_csv(records, out_csv)
-
-    out_summary.parent.mkdir(parents=True, exist_ok=True)
-    out_summary.write_text(json.dumps(summary_stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.output is None or args.csv_output is not None:
+        write_records_csv(records, out_csv)
+    if args.output is None or args.summary_output is not None:
+        out_summary.parent.mkdir(parents=True, exist_ok=True)
+        out_summary.write_text(json.dumps(summary_stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(
         f"[{args.region}] status={result['payload']['status']} "
         f"records={len(records)} il_dagilimi={summary_stats['il_dagilimi']}"
     )
     print(f"  JSON : {out_json}")
-    print(f"  CSV  : {out_csv}")
-    print(f"  ÖZET : {out_summary}")
+    if args.output is None or args.csv_output is not None:
+        print(f"  CSV  : {out_csv}")
+    if args.output is None or args.summary_output is not None:
+        print(f"  ÖZET : {out_summary}")
     return 0 if result["payload"]["status"] == "success" else 1
 
 

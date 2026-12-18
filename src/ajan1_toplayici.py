@@ -113,10 +113,18 @@ def parse_turkey_location(
     valid_provinces = allowed_provinces if allowed_provinces is not None else TURKEY_PROVINCES
     if il_key not in valid_provinces:
         return None
+    trailing_hyphen = sol.endswith("-")
     parts = [p.strip() for p in sol.split("-") if p.strip()]
+    if trailing_hyphen and il_key in ("BURDUR", "ISPARTA"):
+        return il_raw, "Merkez", il_key
     ilce = parts[-1] if parts else ""
     if not ilce:
         return None
+    if il_key in ("ANTALYA", "BURDUR", "ISPARTA"):
+        from ajan1_tehlike import resolve_tr61_district  # noqa: E402
+
+        ilce_display, _, _ = resolve_tr61_district(il_key, ilce, trailing_hyphen_merkez=trailing_hyphen)
+        return il_raw, ilce_display, il_key
     return il_raw, ilce, il_key
 
 
@@ -1005,6 +1013,16 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Issue #57 onaylı AFAD HTML fallback ve Kandilli 404 istisnalarını devre dışı bırakır (yalnızca text/plain ALLOWED)",
     )
+    parser.add_argument(
+        "--full-refresh",
+        action="store_true",
+        help="tr61-arsiv modunda yerel önbellek yerine tüm 1900-günümüz KOERI + GEM + EFEHR verilerini sıfırdan çeker",
+    )
+    parser.add_argument(
+        "--no-hazard",
+        action="store_true",
+        help="tr61-arsiv modunda diri fay / ESHM20 PGA tehlike özetini eklemez",
+    )
     parser.add_argument("--self-test", action="store_true", help="Ağ erişimi olmadan ayrıştırma ve şema doğrulaması")
     args = parser.parse_args(argv)
 
@@ -1022,8 +1040,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.run_id:
             arsiv_argv.extend(["--run-id", args.run_id])
         arsiv_argv.extend(["--seq", str(args.seq)])
+        if args.red_zarfi is not None:
+            arsiv_argv.extend(["--red-zarfi", str(args.red_zarfi)])
+        if args.tur:
+            arsiv_argv.extend(["--tur", str(args.tur)])
+        arsiv_argv.extend(["--max-tur", str(args.max_tur)])
         if args.strict_robots:
             arsiv_argv.append("--strict-robots")
+        if args.full_refresh:
+            arsiv_argv.append("--full-refresh")
+        if args.no_hazard:
+            arsiv_argv.append("--no-hazard")
         return arsiv_main(arsiv_argv)
 
     allowed_provinces = _resolve_province_filter(args.region, args.provinces)

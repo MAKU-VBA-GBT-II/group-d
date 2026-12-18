@@ -41,8 +41,9 @@ from acp_cekirdek import (  # noqa: E402
 )
 
 DEFAULT_USER_TASK = (
-    "AFAD veya Kandilli açık kaynaklarından güncel deprem verilerini topla, "
-    "250 şirket poliçemizle (data/policeler.csv) eşleştirip bölgesel risk ve dinamik prim katsayılarını hesapla, "
+    "TR61 bölgesi (Burdur, Isparta, Antalya) için tarihsel deprem arşivi (Kandilli + AFAD) ile "
+    "ilçe bazlı diri fay ve ESHM20 PGA sismik tehlike verilerini topla, "
+    "şirket poliçelerimizle (data/policeler.csv) eşleştirip ilçe bazlı risk ve sigorta prim katsayılarını hesapla, "
     "ardından denetimden geçirerek nihai yönetici raporunu üret."
 )
 
@@ -180,15 +181,26 @@ def _build_ajan1_prompt(
             f"bu geri gönderme turudur (`--red-zarfi {red_rel} --tur {tur} --max-tur {max_tur}`)."
         )
     py_hint = f" (Kabukta `python` PATH içinde değilse `{sys.executable}` çalıştırıcısını kullan.)"
+    if source == "tr61-arsiv":
+        cmd = (
+            f"python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 "
+            f"--output {out_rel} --run-id {run_id} --seq {seq}"
+        )
+    else:
+        cmd = (
+            f"python src/ajan1_toplayici.py --source {source} "
+            f"--output {out_rel} --max-records {max_records} --run-id {run_id} --seq {seq}"
+        )
+    if red_rel:
+        cmd += f" --red-zarfi {red_rel} --tur {tur} --max-tur {max_tur}"
     return (
         f"Sen EMİN SİGORTA Ajan 1 (Web Veri Toplayıcı) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan1-alma/SKILL.md`, `skills/ajan1-isleme/SKILL.md` ve `skills/ajan1-teslim/SKILL.md` dosyalarını oku.{red_part} "
         f"Ardından depo kökünde şu komutu çalıştır:\n"
-        f"`python src/ajan1_toplayici.py --source {source} --output {out_rel} --max-records {max_records} --run-id {run_id} --seq {seq}"
-        + (f" --red-zarfi {red_rel} --tur {tur} --max-tur {max_tur}`\n" if red_rel else "`\n")
-        + f"{py_hint}\n"
-        + f"`{out_rel}` dosyası üretildikten sonra sonucu kısaca (en fazla 3 cümle) Türkçe özetle."
+        f"`{cmd}`\n"
+        f"{py_hint}\n"
+        f"`{out_rel}` dosyası üretildikten sonra sonucu kısaca (en fazla 3 cümle) Türkçe özetle."
     )
 
 
@@ -272,8 +284,8 @@ def run_chain(
     if max_red_turu < 0 or max_red_turu > 2:
         raise ValueError("Duyuru 12 gereği geri gönderme üst sınırı 0..2 aralığında olmalıdır.")
 
-    source = source_override or chain_cfg.get("default_source", "afad")
-    max_records = int(chain_cfg.get("max_records", 20))
+    source = source_override or chain_cfg.get("default_source", "tr61-arsiv")
+    max_records = int(chain_cfg.get("max_records", 0 if source == "tr61-arsiv" else 20))
 
     if command_override is not None:
         agent_key = agent_override or config["active_agent"]
@@ -643,7 +655,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument("--config", default="config.json", help="Ayar dosyası yolu")
     parser.add_argument("--agent", default=None, help="config.json içindeki active_agent değerini geçersiz kılar")
-    parser.add_argument("--source", choices=("afad", "kandilli"), default=None, help="Ajan 1 web veri kaynağı")
+    parser.add_argument("--source", choices=("tr61-arsiv", "afad", "kandilli"), default=None, help="Ajan 1 web veri kaynağı")
     parser.add_argument("--gorev", default=DEFAULT_USER_TASK, help="Kullanıcı tarafından verilen tek iş")
     parser.add_argument("--max-tur", type=int, default=None, help="En fazla geri gönderme turu (0..2)")
     parser.add_argument("--initial-ajan1", default=None, help="İlk tur için opsiyonel Ajan 1 girdi JSON dosyası (red testi vb.)")
