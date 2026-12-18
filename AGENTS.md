@@ -10,9 +10,9 @@ Bu repodaki skill'ler ve ne işe yaradıkları. Ajan araçları bu dosyayı otom
 | fe-gorsel | `skills/fe-gorsel/SKILL.md` | Zaman serisi ve branş kırılımı grafikleri (visuals/) | "fe-gorsel ile grafikleri üret" |
 | dq-test | `skills/dq-test/SKILL.md` | Veri kalitesi test senaryoları ve otomatik testi (tests/) | "dq-test ile testleri çalıştır ve logla" |
 | cekirdek-arayuz | `skills/cekirdek-arayuz/SKILL.md` | config.json üzerinden Zed ACP aracını ve 3 ajanlı zinciri (`src/acp_zincir.py`) başlatır, web arayüzünü (`src/arayuz.py`) sunar, izinleri yönetir ve `runs/` ile `logs/` kayıtlarını tutar | "cekirdek-arayuz ile 3 ajanlı ACP zincirini veya web arayüzünü başlat" |
-| ajan1-alma | `skills/ajan1-alma/SKILL.md` | AFAD (Playwright) ve Kandilli (HTTP GET) açık deprem kaynaklarından kurallara uyarak veri toplar | "ajan1-alma ile canlı deprem verilerini topla" |
-| ajan1-isleme | `skills/ajan1-isleme/SKILL.md` | Ham gözlemleri ortak sözleşmeye göre doğrular; il_anahtari normalizasyonu yapar ve eksik alanı uydurmadan reddeder | "ajan1-isleme ile kayıtları doğrula" |
-| ajan1-teslim | `skills/ajan1-teslim/SKILL.md` | Doğrulanmış kayıtları ortak task_result sözleşmesi, tool_trace ve source_ref ile Çekirdeğe teslim eder | "ajan1-teslim ile task_result hazırla" |
+| ajan1-alma | `skills/ajan1-alma/SKILL.md` | TR61 (Burdur, Isparta, Antalya) tarihsel deprem arşivi (Kandilli + AFAD), GEM/EMME diri fay segmentleri ve EFEHR ESHM20 PGA/Ss/S1 sismik tehlike verilerini toplar | "ajan1-alma ile TR61 deprem ve tehlike verilerini topla" |
+| ajan1-isleme | `skills/ajan1-isleme/SKILL.md` | Ham gözlemleri 43 resmi TR61 ilçesine normalleştirir, fay mesafesi/PGA tehlike özetini hesaplar ve eksik alanı uydurmadan reddeder | "ajan1-isleme ile TR61 kayıtlarını doğrula" |
+| ajan1-teslim | `skills/ajan1-teslim/SKILL.md` | Doğrulanmış TR61 deprem kayıtlarını ve 43 ilçe tehlike özetini ortak task_result sözleşmesi, tool_trace ve source_ref ile Çekirdeğe teslim eder | "ajan1-teslim ile TR61 task_result hazırla" |
 | ajan2-alma | `skills/ajan2-alma/SKILL.md` | Ajan 1 girdisini doğrular, hatalı veya bayat veriyi gerekçeli red zarfıyla döndürür | "ajan2-alma ile girdiyi doğrula" |
 | ajan2-isleme | `skills/ajan2-isleme/SKILL.md` | Uygun afet kayıtlarını poliçelerle eşler, risk ve prim katsayısı hesaplar | "ajan2-isleme ile risk analizi yap" |
 | ajan2-teslim | `skills/ajan2-teslim/SKILL.md` | Ajan 3 için sözleşmeye uygun JSON ve araç izlerini hazırlar | "ajan2-teslim ile sonucu kaydet" |
