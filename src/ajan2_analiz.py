@@ -24,10 +24,10 @@ import pandas as pd
 import csv
 import math
 if __package__:
-    from .ajan2_tr61 import district_scores
+    from .ajan2_tr61 import district_scores, PolicyValidationError
     from .simulasyon import police_uret, csv_yaz
 else:
-    from ajan2_tr61 import district_scores
+    from ajan2_tr61 import district_scores, PolicyValidationError
     from simulasyon import police_uret, csv_yaz
 
 
@@ -427,8 +427,17 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None, 
 def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time, *, allow_subset=False):
     output = data["payload"]["output"]
     try:
-        with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
-            policies = list(csv.DictReader(f))
+        try:
+            with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
+                reader = csv.DictReader(f, strict=True)
+                required = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi"}
+                if not required.issubset(reader.fieldnames or []) or len(set(reader.fieldnames or [])) != len(reader.fieldnames or []):
+                    raise PolicyValidationError("CSV başlıkları eksik veya mükerrer")
+                policies = list(reader)
+                if any(None in row or any(v is None for v in row.values()) for row in policies):
+                    raise PolicyValidationError("CSV satır uzunluğu geçersiz")
+        except (OSError, UnicodeError, csv.Error) as exc:
+            raise PolicyValidationError("Poliçe CSV okunamadı") from exc
         hazards = output["ilce_tehlike_ozeti"]
         scores = district_scores(hazards, policies, allow_subset=allow_subset)
         ids = {}
@@ -490,7 +499,11 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
     except (ValueError, TypeError, KeyError, OSError) as exc:
         target = Path(red_output_path or "logs/ajan2-red-kaydi.json")
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(create_rejection_envelope(data, ["TR61: " + str(exc)], data["envelope"]["run_id"]), ensure_ascii=False, indent=2), encoding="utf-8")
+        policy_error = isinstance(exc, PolicyValidationError)
+        rejection = create_rejection_envelope(data, [("policeler: " if policy_error else "TR61: ") + str(exc)], data["envelope"]["run_id"])
+        if policy_error:
+            rejection["hedef_ajan"] = "ajan2"
+        target.write_text(json.dumps(rejection, ensure_ascii=False, indent=2), encoding="utf-8")
         return False
 
 
