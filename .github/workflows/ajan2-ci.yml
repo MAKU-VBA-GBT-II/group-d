@@ -45,10 +45,18 @@ jobs:
           python src/acp_cekirdek.py --validate-message ci-ajan2/red.json
           cat ci-ajan2/analiz.json
           cat ci-ajan2/red.json
+      - name: TR61 portföyü ve gerçek arşiv analizi
+        run: |
+          python src/simulasyon.py --tr61 --cikti ci-ajan2/policeler-tr61.csv
+          python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler ci-ajan2/policeler-tr61.csv --output ci-ajan2/tr61-analiz.json --red-output ci-ajan2/tr61-red.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ajan2-ciktilar
           path: |
             ci-ajan2/sentetik-girdi.json
             ci-ajan2/analiz.json
             ci-ajan2/red.json
+            ci-ajan2/policeler-tr61.csv
+            ci-ajan2/tr61-analiz.json
+            ci-ajan2/tr61-red.json
