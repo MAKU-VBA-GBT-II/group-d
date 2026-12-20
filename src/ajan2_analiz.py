@@ -21,6 +21,8 @@ import argparse
 import uuid
 from datetime import datetime, timezone
 import pandas as pd
+import csv
+from ajan2_tr61 import district_scores
 
 
 def parse_arguments():
@@ -254,6 +256,9 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         print(f"[+] Red zarfı başarıyla kaydedildi: {target_red_file}")
         return False
 
+    if input_json["payload"].get("output", {}).get("bolge", {}).get("kod") == "TR61":
+        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time)
+
     # Veri geçerli: Hesaplama adımları
     kayitlar = normalize_records(input_json["payload"])
     eligible = [r for r in kayitlar if eligible_for_turkey(r)]
@@ -388,6 +393,47 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         
     print(f"[+] Başarılı! Ajan 2 çıktısı üretildi: {output_path}")
     return True
+
+
+def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time):
+    output = data["payload"]["output"]
+    try:
+        with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
+            policies = list(csv.DictReader(f))
+        hazards = output["ilce_tehlike_ozeti"]
+        scores = district_scores(hazards, policies)
+        ids = {}
+        for row in output["kayitlar"]:
+            key = (row.get("il_anahtari"), normalize_turkish_key(row.get("ilce")))
+            ids.setdefault(key, []).append(row["kayit_id"])
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for row in scores:
+            key = (row["il_anahtari"], row["ilce_anahtari"])
+            row["kaynak"] = ",".join(sorted(ids.get(key, [])))
+            row["uretim_zamani"] = now
+            row["police_turu"] = "Karma"
+        packet = {
+            "envelope": {"msg_id": str(uuid.uuid4()), "created_at": now,
+                         "source_agent": "ajan2", "target_agent": "ajan3",
+                         "run_id": data["envelope"]["run_id"], "seq": data["envelope"]["seq"] + 1,
+                         "msg_type": "task_result", "schema_version": "1.0"},
+            "payload": {"task_id": data["payload"]["task_id"], "status": "success",
+                        "output": {"records": len(scores), "data_ref": portable_path(output_path),
+                                   "summary": "TR61: 43 ilçe, eğitim amaçlı risk endeksi",
+                                   "bolge_riskleri": scores, "model": "tr61-v1-taslak",
+                                   "police_data_ref": portable_path(policeler_path),
+                                   "tehlike_kaynaklari": output["tehlike_kaynaklari"]},
+                        "source_ref": {"url": portable_path(input_path), "fetched_at": start_time},
+                        "tool_trace": [{"tool": "python", "command": "district_scores",
+                                        "started_at": start_time, "finished_at": now, "exit_code": 0}]}}
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(output_path).write_text(json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8")
+        return True
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        target = Path(red_output_path or "logs/ajan2-red-kaydi.json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(create_rejection_envelope(data, ["TR61: " + str(exc)], data["envelope"]["run_id"]), ensure_ascii=False, indent=2), encoding="utf-8")
+        return False
 
 
 if __name__ == "__main__":
