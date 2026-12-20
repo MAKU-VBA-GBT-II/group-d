@@ -57,3 +57,18 @@ class TestTR61Risk(unittest.TestCase):
             self.assertTrue(ok, red.read_text(encoding="utf-8") if red.exists() else "TR61 failed")
             packet = json.loads(result.read_text(encoding="utf-8"))
             self.assertEqual(packet["payload"]["output"]["records"], 43)
+
+    def test_explicit_subset(self):
+        subset = self.policies[:1]
+        with self.assertRaises(ValueError):
+            district_scores(self.hazards, subset)
+        results = district_scores(self.hazards, subset, allow_subset=True)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["police_sayisi"], 1)
+        with self.assertRaises(ValueError):
+            district_scores(self.hazards, [], allow_subset=True)
+
+    def test_blank_policy_id(self):
+        self.policies[0]["police_id"] = " "
+        with self.assertRaises(ValueError):
+            district_scores(self.hazards, self.policies)
