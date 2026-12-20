@@ -25,6 +25,39 @@ def number(row, key, minimum=0):
     return value
 
 
+class PolicyValidationError(ValueError):
+    """Kullanıcı portföyü hatası."""
+
+
+def validate_policies(policies, expected, allow_subset=False):
+    groups = defaultdict(list)
+    seen = set()
+    for p in policies:
+        if not isinstance(p, dict):
+            raise PolicyValidationError("Poliçe satırı nesne olmalı")
+        for field in ("police_id", "il", "ilce", "il_anahtari", "police_turu"):
+            if not isinstance(p.get(field), str) or not p[field].strip():
+                raise PolicyValidationError(f"Eksik poliçe alanı: {field}")
+        key = (il_anahtari_uret(p["il"]), il_anahtari_uret(p["ilce"]))
+        if key not in expected or p["il_anahtari"] != key[0]:
+            raise PolicyValidationError(f"Geçersiz poliçe ilçesi: {key}")
+        pid = p["police_id"].strip()
+        if pid in seen:
+            raise PolicyValidationError("Mükerrer poliçe")
+        seen.add(pid)
+        if p["police_turu"] not in BRANCH:
+            raise PolicyValidationError("Bilinmeyen poliçe türü")
+        if p["police_turu"] in ("Konut", "İş Yeri", "DASK"):
+            try:
+                number(p, "bina_yasi")
+            except (ValueError, TypeError) as exc:
+                raise PolicyValidationError("Geçersiz bina yaşı") from exc
+        groups[key].append(p)
+    if not groups or (not allow_subset and set(groups) != expected):
+        raise PolicyValidationError("Poliçe ilçe kapsamı eksik")
+    return groups
+
+
 def district_scores(hazards, policies, *, allow_subset=False):
     expected = {(il_anahtari_uret(il), il_anahtari_uret(d))
                 for il, districts in TR61_IL_ILCE_REHBERI.items() for d in districts}
@@ -36,20 +69,7 @@ def district_scores(hazards, policies, *, allow_subset=False):
         by_key[key] = h
     if set(by_key) != expected:
         raise ValueError("43 ilçe tehlike kapsamı eksik")
-    groups = defaultdict(list)
-    seen = set()
-    for p in policies:
-        key = (il_anahtari_uret(p["il"]), il_anahtari_uret(p["ilce"]))
-        if key not in expected or p["il_anahtari"] != key[0]:
-            raise ValueError(f"Geçersiz poliçe ilçesi: {key}")
-        if not isinstance(p.get("police_id"), str) or not p["police_id"].strip():
-            raise ValueError("Boş poliçe kimliği")
-        if p["police_id"] in seen:
-            raise ValueError("Mükerrer poliçe")
-        seen.add(p["police_id"])
-        groups[key].append(p)
-    if not groups or (not allow_subset and set(groups) != expected):
-        raise ValueError("43 ilçe poliçe kapsamı eksik")
+    groups = validate_policies(policies, expected, allow_subset)
     result = []
     for key in sorted(groups):
         h, rows = by_key[key], groups[key]
