@@ -22,8 +22,12 @@ import uuid
 from datetime import datetime, timezone
 import pandas as pd
 import csv
-from ajan2_tr61 import district_scores
-from simulasyon import police_uret, csv_yaz
+if __package__:
+    from .ajan2_tr61 import district_scores
+    from .simulasyon import police_uret, csv_yaz
+else:
+    from ajan2_tr61 import district_scores
+    from simulasyon import police_uret, csv_yaz
 
 
 def parse_arguments():
