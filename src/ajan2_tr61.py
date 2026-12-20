@@ -104,3 +104,26 @@ def district_scores(hazards, policies, *, allow_subset=False):
                        "police_sayisi": len(rows), "model": "tr61-v1-taslak",
                        "bilesenler": components, "police_idleri": sorted(p["police_id"] for p in rows)})
     return result
+
+
+def sensitivity_report(results):
+    """Her ağırlığı ayrı ayrı ±%20 değiştirip toplamı 100'e normalize et."""
+    baseline = { (r["il_anahtari"], r["ilce_anahtari"]): r["risk_skoru"] for r in results }
+    scenarios = []
+    for component in WEIGHTS:
+        for factor in (0.8, 1.2):
+            weights = dict(WEIGHTS)
+            weights[component] *= factor
+            total = sum(weights.values())
+            scores = {}
+            for r in results:
+                key = (r["il_anahtari"], r["ilce_anahtari"])
+                raw = sum(100 * weights[k] / total * v for k, v in r["bilesenler"].items())
+                scores[key] = round(max(20, min(95, raw)), 1)
+            delta = [abs(scores[k] - baseline[k]) for k in baseline]
+            scenarios.append({"component": component, "factor": factor,
+                              "max_abs_delta": round(max(delta), 3),
+                              "mean_abs_delta": round(sum(delta)/len(delta), 3),
+                              "districts": [{"il": k[0], "ilce": k[1], "risk": scores[k],
+                                             "delta": round(scores[k]-baseline[k], 3)} for k in sorted(scores)]})
+    return scenarios
