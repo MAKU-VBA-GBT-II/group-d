@@ -3,7 +3,7 @@ import math
 from collections import defaultdict
 from simulasyon import il_anahtari_uret, TR61_IL_ILCE_REHBERI
 
-WEIGHTS = {"pga": 30, "fault": 15, "frequency": 10, "maximum": 10,
+WEIGHTS = {"pga": 30, "fault": 10, "density": 5, "frequency": 10, "maximum": 10,
            "mean": 5, "depth": 5, "energy": 10, "age": 10, "branch": 5}
 BRANCH = {"Konut": 0.8, "İş Yeri": 1.0, "DASK": 1.0, "Kasko": 0.3, "Trafik": 0.0}
 
@@ -56,6 +56,7 @@ def district_scores(hazards, policies):
         components = {
             "pga": bounded(number(h, "pga_475_g") / 0.8),
             "fault": 1 - bounded(number(h, "en_yakin_fay_km") / 50),
+            "density": bounded(number(h, "fay_sayisi_25km") / 20),
             "frequency": bounded(math.log1p(count) / math.log1p(1000)),
             "maximum": bounded(number(h, "maks_buyukluk", -2) / 8) if total else 0,
             "mean": bounded(number(h, "ort_buyukluk", -2) / 8) if total else 0,
