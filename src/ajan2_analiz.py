@@ -23,12 +23,13 @@ from datetime import datetime, timezone
 import pandas as pd
 import csv
 from ajan2_tr61 import district_scores
+from simulasyon import police_uret, csv_yaz
 
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Emin Sigorta — Ajan 2 Veri İşleme ve Eşleme Betiği")
     parser.add_argument("--input", default="data/ornek-ajan1.json", help="Ajan 1 girdi JSON dosya yolu")
-    parser.add_argument("--policeler", default="data/policeler.csv", help="Şirket poliçeler CSV dosya yolu")
+    parser.add_argument("--policeler", default=None, help="Şirket poliçeler CSV dosya yolu (TR61 için ayrı portföy)")
     parser.add_argument("--output", default="data/ornek-ajan2.json", help="Üretilecek Ajan 2 çıktı JSON dosya yolu")
     parser.add_argument("--red-output", default=None, help="Doğrulama hatasında üretilecek red zarfı dosya yolu")
     return parser.parse_args()
@@ -275,8 +276,12 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         return False
 
     if input_json["payload"].get("output", {}).get("bolge", {}).get("kod") == "TR61":
+        if policeler_path is None:
+            policeler_path = str(Path(output_path).parent / "policeler-tr61.csv")
+            csv_yaz(police_uret(tr61=True), policeler_path)
         return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time)
 
+    policeler_path = policeler_path or "data/policeler.csv"
     # Veri geçerli: Hesaplama adımları
     kayitlar = normalize_records(input_json["payload"])
     eligible = [r for r in kayitlar if eligible_for_turkey(r)]
