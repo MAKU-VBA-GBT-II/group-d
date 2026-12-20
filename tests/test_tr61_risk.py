@@ -72,3 +72,30 @@ class TestTR61Risk(unittest.TestCase):
         self.policies[0]["police_id"] = " "
         with self.assertRaises(ValueError):
             district_scores(self.hazards, self.policies)
+
+    def test_invalid_policy_fields(self):
+        from ajan2_tr61 import PolicyValidationError
+        for field in ("il", "ilce", "il_anahtari", "police_turu"):
+            rows = [dict(p) for p in self.policies]
+            rows[0][field] = ""
+            with self.assertRaises(PolicyValidationError):
+                district_scores(self.hazards, rows)
+        rows = [dict(p) for p in self.policies]
+        rows[0]["police_turu"] = "DASK"
+        rows[0]["bina_yasi"] = "nan"
+        with self.assertRaises(PolicyValidationError):
+            district_scores(self.hazards, rows)
+
+    def test_policy_error_target(self):
+        import tempfile
+        from ajan2_analiz import run_tr61
+        from datetime import datetime, timezone
+        archive = ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
+        data = json.loads(archive.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            portfolio = Path(tmp) / "invalid.csv"
+            portfolio.write_text("police_id,il\nP1,Burdur\n", encoding="utf-8")
+            red = Path(tmp) / "red.json"
+            self.assertFalse(run_tr61(data, str(archive), str(portfolio), str(Path(tmp)/"out.json"), str(red),
+                                      datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+            self.assertEqual(json.loads(red.read_text(encoding="utf-8"))["hedef_ajan"], "ajan2")
