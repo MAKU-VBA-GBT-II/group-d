@@ -22,6 +22,7 @@ import uuid
 from datetime import datetime, timezone
 import pandas as pd
 import csv
+import math
 if __package__:
     from .ajan2_tr61 import district_scores
     from .simulasyon import police_uret, csv_yaz
@@ -430,15 +431,30 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
         hazards = output["ilce_tehlike_ozeti"]
         scores = district_scores(hazards, policies)
         ids = {}
+        raw_groups = {}
         for row in output["kayitlar"]:
             if row.get("resmi_ilce_eslesti") is not True:
                 continue
             key = (row.get("il_anahtari"), row.get("ilce_anahtari"))
             ids.setdefault(key, []).append(row["kayit_id"])
+            raw_groups.setdefault(key, []).append(row)
         for hazard in hazards:
             key = (hazard["il_anahtari"], hazard["ilce_anahtari"])
             if len(ids.get(key, [])) != hazard["deprem_sayisi"]:
                 raise ValueError(f"TR61 ham arşiv / ilçe özeti kayıt sayısı uyuşmuyor: {key}")
+            group = raw_groups.get(key, [])
+            mags = [float(r["buyukluk"]) for r in group if isinstance(r.get("buyukluk"), (int, float))]
+            depths = [float(r["derinlik_km"]) for r in group if isinstance(r.get("derinlik_km"), (int, float))]
+            energy = sum(10 ** (1.5 * m + 4.8) for m in mags)
+            expected = {
+                "maks_buyukluk": round(max(mags), 2) if mags else 0,
+                "ort_buyukluk": round(sum(mags) / len(mags), 2) if mags else 0,
+                "ort_derinlik_km": round(sum(depths) / len(depths), 2) if depths else 0,
+                "toplam_sismik_enerji_log10": round(math.log10(energy), 3) if energy else 0,
+            }
+            for field, value in expected.items():
+                if not math.isclose(float(hazard[field]), value, rel_tol=0, abs_tol=1e-8):
+                    raise ValueError(f"TR61 ham arşiv / ilçe özeti uyuşmuyor: {key} {field}")
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         for row in scores:
             key = (row["il_anahtari"], row["ilce_anahtari"])
