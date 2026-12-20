@@ -37,6 +37,7 @@ def parse_arguments():
     parser.add_argument("--policeler", default=None, help="Şirket poliçeler CSV dosya yolu (TR61 için ayrı portföy)")
     parser.add_argument("--output", default="data/ornek-ajan2.json", help="Üretilecek Ajan 2 çıktı JSON dosya yolu")
     parser.add_argument("--red-output", default=None, help="Doğrulama hatasında üretilecek red zarfı dosya yolu")
+    parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri analiz et")
     return parser.parse_args()
 
 
@@ -249,7 +250,7 @@ def portable_path(value):
         return "<external-path>/" + path.name
 
 
-def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
+def run_analysis(input_path, policeler_path, output_path, red_output_path=None, *, allow_subset=False):
     start_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"[*] Ajan 2 Analiz Başlıyor: {start_time}")
     
@@ -284,7 +285,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         if policeler_path is None:
             policeler_path = str(Path(output_path).parent / "policeler-tr61.csv")
             csv_yaz(police_uret(tr61=True), policeler_path)
-        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time)
+        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time, allow_subset=allow_subset)
 
     policeler_path = policeler_path or "data/policeler.csv"
     # Veri geçerli: Hesaplama adımları
@@ -423,13 +424,13 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     return True
 
 
-def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time):
+def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time, *, allow_subset=False):
     output = data["payload"]["output"]
     try:
         with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
             policies = list(csv.DictReader(f))
         hazards = output["ilce_tehlike_ozeti"]
-        scores = district_scores(hazards, policies)
+        scores = district_scores(hazards, policies, allow_subset=allow_subset)
         ids = {}
         raw_groups = {}
         for row in output["kayitlar"]:
@@ -475,7 +476,8 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
                          "msg_type": "task_result", "schema_version": "1.0"},
             "payload": {"task_id": data["payload"]["task_id"], "status": "success",
                         "output": {"records": len(scores), "data_ref": portable_path(output_path),
-                                   "summary": "TR61: 43 ilçe, eğitim amaçlı risk endeksi",
+                                   "summary": f"TR61: {len(scores)} ilçe, eğitim amaçlı risk endeksi",
+                                   "kapsam": "csv-ilceleri" if allow_subset else "tam-tr61",
                                    "bolge_riskleri": scores, "model": "tr61-v1-taslak",
                                    "police_data_ref": portable_path(policeler_path),
                                    "tehlike_kaynaklari": output["tehlike_kaynaklari"]},
@@ -494,4 +496,4 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
 
 if __name__ == "__main__":
     args = parse_arguments()
-    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output) else 1)
+    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output, allow_subset=args.allow_subset) else 1)
