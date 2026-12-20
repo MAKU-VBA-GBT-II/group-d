@@ -48,8 +48,8 @@ jobs:
       - name: TR61 portföyü ve gerçek arşiv analizi
         run: |
           python src/simulasyon.py --tr61 --cikti ci-ajan2/policeler-tr61.csv
-          python -c "import base64,pathlib; print('TR61_CSV_BASE64='+base64.b64encode(pathlib.Path('ci-ajan2/policeler-tr61.csv').read_bytes()).decode())"
-          python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler ci-ajan2/policeler-tr61.csv --output ci-ajan2/tr61-analiz.json --red-output ci-ajan2/tr61-red.json
+          cmp ci-ajan2/policeler-tr61.csv data/policeler-tr61.csv
+          python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler data/policeler-tr61.csv --output ci-ajan2/tr61-analiz.json --red-output ci-ajan2/tr61-red.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
