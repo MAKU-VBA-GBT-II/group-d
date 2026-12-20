@@ -99,3 +99,13 @@ class TestTR61Risk(unittest.TestCase):
             self.assertFalse(run_tr61(data, str(archive), str(portfolio), str(Path(tmp)/"out.json"), str(red),
                                       datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
             self.assertEqual(json.loads(red.read_text(encoding="utf-8"))["hedef_ajan"], "ajan2")
+
+    def test_sensitivity(self):
+        from ajan2_tr61 import sensitivity_report
+        results = district_scores(self.hazards, self.policies)
+        scenarios = sensitivity_report(results)
+        self.assertEqual(len(scenarios), 20)
+        for scenario in scenarios:
+            self.assertEqual(len(scenario["districts"]), 43)
+            self.assertTrue(all(20 <= d["risk"] <= 95 for d in scenario["districts"]))
+        print("TR61_SENSITIVITY", json.dumps([{k:v for k,v in x.items() if k != "districts"} for x in scenarios]))
