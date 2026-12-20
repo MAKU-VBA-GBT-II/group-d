@@ -136,6 +136,24 @@ def validate_input_data(data, now=None):
     output = payload.get("output")
     if not isinstance(output, dict):
         return False, errors + ["payload.output: nesne gerekli"]
+    historical = isinstance(output.get("bolge"), dict) and output["bolge"].get("kod") == "TR61"
+    if historical:
+        hazards = output.get("ilce_tehlike_ozeti")
+        if not isinstance(hazards, list) or len(hazards) != 43:
+            fail("payload.output.ilce_tehlike_ozeti", "43 ilçe gerekli")
+        else:
+            for i, hazard in enumerate(hazards):
+                timestamp(hazard.get("uretim_zamani") if isinstance(hazard, dict) else None,
+                          f"payload.output.ilce_tehlike_ozeti[{i}].uretim_zamani", True)
+        sources = output.get("tehlike_kaynaklari")
+        if not isinstance(sources, list) or not sources:
+            fail("payload.output.tehlike_kaynaklari", "kaynaklar gerekli")
+        else:
+            for i, source in enumerate(sources):
+                if not isinstance(source, dict) or not source.get("url"):
+                    fail(f"payload.output.tehlike_kaynaklari[{i}]", "kaynak URL gerekli")
+                else:
+                    timestamp(source.get("fetched_at"), f"payload.output.tehlike_kaynaklari[{i}].fetched_at", True)
     records = normalize_records(payload)
     canonical = "kayitlar" in output
     base = "payload.output.kayitlar" if canonical else "payload.data"
@@ -184,7 +202,7 @@ def validate_input_data(data, now=None):
             if type(value) not in (int, float) or not low <= value <= high:
                 fail(p + "." + field, "geçersiz sayısal değer")
         timestamp(row.get("olay_zamani"), p + ".olay_zamani")
-        timestamp(row.get("uretim_zamani"), p + ".uretim_zamani", True)
+        timestamp(row.get("uretim_zamani"), p + ".uretim_zamani", not historical)
     return not errors, errors
 
 
