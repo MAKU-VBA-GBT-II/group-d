@@ -1,7 +1,10 @@
 """TR61 v1: açıklanabilir, kalibre edilmemiş eğitim amaçlı risk endeksi."""
 import math
 from collections import defaultdict
-from simulasyon import il_anahtari_uret, TR61_IL_ILCE_REHBERI
+if __package__:
+    from .simulasyon import il_anahtari_uret, TR61_IL_ILCE_REHBERI
+else:
+    from simulasyon import il_anahtari_uret, TR61_IL_ILCE_REHBERI
 
 WEIGHTS = {"pga": 30, "fault": 10, "density": 5, "frequency": 10, "maximum": 10,
            "mean": 5, "depth": 5, "energy": 10, "age": 10, "branch": 5}
