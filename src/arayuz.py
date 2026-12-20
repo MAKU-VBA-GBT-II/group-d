@@ -132,7 +132,7 @@ def main() -> None:
         default_source = str(chain_cfg.get("default_source", "afad"))
         if default_source == "afad" and not has_playwright:
             default_source = "kandilli"
-        source_options = ["afad", "kandilli"]
+        source_options = ["afad", "kandilli", "tr61-arsiv"]
         source_idx = source_options.index(default_source) if default_source in source_options else 0
         source_choice = st.selectbox("Ajan 1 Web Kaynağı", source_options, index=source_idx)
         if source_choice == "afad" and not has_playwright:

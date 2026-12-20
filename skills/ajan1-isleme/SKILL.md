@@ -1,30 +1,33 @@
 ---
 name: ajan1-isleme
-description: Ajan 1'in ham AFAD ve Kandilli gözlemlerini docs/mesaj-bicimi.md (v1.1) Bölüm 3.1 şemasına dönüştürür, 14 gün güncellik ve sınır doğrulaması uygular, il_anahtari normalizasyonu yapar.
+description: TR61 (Antalya, Isparta, Burdur) deprem kayıtlarını 43 resmi ilçeye normalleştirir, GEM/EMME diri fay mesafeleri ile EFEHR ESHM20 PGA/Ss/S1 sismik tehlike metriklerini ilçe bazında birleştirir ve ortak mesaj sözleşmesine göre doğrular.
 ---
 
-# Ajan 1 — Veriyi İşleme (İnşa Haftası 2)
+# Ajan 1 — Veriyi İşleme (TR61 İlçe Çözünürlüğü ve Tehlike Katmanı)
 
-Bu skill, `ajan1-alma` ile toplanan ham AFAD ve Kandilli deprem satırlarını `docs/mesaj-bicimi.md` (v1.1) Bölüm 3.1 ve `docs/veri-sozlugu.md` kurallarına göre işler ve doğrular.
+Bu skill, `ajan1-alma` ile toplanan TR61 tarihsel/canlı deprem kayıtlarını ve jeolojik tehlike verilerini `docs/mesaj-bicimi.md` (v1.1) Bölüm 3.1 ve Issue #89 kurallarına göre işler ve doğrular.
 
 ## İşleme ve doğrulama kuralları
 
-1. **Zaman dönüşümü ve güncellik (14 gün kuralı):**
-   - AFAD `Tarih(TS)` ve Kandilli `YYYY.MM.DD HH:MM:SS` (UTC+3 / TRT) zamanları ISO 8601 UTC (`Z` son ekli) biçimine çevrilir (`olay_zamani` ve eş-alan `tarih_saat`).
-   - Gelecek tarihli veya 14 günden eski kayıtlar `_is_valid_event_metrics()` ile Ajan 1 aşamasında otomatik elenir; Ajan 2'ye bayat veri iletilmez.
-2. **Coğrafi ayrıştırma (`il`, `ilce`, `il_anahtari`):**
-   - Yalnızca kaynağın açıkça Türkiye'nin 81 ilinden birini parantez içinde verdiği satırlar (`İlçe (İl)` veya `KÖY-İLÇE (İL)`) alınır.
-   - Deniz veya yurt dışı kayıtlarda koordinattan il/ilçe tahmin edilmez veya uydurulmaz.
-   - `il_anahtari`, `data/policeler.csv` ve `src/ajan2_analiz.py` (`normalize_turkish_key`) ile birebir uyumlu olacak şekilde ASCII büyük harf olarak üretilir.
-3. **Sayısal sınırlar ve zorunlu 11 alan (Bölüm 3.1 & 6.2):**
-   - `enlem` ∈ [-90, 90], `boylam` ∈ [-180, 180], `derinlik_km` ∈ [0, 1000], `buyukluk` ∈ [-10, 10] dışındaki veya sonlu olmayan (`NaN`/`Inf`) kayıtlar elenir.
-   - Zorunlu alanlar: `kayit_id`, `olay_zamani`, `enlem`, `boylam`, `derinlik_km`, `buyukluk`, `il`, `ilce`, `il_anahtari`, `kaynak`, `uretim_zamani`.
-4. **Red zarfı gerekçesiyle yeniden doğrulama:**
-   - Ajan 2 veya Ajan 3'ten red zarfı geldiğinde (`--red-zarfi`), sorunlu alanlar (`uretim_zamani`, `kaynak`, `il_anahtari` vb.) taze canlı toplama ile giderilir ve `retry_metadata` içinde kayıt altına alınır.
+1. **TR61 bölge süzgeci ve 43 resmi ilçe normalizasyonu (`src/ajan1_tehlike.py`, `src/ajan1_arsiv.py`):**
+   - Yalnızca kaynağı açıkça **Antalya (19 ilçe)**, **Burdur (11 ilçe)** veya **Isparta (13 ilçe)** illerinden birini belirten kayıtlar alınır; deniz (`AKDENIZ`) ve komşu iller dışlanır.
+   - KOERI arşivindeki `KÖY- (BURDUR)` / `KÖY- (ISPARTA)` (sonda tireli merkez köy kayıtları) ile `BURDUR (BURDUR)` / `ISPARTA (ISPARTA)` kayıtları resmi **`Merkez`** ilçeye eşlenir.
+   - Eski yazımlar (`KALE` → `Demre`, `SARKI KARAAGAC` → `Şarkikaraağaç`) resmi ilçe adına normalleştirilir; her kayda `ilce`, `ilce_anahtari` (ASCII büyük harf) ve `resmi_ilce_eslesti` (bool) eklenir.
+   - Koordinattan il/ilçe tahmin edilmez veya uydurulmaz.
+2. **Çapraz kaynak tekilleştirme ve zaman dönüşümü:**
+   - KOERI `zeqdb` (UTC), Kandilli `lst0.asp` (TRT → UTC) ve AFAD APIv2 (UTC) kayıtları önce `kayit_id`, ardından ±15 sn ve ±0.25° çapraz kaynak eşiğiyle tekilleştirilir.
+   - Tarihsel modda `olay_zamani` 1900'den günümüze uzanır; veri tazeliği `source_ref.fetched_at` ve `uretim_zamani` (UTC) üzerinden denetlenir.
+3. **Diri fay ve olasılıksal sismik tehlike (43 ilçe):**
+   - Her ilçe merkezi için GEM/EMME diri fay segmentlerine en kısa jeodezik mesafe (`en_yakin_fay_km`), 10/25/50 km içindeki fay segment sayıları, en yakın fay türü ve kayma hızı (`mm/yıl`) hesaplanır.
+   - EFEHR ESHM20 50 yıllık aşılma olasılığı eğrilerinden log-log enterpolasyonla `pga_475_g` (DD-2, %10/50y), `pga_2475_g` (DD-1, %2/50y), `pga_72_g` (DD-3, %50/50y), `ss_475_g` (`SA[0.20s]`), `s1_475_g` (`SA[1.00s]`) ve `tehlike_sinifi` üretilir.
+   - İlçe bazında tarihsel deprem sayısı, $M \ge 3 / 4 / 5$ sayıları, azami/ortalama büyüklük, ortalama derinlik ve Gutenberg-Richter sismik enerji ($\log_{10} E_{\text{J}}$) hesaplanır.
+4. **Sayısal sınırlar ve zorunlu alanlar (Bölüm 3.1 & 6.2):**
+   - `enlem` ∈ [-90, 90], `boylam` ∈ [-180, 180], `derinlik_km` ∈ [0, 1000], `buyukluk` ∈ [-10, 10] dışındaki veya sonlu olmayan kayıtlar elenir.
+   - Zorunlu 11 alan: `kayit_id`, `olay_zamani`, `enlem`, `boylam`, `derinlik_km`, `buyukluk`, `il`, `ilce`, `il_anahtari`, `kaynak`, `uretim_zamani`.
 
 ## Doğrulama komutları
 
 ```bash
-python -m unittest tests/test_ajan1_toplayici.py tests/test_ajan1_hafta2.py
-python src/acp_cekirdek.py --validate-message data/ajan1/afad/afad-canli-task-result.json
+python -m unittest tests/test_ajan1_tr61_arsiv.py tests/test_ajan1_tehlike.py tests/test_ajan1_toplayici.py tests/test_ajan1_hafta2.py
+python src/acp_cekirdek.py --validate-message data/ajan1/tr61/tr61-deprem-arsivi-task-result.json
 ```
