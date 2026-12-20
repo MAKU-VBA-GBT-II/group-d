@@ -1,0 +1,80 @@
+"""TR61 v1: açıklanabilir, kalibre edilmemiş eğitim amaçlı risk endeksi."""
+import math
+from collections import defaultdict
+from simulasyon import il_anahtari_uret, TR61_IL_ILCE_REHBERI
+
+WEIGHTS = {"pga": 30, "fault": 15, "frequency": 10, "maximum": 10,
+           "mean": 5, "depth": 5, "energy": 10, "age": 10, "branch": 5}
+BRANCH = {"Konut": 0.8, "İş Yeri": 1.0, "DASK": 1.0, "Kasko": 0.3, "Trafik": 0.0}
+
+
+def bounded(value):
+    return max(0.0, min(1.0, value))
+
+
+def number(row, key, minimum=0):
+    value = row.get(key)
+    if isinstance(value, bool) or value is None:
+        raise ValueError(f"{key}: eksik veya geçersiz")
+    value = float(value)
+    if not math.isfinite(value) or value < minimum:
+        raise ValueError(f"{key}: geçersiz")
+    return value
+
+
+def district_scores(hazards, policies):
+    expected = {(il_anahtari_uret(il), il_anahtari_uret(d))
+                for il, districts in TR61_IL_ILCE_REHBERI.items() for d in districts}
+    by_key = {}
+    for h in hazards:
+        key = (h["il_anahtari"], h["ilce_anahtari"])
+        if key not in expected or key in by_key:
+            raise ValueError(f"Geçersiz veya mükerrer tehlike ilçesi: {key}")
+        by_key[key] = h
+    if set(by_key) != expected:
+        raise ValueError("43 ilçe tehlike kapsamı eksik")
+    groups = defaultdict(list)
+    seen = set()
+    for p in policies:
+        key = (il_anahtari_uret(p["il"]), il_anahtari_uret(p["ilce"]))
+        if key not in expected or p["il_anahtari"] != key[0]:
+            raise ValueError(f"Geçersiz poliçe ilçesi: {key}")
+        if p["police_id"] in seen:
+            raise ValueError("Mükerrer poliçe")
+        seen.add(p["police_id"])
+        groups[key].append(p)
+    if set(groups) != expected:
+        raise ValueError("43 ilçe poliçe kapsamı eksik")
+    result = []
+    for key in sorted(expected):
+        h, rows = by_key[key], groups[key]
+        count = number(h, "son_10_yil_deprem_sayisi")
+        total = number(h, "deprem_sayisi")
+        if count > total:
+            raise ValueError("Deprem sayıları tutarsız")
+        # Olay olmayan ilçede olay istatistiği uygulanmaz; tehlike katmanı korunur.
+        components = {
+            "pga": bounded(number(h, "pga_475_g") / 0.8),
+            "fault": 1 - bounded(number(h, "en_yakin_fay_km") / 50),
+            "frequency": bounded(math.log1p(count) / math.log1p(1000)),
+            "maximum": bounded(number(h, "maks_buyukluk", -2) / 8) if total else 0,
+            "mean": bounded(number(h, "ort_buyukluk", -2) / 8) if total else 0,
+            "depth": 1 - bounded(number(h, "ort_derinlik_km") / 70) if total else 0,
+            "energy": bounded((number(h, "toplam_sismik_enerji_log10", -10) - 8) / 10) if total else 0,
+        }
+        ages, branches = [], []
+        for p in rows:
+            branch = p["police_turu"]
+            if branch not in BRANCH:
+                raise ValueError("Bilinmeyen poliçe türü")
+            branches.append(BRANCH[branch])
+            if branch in ("Konut", "İş Yeri", "DASK"):
+                ages.append(bounded(number(p, "bina_yasi") / 60))
+        components["age"] = sum(ages) / len(ages) if ages else 0
+        components["branch"] = sum(branches) / len(branches)
+        risk = round(max(20, min(95, sum(WEIGHTS[k] * v for k, v in components.items()))), 1)
+        result.append({"il_anahtari": key[0], "ilce_anahtari": key[1], "ilce": h["ilce"],
+                       "risk_skoru": risk, "prim_katsayisi": round(1 + risk * 0.0085, 2),
+                       "police_sayisi": len(rows), "model": "tr61-v1-taslak",
+                       "bilesenler": components, "police_idleri": sorted(p["police_id"] for p in rows)})
+    return result
