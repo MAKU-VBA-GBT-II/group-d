@@ -19,7 +19,7 @@ from pathlib import Path
 import json
 import argparse
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import pandas as pd
 import csv
 import math
@@ -446,7 +446,14 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
             mags = [float(r["buyukluk"]) for r in group if isinstance(r.get("buyukluk"), (int, float))]
             depths = [float(r["derinlik_km"]) for r in group if isinstance(r.get("derinlik_km"), (int, float))]
             energy = sum(10 ** (1.5 * m + 4.8) for m in mags)
+            cutoff = datetime.fromisoformat(hazard["uretim_zamani"].replace("Z", "+00:00")) - timedelta(days=3652)
+            dates = [datetime.fromisoformat(r["olay_zamani"].replace("Z", "+00:00")) for r in group]
+            recent = sum(dt >= cutoff for dt in dates)
             expected = {
+                "son_10_yil_deprem_sayisi": recent,
+                "m3_ustu_sayisi": sum(m >= 3 for m in mags),
+                "m4_ustu_sayisi": sum(m >= 4 for m in mags),
+                "m5_ustu_sayisi": sum(m >= 5 for m in mags),
                 "maks_buyukluk": round(max(mags), 2) if mags else 0,
                 "ort_buyukluk": round(sum(mags) / len(mags), 2) if mags else 0,
                 "ort_derinlik_km": round(sum(depths) / len(depths), 2) if depths else 0,
