@@ -33,3 +33,29 @@ Ajan 3 bağımsız uygulaması Ajan 2 hesap fonksiyonunu çağırmamalı; ham Aj
 ## Ajan 3 ve çekirdek için sözleşme önerisi (onay bekliyor)
 
 `output.model=tr61-v1-taslak` ile eski il/branş modelinden ayrılır. `output.bolge_riskleri` 43 tekil ilçe içerir; `police_turu=Karma` ilçe portföyünün toplamını ifade eder, tekil sigorta branşı değildir. İlçe anahtarı, bileşenler, poliçe kimlikleri ve ham kayıt kimlikleri korunur. Eski Ajan 3 formülü TR61 için kullanılmamalıdır. Eylül ve Ayşe bu uzantıyı kendi bileşenlerinde doğrulamalıdır. Gerçek ACP onayı henüz yoktur.
+
+
+## 20 Aralık 2026 — doğrulama ve duyarlılık sonuçları
+
+Kod referansı: `ac5f57fb3fa2182cdf2ff5fce5d838e598a3c125`.
+Bu committe 8/8 CI kontrolü başarılı; Ubuntu Python 3.11 günlüğünde 141 test başarılı.
+[CI günlüğü](https://github.com/MAKU-VBA-GBT-II/group-d/actions/runs/50665722030/job/156338324126).
+
+Gerçek TR61 tehlike arşivi ve 250 sentetik poliçe ile 10 ağırlık ayrı ayrı ±%20 değiştirilmiş, her senaryoda ağırlık toplamı 100'e normalize edilmiştir. 20 senaryo × 43 ilçe değerlendirilmiştir.
+
+| Bileşen | En büyük mutlak risk puanı sapması |
+|---|---:|
+| PGA | 1.6 |
+| Fay yakınlığı | 1.2 |
+| Sıklık | 0.9 |
+| Maksimum büyüklük | 0.6 |
+| Ortalama büyüklük | 0.3 |
+| Derinlik | 0.5 |
+| Enerji | 0.5 |
+| Fay yoğunluğu | 0.4 |
+| Bina yaşı | 0.6 |
+| Poliçe türü | 0.5 |
+
+Bu tek-değişkenli analiz kalibrasyon veya sıralama kararlılığı kanıtı değildir. Bağımsız Ajan 3 denetimi ve canlı ACP koşusu beklenmektedir.
+
+CSV başlıkları, satır uzunluğu, zorunlu model alanları, poliçe kimliği, ilçe, branş ve bina yaşı doğrulanır. Poliçe hataları Ajan 2'ye, kaynak verisi hataları Ajan 1'e yönlendirilir. Varsayılan kapsam 43 ilçedir; CLI'da açıkça `--allow-subset` verilirse CSV kapsamındaki ilçeler analiz edilir. Bu seçenek henüz Streamlit/Ajan 3 entegrasyonunda doğrulanmamıştır.
