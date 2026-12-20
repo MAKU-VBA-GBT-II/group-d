@@ -41,9 +41,8 @@ from acp_cekirdek import (  # noqa: E402
 )
 
 DEFAULT_USER_TASK = (
-    "TR61 bölgesi (Burdur, Isparta, Antalya) için tarihsel deprem arşivi (Kandilli + AFAD) ile "
-    "ilçe bazlı diri fay ve ESHM20 PGA sismik tehlike verilerini topla, "
-    "şirket poliçelerimizle (data/policeler.csv) eşleştirip ilçe bazlı risk ve sigorta prim katsayılarını hesapla, "
+    "AFAD veya Kandilli açık kaynaklarından güncel deprem verilerini topla, "
+    "250 şirket poliçemizle (data/policeler.csv) eşleştirip bölgesel risk ve dinamik prim katsayılarını hesapla, "
     "ardından denetimden geçirerek nihai yönetici raporunu üret."
 )
 
@@ -284,7 +283,7 @@ def run_chain(
     if max_red_turu < 0 or max_red_turu > 2:
         raise ValueError("Duyuru 12 gereği geri gönderme üst sınırı 0..2 aralığında olmalıdır.")
 
-    source = source_override or chain_cfg.get("default_source", "tr61-arsiv")
+    source = source_override or chain_cfg.get("default_source", "afad")
     max_records = int(chain_cfg.get("max_records", 0 if source == "tr61-arsiv" else 20))
 
     if command_override is not None:
@@ -655,7 +654,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument("--config", default="config.json", help="Ayar dosyası yolu")
     parser.add_argument("--agent", default=None, help="config.json içindeki active_agent değerini geçersiz kılar")
-    parser.add_argument("--source", choices=("tr61-arsiv", "afad", "kandilli"), default=None, help="Ajan 1 web veri kaynağı")
+    parser.add_argument("--source", choices=("afad", "kandilli", "tr61-arsiv"), default=None, help="Ajan 1 web veri kaynağı")
     parser.add_argument("--gorev", default=DEFAULT_USER_TASK, help="Kullanıcı tarafından verilen tek iş")
     parser.add_argument("--max-tur", type=int, default=None, help="En fazla geri gönderme turu (0..2)")
     parser.add_argument("--initial-ajan1", default=None, help="İlk tur için opsiyonel Ajan 1 girdi JSON dosyası (red testi vb.)")

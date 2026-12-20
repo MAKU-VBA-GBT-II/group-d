@@ -368,6 +368,22 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
         )
         self.assertIn("--source tr61-arsiv --region TR61", prompt)
 
+    def test_default_source_preserved_while_tr61_option_available(self):
+        import json
+        import acp_zincir
+
+        for cfg_name in ("config.json", "config.example.json"):
+            cfg = json.loads((ROOT / cfg_name).read_text(encoding="utf-8"))
+            self.assertEqual(cfg["chain"]["default_source"], "afad")
+            self.assertEqual(cfg["chain"]["max_records"], 20)
+
+        args = acp_zincir.parse_args(["--source", "tr61-arsiv"])
+        self.assertEqual(args.source, "tr61-arsiv")
+
+        arayuz_src = (ROOT / "src" / "arayuz.py").read_text(encoding="utf-8")
+        self.assertIn('chain_cfg.get("default_source", "afad")', arayuz_src)
+        self.assertIn('"tr61-arsiv"', arayuz_src)
+
 
 if __name__ == "__main__":
     unittest.main()
