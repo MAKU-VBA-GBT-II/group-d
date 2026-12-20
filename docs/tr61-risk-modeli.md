@@ -18,4 +18,18 @@ C(x)=min(1,max(0,x)).
 
 Deprem sayısı sıfır ise maksimum, ortalama, derinlik ve enerji bileşenleri uygulanmaz (0 katkı); PGA ve fay korunur. Eksik sayısal girdi reddedilir. Risk = round(max(20,min(95,ağırlıklı toplam)),1); katsayı = round(1+0.0085*risk,2). Python round kullanılır. İlçe başına tek sonuç, poliçe ID listesi ve bileşenler. Bu katsayı deprem teminatı olmayan sözleşmelere gerçek fiyat uygulaması değildir.
 
-Ajan 3 bağımsız uygulaması Ajan 2 hesap fonksiyonunu çağırmamalı; ham Ajan 1 kayıtları, tehlike katmanı ve poliçe CSV ile girdileri ve formülü bağımsız doğrulamalıdır. Arşiv özetlerinin ham kayıtlardan doğrulanması, kaynak tazeliği, kaynak izleri ve ortak mesaj sözleşmesi entegrasyonu henüz tamamlanmadı. #89 ve #93 açık kalmalıdır.
+Ajan 3 bağımsız uygulaması Ajan 2 hesap fonksiyonunu çağırmamalı; ham Ajan 1 kayıtları, tehlike katmanı ve poliçe CSV ile girdileri ve formülü bağımsız doğrulamalıdır. Ham arşivde resmî ilçe eşleşmeleri, kayıt sayısı, büyüklük bantları, maksimum/ortalama büyüklük, ortalama derinlik, enerji ve son 10 yıl sıklığı Ajan 2 tarafından yeniden kontrol edilir. Ortak mesaj sözleşmesinin TR61 uzantısı ve Ajan 3 bağımsız denetimi henüz tamamlanmadı. #89 ve #93 açık kalmalıdır.
+
+
+## Denetim için sabit girdiler
+
+- Ham gerçek arşiv: `data/ajan1/tr61/tr61-deprem-arsivi-task-result.json`.
+- Tehlike katmanı: `data/ajan1/tr61/tr61-ilce-tehlike.json` (GEM/EMME ve EFEHR ESHM20; kaynak ayrıntıları JSON içinde).
+- Sentetik portföy: `data/policeler-tr61.csv` (250 poliçe, 43 ilçe, seed 42; gerçek müşteri verisi değildir).
+- Tekrar üretim: `python src/simulasyon.py --tr61 --cikti data/policeler-tr61.csv`.
+- Analiz: `python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler data/policeler-tr61.csv --output logs/tr61-analiz.json`.
+- CI: fe77271 commitinde 8/8 kontrol, 136 test ve gerçek arşiv entegrasyonu başarılı; kalıcı CSV yeniden üretilen dosyayla bayt düzeyinde eşit.
+
+## Ajan 3 ve çekirdek için sözleşme önerisi (onay bekliyor)
+
+`output.model=tr61-v1-taslak` ile eski il/branş modelinden ayrılır. `output.bolge_riskleri` 43 tekil ilçe içerir; `police_turu=Karma` ilçe portföyünün toplamını ifade eder, tekil sigorta branşı değildir. İlçe anahtarı, bileşenler, poliçe kimlikleri ve ham kayıt kimlikleri korunur. Eski Ajan 3 formülü TR61 için kullanılmamalıdır. Eylül ve Ayşe bu uzantıyı kendi bileşenlerinde doğrulamalıdır. Gerçek ACP onayı henüz yoktur.
