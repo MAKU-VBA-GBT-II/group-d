@@ -49,3 +49,7 @@ Her risk ve prim çifti için gerçek Ajan 1 kayıt kimliklerini ve UTC üretim 
 - JSON referanslarinda kisisel makine yollarini kullanma.
 - Risk ve prim formullerini, cografi filtreyi ve mesaj sozlesmesini koru.
 - Isletim sistemine ozel hesaplama veya sabit dosya yolu ekleme.
+
+
+## TR61 — entegrasyon taslağı
+TR61 bölge kodunda eski il bazlı ilk beş grup hesabını kullanma. `python src/simulasyon.py --tr61 --cikti data/policeler-tr61.csv` ile ayrı sentetik portföy oluştur; analiz komutunda `--policeler data/policeler-tr61.csv` kullan. Kullanıcı CSV sağladıysa onu kullan. 43 ilçe için docs/tr61-risk-modeli.md formülünü uygula; eksik veri uydurma.
