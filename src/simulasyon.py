@@ -59,6 +59,58 @@ IL_ILCE_REHBERI: Dict[str, List[str]] = {
     "Van": ["İpekyolu", "Tuşba", "Edremit", "Erciş"],
 }
 
+TR61_IL_ILCE_REHBERI = {
+    "Antalya": [
+        "Akseki",
+        "Aksu",
+        "Alanya",
+        "Demre",
+        "Döşemealtı",
+        "Elmalı",
+        "Finike",
+        "Gazipaşa",
+        "Gündoğmuş",
+        "İbradı",
+        "Kaş",
+        "Kemer",
+        "Kepez",
+        "Konyaaltı",
+        "Korkuteli",
+        "Kumluca",
+        "Manavgat",
+        "Muratpaşa",
+        "Serik"
+    ],
+    "Burdur": [
+        "Ağlasun",
+        "Altınyayla",
+        "Bucak",
+        "Çavdır",
+        "Çeltikçi",
+        "Gölhisar",
+        "Karamanlı",
+        "Kemer",
+        "Merkez",
+        "Tefenni",
+        "Yeşilova"
+    ],
+    "Isparta": [
+        "Aksu",
+        "Atabey",
+        "Eğirdir",
+        "Gelendost",
+        "Gönen",
+        "Keçiborlu",
+        "Merkez",
+        "Senirkent",
+        "Sütçüler",
+        "Şarkikaraağaç",
+        "Uluborlu",
+        "Yalvaç",
+        "Yenişarbademli"
+    ]
+}
+
 POLICE_TURLERI = [
     "Konut",
     "İş Yeri",
@@ -126,6 +178,7 @@ def police_uret(
     secili_iller: Optional[List[str]] = None,
     prim_araligi: Optional[Tuple[float, float]] = None,
     seed: int = DEFAULT_SEED,
+    tr61: bool = False,
 ) -> List[Dict]:
     """
     Senaryoya uygun sentetik sigorta poliçeleri üretir.
@@ -137,9 +190,13 @@ def police_uret(
       seed: Tekrarlanabilirliği sağlayan rastgele tohum (varsayılan: 42).
     """
     random.seed(seed)
+    if tr61 and secili_iller:
+        raise ValueError('TR61 modunda il filtresi kullanmayın.')
 
     # İl listesini belirle
-    if secili_iller:
+    if tr61:
+        kullanilabilir_rehber = TR61_IL_ILCE_REHBERI
+    elif secili_iller:
         # Gelen il isimlerini rehberdeki eşleşenlerle eşle
         istenen_anahtarlar = {il_anahtari_uret(il): il for il in secili_iller}
         kullanilabilir_rehber = {
@@ -156,6 +213,11 @@ def police_uret(
         kullanilabilir_rehber = IL_ILCE_REHBERI
 
     mevcut_iller = list(kullanilabilir_rehber.keys())
+    zorunlu_ilceler = [(il, ilce) for il, ilceler in kullanilabilir_rehber.items() for ilce in ilceler] if tr61 else []
+    if satir_sayisi < len(zorunlu_ilceler):
+        raise ValueError('TR61 için en az 43 poliçe gerekir.')
+    if tr61:
+        random.shuffle(zorunlu_ilceler)
 
     baslangic_donemi = datetime(2024, 1, 1)
     bitis_donemi = datetime(2026, 11, 25)
@@ -164,8 +226,11 @@ def police_uret(
 
     for i in range(1, satir_sayisi + 1):
         police_id = f"POL-{i:05d}"
-        il = random.choice(mevcut_iller)
-        ilce = random.choice(kullanilabilir_rehber[il])
+        if tr61:
+            il, ilce = zorunlu_ilceler[(i - 1) % len(zorunlu_ilceler)]
+        else:
+            il = random.choice(mevcut_iller)
+            ilce = random.choice(kullanilabilir_rehber[il])
         il_anahtari = il_anahtari_uret(il)
         police_turu = random.choice(POLICE_TURLERI)
 
@@ -218,7 +283,7 @@ def police_uret(
 # ── CSV Yazımı ───────────────────────────────────────────────────────────────
 
 def csv_yaz(satirlar: List[Dict], dosya_yolu: str = "data/policeler.csv") -> str:
-    """Verilen poliçe satırlarını UTF-8 (BOM) kodlamasıyla CSV dosyasına kaydeder."""
+    """Verilen poliçe satırlarını BOM'suz UTF-8 kodlamasıyla CSV dosyasına kaydeder."""
     hedef = Path(dosya_yolu)
     hedef.parent.mkdir(parents=True, exist_ok=True)
 
@@ -236,7 +301,7 @@ def csv_yaz(satirlar: List[Dict], dosya_yolu: str = "data/policeler.csv") -> str
         "deprem_teminati",
     ]
 
-    with open(hedef, "w", newline="", encoding="utf-8-sig") as f:
+    with open(hedef, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=alanlar)
         writer.writeheader()
         writer.writerows(satirlar)
@@ -306,6 +371,7 @@ def main():
         help="Çıktı CSV dosya yolu (varsayılan: data/policeler.csv)",
     )
 
+    parser.add_argument('--tr61', action='store_true', help='43 TR61 ilçesini kapsayan sentetik portföy')
     args = parser.parse_args()
 
     # İl listesini ayrıştır
@@ -327,6 +393,7 @@ def main():
         secili_iller=secili_iller,
         prim_araligi=prim_araligi,
         seed=args.tohum,
+        tr61=args.tr61,
     )
 
     csv_yaz(veriler, args.cikti)
