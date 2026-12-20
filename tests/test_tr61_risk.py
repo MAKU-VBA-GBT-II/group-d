@@ -35,3 +35,25 @@ class TestTR61Risk(unittest.TestCase):
         self.hazards[0]["pga_475_g"] = None
         with self.assertRaises(ValueError):
             district_scores(self.hazards, self.policies)
+
+
+    def test_real_archive_pipeline(self):
+        import tempfile
+        import csv
+        from datetime import datetime, timezone
+        from ajan2_analiz import run_tr61
+        archive = ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
+        data = json.loads(archive.read_text(encoding="utf-8"))
+        from simulasyon import csv_yaz
+        with tempfile.TemporaryDirectory() as tmp:
+            portfolio = Path(tmp) / "policeler-tr61.csv"
+            result = Path(tmp) / "analiz.json"
+            red = Path(tmp) / "red.json"
+            csv_yaz(self.policies, str(portfolio))
+            with portfolio.open(encoding="utf-8", newline="") as f:
+                self.assertEqual(len(list(csv.DictReader(f))), 250)
+            ok = run_tr61(data, str(archive), str(portfolio), str(result), str(red),
+                          datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            self.assertTrue(ok, red.read_text(encoding="utf-8") if red.exists() else "TR61 failed")
+            packet = json.loads(result.read_text(encoding="utf-8"))
+            self.assertEqual(packet["payload"]["output"]["records"], 43)
