@@ -25,7 +25,7 @@ def number(row, key, minimum=0):
     return value
 
 
-def district_scores(hazards, policies):
+def district_scores(hazards, policies, *, allow_subset=False):
     expected = {(il_anahtari_uret(il), il_anahtari_uret(d))
                 for il, districts in TR61_IL_ILCE_REHBERI.items() for d in districts}
     by_key = {}
@@ -42,14 +42,16 @@ def district_scores(hazards, policies):
         key = (il_anahtari_uret(p["il"]), il_anahtari_uret(p["ilce"]))
         if key not in expected or p["il_anahtari"] != key[0]:
             raise ValueError(f"Geçersiz poliçe ilçesi: {key}")
+        if not isinstance(p.get("police_id"), str) or not p["police_id"].strip():
+            raise ValueError("Boş poliçe kimliği")
         if p["police_id"] in seen:
             raise ValueError("Mükerrer poliçe")
         seen.add(p["police_id"])
         groups[key].append(p)
-    if set(groups) != expected:
+    if not groups or (not allow_subset and set(groups) != expected):
         raise ValueError("43 ilçe poliçe kapsamı eksik")
     result = []
-    for key in sorted(expected):
+    for key in sorted(groups):
         h, rows = by_key[key], groups[key]
         count = number(h, "son_10_yil_deprem_sayisi")
         total = number(h, "deprem_sayisi")
