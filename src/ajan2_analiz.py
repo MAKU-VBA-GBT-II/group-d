@@ -207,7 +207,7 @@ def validate_input_data(data, now=None):
             if type(value) not in (int, float) or not low <= value <= high:
                 fail(p + "." + field, "geçersiz sayısal değer")
         timestamp(row.get("olay_zamani"), p + ".olay_zamani")
-        timestamp(row.get("uretim_zamani"), p + ".uretim_zamani", not historical)
+        timestamp(row.get("uretim_zamani"), p + ".uretim_zamani", True)
     return not errors, errors
 
 
@@ -431,8 +431,14 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
         scores = district_scores(hazards, policies)
         ids = {}
         for row in output["kayitlar"]:
-            key = (row.get("il_anahtari"), normalize_turkish_key(row.get("ilce")))
+            if row.get("resmi_ilce_eslesti") is not True:
+                continue
+            key = (row.get("il_anahtari"), row.get("ilce_anahtari"))
             ids.setdefault(key, []).append(row["kayit_id"])
+        for hazard in hazards:
+            key = (hazard["il_anahtari"], hazard["ilce_anahtari"])
+            if len(ids.get(key, [])) != hazard["deprem_sayisi"]:
+                raise ValueError(f"TR61 ham arşiv / ilçe özeti kayıt sayısı uyuşmuyor: {key}")
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         for row in scores:
             key = (row["il_anahtari"], row["ilce_anahtari"])
