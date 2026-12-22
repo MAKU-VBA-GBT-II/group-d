@@ -19,16 +19,25 @@ from pathlib import Path
 import json
 import argparse
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import pandas as pd
+import csv
+import math
+if __package__:
+    from .ajan2_tr61 import district_scores, PolicyValidationError
+    from .simulasyon import police_uret, csv_yaz
+else:
+    from ajan2_tr61 import district_scores, PolicyValidationError
+    from simulasyon import police_uret, csv_yaz
 
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Emin Sigorta — Ajan 2 Veri İşleme ve Eşleme Betiği")
     parser.add_argument("--input", default="data/ornek-ajan1.json", help="Ajan 1 girdi JSON dosya yolu")
-    parser.add_argument("--policeler", default="data/policeler.csv", help="Şirket poliçeler CSV dosya yolu")
+    parser.add_argument("--policeler", default=None, help="Şirket poliçeler CSV dosya yolu (TR61 için ayrı portföy)")
     parser.add_argument("--output", default="data/ornek-ajan2.json", help="Üretilecek Ajan 2 çıktı JSON dosya yolu")
     parser.add_argument("--red-output", default=None, help="Doğrulama hatasında üretilecek red zarfı dosya yolu")
+    parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri analiz et")
     return parser.parse_args()
 
 
@@ -134,6 +143,24 @@ def validate_input_data(data, now=None):
     output = payload.get("output")
     if not isinstance(output, dict):
         return False, errors + ["payload.output: nesne gerekli"]
+    historical = isinstance(output.get("bolge"), dict) and output["bolge"].get("kod") == "TR61"
+    if historical:
+        hazards = output.get("ilce_tehlike_ozeti")
+        if not isinstance(hazards, list) or len(hazards) != 43:
+            fail("payload.output.ilce_tehlike_ozeti", "43 ilçe gerekli")
+        else:
+            for i, hazard in enumerate(hazards):
+                timestamp(hazard.get("uretim_zamani") if isinstance(hazard, dict) else None,
+                          f"payload.output.ilce_tehlike_ozeti[{i}].uretim_zamani", True)
+        sources = output.get("tehlike_kaynaklari")
+        if not isinstance(sources, list) or not sources:
+            fail("payload.output.tehlike_kaynaklari", "kaynaklar gerekli")
+        else:
+            for i, source in enumerate(sources):
+                if not isinstance(source, dict) or not source.get("url"):
+                    fail(f"payload.output.tehlike_kaynaklari[{i}]", "kaynak URL gerekli")
+                else:
+                    timestamp(source.get("fetched_at"), f"payload.output.tehlike_kaynaklari[{i}].fetched_at", True)
     records = normalize_records(payload)
     canonical = "kayitlar" in output
     base = "payload.output.kayitlar" if canonical else "payload.data"
@@ -223,7 +250,7 @@ def portable_path(value):
         return "<external-path>/" + path.name
 
 
-def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
+def run_analysis(input_path, policeler_path, output_path, red_output_path=None, *, allow_subset=False):
     start_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"[*] Ajan 2 Analiz Başlıyor: {start_time}")
     
@@ -254,6 +281,13 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
         print(f"[+] Red zarfı başarıyla kaydedildi: {target_red_file}")
         return False
 
+    if input_json["payload"].get("output", {}).get("bolge", {}).get("kod") == "TR61":
+        if policeler_path is None:
+            policeler_path = str(Path(output_path).parent / "policeler-tr61.csv")
+            csv_yaz(police_uret(tr61=True), policeler_path)
+        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time, allow_subset=allow_subset)
+
+    policeler_path = policeler_path or "data/policeler.csv"
     # Veri geçerli: Hesaplama adımları
     kayitlar = normalize_records(input_json["payload"])
     eligible = [r for r in kayitlar if eligible_for_turkey(r)]
@@ -390,6 +424,89 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None):
     return True
 
 
+def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time, *, allow_subset=False):
+    output = data["payload"]["output"]
+    try:
+        try:
+            with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
+                reader = csv.DictReader(f, strict=True)
+                required = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi", "prim_tutari"}
+                if not required.issubset(reader.fieldnames or []) or len(set(reader.fieldnames or [])) != len(reader.fieldnames or []):
+                    raise PolicyValidationError("CSV başlıkları eksik veya mükerrer")
+                policies = list(reader)
+                if any(None in row or any(v is None for v in row.values()) for row in policies):
+                    raise PolicyValidationError("CSV satır uzunluğu geçersiz")
+        except (OSError, UnicodeError, csv.Error) as exc:
+            raise PolicyValidationError("Poliçe CSV okunamadı") from exc
+        hazards = output["ilce_tehlike_ozeti"]
+        scores = district_scores(hazards, policies, allow_subset=allow_subset)
+        ids = {}
+        raw_groups = {}
+        for row in output["kayitlar"]:
+            if row.get("resmi_ilce_eslesti") is not True:
+                continue
+            key = (row.get("il_anahtari"), row.get("ilce_anahtari"))
+            ids.setdefault(key, []).append(row["kayit_id"])
+            raw_groups.setdefault(key, []).append(row)
+        for hazard in hazards:
+            key = (hazard["il_anahtari"], hazard["ilce_anahtari"])
+            if len(ids.get(key, [])) != hazard["deprem_sayisi"]:
+                raise ValueError(f"TR61 ham arşiv / ilçe özeti kayıt sayısı uyuşmuyor: {key}")
+            group = raw_groups.get(key, [])
+            mags = [float(r["buyukluk"]) for r in group if isinstance(r.get("buyukluk"), (int, float))]
+            depths = [float(r["derinlik_km"]) for r in group if isinstance(r.get("derinlik_km"), (int, float))]
+            energy = sum(10 ** (1.5 * m + 4.8) for m in mags)
+            cutoff = datetime.fromisoformat(hazard["uretim_zamani"].replace("Z", "+00:00")) - timedelta(days=3652)
+            dates = [datetime.fromisoformat(r["olay_zamani"].replace("Z", "+00:00")) for r in group]
+            recent = sum(dt >= cutoff for dt in dates)
+            expected = {
+                "son_10_yil_deprem_sayisi": recent,
+                "m3_ustu_sayisi": sum(m >= 3 for m in mags),
+                "m4_ustu_sayisi": sum(m >= 4 for m in mags),
+                "m5_ustu_sayisi": sum(m >= 5 for m in mags),
+                "maks_buyukluk": round(max(mags), 2) if mags else 0,
+                "ort_buyukluk": round(sum(mags) / len(mags), 2) if mags else 0,
+                "ort_derinlik_km": round(sum(depths) / len(depths), 2) if depths else 0,
+                "toplam_sismik_enerji_log10": round(math.log10(energy), 3) if energy else 0,
+            }
+            for field, value in expected.items():
+                if not math.isclose(float(hazard[field]), value, rel_tol=0, abs_tol=1e-8):
+                    raise ValueError(f"TR61 ham arşiv / ilçe özeti uyuşmuyor: {key} {field}")
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for row in scores:
+            key = (row["il_anahtari"], row["ilce_anahtari"])
+            row["kaynak"] = ",".join(sorted(ids.get(key, [])))
+            row["uretim_zamani"] = now
+            row["police_turu"] = "Karma"
+        packet = {
+            "envelope": {"msg_id": str(uuid.uuid4()), "created_at": now,
+                         "source_agent": "ajan2", "target_agent": "ajan3",
+                         "run_id": data["envelope"]["run_id"], "seq": data["envelope"]["seq"] + 1,
+                         "msg_type": "task_result", "schema_version": "1.0"},
+            "payload": {"task_id": data["payload"]["task_id"], "status": "success",
+                        "output": {"records": len(scores), "data_ref": portable_path(output_path),
+                                   "summary": f"TR61: {len(scores)} ilçe, eğitim amaçlı risk endeksi",
+                                   "kapsam": "csv-ilceleri" if allow_subset else "tam-tr61",
+                                   "bolge_riskleri": scores, "model": "tr61-v1-taslak",
+                                   "police_data_ref": portable_path(policeler_path),
+                                   "tehlike_kaynaklari": output["tehlike_kaynaklari"]},
+                        "source_ref": {"url": portable_path(input_path), "fetched_at": start_time},
+                        "tool_trace": [{"tool": "python", "command": "district_scores",
+                                        "started_at": start_time, "finished_at": now, "exit_code": 0}]}}
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(output_path).write_text(json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8")
+        return True
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        target = Path(red_output_path or "logs/ajan2-red-kaydi.json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        policy_error = isinstance(exc, PolicyValidationError)
+        rejection = create_rejection_envelope(data, [("policeler: " if policy_error else "TR61: ") + str(exc)], data["envelope"]["run_id"])
+        if policy_error:
+            rejection["hedef_ajan"] = "ajan2"
+        target.write_text(json.dumps(rejection, ensure_ascii=False, indent=2), encoding="utf-8")
+        return False
+
+
 if __name__ == "__main__":
     args = parse_arguments()
-    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output) else 1)
+    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output, allow_subset=args.allow_subset) else 1)

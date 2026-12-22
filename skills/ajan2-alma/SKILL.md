@@ -44,3 +44,7 @@ Doğrulama kurallarından herhangi biri ihlal edilirse işlem durdurulur ve Ajan
 - ACP calismalarinda Cekirdek tarafindan hazirlanan sanal ortam ve PYTHONUTF8=1 ayarini kullan.
 - Oturum kayitlarina kisisel klasor yollarini veya gizli bilgileri yazma.
 - Girdi dogrulama ve red kurallarini isletim sistemine gore degistirme.
+
+
+## TR61 — entegrasyon taslağı
+TR61 tarihsel olay tarihlerini güncel olay filtresiyle eleme. Kaynak ve üretim zamanlarının güncelliğini kontrol et; 43 ilçe tehlike katmanını ve gerçek kaynak referanslarını iste.

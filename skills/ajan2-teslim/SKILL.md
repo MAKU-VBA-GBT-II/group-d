@@ -38,3 +38,7 @@ Red çıktısı Bölüm 3.3 uyarınca üst seviyede yalnızca durum, hedef_ajan,
 - Gercek arac izlerini, UTC zamanlarini ve cikis kodlarini koru.
 - Ham oturum kayitlarini degistirme veya yapay kanit uretme.
 - Ajan 3 teslim sozlesmesini ve red dongusunu koru.
+
+
+## TR61 — entegrasyon taslağı
+TR61 çıktısında 43 ilçenin tamamını, model sürümünü, bileşenleri, poliçe kimliklerini ve kaynak referanslarını Ajan 3'e ilet. Bağımsız denetim tamamlanmadan onay iddia etme.
