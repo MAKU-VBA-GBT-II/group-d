@@ -1,6 +1,7 @@
 """Ajan 2 risk sonuçlarını denetler ve onaylanan girdiden yönetici raporu üretir."""
 
 import argparse
+import csv
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -9,7 +10,9 @@ import re
 
 if __package__:
     from .acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
+    from .ajan3_tr61 import MODEL, denetle_tr61
 else:
+    from ajan3_tr61 import MODEL, denetle_tr61
     from acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
 
 
@@ -78,7 +81,7 @@ def kaynak_indeksi(mesaj, run_id):
     return indeks
 
 
-def denetle(mesaj, simdi, ajan1_mesaji=None):
+def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None):
     hatalar = {}
 
     def nesne(deger, yol):
@@ -145,6 +148,14 @@ def denetle(mesaj, simdi, ajan1_mesaji=None):
     if cikti.get("records") != len(riskler):
         hatalar["payload.output.records"] = "bölge risklerinin sayısıyla eşleşmeli"
 
+    ajan1_govde = ajan1_mesaji.get("payload") if isinstance(ajan1_mesaji, dict) else None
+    ajan1_cikti = ajan1_govde.get("output") if isinstance(ajan1_govde, dict) else None
+    bolge = ajan1_cikti.get("bolge") if isinstance(ajan1_cikti, dict) else None
+    tr61 = isinstance(bolge, dict) and bolge.get("kod") == "TR61"
+    if tr61 or cikti.get("model") == MODEL or cikti.get("kapsam") in ("tam-tr61", "csv-ilceleri"):
+        hatalar.update(denetle_tr61(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi))
+        return karar(hatalar)
+
     kaynaklar = kaynak_indeksi(ajan1_mesaji, zarf.get("run_id")) if ajan1_mesaji is not None else None
     for sira, kayit in enumerate(riskler):
         yol = f"{risk_yolu}[{sira}]"
@@ -206,6 +217,17 @@ def raporla(mesaj, girdi, simdi):
     ]
     alanlar = ("il_anahtari", "ilce", "police_turu", "risk_skoru",
                "prim_katsayisi", "kaynak", "uretim_zamani")
+    if mesaj["payload"]["output"].get("model") == MODEL:
+        satirlar[-2:] = [
+            "| İl | İlçe | Poliçe sayısı | Risk | Prim katsayısı | Mevcut ortalama TL | Önerilen ortalama TL | Teminat önerisi |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
+        ]
+        alanlar = ("il_anahtari", "ilce", "police_sayisi", "risk_skoru", "prim_katsayisi",
+                   "ortalama_mevcut_prim_tl", "ortalama_onerilen_prim_tl", "police_onerisi")
+        satirlar[4:4] = [
+            f"Model **{MODEL}** · Kapsam **{mesaj['payload']['output']['kapsam']}**",
+            "Eğitim amaçlı göreli risk endeksi ve TL tahmini. Gerçek fiyat teklifi olarak kullanılmaz.",
+        ]
     for kayit in sirali:
         hucreler = [str(kayit[alan]).replace("|", "\\|").replace("\n", " ").replace("\r", " ")
                     for alan in alanlar]
@@ -217,12 +239,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--ajan1-input", type=Path, help="Aynı ACP koşusundaki Ajan 1 JSON çıktısı")
+    parser.add_argument("--policeler", type=Path, help="Aynı TR61 analizinde kullanılan poliçe CSV dosyası")
     parser.add_argument("--decision", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     yollar = [args.input, args.decision, args.report]
     if args.ajan1_input is not None:
         yollar.append(args.ajan1_input)
+    if args.policeler is not None:
+        yollar.append(args.policeler)
     if len({path.resolve() for path in yollar}) != len(yollar):
         parser.error("Girdi, karar ve rapor farklı dosyalar olmalı.")
     if args.decision.exists() or args.report.exists():
@@ -236,10 +261,21 @@ def main():
             ajan1_mesaji = json.loads(args.ajan1_input.read_text(encoding="utf-8"))
             if not isinstance(ajan1_mesaji, dict):
                 raise ValueError("Ajan 1 çıktısı JSON nesnesi olmalı")
-    except (OSError, ValueError) as exc:
+        policeler = None
+        if args.policeler is not None:
+            with args.policeler.open(encoding="utf-8-sig", newline="") as dosya:
+                okuyucu = csv.DictReader(dosya, strict=True)
+                basliklar = okuyucu.fieldnames or []
+                gerekli = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi", "prim_tutari"}
+                if not gerekli.issubset(basliklar) or len(set(basliklar)) != len(basliklar):
+                    raise ValueError("Poliçe CSV başlıkları eksik veya mükerrer")
+                policeler = list(okuyucu)
+                if any(None in satir or None in satir.values() for satir in policeler):
+                    raise ValueError("Poliçe CSV satır uzunluğu geçersiz")
+    except (OSError, ValueError, csv.Error) as exc:
         sonuc = karar({"$": f"Girdi okunamadı veya JSON çözümlenemedi ({exc})."})
     else:
-        sonuc = denetle(mesaj, simdi, ajan1_mesaji)
+        sonuc = denetle(mesaj, simdi, ajan1_mesaji, policeler)
 
     if sonuc["durum"] == "onay":
         args.report.parent.mkdir(parents=True, exist_ok=True)
