@@ -7,9 +7,11 @@ import json
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = BASE_DIR / "src"
@@ -212,6 +214,69 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             bridge.request_permission({"options": []}),
             {"outcome": {"outcome": "cancelled"}},
         )
+
+    def test_04_apptest_baslat_dugmesi_gecmis_raporu_sifirlar_ve_zinciri_baslatir(self):
+        """Geçmiş koşu seçiliyken Zinciri Başlat'a basıldığında hata vermemeli, eski raporu silmeli ve zinciri başlatmalı."""
+        from streamlit.testing.v1 import AppTest
+        import acp_cekirdek
+        import acp_zincir
+
+        called = {}
+        started = threading.Event()
+
+        def fake_run_chain(**kwargs):
+            called.update(kwargs)
+            started.set()
+            return {
+                "run_id": "test-apptest-run",
+                "session_slug": "oturum_apptest",
+                "status": "cancelled",
+                "status_reason": "AppTest testi durduruldu.",
+                "steps": [],
+                "transitions": [],
+                "unified_tool_trace": [],
+                "permissions": [],
+                "final_decision": None,
+                "final_report_markdown": None,
+            }
+
+        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=15)
+        with (
+            patch.object(
+                acp_cekirdek,
+                "resolve_agent_command",
+                return_value=("codex", [sys.executable, "-c", "pass"], {"title": "Test ACP"}),
+            ),
+            patch.object(acp_zincir, "run_chain", side_effect=fake_run_chain),
+        ):
+            at.run()
+            self.assertFalse(at.exception, str(at.exception))
+
+            saved_boxes = [sb for sb in at.sidebar.selectbox if sb.key == "saved_run_select"]
+            self.assertEqual(len(saved_boxes), 1)
+            options = list(saved_boxes[0].options)
+            self.assertGreater(len(options), 1)
+
+            # Önce geçmiş onaylı bir koşuyu seçip eski raporun ekranda olduğunu doğrula
+            saved_boxes[0].select(options[1]).run()
+            self.assertFalse(at.exception, str(at.exception))
+            self.assertTrue(any("Nihai Yönetici Raporu" in m.value for m in at.markdown))
+
+            # Şimdi Zinciri Başlat düğmesine bas (saved_run_select widget sonrası mutasyon hatası olmamalı)
+            start_btns = [b for b in at.button if b.key == "start_chain_btn"]
+            self.assertEqual(len(start_btns), 1)
+            self.assertFalse(start_btns[0].disabled)
+            start_btns[0].click().run()
+
+            self.assertFalse(at.exception, str(at.exception))
+            self.assertTrue(started.wait(timeout=3), "run_chain arka plan iş parçacığı başlatılmadı")
+            self.assertIn("source_override", called)
+            self.assertIn("policeler_path", called)
+
+            # saved_run_select sıfırlanmış ve eski rapor ekrandan kalkmış olmalı
+            refreshed_saved = [sb for sb in at.sidebar.selectbox if sb.key == "saved_run_select"][0]
+            self.assertEqual(refreshed_saved.value, "(Seçiniz)")
+            self.assertFalse(any("Nihai Yönetici Raporu" in m.value for m in at.markdown))
 
 
 if __name__ == "__main__":

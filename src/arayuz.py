@@ -130,6 +130,16 @@ def main() -> None:
 
     if "bridge" not in st.session_state:
         st.session_state.bridge = None
+    if st.session_state.pop("_reset_saved_run", False):
+        st.session_state["saved_run_select"] = "(Seçiniz)"
+
+    def _on_start_chain_click() -> None:
+        st.session_state["saved_run_select"] = "(Seçiniz)"
+        st.session_state["bridge"] = None
+
+    def _on_saved_run_select() -> None:
+        if st.session_state.get("saved_run_select", "(Seçiniz)") != "(Seçiniz)":
+            st.session_state["bridge"] = None
 
     # ── 1. İş Girişi ve Araç Seçimi ────────────────────────────────────────────
     with st.sidebar:
@@ -266,6 +276,7 @@ def main() -> None:
             "Geçmiş koşuyu incele",
             ["(Seçiniz)"] + [p.parent.name for p in saved_runs],
             key="saved_run_select",
+            on_change=_on_saved_run_select,
         )
 
     st.subheader("1. İş Girişi")
@@ -280,6 +291,8 @@ def main() -> None:
             "Zinciri Başlat",
             type="primary",
             disabled=(is_running or not tool_ready or not portfolio_ready),
+            on_click=_on_start_chain_click,
+            key="start_chain_btn",
             use_container_width=True,
         )
     with col_cancel:
@@ -310,7 +323,6 @@ def main() -> None:
         except PolicyValidationError as exc:
             st.error(f"Poliçe CSV hazırlama hatası: {exc}")
         else:
-            st.session_state["saved_run_select"] = "(Seçiniz)"
             new_bridge = UiBridge()
             new_bridge.running = True
             st.session_state.bridge = new_bridge
@@ -413,7 +425,7 @@ def main() -> None:
             time.sleep(0.8)
             st.rerun()
 
-    if selected_saved != "(Seçiniz)" and not is_running:
+    if selected_saved != "(Seçiniz)" and not is_running and not start_clicked and bridge is None:
         saved_path = runs_dir / selected_saved / "oturum_birlesik.json"
         if saved_path.exists():
             active_record = json.loads(saved_path.read_text(encoding="utf-8"))
