@@ -203,12 +203,18 @@ def _build_ajan1_prompt(
     )
 
 
+def _ajan2_policy_path(source: str) -> str:
+    return "data/policeler-tr61.csv" if source == "tr61-arsiv" else "data/policeler.csv"
+
+
 def _build_ajan2_prompt(
     user_task: str,
     in_rel: str,
     out_rel: str,
     red_rel: str,
     incoming_red_rel: Optional[str] = None,
+    *,
+    source: str = "afad",
 ) -> str:
     py_hint = f" (Kabukta `python` PATH içinde değilse `{sys.executable}` çalıştırıcısını kullan.)"
     red_part = ""
@@ -222,7 +228,7 @@ def _build_ajan2_prompt(
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md` ve `skills/ajan2-teslim/SKILL.md` dosyalarını oku.{red_part} "
         f"Ardından depo kökünde şu komutu çalıştır:\n"
-        f"`python src/ajan2_analiz.py --input {in_rel} --policeler data/policeler.csv --output {out_rel} --red-output {red_rel}`\n"
+        f"`python src/ajan2_analiz.py --input {in_rel} --policeler {_ajan2_policy_path(source)} --output {out_rel} --red-output {red_rel}`\n"
         f"{py_hint}\n"
         f"Komut exit code 1 dönerse `{red_rel}` red zarfını yazmış demektir; bunu hata olarak gizleme. "
         f"Çıktı veya red sonucunu kısaca (en fazla 3 cümle) Türkçe özetle."
@@ -513,13 +519,14 @@ def run_chain(
                     a2_rel,
                     a2_red_rel,
                     incoming_red_rel=a2_incoming_red_rel,
+                    source=source,
                 )
                 step_info = _run_acp_step(
                     step_no=step_no,
                     agent_role="ajan2",
                     tur=tur,
                     prompt_text=prompt_a2,
-                    gate_cmd_desc=f"python src/ajan2_analiz.py --input {a1_rel} --output {a2_rel} --red-output {a2_red_rel}",
+                    gate_cmd_desc=f"python src/ajan2_analiz.py --input {a1_rel} --policeler {_ajan2_policy_path(source)} --output {a2_rel} --red-output {a2_red_rel}",
                 )
                 step_info["artifact_path"] = a2_red_rel if ajan2_red_path.exists() else a2_rel
                 recorder.add_step(step_info)
