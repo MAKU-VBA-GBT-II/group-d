@@ -14,3 +14,5 @@ Ajan 2 örneğindeki `task_id` metin referansı desteklenir. Mesaj ve oturum kim
 [Ortak mesaj sözleşmesi](../../docs/mesaj-bicimi.md)
 
 ACP koşusunda Çekirdek, aynı oturumun Ajan 1 çıktısını `--ajan1-input` ile verir.
+
+TR61 koşusunda aynı Ajan 1 zarfını ve Ajan 2'nin kullandığı poliçe CSV'sini birlikte al. Çekirdek TR61 portföyünü `--policeler` ile verir.

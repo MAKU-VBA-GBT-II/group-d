@@ -13,3 +13,5 @@ description: Karar zarfını, onaylanan yönetici raporunu ve gerçek çalışt�
 [Ortak mesaj sözleşmesi](../../docs/mesaj-bicimi.md)
 
 Ajan 3 red verirse Çekirdek gerekçeyi Ajan 2’ye aktarır. Yeniden analizden sonra Ajan 3 yeni karar ve varsa rapor üretir. Her iki denetimi aynı ACP oturumunda kaydet.
+
+TR61 onay raporunda ilçe kapsamı, risk, katsayı, mevcut ve önerilen ortalama TL primleri ile teminat inceleme önerisi yer alır. Poliçe kimliklerini yönetici raporuna yazma.

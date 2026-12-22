@@ -21,3 +21,5 @@ python -m unittest discover -s tests -p test_ajan3.py -v
 [Ortak mesaj sözleşmesi](../../docs/mesaj-bicimi.md)
 
 ACP koşusunda `--ajan1-input` ile gelen kayıtlarda her kaynak kimliğini ve ilini eşleştir. Prim katsayısını `1 + risk_skoru × 0.0085` ile iki aşamalı yuvarlama toleransı içinde karşılaştır.
+
+TR61 modelinde `--ajan1-input` ve `--policeler` zorunludur. İlçe riskini, katsayıyı ve TL primleri [TR61 risk modeli](../../docs/tr61-risk-modeli.md) uyarınca bağımsız hesapla. Olaylar tarihsel olabilir. Arşiv çekimi, tehlike katmanı ve analiz üretim zamanı güncel olmalıdır.
