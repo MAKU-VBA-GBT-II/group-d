@@ -56,7 +56,18 @@ class TestTR61Risk(unittest.TestCase):
                           datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
             self.assertTrue(ok, red.read_text(encoding="utf-8") if red.exists() else "TR61 failed")
             packet = json.loads(result.read_text(encoding="utf-8"))
-            self.assertEqual(packet["payload"]["output"]["records"], 43)
+            output = packet["payload"]["output"]
+            self.assertEqual(output["records"], 43)
+            expected = district_scores(self.hazards, self.policies)
+            by_key = {(r["il_anahtari"], r["ilce_anahtari"]): r for r in expected}
+            self.assertEqual(len(output["bolge_riskleri"]), 43)
+            for row in output["bolge_riskleri"]:
+                reference = by_key.pop((row["il_anahtari"], row["ilce_anahtari"]))
+                for field in ("risk_skoru", "prim_katsayisi", "police_sayisi",
+                              "ortalama_mevcut_prim_tl", "ortalama_onerilen_prim_tl",
+                              "police_onerisi"):
+                    self.assertEqual(row[field], reference[field])
+            self.assertFalse(by_key)
 
     def test_explicit_subset(self):
         subset = self.policies[:1]
@@ -121,3 +132,36 @@ class TestTR61Risk(unittest.TestCase):
             rows[0]["prim_tutari"] = invalid
             with self.assertRaises(PolicyValidationError):
                 district_scores(self.hazards, rows, allow_subset=True)
+
+
+    def test_multi_policy_premium_uses_unrounded_mean(self):
+        rows = [dict(self.policies[0], police_id=f"TEST-{i}", prim_tutari=amount)
+                for i, amount in enumerate((1000.01, 2000.02, 4000.04))]
+        result = district_scores(self.hazards, rows, allow_subset=True)[0]
+        mean = (1000.01 + 2000.02 + 4000.04) / 3
+        self.assertEqual(result["police_sayisi"], 3)
+        self.assertEqual(result["ortalama_mevcut_prim_tl"], round(mean, 2))
+        self.assertEqual(result["ortalama_onerilen_prim_tl"],
+                         round(mean * result["prim_katsayisi"], 2))
+
+    def test_recommendation_thresholds(self):
+        # Controlled unit-test fixture, not observed seismic data.
+        from simulasyon import il_anahtari_uret
+        row = dict(self.policies[0], police_turu="DASK", bina_yasi=0)
+        target = next(h for h in self.hazards
+                      if h["il_anahtari"] == row["il_anahtari"]
+                      and h["ilce_anahtari"] == il_anahtari_uret(row["ilce"]))
+        target.update(deprem_sayisi=1000, son_10_yil_deprem_sayisi=1000,
+                      fay_sayisi_25km=20, maks_buyukluk=8, ort_buyukluk=0,
+                      ort_derinlik_km=70, toplam_sismik_enerji_log10=8)
+        for risk, fault, pga, recommendation in (
+            (39.9, 0.5, 0, "Mevcut teminatlar düzenli olarak gözden geçirilsin"),
+            (40.0, 0, 0, "Deprem teminatı ve mevcut limitler gözden geçirilsin"),
+            (64.9, 0, 24.9 * 0.8 / 30, "Deprem teminatı ve mevcut limitler gözden geçirilsin"),
+            (65.0, 0, 25 * 0.8 / 30, "Deprem teminatı ve bina dayanımı öncelikli incelensin"),
+        ):
+            with self.subTest(risk=risk):
+                target.update(en_yakin_fay_km=fault, pga_475_g=pga)
+                result = district_scores(self.hazards, [row], allow_subset=True)[0]
+                self.assertEqual(result["risk_skoru"], risk)
+                self.assertEqual(result["police_onerisi"], recommendation)
