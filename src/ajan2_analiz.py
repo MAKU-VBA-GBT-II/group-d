@@ -430,7 +430,7 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
         try:
             with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
                 reader = csv.DictReader(f, strict=True)
-                required = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi"}
+                required = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi", "prim_tutari"}
                 if not required.issubset(reader.fieldnames or []) or len(set(reader.fieldnames or [])) != len(reader.fieldnames or []):
                     raise PolicyValidationError("CSV başlıkları eksik veya mükerrer")
                 policies = list(reader)
