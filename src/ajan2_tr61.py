@@ -52,6 +52,10 @@ def validate_policies(policies, expected, allow_subset=False):
                 number(p, "bina_yasi")
             except (ValueError, TypeError) as exc:
                 raise PolicyValidationError("Geçersiz bina yaşı") from exc
+        try:
+            number(p, "prim_tutari")
+        except (ValueError, TypeError) as exc:
+            raise PolicyValidationError("Geçersiz veya eksik TL prim tutarı") from exc
         groups[key].append(p)
     if not groups or (not allow_subset and set(groups) != expected):
         raise PolicyValidationError("Poliçe ilçe kapsamı eksik")
@@ -99,7 +103,17 @@ def district_scores(hazards, policies, *, allow_subset=False):
         components["age"] = sum(ages) / len(ages) if ages else 0
         components["branch"] = sum(branches) / len(branches)
         risk = round(max(20, min(95, sum(WEIGHTS[k] * v for k, v in components.items()))), 1)
-        result.append({"il_anahtari": key[0], "ilce_anahtari": key[1], "ilce": h["ilce"],
+        coefficient = round(1 + risk * 0.0085, 2)
+        base_mean = sum(number(p, "prim_tutari") for p in rows) / len(rows)
+        recommendation = (
+            "Deprem teminatı ve bina dayanımı öncelikli incelensin" if risk >= 65 else
+            "Deprem teminatı ve mevcut limitler gözden geçirilsin" if risk >= 40 else
+            "Mevcut teminatlar düzenli olarak gözden geçirilsin"
+        )
+        result.append({"ortalama_mevcut_prim_tl": round(base_mean, 2),
+                       "ortalama_onerilen_prim_tl": round(base_mean * coefficient, 2),
+                       "police_onerisi": recommendation,
+                       "il_anahtari": key[0], "ilce_anahtari": key[1], "ilce": h["ilce"],
                        "risk_skoru": risk, "prim_katsayisi": round(1 + risk * 0.0085, 2),
                        "police_sayisi": len(rows), "model": "tr61-v1-taslak",
                        "bilesenler": components, "police_idleri": sorted(p["police_id"] for p in rows)})
