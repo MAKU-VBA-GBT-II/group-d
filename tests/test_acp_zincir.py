@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -22,7 +23,7 @@ SRC_DIR = BASE_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from acp_zincir import _build_ajan2_prompt, run_chain  # noqa: E402
+from acp_zincir import _build_ajan2_prompt, _build_ajan3_prompt, run_chain  # noqa: E402
 
 
 class TestAcpZincir(unittest.TestCase):
@@ -183,6 +184,43 @@ class TestAcpZincir(unittest.TestCase):
                 )
                 self.assertIn(f"--policeler {expected} --output output.json", prompt)
                 self.assertIn("previous-red.json", prompt)
+
+    def test_07_tr61_alt_kapsam_ve_iptal_destegi(self):
+        """TR61 alt kapsam CSV'si Ajan 2 ve Ajan 3 istemlerine aynı dosyayı geçirmeli; iptal güvenli durmalı."""
+        prompt2 = _build_ajan2_prompt(
+            "TR61 testi",
+            "runs/demo/a1.json",
+            "runs/demo/a2.json",
+            "runs/demo/a2_red.json",
+            source="tr61-arsiv",
+            policeler_rel="runs/_secili_portfoy/test.csv",
+            allow_subset=True,
+        )
+        self.assertIn("--policeler runs/_secili_portfoy/test.csv", prompt2)
+        self.assertIn("--allow-subset", prompt2)
+        prompt3 = _build_ajan3_prompt(
+            "TR61 testi",
+            "runs/demo/a2.json",
+            "runs/demo/a1.json",
+            "runs/demo/a3_karar.json",
+            "runs/demo/a3_rapor.md",
+            " --policeler runs/_secili_portfoy/test.csv",
+        )
+        self.assertIn("--policeler runs/_secili_portfoy/test.csv", prompt3)
+
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=2)
+            cancel_evt = threading.Event()
+            cancel_evt.set()
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="İptal testi",
+                command_override=[sys.executable, str(BASE_DIR / "tests" / "mock_acp_chain_agent.py")],
+                cancel_event=cancel_evt,
+            )
+            self.assertEqual(record["status"], "cancelled")
+            self.assertIsNone(record["final_report_markdown"])
 
 
 if __name__ == "__main__":

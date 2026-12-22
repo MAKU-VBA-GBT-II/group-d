@@ -29,8 +29,15 @@ _REPO_ROOT = _SRC_DIR.parent
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
-from acp_cekirdek import load_config, resolve_agent_command  # noqa: E402
-from acp_zincir import DEFAULT_USER_TASK, run_chain  # noqa: E402
+from acp_cekirdek import load_config, redact_log_value, resolve_agent_command, select_permission_decision  # noqa: E402
+from acp_zincir import DEFAULT_TR61_TASK, DEFAULT_USER_TASK, run_chain  # noqa: E402
+from ajan2_tr61 import PolicyValidationError  # noqa: E402
+from tr61_rapor import (  # noqa: E402
+    extract_tr61_display_bundle,
+    generate_tr61_district_pdf,
+    inspect_policy_catalog,
+    prepare_policy_csv_for_chain,
+)
 
 
 class UiBridge:
@@ -40,6 +47,7 @@ class UiBridge:
         self.lock = threading.Lock()
         self.running = False
         self.finished = False
+        self.cancelled = False
         self.error: Optional[str] = None
         self.active_agent_role: Optional[str] = None
         self.current_tur: int = 0
@@ -49,6 +57,7 @@ class UiBridge:
         self.pending_permission: Optional[Dict[str, Any]] = None
         self.permission_decision: Optional[Dict[str, Any]] = None
         self.permission_event = threading.Event()
+        self.cancel_event = threading.Event()
         self.result: Optional[Dict[str, Any]] = None
 
     def on_event(self, evt: Dict[str, Any]) -> None:
@@ -69,26 +78,36 @@ class UiBridge:
                 self.events.append(evt)
 
     def request_permission(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        if self.cancel_event.is_set():
+            return {"outcome": {"outcome": "cancelled"}}
         self.permission_event.clear()
         with self.lock:
             self.permission_decision = None
             self.pending_permission = params
 
-        # Kullanıcı UI üzerinden Onayla/Reddet butonuna basana kadar bekle
+        # Kullanıcı UI üzerinden Onayla/Reddet veya İptal butonuna basana kadar bekle
         self.permission_event.wait()
 
         with self.lock:
-            decision = self.permission_decision or {"outcome": {"outcome": "cancelled"}}
+            if self.cancel_event.is_set():
+                decision = {"outcome": {"outcome": "cancelled"}}
+            else:
+                decision = self.permission_decision or {"outcome": {"outcome": "cancelled"}}
             self.pending_permission = None
             self.permission_decision = None
             return decision
 
     def submit_decision(self, allow: bool) -> None:
         with self.lock:
-            option_id = "allow_once" if allow else "reject_once"
-            self.permission_decision = {
-                "outcome": {"outcome": "selected", "optionId": option_id}
-            }
+            options = (self.pending_permission or {}).get("options") or []
+            self.permission_decision = select_permission_decision(options, allow)
+        self.permission_event.set()
+
+    def submit_cancel(self) -> None:
+        with self.lock:
+            self.cancelled = True
+            self.permission_decision = {"outcome": {"outcome": "cancelled"}}
+        self.cancel_event.set()
         self.permission_event.set()
 
 
@@ -122,7 +141,7 @@ def main() -> None:
         try:
             _, resolved_cmd, agent_meta = resolve_agent_command(config, selected_agent, repo_root=_REPO_ROOT)
             st.success(f"Hazır: `{agent_meta.get('title', selected_agent)}`")
-            st.code(" ".join(resolved_cmd), language="bash")
+            st.code(redact_log_value(" ".join(resolved_cmd), _REPO_ROOT), language="bash")
             tool_ready = True
         except FileNotFoundError as exc:
             st.warning(str(exc))
@@ -132,11 +151,104 @@ def main() -> None:
         default_source = str(chain_cfg.get("default_source", "afad"))
         if default_source == "afad" and not has_playwright:
             default_source = "kandilli"
-        source_options = ["afad", "kandilli", "tr61-arsiv"]
+        source_options = ["tr61-arsiv", "afad", "kandilli"]
         source_idx = source_options.index(default_source) if default_source in source_options else 0
         source_choice = st.selectbox("Ajan 1 Web Kaynağı", source_options, index=source_idx)
         if source_choice == "afad" and not has_playwright:
             st.warning("`playwright` paketi kurulu görünmüyor; AFAD tarayıcı akışı için `playwright` + Chromium gereklidir.")
+
+        if "task_prompt_source" not in st.session_state:
+            st.session_state.task_prompt_source = source_choice
+            st.session_state.user_task_text = DEFAULT_TR61_TASK if source_choice == "tr61-arsiv" else DEFAULT_USER_TASK
+        elif st.session_state.task_prompt_source != source_choice:
+            prev_default = DEFAULT_TR61_TASK if st.session_state.task_prompt_source == "tr61-arsiv" else DEFAULT_USER_TASK
+            if st.session_state.get("user_task_text", "") == prev_default:
+                st.session_state.user_task_text = DEFAULT_TR61_TASK if source_choice == "tr61-arsiv" else DEFAULT_USER_TASK
+            st.session_state.task_prompt_source = source_choice
+
+        is_tr61_source = source_choice == "tr61-arsiv"
+        st.divider()
+        st.subheader("Portföy ve Kapsam (TR61 / Genel)")
+        portfolio_mode = st.radio(
+            "Poliçe CSV kaynağı",
+            ["Örnek portföy", "Kendi poliçe CSV dosyamı yükle"],
+            index=0,
+        )
+        uploaded_file = None
+        uploaded_bytes: Optional[bytes] = None
+        if portfolio_mode == "Kendi poliçe CSV dosyamı yükle":
+            uploaded_file = st.file_uploader("Poliçe CSV yükle (.csv)", type=["csv"])
+            if uploaded_file is not None:
+                uploaded_bytes = uploaded_file.getvalue()
+
+        default_csv_path = _REPO_ROOT / ("data/policeler-tr61.csv" if is_tr61_source else "data/policeler.csv")
+        portfolio_ready = True
+        selected_il_keys: List[str] = []
+        selected_ilce_keys: List[tuple[str, str]] = []
+        catalog_error: Optional[str] = None
+        catalog: Optional[Dict[str, Any]] = None
+
+        if portfolio_mode == "Kendi poliçe CSV dosyamı yükle" and uploaded_bytes is None:
+            portfolio_ready = False
+            st.info("Lütfen UTF-8 poliçe CSV dosyanızı yükleyin.")
+        else:
+            try:
+                catalog = inspect_policy_catalog(
+                    csv_path=None if uploaded_bytes is not None else default_csv_path,
+                    csv_bytes=uploaded_bytes,
+                    is_tr61=is_tr61_source,
+                )
+            except PolicyValidationError as exc:
+                portfolio_ready = False
+                catalog_error = str(exc)
+                st.error(f"Poliçe CSV doğrulama hatası: {catalog_error}")
+
+        if catalog is not None:
+            il_labels = {k: name for k, name in catalog["iller"]}
+            selected_il_keys = st.multiselect(
+                "İl filtresi (boş = tümü)",
+                options=[k for k, _ in catalog["iller"]],
+                format_func=lambda k: f"{il_labels.get(k, k)} ({k})",
+            )
+            ilce_choices = [
+                (il_k, ilce_k, lbl)
+                for il_k, ilce_k, lbl in catalog["ilceler"]
+                if not selected_il_keys or il_k in selected_il_keys
+            ]
+            ilce_label_map = {(a, b): lbl for a, b, lbl in ilce_choices}
+            selected_ilce_keys = st.multiselect(
+                "İlçe filtresi (boş = seçili illerin tümü)",
+                options=[(a, b) for a, b, _ in ilce_choices],
+                format_func=lambda pair: ilce_label_map.get(pair, f"{pair[0]} / {pair[1]}"),
+            )
+            if selected_ilce_keys:
+                matching_districts = len(selected_ilce_keys)
+            elif selected_il_keys:
+                matching_districts = len(ilce_choices)
+            else:
+                matching_districts = len(catalog["district_keys"])
+            if is_tr61_source:
+                kapsam_onizleme = (
+                    "Tam TR61 (43 ilçe)"
+                    if matching_districts == 43
+                    else f"Seçilen ilçeler ({matching_districts} ilçe)"
+                )
+                st.caption(f"Kapsam: **{kapsam_onizleme}** · Toplam portföy: **{catalog['policy_count']}** poliçe")
+            else:
+                st.caption(f"Portföy: **{catalog['policy_count']}** poliçe · **{matching_districts}** ilçe")
+
+        max_records_val: Optional[int] = None
+        if not is_tr61_source:
+            max_records_val = int(
+                st.number_input(
+                    "Maksimum deprem kaydı",
+                    min_value=1,
+                    max_value=200,
+                    value=int(chain_cfg.get("max_records", 20)),
+                    step=1,
+                )
+            )
+
         max_tur = st.slider("Maksimum Geri Gönderme Turu", min_value=0, max_value=2, value=int(chain_cfg.get("max_red_turu", 2)))
         red_test_mode = st.checkbox(
             "Geri Gönderme (Red) Test Modu (ilk tur bozuk girdi ile başlar)",
@@ -153,52 +265,88 @@ def main() -> None:
         selected_saved = st.selectbox(
             "Geçmiş koşuyu incele",
             ["(Seçiniz)"] + [p.parent.name for p in saved_runs],
+            key="saved_run_select",
         )
 
     st.subheader("1. İş Girişi")
-    user_task = st.text_area("Programa verilecek tek iş", value=DEFAULT_USER_TASK, height=80)
+    user_task = st.text_area("Programa verilecek tek iş", key="user_task_text", height=80)
 
     bridge: Optional[UiBridge] = st.session_state.bridge
     is_running = bool(bridge and bridge.running and not bridge.finished)
 
-    col_run, col_info = st.columns([1, 3])
+    col_run, col_cancel, col_info = st.columns([1, 1, 2])
     with col_run:
-        start_clicked = st.button("Zinciri Başlat", type="primary", disabled=(is_running or not tool_ready))
+        start_clicked = st.button(
+            "Zinciri Başlat",
+            type="primary",
+            disabled=(is_running or not tool_ready or not portfolio_ready),
+            use_container_width=True,
+        )
+    with col_cancel:
+        cancel_clicked = st.button(
+            "İşlemi Durdur (İptal Et)",
+            disabled=not is_running,
+            use_container_width=True,
+        )
     with col_info:
         if not tool_ready:
-            st.info("Seçili Zed ACP aracı bu makinede kurulu değil. Soldan kurulu olanı (`codex`) seçin.")
+            st.info("Seçili Zed ACP aracı bu makinede kurulu değil. Soldan kurulu olanı seçin.")
+        elif catalog_error:
+            st.warning("Geçerli bir poliçe CSV dosyası seçilmeden zincir başlatılamaz.")
+
+    if cancel_clicked and bridge is not None and is_running:
+        bridge.submit_cancel()
+        st.rerun()
 
     if start_clicked:
-        new_bridge = UiBridge()
-        new_bridge.running = True
-        st.session_state.bridge = new_bridge
-        initial_override = (_REPO_ROOT / "tests" / "fixtures" / "ajan1_hatali_girdi.json") if red_test_mode else None
+        try:
+            policy_cfg = prepare_policy_csv_for_chain(
+                _REPO_ROOT,
+                source=source_choice,
+                uploaded_bytes=uploaded_bytes,
+                selected_il_keys=selected_il_keys,
+                selected_ilce_keys=selected_ilce_keys,
+            )
+        except PolicyValidationError as exc:
+            st.error(f"Poliçe CSV hazırlama hatası: {exc}")
+        else:
+            st.session_state["saved_run_select"] = "(Seçiniz)"
+            new_bridge = UiBridge()
+            new_bridge.running = True
+            st.session_state.bridge = new_bridge
+            initial_override = (_REPO_ROOT / "tests" / "fixtures" / "ajan1_hatali_girdi.json") if red_test_mode else None
 
-        def worker() -> None:
-            try:
-                res = run_chain(
-                    config_path=config_path,
-                    user_task=user_task,
-                    agent_override=selected_agent,
-                    source_override=source_choice,
-                    max_red_turu_override=max_tur,
-                    initial_ajan1_override=initial_override,
-                    permission_handler=new_bridge.request_permission,
-                    event_callback=new_bridge.on_event,
-                    require_step_permission=require_step_gate,
-                )
-                with new_bridge.lock:
-                    new_bridge.result = res
-            except Exception as exc:
-                with new_bridge.lock:
-                    new_bridge.error = str(exc)
-            finally:
-                with new_bridge.lock:
-                    new_bridge.running = False
-                    new_bridge.finished = True
+            def worker() -> None:
+                try:
+                    res = run_chain(
+                        config_path=config_path,
+                        user_task=user_task,
+                        agent_override=selected_agent,
+                        source_override=source_choice,
+                        max_red_turu_override=max_tur,
+                        initial_ajan1_override=initial_override,
+                        permission_handler=new_bridge.request_permission,
+                        event_callback=new_bridge.on_event,
+                        require_step_permission=require_step_gate,
+                        policeler_path=policy_cfg["csv_path"],
+                        allow_subset=policy_cfg["allow_subset"],
+                        max_records_override=max_records_val,
+                        scope_label=policy_cfg["scope_label"],
+                        is_custom_csv=policy_cfg["is_custom_csv"],
+                        cancel_event=new_bridge.cancel_event,
+                    )
+                    with new_bridge.lock:
+                        new_bridge.result = res
+                except Exception as exc:
+                    with new_bridge.lock:
+                        new_bridge.error = str(exc)
+                finally:
+                    with new_bridge.lock:
+                        new_bridge.running = False
+                        new_bridge.finished = True
 
-        threading.Thread(target=worker, daemon=True).start()
-        st.rerun()
+            threading.Thread(target=worker, daemon=True).start()
+            st.rerun()
 
     # ── 2 & 3. Canlı İlerleme ve İzin Onay Ekranı ──────────────────────────────
     active_record: Optional[Dict[str, Any]] = None
@@ -226,10 +374,21 @@ def main() -> None:
         if pending_perm is not None:
             st.subheader("3. İzin Onay Ekranı")
             tool_call = pending_perm.get("toolCall", {})
+            perm_options = pending_perm.get("options") or []
             with st.container(border=True):
                 st.warning(f"**İzin İsteği:** {tool_call.get('title', 'Araç çalıştırma')}")
-                if tool_call.get("rawInput"):
-                    st.json(tool_call["rawInput"])
+                raw_inp = tool_call.get("rawInput")
+                if raw_inp:
+                    if isinstance(raw_inp, dict) and raw_inp.get("shell"):
+                        st.error("Dikkat: Bu komut kabuk (`shell=True`) üzerinden çalıştırılmak isteniyor.")
+                    st.json(raw_inp)
+                if perm_options:
+                    opt_summary = ", ".join(
+                        f"{o.get('name', o.get('optionId'))} (`{o.get('kind', '?')}:{o.get('optionId')}`)"
+                        for o in perm_options
+                        if isinstance(o, dict)
+                    )
+                    st.caption(f"Adaptör seçenekleri: {opt_summary}")
                 b1, b2 = st.columns(2)
                 if b1.button("Onayla (İzin Ver)", type="primary", use_container_width=True):
                     bridge.submit_decision(True)
@@ -254,7 +413,7 @@ def main() -> None:
             time.sleep(0.8)
             st.rerun()
 
-    if selected_saved != "(Seçiniz)":
+    if selected_saved != "(Seçiniz)" and not is_running:
         saved_path = runs_dir / selected_saved / "oturum_birlesik.json"
         if saved_path.exists():
             active_record = json.loads(saved_path.read_text(encoding="utf-8"))
@@ -265,14 +424,63 @@ def main() -> None:
         status = active_record.get("status")
         if status == "approved":
             st.success(f"Durum: ONAYLANDI — {active_record.get('status_reason')}")
+        elif status == "cancelled":
+            st.warning(f"Durum: İPTAL EDİLDİ — {active_record.get('status_reason')}")
         elif status == "max_retry_reached":
             st.warning(f"Durum: ÜST SINIRDA KONTROLLÜ DURUŞ — {active_record.get('status_reason')}")
         else:
             st.error(f"Durum: {status} — {active_record.get('status_reason')}")
 
-        if active_record.get("final_report_markdown"):
-            st.markdown("### Nihai Yönetici Raporu")
-            st.markdown(active_record["final_report_markdown"])
+        if status == "approved":
+            tr61_bundle = extract_tr61_display_bundle(active_record, _REPO_ROOT)
+            if tr61_bundle is not None:
+                rows = tr61_bundle["rows"]
+                total_policies = sum(r["police_sayisi"] for r in rows)
+                mean_risk = (sum(r["risk_skoru"] for r in rows) / len(rows)) if rows else 0.0
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("Kapsam", tr61_bundle["kapsam_etiketi"])
+                m2.metric("Denetlenen İlçe", len(rows))
+                m3.metric("Kapsamdaki Poliçe", total_policies)
+                m4.metric("Ortalama İlçe Riski", f"{mean_risk:.1f} / 100")
+
+                st.info(tr61_bundle["disclaimer"])
+
+                display_rows = [
+                    {
+                        "İl": r["il_anahtari"],
+                        "İlçe": r["ilce"],
+                        "Poliçe Sayısı": r["police_sayisi"],
+                        "Risk Skoru": r["risk_skoru"],
+                        "Prim Katsayısı": r["prim_katsayisi"],
+                        "Mevcut Ort. Prim (TL)": r["ortalama_mevcut_prim_tl"],
+                        "Önerilen Ort. Prim (TL)": r["ortalama_onerilen_prim_tl"],
+                        "Teminat Önerisi": r["police_onerisi"],
+                        "PGA 475y (g)": r["pga_475_g"],
+                        "En Yakın Fay (km)": r["en_yakin_fay_km"],
+                        "25 km Fay Sayısı": r["fay_sayisi_25km"],
+                        "Tarihsel Deprem": r["deprem_sayisi"],
+                        "Son 10 Yıl": r["son_10_yil_deprem_sayisi"],
+                        "Maks. Büyüklük": r["maks_buyukluk"],
+                    }
+                    for r in rows
+                ]
+                st.markdown("### TR61 İlçe Risk, Prim ve Deprem/Fay Özeti")
+                st.dataframe(display_rows, use_container_width=True, hide_index=True)
+
+                pdf_bytes = generate_tr61_district_pdf(tr61_bundle)
+                st.download_button(
+                    label="İlçe raporunu PDF indir",
+                    data=pdf_bytes,
+                    file_name=f"tr61_ilce_raporu_{tr61_bundle['session_slug']}.pdf",
+                    mime="application/pdf",
+                    type="primary",
+                )
+
+            if active_record.get("final_report_markdown"):
+                st.markdown("### Nihai Yönetici Raporu")
+                st.markdown(active_record["final_report_markdown"])
+        else:
+            st.info("Bu koşu Ajan 3 onayıyla tamamlanmadığı için nihai rapor ve PDF çıktısı sunulmamaktadır.")
 
         if active_record.get("transitions"):
             st.markdown("### Ajan Geçişleri ve Geri Gönderme (Red) Döngüsü")
