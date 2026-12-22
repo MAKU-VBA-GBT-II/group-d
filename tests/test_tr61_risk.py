@@ -109,3 +109,15 @@ class TestTR61Risk(unittest.TestCase):
             self.assertEqual(len(scenario["districts"]), 43)
             self.assertTrue(all(20 <= d["risk"] <= 95 for d in scenario["districts"]))
         print("TR61_SENSITIVITY", json.dumps([{k:v for k,v in x.items() if k != "districts"} for x in scenarios]))
+
+    def test_tl_premium_and_recommendation(self):
+        from ajan2_tr61 import PolicyValidationError
+        rows = [dict(self.policies[0], prim_tutari=1000)]
+        result = district_scores(self.hazards, rows, allow_subset=True)[0]
+        self.assertEqual(result["ortalama_mevcut_prim_tl"], 1000)
+        self.assertAlmostEqual(result["ortalama_onerilen_prim_tl"], 1000 * result["prim_katsayisi"])
+        self.assertTrue(result["police_onerisi"])
+        for invalid in ("", "nan", -1):
+            rows[0]["prim_tutari"] = invalid
+            with self.assertRaises(PolicyValidationError):
+                district_scores(self.hazards, rows, allow_subset=True)
