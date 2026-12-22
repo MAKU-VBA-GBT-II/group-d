@@ -59,3 +59,7 @@ Gerçek TR61 tehlike arşivi ve 250 sentetik poliçe ile 10 ağırlık ayrı ayr
 Bu tek-değişkenli analiz kalibrasyon veya sıralama kararlılığı kanıtı değildir. Bağımsız Ajan 3 denetimi ve canlı ACP koşusu beklenmektedir.
 
 CSV başlıkları, satır uzunluğu, zorunlu model alanları, poliçe kimliği, ilçe, branş ve bina yaşı doğrulanır. Poliçe hataları Ajan 2'ye, kaynak verisi hataları Ajan 1'e yönlendirilir. Varsayılan kapsam 43 ilçedir; CLI'da açıkça `--allow-subset` verilirse CSV kapsamındaki ilçeler analiz edilir. Bu seçenek henüz Streamlit/Ajan 3 entegrasyonunda doğrulanmamıştır.
+
+
+## TL prim ve poliçe önerisi (ek taslak)
+CSV için prim_tutari zorunlu, sonlu ve negatif olmayan TL tutarıdır. İlçe mevcut ortalama primi aritmetik ortalamadır; önerilen ortalama prim = yuvarlanmamış mevcut ortalama × ilçe prim katsayısı, iki ondalığa yuvarlanır. Öneri eşikleri 40 ve 65 eğitim amaçlı seçilmiştir; teminat incelemesi önerisidir, gerçek fiyat teklifi veya aktüeryal tarife değildir. PDF indirme arayüz entegrasyonunda bekler. Bağımsız denetim bu yeni alanları da kapsamalıdır.
