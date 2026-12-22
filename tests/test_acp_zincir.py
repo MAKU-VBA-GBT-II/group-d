@@ -170,5 +170,20 @@ class TestAcpZincir(unittest.TestCase):
         self.assertIn("sorunlu_alanlar", prompt)
 
 
+    def test_06_ajan2_prompt_selects_portfolio_by_source(self):
+        for source, expected in (
+            ("tr61-arsiv", "data/policeler-tr61.csv"),
+            ("afad", "data/policeler.csv"),
+            ("kandilli", "data/policeler.csv"),
+        ):
+            with self.subTest(source=source):
+                prompt = _build_ajan2_prompt(
+                    "Test", "input.json", "output.json", "red.json",
+                    incoming_red_rel="previous-red.json", source=source,
+                )
+                self.assertIn(f"--policeler {expected} --output output.json", prompt)
+                self.assertIn("previous-red.json", prompt)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
