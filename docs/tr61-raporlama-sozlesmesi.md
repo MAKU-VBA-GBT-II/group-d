@@ -34,3 +34,45 @@ PGA, fay mesafesi ve tarihsel deprem özeti Ajan 1 ilce_tehlike_ozeti ile birle�
 ## Kapsam kontrolü
 
 #89: 43 ilçe örnek portföyü, on risk bileşeni, ilçe katsayısı ve tarihsel arşiv uzlaştırması kodda mevcut. TL prim ve öneri kodu mevcut. #90: CSV doğrulama ve açık alt kapsam Ajan 2 CLI'da mevcut; GUI bağlantısı bekliyor. #93: bağımsız hesap ve red testi bekliyor. #94: gerçek ACP, temiz klon, final release bekliyor. PDF üretimi ve indirme henüz uygulanmadı. Tarihsel arşiv çekim tazeliği ile olay tarihi ayrıdır; sabit arşiv 14 günlük tazelik sınırını aştığında güncel çekim veya açıkça tanımlanmış çevrimdışı tekrar oynatma politikası gerekir. Model eşikleri ve ağırlıkları uzman kalibrasyonu değildir.
+
+## DASK, Konut ve ilçe nüfusu — #89 ek kapsam taslağı
+
+Geliştirme kapsamı TR61'in 43 ilçesi. İlçe anahtarı, mevcut sözleşmedeki
+`(il_anahtari, ilce_anahtari)` birleşimidir. Bir ilçenin DASK ve Konut
+poliçeleri ayrı gruplardır. Poliçe sayısı, benzersiz konut sayısını ölçmez.
+
+### İlçe satırına eklenecek alanlar
+
+| Alan | İçerik |
+|---|---|
+| `branslar.dask`, `branslar.konut` | Her grup için `police_sayisi`, `ortalama_mevcut_prim_tl`, `ortalama_onerilen_prim_tl`, `police_onerisi`. |
+| `nufus` | `deger`, `referans_yili`, `kaynak_url`, `normalize_deger`, `agirlik`, `risk_katkisi`. |
+
+Bir branşın mevcut ortalama primi, o gruptaki poliçe primlerinin aritmetik
+ortalamasıdır. Önerilen ortalama, yuvarlanmamış ortalama ile ilçe prim
+katsayısının çarpımının iki ondalığa yuvarlanmasıdır. Branş boşsa
+`police_sayisi` sıfır, iki prim ve öneri alanı `null` olur. Ekran ve PDF
+bu grubu “veri yok” olarak gösterir.
+
+### Ajan 2 ile kesinleştirilecek hesap kuralları
+
+Nüfus kaynağının resmî veri bağlantısı, kapsadığı 43 ilçe ve referans yılı
+belgelenir. Ajan 2, kullanılan veri dosyasını, normalizasyonu, ağırlığı,
+diğer ağırlıklarla ilişkisini, yuvarlamayı, kıyaslama toleranslarını ve
+branş bazlı teminat önerisi kurallarını sürümlü model sözleşmesinde yayınlar.
+Eksik nüfus verisi sıfır yerine açık doğrulama hatası olarak ele alınır.
+Tam TR61 sonuçları için kaynak ve hesap şartları bütün ilçelerde uygulanır.
+
+### Ajan 3 ve arayüz kabul testleri
+
+1. Ajan 3, poliçe CSV'sinden iki branşın sayılarını, ortalamalarını ve
+   önerilerini bağımsız hesaplar. Nüfusu kaynak verisinden aynı ilçe ve
+   referans yılıyla eşleştirip nüfus katkısını ve ilçe endeksini yeniden hesaplar.
+2. Bir branşın ortalaması veya önerisi değiştirildiğinde, nüfus yılı ya da
+   katkısı uyuşmadığında ve değiştirilmiş skora uygun bir katsayı verildiğinde
+   gerekçeli red üretilir. Poliçesi olmayan branş için boş alanlar kabul edilir.
+3. Onaylanan koşuda ilçe tablosu ve PDF aynı DASK/Konut satırlarını, nüfus
+   kaynağını, yılını ve skora katkısını içerir. Red veya iptalde nihai PDF
+   sunulmaz. Önceki modelle oluşan kayıtlar kendi model sürümüyle okunur.
+4. Güncel sürümdeki ilk tam kapsamlı canlı ACP ve PDF doğrulaması #94'e
+   eklenir. #101 ve #102 mevcut modelin koşu kanıtlarıdır.
