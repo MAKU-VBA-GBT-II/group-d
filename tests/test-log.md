@@ -52,7 +52,7 @@ Aynı klonda Claude Code ACP ile gerçek üç ajanlı TR61 V2 koşusu yapıldı.
 - **Canlı 3 ajanlı TR61 V2 ACP oturumu (`tr61-arsiv`, `--tr61-v2`):**
   - **Oturum:** [`runs/oturum_opencode_20261223T220753Z_540a3db0`](../runs/oturum_opencode_20261223T220753Z_540a3db0/oturum_birlesik.json) · Run ID: `540a3db0-65c9-4800-b5ef-7bb72267ca0e` · UTC: `2026-12-23T22:07:53Z` – `2026-12-23T22:10:22Z` (`149 sn`).
   - **Akış ve Karar:** Ajan 1 (`8.883` kayıt: Antalya `4.361`, Burdur `2.730`, Isparta `1.792`, `end_turn`) → Ajan 2 (`tr61-v2-taslak`, 43 ilçe, TÜİK ADNKS 2025 `3.500.206` nüfus ve DASK/Konut branşları, `end_turn`) → Ajan 3 (`approved` / `onay`, Tur 0, 0 red; ortalama risk **48.45/100**, BURDUR/Merkez **61.2/100**, katsayı **1.52**).
-  - **İzinler ve Çıktılar:** 3 adet `cekirdek_step_gate` (`allow_once`); [Nihai yönetici raporu](../runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md) ve 43 ilçeli 11 sayfalık V2 PDF raporu ([tur_0_ilce_raporu.pdf](../runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ilce_raporu.pdf), `56.287` bayt) eklendi.
+  - **İzinler ve Çıktılar:** 3 adet `cekirdek_step_gate` (`allow_once`); [Nihai yönetici raporu](../runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md) ve 43 ilçeli 10 sayfalık V2 PDF raporu ([tur_0_ilce_raporu.pdf](../runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ilce_raporu.pdf), `56.287` bayt) eklendi.
 
 ## 1. Test Yürütme Özeti
 
