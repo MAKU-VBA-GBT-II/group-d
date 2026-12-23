@@ -152,8 +152,11 @@ def prepare_terminal_command(cmd: Any, args: Optional[List[Any]] = None) -> Tupl
         raise ValueError("Boş terminal komutu.")
     return parsed, False
 
+# http:// ve https:// sonundaki harf sürücü adı değildir. Önünde harf olan yollar
+# (ör. JSON içindeki "\\nC:\\Users") yine gizlenir.
 _LOCAL_PATH_START = re.compile(
-    r"(?i)(?:file:///(?:[A-Z]:[\\/]|Users/|home/)|/?[A-Z]:[\\/]|/(?:Users|home)/)"
+    r"(?i)(?:file:///(?:[A-Z]:[\\/]|Users/|home/)"
+    r"|/?(?!(?<=http)s://|(?<=htt)p://)[A-Z]:[\\/]|/(?:Users|home)/)"
 )
 _EMAIL_RE = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
 
