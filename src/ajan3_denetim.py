@@ -10,9 +10,9 @@ import re
 
 if __package__:
     from .acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
-    from .ajan3_tr61 import MODEL, denetle_tr61
+    from .ajan3_tr61 import MODEL, MODEL_V2, denetle_tr61
 else:
-    from ajan3_tr61 import MODEL, denetle_tr61
+    from ajan3_tr61 import MODEL, MODEL_V2, denetle_tr61
     from acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
 
 
@@ -152,7 +152,7 @@ def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None):
     ajan1_cikti = ajan1_govde.get("output") if isinstance(ajan1_govde, dict) else None
     bolge = ajan1_cikti.get("bolge") if isinstance(ajan1_cikti, dict) else None
     tr61 = isinstance(bolge, dict) and bolge.get("kod") == "TR61"
-    if tr61 or cikti.get("model") == MODEL or cikti.get("kapsam") in ("tam-tr61", "csv-ilceleri"):
+    if tr61 or cikti.get("model") in (MODEL, MODEL_V2) or cikti.get("kapsam") in ("tam-tr61", "csv-ilceleri"):
         hatalar.update(denetle_tr61(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi))
         return karar(hatalar)
 
@@ -217,7 +217,7 @@ def raporla(mesaj, girdi, simdi):
     ]
     alanlar = ("il_anahtari", "ilce", "police_turu", "risk_skoru",
                "prim_katsayisi", "kaynak", "uretim_zamani")
-    if mesaj["payload"]["output"].get("model") == MODEL:
+    if mesaj["payload"]["output"].get("model") in (MODEL, MODEL_V2):
         satirlar[-2:] = [
             "| İl | İlçe | Poliçe sayısı | Risk | Prim katsayısı | Mevcut ortalama TL | Önerilen ortalama TL | Teminat önerisi |",
             "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
@@ -225,7 +225,7 @@ def raporla(mesaj, girdi, simdi):
         alanlar = ("il_anahtari", "ilce", "police_sayisi", "risk_skoru", "prim_katsayisi",
                    "ortalama_mevcut_prim_tl", "ortalama_onerilen_prim_tl", "police_onerisi")
         satirlar[4:4] = [
-            f"Model **{MODEL}** · Kapsam **{mesaj['payload']['output']['kapsam']}**",
+            f"Model **{mesaj['payload']['output']['model']}** · Kapsam **{mesaj['payload']['output']['kapsam']}**",
             "Eğitim amaçlı göreli risk endeksi ve TL tahmini. Gerçek fiyat teklifi olarak kullanılmaz.",
         ]
     for kayit in sirali:

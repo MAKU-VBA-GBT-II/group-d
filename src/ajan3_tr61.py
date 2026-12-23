@@ -1,7 +1,9 @@
-"""TR61 v1 hesap sözleşmesinin bağımsız denetimi."""
+"""TR61 v1 ve v2 hesap sözleşmesinin bağımsız denetimi."""
 from collections import defaultdict
 from datetime import datetime, timedelta
 import math
+import csv
+from pathlib import Path
 
 if __package__:
     from .simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
@@ -13,6 +15,60 @@ MODEL = "tr61-v1-taslak"
 BRANSLAR = {"Konut": 0.8, "İş Yeri": 1, "DASK": 1, "Kasko": 0.3, "Trafik": 0}
 ILCELER = {(il_anahtari_uret(il), il_anahtari_uret(ilce))
           for il, ilceler in TR61_IL_ILCE_REHBERI.items() for ilce in ilceler}
+
+
+MODEL_V2 = "tr61-v2-taslak"
+NUFUS_REF = "data/tr61-nufus-2025.csv"
+KAYNAK = "https://veriportali.tuik.gov.tr/tr/databrowser/tuik/categories/11/11_1/11_1_1/TR%2CDF_ADNKS_T22%2C1.1"
+ONERILER = {'DASK': ('DASK poliçesinin geçerliliği ve beyan bilgileri kontrol edilsin.',
+          'DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin.',
+          'DASK geçerliliği ve bina dayanımı öncelikli incelensin.'),
+ 'Konut': ('Konut poliçesinin mevcut teminatları düzenli gözden geçirilsin.',
+           'Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin.',
+           'Konut deprem ek teminatı, limitler ve bina dayanımı öncelikli incelensin.')}
+
+
+def nufus_oku():
+    tablo = {}
+    with (Path(__file__).resolve().parents[1] / NUFUS_REF).open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f, strict=True)
+        if next(reader, []) != ["il_anahtari", "ilce_anahtari", "deger", "referans_yili", "kaynak_url"]:
+            raise ValueError("Nüfus başlıkları hatalı")
+        for il, ilce, adet, yil, kaynak in reader:
+            if ((il, ilce) in tablo or yil != "2025" or kaynak != KAYNAK
+                    or not adet.isascii() or not adet.isdigit() or int(adet) <= 0):
+                raise ValueError("Nüfus kaydı hatalı")
+            tablo[il, ilce] = int(adet)
+    if set(tablo) != ILCELER:
+        raise ValueError("Nüfus kapsamı hatalı")
+    return tablo
+
+
+def brans_hesabi(policeler, risk, katsayi):
+    sonuc = {}
+    for ad, oneriler in ONERILER.items():
+        primler = [sayisal(p["prim_tutari"]) for p in policeler if p["police_turu"] == ad]
+        prim = ortalama(primler)
+        if not math.isfinite(prim * katsayi):
+            raise ValueError("Branş primi sonlu olmalı")
+        sonuc[ad.lower()] = {
+            "police_sayisi": len(primler),
+            "ortalama_mevcut_prim_tl": round(prim, 2) if primler else None,
+            "ortalama_onerilen_prim_tl": round(prim * katsayi, 2) if primler else None,
+            "police_onerisi": oneriler[int(risk >= 40) + int(risk >= 65)] if primler else None,
+        }
+    return sonuc
+
+
+def alan_esit(gelen, beklenen, alan):
+    if isinstance(beklenen, dict):
+        return (isinstance(gelen, dict) and gelen.keys() == beklenen.keys()
+                and all(alan_esit(gelen[k], v, k) for k, v in beklenen.items()))
+    if alan in ("normalize_deger", "risk_katkisi"):
+        return type(gelen) in (int, float) and math.isclose(gelen, beklenen, rel_tol=0, abs_tol=1e-8)
+    if type(beklenen) in (int, float):
+        return type(gelen) in (int, float) and gelen == beklenen
+    return gelen == beklenen
 
 
 def utc(deger):
@@ -43,7 +99,7 @@ def ortalama(liste):
     return sum(liste) / len(liste) if liste else 0
 
 
-def ilce_hesabi(tehlike, olaylar, policeler):
+def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None):
     buyuklukler = [sayisal(o["buyukluk"], -2) for o in olaylar]
     derinlikler = [sayisal(o["derinlik_km"]) for o in olaylar if o["derinlik_km"] is not None]
     enerji = sum(10 ** (1.5 * m + 4.8) for m in buyuklukler)
@@ -75,8 +131,18 @@ def ilce_hesabi(tehlike, olaylar, policeler):
         "branch": ortalama([BRANSLAR[p["police_turu"]] for p in policeler]),
     }
     agirliklar = (30, 10, 5, 10, 10, 5, 5, 10, 10, 5)
-    risk = round(max(20, min(95, sum(a * b for a, b in zip(agirliklar, bilesenler.values())))), 1)
+    ham = sum(a * b for a, b in zip(agirliklar, bilesenler.values()))
+    ek = {}
+    if nufuslar:
+        adet = nufuslar[tehlike["il_anahtari"], tehlike["ilce_anahtari"]]
+        oran = math.log1p(adet) / math.log1p(max(nufuslar.values()))
+        ham = 0.9 * ham + 10 * oran
+        ek["nufus"] = dict(deger=adet, referans_yili=2025, kaynak_url=KAYNAK,
+                           normalize_deger=oran, agirlik=10, risk_katkisi=10 * oran)
+    risk = round(max(20, min(95, ham)), 1)
     katsayi = round(1 + risk * 0.0085, 2)
+    if nufuslar:
+        ek["branslar"] = brans_hesabi(policeler, risk, katsayi)
     prim = ortalama([sayisal(p["prim_tutari"]) for p in policeler])
     if not math.isfinite(prim * katsayi):
         raise ValueError("Ortalama prim sonlu olmalı")
@@ -86,7 +152,8 @@ def ilce_hesabi(tehlike, olaylar, policeler):
         "Mevcut teminatlar düzenli olarak gözden geçirilsin"
     )
     return {
-        "ilce": tehlike["ilce"], "police_turu": "Karma", "model": MODEL,
+        "ilce": tehlike["ilce"], "police_turu": "Karma", "model": MODEL_V2 if nufuslar else MODEL,
+        **ek,
         "risk_skoru": risk, "prim_katsayisi": katsayi,
         "ortalama_mevcut_prim_tl": round(prim, 2),
         "ortalama_onerilen_prim_tl": round(prim * katsayi, 2),
@@ -101,7 +168,7 @@ def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
     if ajan1["envelope"]["source_agent"] != "ajan1" or ajan1["envelope"]["run_id"] != run_id:
         raise ValueError("Aynı koşunun Ajan 1 zarfı gerekli")
     ham = ajan1["payload"]["output"]
-    if ham["bolge"]["kod"] != "TR61" or cikti["model"] != MODEL:
+    if ham["bolge"]["kod"] != "TR61" or cikti["model"] not in (MODEL, MODEL_V2):
         raise ValueError("TR61 modeli veya arşiv bölgesi uyumsuz")
     taze(ajan1["payload"]["source_ref"]["fetched_at"], simdi, "Arşiv çekimi")
     kaynaklar = ham["tehlike_kaynaklari"]
@@ -146,7 +213,12 @@ def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
     kapsam = cikti["kapsam"]
     if not portfoy or kapsam not in ("tam-tr61", "csv-ilceleri") or (kapsam == "tam-tr61" and set(portfoy) != ILCELER):
         raise ValueError("Poliçe kapsamı geçersiz")
-    return {k: ilce_hesabi(tehlikeler[k], arsiv[k], grup) for k, grup in portfoy.items()}
+    nufuslar = None
+    if cikti["model"] == MODEL_V2:
+        if cikti.get("nufus_data_ref") != NUFUS_REF:
+            raise ValueError("Nüfus dosyası referansı hatalı")
+        nufuslar = nufus_oku()
+    return {k: ilce_hesabi(tehlikeler[k], arsiv[k], grup, nufuslar) for k, grup in portfoy.items()}
 
 
 def denetle_tr61(cikti, ajan1, run_id, policeler, simdi):
@@ -155,7 +227,7 @@ def denetle_tr61(cikti, ajan1, run_id, policeler, simdi):
         return {"tr61_girdileri": "Aynı koşunun Ajan 1 zarfı ve kullanılan poliçe CSV'si gerekli"}
     try:
         beklenen = beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi)
-    except (KeyError, AttributeError, TypeError, ValueError, OverflowError) as hata:
+    except (OSError, csv.Error, KeyError, AttributeError, TypeError, ValueError, OverflowError) as hata:
         return {"tr61_girdileri": f"Bağımsız hesap yapılamadı ({hata})"}
     hatalar = {}
     gorulen = set()
@@ -171,7 +243,9 @@ def denetle_tr61(cikti, ajan1, run_id, policeler, simdi):
         gorulen.add(anahtar)
         for alan, deger in beklenen[anahtar].items():
             gelen = satir.get(alan)
-            if isinstance(deger, dict):
+            if alan in ("nufus", "branslar"):
+                uygun = alan_esit(gelen, deger, alan)
+            elif isinstance(deger, dict):
                 uygun = isinstance(gelen, dict) and gelen.keys() == deger.keys() and all(
                     type(gelen[k]) in (int, float) and 0 <= gelen[k] <= 1
                     and math.isclose(gelen[k], v, rel_tol=0, abs_tol=1e-8)

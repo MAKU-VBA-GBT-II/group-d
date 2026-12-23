@@ -6,7 +6,7 @@ Model: tr61-v2-taslak. Eğitim amaçlı göreli maruziyet/risk endeksi; aktüery
 TÜİK ADNKS 2025, 31.12.2025, toplam ilçe nüfusu (merkez ve belde/köy dahil).
 Kaynak: https://veriportali.tuik.gov.tr/tr/databrowser/tuik/categories/11/11_1/11_1_1/TR%2CDF_ADNKS_T22%2C1.1
 Hedef dosya: data/tr61-nufus-2025.csv; il_anahtari, ilce_anahtari, deger, referans_yili, kaynak_url.
-Dosya henüz temin edilmedi. Tam 43 benzersiz ilçe, pozitif tam sayı nüfus, 2025 yılı ve kaynak zorunlu; eksik/tekrarlı/yanlış kayıt red. Alt kapsamda da normalizasyon tam 43 ilçe üzerinden sabitlenir.
+Dosya depoda yer alıyor. Tam 43 benzersiz ilçe, pozitif tam sayı nüfus, 2025 yılı ve kaynak zorunlu; eksik/tekrarlı/yanlış kayıt red. Alt kapsamda da normalizasyon tam 43 ilçe üzerinden sabitlenir.
 N = log1p(ilçe nüfusu) / log1p(43 ilçenin maksimum nüfusu).
 Eski 10 bileşenin ağırlıkları 0.9 ile çarpılır; nüfus ağırlığı 10 puan. Risk = round(max(20,min(95,0.9 * eski ağırlıklı HAM toplam + 10*N)),1). Eski yuvarlanmış veya kırpılmış risk kullanılmaz.
 Katsayı = round(1 + risk * 0.0085,2).
@@ -24,5 +24,49 @@ Konut 40–64.9: Konut poliçesinde deprem ek teminatı ve limitler gözden geç
 Konut >=65: Konut deprem ek teminatı, limitler ve bina dayanımı öncelikli incelensin.
 DASK zorunlu sigortasının yerine konut poliçesi önerilmez; gerçek fiyat veya kapsam garantisi verilmez.
 Eski karma alanlar korunur. Ajan 3 bağımsız CSV ve ham arşiv üzerinden hesaplar; sayısal risk/prim alanları yuvarlama sonrası eşit, bileşen ve nüfus katkısı abs_tol=1e-8, rel_tol=0. Eski v1 kayıtları ayrı okunur.
-## Durum
-Resmi 43 ilçe dosyası, uygulama, örnek gerçek ilçe çıktısı, testler ve canlı ACP henüz tamamlanmadı. Bu belge entegrasyon hazırlığıdır.
+
+## Örnek ve doğrulama
+
+[43 ilçelik örnek Ajan 2 zarfı](ornek-tr61-v2.json) depodaki Ajan 1 arşivi, 2025 nüfus tablosu (3.500.206 kişi) ve 250 sentetik poliçeden üretildi. Örnek üretim tarihini korur. Süre sınırı aşıldığında denetim için güncel arşivle yeni çıktı üretin. Örnek canlı ACP oturum kaydı değildir.
+
+`payload.output.model` değeri `tr61-v2-taslak`, `nufus_data_ref` değeri `data/tr61-nufus-2025.csv` olmalıdır. `bolge_riskleri` satırlarında on bileşen `bilesenler` içinde, nüfus bilgileri ayrı `nufus` nesnesindedir. Anahtar il ve ilçe anahtarlarının birleşimidir. Karma ortalama tüm branşları kapsar. Örneğin Alanya'da 6 poliçe, 371.547 kişi, 43,1 risk puanı ve 1,37 katsayı vardır. DASK kaydı yoktur. Tek Konut poliçesinin mevcut ve önerilen tutarları 5.601,83 TL ve 7.674,51 TL'dir.
+
+Depo kökünde örneği yeniden üretmek ve duyarlılığı hesaplamak için şu komutları kullanın.
+
+```sh
+python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler data/policeler-tr61.csv --output analiz-v2.json --tr61-v2
+python -m src.ajan2_tr61_v2 analiz-v2.json
+```
+
+Ajan 3 ham olayları, nüfus dosyasını ve poliçeleri bağımsız okur. Streamlit'te tr61-arsiv kaynağı ve V2 kutusu seçilir. Onaylı koşuda tabloda nüfus ve iki branş, PDF ekinde aynı değerler görünür. Eksik branşlar “Veri yok” olarak gösterilir. V1 varsayılan olarak korunur. Canlı zincir komutu `python src/acp_zincir.py --source tr61-arsiv --tr61-v2`. Birleştirme sonrası temiz ana dal doğrulaması ve gerçek oturum kanıtı #94 kapsamında bekliyor.
+
+## V2 duyarlılığı
+
+Her seferinde bir ağırlık %20 azaltıldı veya artırıldı. Ağırlıklar yeniden 100 puana ölçeklendi. Aynı 43 ilçede sınırlandırılmış ve bir ondalığa yuvarlanmış senaryo skoru temel V2 skoruyla karşılaştırıldı. 22 senaryo toplam 946 karşılaştırma verdi. Aşağıdaki farklar risk puanıdır.
+
+Bileşen | Çarpan | En büyük mutlak fark | Ortalama mutlak fark
+---|---:|---:|---:
+pga | 0.8 | 1.7 | 1.186
+pga | 1.2 | 1.6 | 1.072
+fault | 0.8 | 1.0 | 0.577
+fault | 1.2 | 0.9 | 0.54
+density | 0.8 | 0.4 | 0.174
+density | 1.2 | 0.4 | 0.188
+frequency | 0.8 | 0.8 | 0.263
+frequency | 1.2 | 0.7 | 0.249
+maximum | 0.8 | 0.5 | 0.209
+maximum | 1.2 | 0.5 | 0.195
+mean | 0.8 | 0.3 | 0.16
+mean | 1.2 | 0.3 | 0.172
+depth | 0.8 | 0.5 | 0.286
+depth | 1.2 | 0.4 | 0.279
+energy | 0.8 | 0.5 | 0.144
+energy | 1.2 | 0.5 | 0.147
+age | 0.8 | 0.6 | 0.298
+age | 1.2 | 0.6 | 0.293
+branch | 0.8 | 0.5 | 0.163
+branch | 1.2 | 0.4 | 0.142
+nufus | 0.8 | 1.1 | 0.577
+nufus | 1.2 | 1.1 | 0.535
+
+En yüksek tekil fark PGA ağırlığı azaltıldığında 1,7 puandır. Nüfusun iki yönünde de en yüksek fark 1,1 puandır. Bu çalışma ağırlıkların ortak değişimini, sıralama kararlılığını veya gerçek hasar tahminini sınamaz.

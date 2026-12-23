@@ -78,3 +78,57 @@ class TR61V2Tests(unittest.TestCase):
             self.assertEqual(output["records"],43)
             self.assertTrue(all("branslar" in r and "nufus" in r for r in output["bolge_riskleri"]))
             print("TR61_V2_EXAMPLE",json.dumps(next(r for r in output["bolge_riskleri"] if r["il_anahtari"]=="ANTALYA" and r["ilce_anahtari"]=="ALANYA"),ensure_ascii=False))
+
+    def test_22_scenarios(self):
+        from src.ajan2_tr61_v2 import sensitivity_report_v2
+        rows = district_scores_v2(self.hazards, self.policies)
+        scenarios = sensitivity_report_v2(rows)
+        self.assertEqual(len(scenarios), 22)
+        self.assertEqual(sum(len(s["districts"]) for s in scenarios), 946)
+        self.assertEqual(max(s["max_abs_delta"] for s in scenarios), 1.7)
+        for s in scenarios:
+            if s["component"] == "nufus":
+                self.assertEqual(s["max_abs_delta"], 1.1)
+                for row, district in zip(sorted(rows, key=lambda r: (r["il_anahtari"], r["ilce_anahtari"])),
+                                         s["districts"]):
+                    raw = sum(WEIGHTS[k] * v for k, v in row["bilesenler"].items())
+                    w = 10 * s["factor"]
+                    expected = (90 * raw + 100 * w * row["nufus"]["normalize_deger"]) / (90 + w)
+                    self.assertEqual(district["risk"], round(max(20, min(95, expected)), 1))
+
+    def test_v2_review_and_report(self):
+        from src.ajan3_denetim import denetle, raporla
+        from src.tr61_rapor import extract_tr61_display_bundle, generate_tr61_district_pdf
+        now = datetime.fromisoformat(self.raw["payload"]["source_ref"]["fetched_at"].replace("Z", "+00:00"))
+        now = now.replace(microsecond=0) + timedelta(days=1)
+        with TemporaryDirectory() as tmp, patch.object(ajan2_analiz, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = now
+            path = Path(tmp) / "a2.json"
+            self.assertTrue(ajan2_analiz.run_analysis(self.archive, self.portfolio, path, tr61_v2=True))
+            msg = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(denetle(msg, now, self.raw, self.policies)["durum"], "onay")
+            self.assertIn("tr61-v2-taslak", raporla(msg, "a2.json", now))
+            record = dict(status="approved", run_id=msg["envelope"]["run_id"], ajan1_artifact_path=str(self.archive), ajan2_artifact_path=str(path))
+            bundle = extract_tr61_display_bundle(record, ROOT)
+            self.assertEqual(len(bundle["rows"]), 43)
+            details = [r["v2_ozet"] for r in bundle["rows"]]
+            self.assertEqual(sum(d["2025 nüfusu"] for d in details), 3500206)
+            self.assertIn("Veri yok", [d["DASK öneri"] for d in details])
+            self.assertTrue(generate_tr61_district_pdf(bundle).startswith(b"%PDF-"))
+            self.assertIsNone(extract_tr61_display_bundle(dict(record, status="rejected"), ROOT))
+            self.assertIsNone(extract_tr61_display_bundle(dict(record, run_id="other"), ROOT))
+            row = msg["payload"]["output"]["bolge_riskleri"][0]
+            for group, key in [(row["nufus"], "deger"), (row["nufus"], "risk_katkisi"),
+                               (row["branslar"]["dask"], "police_sayisi"),
+                               (row["branslar"]["konut"], "ortalama_onerilen_prim_tl")]:
+                value = group[key]
+                group[key] = 12345678
+                self.assertEqual(denetle(msg, now, self.raw, self.policies)["durum"], "red")
+                group[key] = value
+
+    def test_v2_prompt(self):
+        from src.acp_zincir import _build_ajan2_prompt
+        args = ("TR61", "in.json", "out.json", "red.json")
+        self.assertIn("--allow-subset --tr61-v2", _build_ajan2_prompt(
+            *args, source="tr61-arsiv", allow_subset=True, tr61_v2=True))
+        self.assertNotIn("--tr61-v2", _build_ajan2_prompt(*args, source="tr61-arsiv"))

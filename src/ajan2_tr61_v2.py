@@ -3,10 +3,10 @@ import csv
 import math
 from pathlib import Path
 if __package__:
-    from .ajan2_tr61 import district_scores, WEIGHTS, number
+    from .ajan2_tr61 import district_scores, WEIGHTS, number, sensitivity_report
     from .simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 else:
-    from ajan2_tr61 import district_scores, WEIGHTS, number
+    from ajan2_tr61 import district_scores, WEIGHTS, number, sensitivity_report
     from simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 
 MODEL = "tr61-v2-taslak"
@@ -78,3 +78,24 @@ def district_scores_v2(hazards, policies, *, allow_subset=False, population_path
                               normalize_deger=n, agirlik=10, risk_katkisi=10*n),
                    branslar={b.lower():branch_summary(rows,b,risk,coefficient) for b in ("DASK","Konut")})
     return results
+
+
+def sensitivity_report_v2(results):
+    """11 ağırlığı tek tek değiştirir, temel satırları değiştirmez."""
+    weights = {k: 0.9 * w for k, w in WEIGHTS.items()}
+    weights["nufus"] = 10
+    rows = [dict(r, bilesenler={**r["bilesenler"], "nufus": r["nufus"]["normalize_deger"]})
+            for r in results]
+    return sensitivity_report(rows, base_weights=weights)
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    with open(sys.argv[1], encoding="utf-8") as file:
+        rows = json.load(file)["payload"]["output"]["bolge_riskleri"]
+    print("Bileşen | Çarpan | En büyük mutlak fark | Ortalama mutlak fark")
+    print("---|---:|---:|---:")
+    for s in sensitivity_report_v2(rows):
+        print(f"{s['component']} | {s['factor']} | {s['max_abs_delta']} | {s['mean_abs_delta']}")

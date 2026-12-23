@@ -19,6 +19,7 @@ import textwrap
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from matplotlib import rc_context
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
@@ -241,6 +242,44 @@ def _find_latest_step_artifact(record: Dict[str, Any], agent_name: str, repo_roo
     return None
 
 
+def v2_ozet(row):
+    n = row["nufus"]
+    fields = {"2025 nüfusu": n["deger"], "Nüfus katkısı (puan)": round(n["risk_katkisi"], 3)}
+    for name in ("DASK", "Konut"):
+        group = row["branslar"][name.lower()]
+        fields[name + " adet"] = group["police_sayisi"]
+        for label, key in ((" mevcut TL", "ortalama_mevcut_prim_tl"),
+                           (" önerilen TL", "ortalama_onerilen_prim_tl"),
+                           (" öneri", "police_onerisi")):
+            fields[name + label] = group[key] if group[key] is not None else "Veri yok"
+    return fields
+
+
+def brans_sayfasi(pdf, rows, page, total, bundle):
+    fig = Figure(figsize=(11.69, 8.27))
+    fig.text(.04, .92, "DASK ve Konut  /  İlçe bazında ortalama primler", fontsize=17, color="#123558")
+    fig.text(.04, .875, "TÜİK ADNKS 2025   ·   Nüfus katkısı en fazla 10 puandır.   ·   Tutarlar TL cinsindendir.", fontsize=10)
+    fig.text(.04, .847, bundle["nufus_kaynagi"], fontsize=7, color="#425569")
+    columns = (.04, .205, .285, .355, .433, .455)
+    for x, label in zip(columns, ("İl / İlçe", "Branş", "Adet", "Mevcut", "Önerilen", "Teminat önerisi")):
+        fig.text(x, .815, label, ha="right" if x in columns[2:5] else "left", fontsize=9, weight="bold")
+    for i, row in enumerate(rows):
+        y = .765 - i * .096
+        fields = row["v2_ozet"]
+        fig.text(.04, y, row["il_anahtari"] + " / " + row["ilce"], fontsize=8, weight="bold")
+        fig.text(.04, y-.032, f'{fields["2025 nüfusu"]} kişi · {fields["Nüfus katkısı (puan)"]:.3f} puan', fontsize=8)
+        for j, name in enumerate(("DASK", "Konut")):
+            line = y - j * .032
+            fig.text(.205, line, name, fontsize=8)
+            for x, suffix in zip(columns[2:5], (" adet", " mevcut TL", " önerilen TL")):
+                v = fields[name + suffix]
+                fig.text(x, line, f"{v:.2f}" if isinstance(v, float) else str(v), ha="right", fontsize=8)
+            fig.text(.455, line, fields[name + " öneri"], fontsize=8)
+    fig.text(.04, .055, f'{bundle["kapsam_etiketi"]}   ·   Eğitim amaçlı tahminlerdir. Gerçek fiyat teklifi değildir.', fontsize=9)
+    fig.text(.96, .055, f"Sayfa {page} / {total}", ha="right", fontsize=9)
+    pdf.savefig(fig)
+
+
 def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Optional[Dict[str, Any]]:
     """
     Onaylı bir TR61 koşusundan arayüz tablosu ve PDF üretimi için güvenli özet paket çıkarır.
@@ -257,7 +296,11 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         return None
     a2_msg = json.loads(a2_path.read_text(encoding="utf-8"))
     a2_out = (a2_msg.get("payload") or {}).get("output") or {}
-    if a2_out.get("model") != "tr61-v1-taslak":
+    if a2_out.get("model") == "tr61-v2-taslak" and (
+        not record.get("run_id") or record["run_id"] != a2_msg.get("envelope", {}).get("run_id")
+    ):
+        return None
+    if a2_out.get("model") not in ("tr61-v1-taslak", "tr61-v2-taslak"):
         return None
 
     hazard_by_key: Dict[Tuple[str, str], Dict[str, Any]] = {}
@@ -265,6 +308,8 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
     a1_path = _find_latest_step_artifact(record, "ajan1", repo_root)
     if a1_path is not None:
         a1_msg = json.loads(a1_path.read_text(encoding="utf-8"))
+        if a2_out["model"] == "tr61-v2-taslak" and a1_msg.get("envelope", {}).get("run_id") != record["run_id"]:
+            return None
         a1_payload = a1_msg.get("payload") or {}
         archive_fetched_at = str((a1_payload.get("source_ref") or {}).get("fetched_at") or "")
         a1_out = a1_payload.get("output") or {}
@@ -278,6 +323,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         key = (str(row.get("il_anahtari", "")), str(row.get("ilce_anahtari", "")))
         h = hazard_by_key.get(key, {})
         joined_rows.append({
+            **({"v2_ozet": v2_ozet(row)} if a2_out["model"] == "tr61-v2-taslak" else {}),
             "il_anahtari": key[0],
             "ilce_anahtari": key[1],
             "ilce": str(row.get("ilce") or h.get("ilce") or key[1]),
@@ -324,6 +370,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         "status": record["status"],
         "run_id": str(record.get("run_id") or ""),
         "session_slug": str(record.get("session_slug") or ""),
+        "nufus_kaynagi": raw_rows[0]["nufus"]["kaynak_url"] if raw_rows and a2_out["model"] == "tr61-v2-taslak" else "",
         "model": str(a2_out.get("model") or "tr61-v1-taslak"),
         "kapsam": kapsam,
         "kapsam_etiketi": kapsam_etiketi,
@@ -367,12 +414,13 @@ def generate_tr61_district_pdf(bundle: Dict[str, Any]) -> bytes:
         chunks.append(rows[idx : idx + rows_per_next_page])
         idx += rows_per_next_page
 
-    total_pages = len(chunks)
+    details = [rows[i:i+7] for i in range(0, len(rows), 7)] if bundle.get("model") == "tr61-v2-taslak" else []
+    total_pages = len(chunks) + len(details)
     left_margin = 0.035
     right_margin = 0.965
     usable_width = right_margin - left_margin
 
-    with PdfPages(buf) as pdf:
+    with rc_context({"pdf.fonttype": 42}), PdfPages(buf) as pdf:
         for page_no, page_rows in enumerate(chunks, start=1):
             fig = Figure(figsize=(11.69, 8.27), dpi=150)
             ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
@@ -527,5 +575,7 @@ def generate_tr61_district_pdf(bundle: Dict[str, Any]) -> bytes:
                 ha="right",
             )
             pdf.savefig(fig)
+        for page, group in enumerate(details, len(chunks) + 1):
+            brans_sayfasi(pdf, group, page, total_pages, bundle)
 
     return buf.getvalue()

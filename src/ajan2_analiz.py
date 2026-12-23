@@ -500,7 +500,7 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_text(json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8")
         return True
-    except (ValueError, TypeError, KeyError, OSError) as exc:
+    except (ValueError, TypeError, KeyError, OSError, csv.Error) as exc:
         target = Path(red_output_path or "logs/ajan2-red-kaydi.json")
         target.parent.mkdir(parents=True, exist_ok=True)
         policy_error = isinstance(exc, PolicyValidationError)
