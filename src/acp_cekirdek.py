@@ -158,6 +158,8 @@ _LOCAL_PATH_START = re.compile(
     r"(?i)(?:file:///(?:[A-Z]:[\\/]|Users/|home/)"
     r"|/?(?!(?<=http)s://|(?<=htt)p://)[A-Z]:[\\/]|/(?:Users|home)/)"
 )
+# Adresin yalnızca sunucu ve yol kısmı. Sorgu (?dosya=/home/...) bilerek dışarıda kalır.
+_WEB_URL = re.compile(r"(?i)https?://[\w.-]+(?::\d+)?(?:/[\w.~%+@!$*-]+)*")
 _EMAIL_RE = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
 
 
@@ -203,8 +205,14 @@ def _redact_local_paths(text: str) -> str:
     """Absolute Windows/file URLs are machine-specific; replace each path span."""
     parts: List[str] = []
     cursor = 0
+    web_spans = [match.span() for match in _WEB_URL.finditer(text)]
     for match in _LOCAL_PATH_START.finditer(text):
         if match.start() < cursor:
+            continue
+        # https://site/home/... bir web sayfasıdır, yerel klasör değildir.
+        if match.group().lower() in ("/home/", "/users/") and any(
+            start < match.start() < end for start, end in web_spans
+        ):
             continue
         end = len(text)
         for delimiter in ("'", '"', "`", "<", ">", ")", "]", "\r", "\n"):
