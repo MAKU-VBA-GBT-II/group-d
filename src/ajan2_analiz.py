@@ -25,9 +25,11 @@ import csv
 import math
 if __package__:
     from .ajan2_tr61 import district_scores, PolicyValidationError
+    from .ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION
     from .simulasyon import police_uret, csv_yaz
 else:
     from ajan2_tr61 import district_scores, PolicyValidationError
+    from ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION
     from simulasyon import police_uret, csv_yaz
 
 
@@ -38,6 +40,7 @@ def parse_arguments():
     parser.add_argument("--output", default="data/ornek-ajan2.json", help="Üretilecek Ajan 2 çıktı JSON dosya yolu")
     parser.add_argument("--red-output", default=None, help="Doğrulama hatasında üretilecek red zarfı dosya yolu")
     parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri analiz et")
+    parser.add_argument('--tr61-v2', action='store_true', help='Opt-in TR61 v2 model')
     return parser.parse_args()
 
 
@@ -250,7 +253,7 @@ def portable_path(value):
         return "<external-path>/" + path.name
 
 
-def run_analysis(input_path, policeler_path, output_path, red_output_path=None, *, allow_subset=False):
+def run_analysis(input_path, policeler_path, output_path, red_output_path=None, *, allow_subset=False, tr61_v2=False):
     start_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"[*] Ajan 2 Analiz Başlıyor: {start_time}")
     
@@ -285,7 +288,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None, 
         if policeler_path is None:
             policeler_path = str(Path(output_path).parent / "policeler-tr61.csv")
             csv_yaz(police_uret(tr61=True), policeler_path)
-        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time, allow_subset=allow_subset)
+        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time, allow_subset=allow_subset, tr61_v2=tr61_v2)
 
     policeler_path = policeler_path or "data/policeler.csv"
     # Veri geçerli: Hesaplama adımları
@@ -424,7 +427,7 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None, 
     return True
 
 
-def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time, *, allow_subset=False):
+def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time, *, allow_subset=False, tr61_v2=False):
     output = data["payload"]["output"]
     try:
         try:
@@ -439,7 +442,7 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
         except (OSError, UnicodeError, csv.Error) as exc:
             raise PolicyValidationError("Poliçe CSV okunamadı") from exc
         hazards = output["ilce_tehlike_ozeti"]
-        scores = district_scores(hazards, policies, allow_subset=allow_subset)
+        scores = (district_scores_v2 if tr61_v2 else district_scores)(hazards, policies, allow_subset=allow_subset)
         ids = {}
         raw_groups = {}
         for row in output["kayitlar"]:
@@ -487,11 +490,12 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
                         "output": {"records": len(scores), "data_ref": portable_path(output_path),
                                    "summary": f"TR61: {len(scores)} ilçe, eğitim amaçlı risk endeksi",
                                    "kapsam": "csv-ilceleri" if allow_subset else "tam-tr61",
-                                   "bolge_riskleri": scores, "model": "tr61-v1-taslak",
+                                   "bolge_riskleri": scores, "model": scores[0]["model"],
+                                   **({"nufus_data_ref": portable_path(DEFAULT_POPULATION)} if tr61_v2 else {}),
                                    "police_data_ref": portable_path(policeler_path),
                                    "tehlike_kaynaklari": output["tehlike_kaynaklari"]},
                         "source_ref": {"url": portable_path(input_path), "fetched_at": start_time},
-                        "tool_trace": [{"tool": "python", "command": "district_scores",
+                        "tool_trace": [{"tool": "python", "command": "district_scores_v2" if tr61_v2 else "district_scores",
                                         "started_at": start_time, "finished_at": now, "exit_code": 0}]}}
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_text(json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -509,4 +513,4 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
 
 if __name__ == "__main__":
     args = parse_arguments()
-    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output, allow_subset=args.allow_subset) else 1)
+    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output, allow_subset=args.allow_subset, tr61_v2=args.tr61_v2) else 1)
