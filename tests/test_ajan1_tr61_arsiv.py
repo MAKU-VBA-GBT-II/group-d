@@ -368,6 +368,125 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
         )
         self.assertIn("--source tr61-arsiv --region TR61", prompt)
 
+    def _collect_with_hazard_age(self, days, status="success", include_live=True):
+        """Yerel tehlike verisi `days` günlükken zincirin yaptığı artımlı toplama."""
+        import json
+        from datetime import datetime, timedelta, timezone
+
+        def stamp(age):
+            return (datetime.now(timezone.utc) - timedelta(days=age)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        cached = json.loads((ROOT / "data/ajan1/tr61/tr61-ilce-tehlike.json").read_text(encoding="utf-8"))
+        for source in cached["kaynaklar"]:
+            source["fetched_at"] = stamp(days)
+        fresh = json.loads(json.dumps(cached))
+        fresh["status"] = status
+        for source in fresh["kaynaklar"]:
+            source["fetched_at"] = stamp(0)
+        now = ajan1_toplayici.utc_now_iso()
+        checker = mock.Mock(return_value=AccessDecision(AccessStatus.UNKNOWN, "HTTP 404", now))
+        fresh["tool_trace"] = [{"tool": "test", "command": "test", "started_at": now, "finished_at": now,
+                                "exit_code": 0 if status == "success" else 1}]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+                ajan1_arsiv, "collect_tr61_hazard_and_faults",
+                return_value=(fresh, {"type": "FeatureCollection", "features": []})) as collect:
+            path = Path(tmp) / "haz.json"
+            path.write_text(json.dumps(cached), encoding="utf-8")
+            result, _ = ajan1_arsiv.collect_region_archive(
+                include_live=include_live, full_refresh=False,
+                baseline_json_path=ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json",
+                hazard_json_path=path, hazard_csv_path=Path(tmp) / "haz.csv",
+                faults_geojson_path=Path(tmp) / "faults.geojson",
+                wait_sec=0, max_attempts=1, robots_checker=checker, sleep_fn=lambda _: None,
+                kandilli_live_fetcher=lambda _: (1, "", "test"),
+                afad_apiv2_fetcher=lambda _: (1, [], "test"),
+            )
+            self.assertEqual(acp_cekirdek.validate_agent_message(result, expected_seq=1), [])
+            self.assertEqual(result["payload"]["status"], "success")
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        used = result["payload"]["output"]["tehlike_kaynaklari"]
+        return collect.called, used, saved["kaynaklar"], cached["kaynaklar"], fresh["kaynaklar"]
+
+    def test_eski_tehlike_verisi_zincirde_yenilenir(self):
+        called, used, saved, _, fresh = self._collect_with_hazard_age(13)
+        self.assertTrue(called)
+        self.assertEqual(used, fresh)
+        self.assertEqual(saved, fresh)
+
+    def test_taze_tehlike_verisi_icin_aga_cikilmaz(self):
+        called, used, _, cached, _ = self._collect_with_hazard_age(5)
+        self.assertFalse(called)
+        self.assertEqual(used, cached)
+
+    def test_eksik_yenileme_yerel_veriyi_ve_tarihi_degistirmez(self):
+        for status in ("partial", "failed"):
+            with self.subTest(status=status):
+                called, used, saved, cached, _ = self._collect_with_hazard_age(20, status)
+                self.assertTrue(called)
+                self.assertEqual(used, cached)
+                self.assertEqual(saved, cached)
+
+    def test_no_live_modunda_eski_veri_icin_aga_cikilmaz(self):
+        called, used, _, cached, _ = self._collect_with_hazard_age(20, include_live=False)
+        self.assertFalse(called)
+        self.assertEqual(used, cached)
+
+    def test_tehlike_tazelik_siniri(self):
+        from datetime import datetime, timezone
+        from ajan1_tehlike import hazard_needs_refresh
+
+        now = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        ok = {"fetched_at": "2026-12-21T00:00:00Z"}
+        for sources, expected in (
+                ([ok], False), ([ok, {"fetched_at": "2026-12-20T00:00:00Z"}], True),
+                ([{"fetched_at": "2027-01-02T00:00:00Z"}], True), ([{"fetched_at": "bozuk"}], True),
+                ([{}], True), ([], True), (None, True)):
+            with self.subTest(sources=sources):
+                self.assertEqual(hazard_needs_refresh({"kaynaklar": sources}, now), expected)
+
+    def test_otomatik_yenileme_sinirlari(self):
+        import threading
+        from ajan1_tehlike import AUTO_REFRESH_WORKERS, TR61_DISTRICT_CATALOG, bounded_efehr_fetcher
+
+        keys = [(d["enlem"], d["boylam"], imt) for d in TR61_DISTRICT_CATALOG
+                for imt in ("PGA", "SA[0.20s]", "SA[1.00s]")]
+        good = (0, [{"iml": 0.1, "poe": 0.1}], "")
+
+        with self.subTest("servis kapalıysa kalan istekler gönderilmez"):
+            down = mock.Mock(side_effect=OSError("kapalı"))
+            fetch = bounded_efehr_fetcher(down)
+            self.assertTrue(all(fetch(*key)[0] == 1 for key in keys))
+            self.assertLessEqual(down.call_count, 2 + AUTO_REFRESH_WORKERS)
+
+        with self.subTest("geçici tek hata tekrar denenir"):
+            flaky = mock.Mock(side_effect=[OSError("geçici")] + [good] * len(keys))
+            fetch = bounded_efehr_fetcher(flaky)
+            self.assertTrue(all(fetch(*key)[0] == 0 for key in keys))
+
+        with self.subTest("süre dolunca istek gönderilmez"):
+            up = mock.Mock(return_value=good)
+            ticks = iter([0])
+            fetch = bounded_efehr_fetcher(up, budget_sec=75, clock=lambda: next(ticks, 100))
+            self.assertTrue(all(fetch(*key)[0] == 1 for key in keys))
+            up.assert_not_called()
+
+        with self.subTest("her eğri kendi ilçesine döner, eşzamanlılık sınırı aşılmaz"):
+            lock, active, peak = threading.Lock(), 0, 0
+
+            def echo(lat, lon, imt):
+                nonlocal active, peak
+                with lock:
+                    active += 1
+                    peak = max(peak, active)
+                result = (0, [{"key": (lat, lon, imt)}], "")
+                with lock:
+                    active -= 1
+                return result
+
+            fetch = bounded_efehr_fetcher(echo)
+            self.assertTrue(all(fetch(*key)[1][0]["key"] == key for key in keys))
+            self.assertLessEqual(peak, AUTO_REFRESH_WORKERS)
+
     def test_default_source_preserved_while_tr61_option_available(self):
         import json
         import acp_zincir

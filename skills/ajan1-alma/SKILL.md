@@ -17,6 +17,7 @@ Bu skill, EMİN SİGORTA (Grup D) için Çekirdek (Zed ACP) üzerinden **TR61 b�
 - **Fail-closed `robots.txt` kapısı:** Her kaynak için ağ çağrısı öncesi `evaluate_robots()` çalıştırılır. Açık `Disallow` (`DENIED`), ağ/timeout hatası veya bozuk yanıt durumunda hedef sayfa hiç açılmaz ve `robots-check` iziyle `status: "failed"` dönülür.
 - **50.000 satır pencere bölme:** KOERI `zeqdb` sorgusu 45.000 satır eşiğine ulaştığında tarih penceresi otomatik ikiye bölünür; veri kaybı önlenir.
 - **Hızlı artımlı canlı tazeleme vs. tam yenileme:** Zincir içi varsayılan `tr61-arsiv` çağrısı yerel 1914–günümüz tabanını yükleyip canlı Kandilli + AFAD APIv2 verileriyle birleştirir ve taze UTC `uretim_zamani` damgalar. `--full-refresh` tüm 1900–günümüz KOERI + GEM + EFEHR verilerini sıfırdan çeker.
+- **Fay ve PGA verisinin tazeliği:** Yerel fay/PGA verisi 12 günü geçtiyse zincir içi `tr61-arsiv` çağrısı onu canlı kaynaklardan yeniler (yaklaşık 1 dakika). Yenileme eksik kalırsa yerel veri ve eski çekim tarihi korunur. 14 günü geçen kaynağı Ajan 3 reddeder.
 - **Geri gönderme (red) döngüsü:** Ajan 2 veya Ajan 3'ten gelen red zarfı `--red-zarfi <yol>` ile okunur; `--tur` > `--max-tur` (varsayılan `2`) olduğunda ağ çağrısı yapılmadan kontrollü durulur.
 
 ## Çekirdek üzerinden çalıştırma komutları
