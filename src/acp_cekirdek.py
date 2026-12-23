@@ -19,6 +19,7 @@ import json
 import os
 import queue
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import quote
+
+
+class ChainCancelledError(RuntimeError):
+    """Kullanıcı ACP oturumunu veya zinciri güvenli biçimde iptal ettiğinde fırlatılır."""
 
 
 FORBIDDEN_SECRET_KEYS = {
@@ -42,6 +47,110 @@ FORBIDDEN_SECRET_KEYS = {
     "password",
     "token",
 }
+
+STRIPPED_PROVIDER_ENV_KEYS = {
+    "OPENAI_API_KEY",
+    "CODEX_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "MISTRAL_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "GOOGLE_GENERATIVE_AI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "DEEPSEEK_API_KEY",
+    "GROQ_API_KEY",
+    "AZURE_OPENAI_API_KEY",
+    "COHERE_API_KEY",
+    "TOGETHER_API_KEY",
+    "XAI_API_KEY",
+    "HUGGINGFACE_API_KEY",
+    "HF_TOKEN",
+}
+
+_SHELL_META_RE = re.compile(r"(?:[|&;><`\n\r]|\$\()")
+
+
+def is_sensitive_env_var(name: str) -> bool:
+    """Sağlayıcı API anahtarı veya gizli belirteç içeren ortam değişkenlerini saptar."""
+    upper = str(name).upper()
+    if upper in STRIPPED_PROVIDER_ENV_KEYS or str(name).lower() in FORBIDDEN_SECRET_KEYS:
+        return True
+    return upper.endswith(("_API_KEY", "_AUTH_TOKEN", "_SECRET_KEY"))
+
+
+def is_permission_allowed(decision: Optional[Dict[str, Any]]) -> bool:
+    """Zed ACP RequestPermissionResponse kararının izin verip vermediğini döndürür."""
+    if not isinstance(decision, dict):
+        return False
+    outcome = decision.get("outcome") or {}
+    if outcome.get("outcome") != "selected":
+        return False
+    return str(outcome.get("optionId", "")).startswith("allow")
+
+
+def select_permission_decision(
+    options: Optional[List[Dict[str, Any]]],
+    allow: bool,
+) -> Dict[str, Any]:
+    """
+    Adaptörün `options` listesindeki `kind` (ve yedekte `optionId`) alanına göre
+    dinamik olarak doğru gerçek `optionId` değerini seçer.
+    """
+    opts = [opt for opt in (options or []) if isinstance(opt, dict) and opt.get("optionId")]
+    if not opts:
+        if allow:
+            return {"outcome": {"outcome": "selected", "optionId": "allow_once"}}
+        return {"outcome": {"outcome": "cancelled"}}
+
+    preferred_kinds = ("allow_once", "allow_always") if allow else ("reject_once", "reject_always")
+    prefix = "allow" if allow else "reject"
+
+    for wanted_kind in preferred_kinds:
+        for opt in opts:
+            if str(opt.get("kind", "")).lower() == wanted_kind:
+                return {"outcome": {"outcome": "selected", "optionId": str(opt["optionId"])}}
+
+    for opt in opts:
+        if str(opt.get("kind", "")).lower().startswith(prefix):
+            return {"outcome": {"outcome": "selected", "optionId": str(opt["optionId"])}}
+
+    for opt in opts:
+        if str(opt.get("optionId", "")).lower().startswith(prefix):
+            return {"outcome": {"outcome": "selected", "optionId": str(opt["optionId"])}}
+
+    if allow:
+        for opt in opts:
+            kind_val = str(opt.get("kind", "")).lower()
+            if not kind_val.startswith("reject"):
+                return {"outcome": {"outcome": "selected", "optionId": str(opt["optionId"])}}
+
+    return {"outcome": {"outcome": "cancelled"}}
+
+
+def prepare_terminal_command(cmd: Any, args: Optional[List[Any]] = None) -> Tuple[Any, bool]:
+    """
+    ACP `terminal/create` komutunu doğrular ve gereksiz `shell=True` kullanımını önler.
+
+    Dönüş: `(full_cmd, uses_shell)`
+    """
+    if not isinstance(cmd, str) or not cmd.strip() or "\x00" in cmd:
+        raise ValueError("Geçersiz terminal komutu.")
+    if args:
+        clean_args = [str(a) for a in args]
+        if any("\x00" in a for a in clean_args):
+            raise ValueError("Terminal argümanlarında geçersiz karakter.")
+        return [cmd] + clean_args, False
+    if _SHELL_META_RE.search(cmd):
+        return cmd, True
+    try:
+        parsed = shlex.split(cmd, posix=(os.name != "nt"))
+    except ValueError:
+        return cmd, True
+    if not parsed:
+        raise ValueError("Boş terminal komutu.")
+    return parsed, False
 
 _LOCAL_PATH_START = re.compile(
     r"(?i)(?:file:///(?:[A-Z]:[\\/]|Users/|home/)|/?[A-Z]:[\\/]|/(?:Users|home)/)"
@@ -57,10 +166,13 @@ def build_acp_subprocess_env(
     """
     ACP alt süreci için çapraz-OS ortam değişkenlerini hazırlar.
 
-    `.venv/Scripts` (Windows) veya `.venv/bin` (Linux/macOS) klasörü mevcutsa
-    `PATH` değişkeninin en başına eklenir ve `PYTHONUTF8=1` zorunlu olarak tanımlanır.
+    - Sağlayıcı API anahtarları (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` vb.)
+      alt sürece geçirilmeden önce temizlenir.
+    - `.venv/Scripts` (Windows) veya `.venv/bin` (Linux/macOS) klasörü mevcutsa
+      `PATH` değişkeninin en başına eklenir ve `PYTHONUTF8=1` zorunlu olarak tanımlanır.
     """
-    env = dict(os.environ if base_env is None else base_env)
+    raw_env = os.environ if base_env is None else base_env
+    env = {k: v for k, v in raw_env.items() if not is_sensitive_env_var(k)}
     win = (os.name == "nt") if is_windows is None else is_windows
     sep = ";" if win else ":"
 
@@ -76,6 +188,8 @@ def build_acp_subprocess_env(
         filtered = [p for p in parts if p != bin_str]
         env[path_key] = sep.join([bin_str] + filtered) if filtered else bin_str
         env["VIRTUAL_ENV"] = str(venv_dir)
+    if path_key != "PATH":
+        env["PATH"] = env.get(path_key, "")
 
     env["PYTHONUTF8"] = "1"
     env.setdefault("PYTHONIOENCODING", "utf-8")
@@ -495,6 +609,8 @@ class ZedAcpClient:
         permission_handler: Callable[[Dict[str, Any]], Dict[str, Any]] = default_permission_prompt,
         stream_printer: Callable[[str], None] = lambda text: safe_print(text, end="", flush=True),
         timeout_sec: int = 180,
+        require_terminal_permission: bool = True,
+        cancel_event: Optional[threading.Event] = None,
     ) -> None:
         self.command = command
         self.cwd = cwd.resolve()
@@ -502,12 +618,20 @@ class ZedAcpClient:
         self.permission_handler = permission_handler
         self.stream_printer = stream_printer
         self.timeout_sec = timeout_sec
+        self.require_terminal_permission = require_terminal_permission
+        self.cancel_event = cancel_event
 
         self._proc: Optional[subprocess.Popen[str]] = None
         self._msg_queue: queue.Queue[Tuple[str, Any]] = queue.Queue()
         self._next_id = 1
         self._assistant_chunks: List[str] = []
         self._terminals: Dict[str, Dict[str, Any]] = {}
+        self._approved_exec_commands: set[str] = set()
+
+    def _check_cancelled(self) -> None:
+        if self.cancel_event is not None and self.cancel_event.is_set():
+            self.close()
+            raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
 
     def start(self) -> None:
         """ACP ajanını alt süreç olarak başlatır ve okuma iş parçacıklarını kurar."""
@@ -587,6 +711,10 @@ class ZedAcpClient:
                 options = params.get("options") or []
                 decision = self.permission_handler(params)
                 self.logger.log_permission(title, options, decision)
+                if is_permission_allowed(decision):
+                    raw_cmd = (tool_call.get("rawInput") or {}).get("command")
+                    if isinstance(raw_cmd, str) and raw_cmd.strip():
+                        self._approved_exec_commands.add(raw_cmd.strip())
                 self._send_result(req_id, decision)
                 return
 
@@ -622,7 +750,34 @@ class ZedAcpClient:
                 term_id = f"term_{uuid.uuid4().hex[:8]}"
                 cmd = params["command"]
                 args = params.get("args") or []
-                full_cmd = [cmd] + list(args) if args else cmd
+                full_cmd, uses_shell = prepare_terminal_command(cmd, args)
+                cmd_str = full_cmd if isinstance(full_cmd, str) else " ".join(full_cmd)
+                if self.require_terminal_permission and (
+                    uses_shell or cmd_str.strip() not in self._approved_exec_commands
+                ):
+                    gate_title = (
+                        f"Kabuk (shell) terminal komutu izni: {cmd_str}"
+                        if uses_shell
+                        else f"Terminal komutu çalıştırma izni: {cmd_str}"
+                    )
+                    gate_params = {
+                        "sessionId": self.logger.record.get("session_id") or self.logger.run_id,
+                        "toolCall": {
+                            "toolCallId": term_id,
+                            "title": gate_title,
+                            "kind": "execute",
+                            "rawInput": {"command": cmd_str, "shell": uses_shell},
+                        },
+                        "options": [
+                            {"optionId": "allow_once", "name": "Komuta izin ver", "kind": "allow_once"},
+                            {"optionId": "reject_once", "name": "Komutu reddet", "kind": "reject_once"},
+                        ],
+                    }
+                    decision = self.permission_handler(gate_params)
+                    self.logger.log_permission(gate_title, gate_params["options"], decision)
+                    if not is_permission_allowed(decision):
+                        raise PermissionError(f"Terminal komutu kullanıcı tarafından reddedildi: {cmd_str}")
+
                 proc = subprocess.Popen(
                     full_cmd,
                     cwd=str(self.cwd),
@@ -632,10 +787,15 @@ class ZedAcpClient:
                     text=True,
                     encoding="utf-8",
                     errors="replace",
-                    shell=isinstance(full_cmd, str),
+                    shell=uses_shell,
                 )
                 self._terminals[term_id] = {"proc": proc, "output": "", "command": full_cmd}
-                self.logger.log_tool_call({"tool": "terminal/create", "command": full_cmd, "terminalId": term_id})
+                self.logger.log_tool_call({
+                    "tool": "terminal/create",
+                    "command": full_cmd,
+                    "shell": uses_shell,
+                    "terminalId": term_id,
+                })
                 self._send_result(req_id, {"terminalId": term_id})
                 return
 
@@ -718,12 +878,13 @@ class ZedAcpClient:
 
         deadline = time.monotonic() + self.timeout_sec
         while True:
+            self._check_cancelled()
             remaining = max(0.1, deadline - time.monotonic())
             if time.monotonic() >= deadline:
                 raise TimeoutError(f"ACP '{method}' isteği {self.timeout_sec} sn içinde yanıtlanmadı.")
 
             try:
-                kind, payload = self._msg_queue.get(timeout=min(1.0, remaining))
+                kind, payload = self._msg_queue.get(timeout=min(0.5, remaining))
             except queue.Empty:
                 continue
 

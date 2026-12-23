@@ -60,6 +60,14 @@ python3 baslat.py
 - `config.json` yoksa `config.example.json` şablonundan oluşturur.
 - Sonraki çalıştırmalarda kurulumu atlayıp doğrudan 4 bileşenli Streamlit arayüzünü başlatır.
 
+### Web Arayüzü ve TR61 Özellikleri (`src/arayuz.py`)
+
+![EMİN SİGORTA — Streamlit Web Arayüzü](visuals/streamlit-arayuz.png)
+
+- **TR61 Bölgesel Mod (`tr61-arsiv`) ve Kapsam Seçimi:** Örnek TR61 portföyü (`data/policeler-tr61.csv`, 43 ilçe) veya kullanıcı tarafından yüklenen poliçe CSV dosyası üzerinde il/ilçe filtresi uygulanabilir; seçilen aynı CSV dosyası Ajan 2 ve Ajan 3'e tutarlı biçimde aktarılır.
+- **İlçe Sonuçları ve PDF Rapor İndirme:** Onaylanan (`approved`) koşularda ilçe risk skoru, katsayı, mevcut/önerilen ortalama TL prim, teminat önerisi ve deprem/fay tehlike özeti ekranda gösterilir ve **İlçe raporunu PDF indir** düğmesiyle çok sayfalı Türkçe PDF olarak indirilebilir. Red veya iptal durumlarında nihai PDF sunulmaz.
+- **Dinamik İzin Akışı, Güvenli İptal ve Anahtar Temizliği:** İzin ekranı adaptörün `options[].kind` alanına göre gerçek `optionId`'yi seçer; zincir çalışırken **İşlemi Durdur (İptal Et)** butonuyla alt süreç güvenli sonlandırılır ve ACP alt sürecine sağlayıcı API anahtarları aktarılmaz.
+
 ### Yararlı Başlatıcı Seçenekleri
 ```bash
 # Arayüzü açmadan yalnız kurulum ve ortam/güvenlik doğrulaması (CI ve temiz kurulum testi):

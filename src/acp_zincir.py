@@ -18,6 +18,7 @@ import argparse
 import json
 import re
 import sys
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,9 +29,11 @@ if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
 from acp_cekirdek import (  # noqa: E402
+    ChainCancelledError,
     SessionLogger,
     ZedAcpClient,
     default_permission_prompt,
+    is_permission_allowed,
     load_config,
     redact_log_value,
     resolve_agent_command,
@@ -46,6 +49,12 @@ DEFAULT_USER_TASK = (
     "ardından denetimden geçirerek nihai yönetici raporunu üret."
 )
 
+DEFAULT_TR61_TASK = (
+    "TR61 (Burdur, Isparta, Antalya) tarihsel deprem arşivi ve diri fay/tehlike verilerini topla, "
+    "seçilen poliçe portföyü ile eşleştirip ilçe bazlı risk skoru, dinamik prim katsayısı ve TL prim önerilerini hesapla, "
+    "ardından bağımsız denetimden geçirerek nihai ilçe yönetici raporunu üret."
+)
+
 
 class UnifiedSessionRecorder:
     """Üç ajanlı tek bir koşudaki tüm adımları, izinleri ve araç izlerini tek kayıtta birleştirir."""
@@ -59,6 +68,7 @@ class UnifiedSessionRecorder:
         user_task: str,
         max_red_turu: int,
         repo_root: Optional[Path] = None,
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> None:
         self.repo_root = repo_root.resolve() if repo_root else Path.cwd().resolve()
         self.run_id = str(uuid.uuid4())
@@ -94,6 +104,8 @@ class UnifiedSessionRecorder:
             "final_report_path": None,
             "final_report_markdown": None,
         }
+        if metadata:
+            self.record.update(metadata)
 
     def emit_event(self, event_type: str, data: Any) -> None:
         entry = redact_log_value(
@@ -154,14 +166,6 @@ class UnifiedSessionRecorder:
         return self.json_path
 
 
-def _is_permission_allowed(decision: Dict[str, Any]) -> bool:
-    outcome = decision.get("outcome") or {}
-    if outcome.get("outcome") != "selected":
-        return False
-    option_id = str(outcome.get("optionId", ""))
-    return option_id.startswith("allow")
-
-
 def _build_ajan1_prompt(
     user_task: str,
     source: str,
@@ -215,6 +219,8 @@ def _build_ajan2_prompt(
     incoming_red_rel: Optional[str] = None,
     *,
     source: str = "afad",
+    policeler_rel: Optional[str] = None,
+    allow_subset: bool = False,
 ) -> str:
     py_hint = f" (Kabukta `python` PATH içinde değilse `{sys.executable}` çalıştırıcısını kullan.)"
     red_part = ""
@@ -223,12 +229,14 @@ def _build_ajan2_prompt(
             f" Ajan 3'ten gelen red zarfı `{incoming_red_rel}` dosyasındadır; "
             f"önce bu red gerekçesini ve `sorunlu_alanlar` listesini oku ve düzeltmeyi gözeterek yeniden analiz et."
         )
+    policy_arg = policeler_rel or _ajan2_policy_path(source)
+    subset_arg = " --allow-subset" if allow_subset else ""
     return (
         f"Sen EMİN SİGORTA Ajan 2 (Veri İşleme ve Eşleme) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md` ve `skills/ajan2-teslim/SKILL.md` dosyalarını oku.{red_part} "
         f"Ardından depo kökünde şu komutu çalıştır:\n"
-        f"`python src/ajan2_analiz.py --input {in_rel} --policeler {_ajan2_policy_path(source)} --output {out_rel} --red-output {red_rel}`\n"
+        f"`python src/ajan2_analiz.py --input {in_rel} --policeler {policy_arg} --output {out_rel} --red-output {red_rel}{subset_arg}`\n"
         f"{py_hint}\n"
         f"Komut exit code 1 dönerse `{red_rel}` red zarfını yazmış demektir; bunu hata olarak gizleme. "
         f"Çıktı veya red sonucunu kısaca (en fazla 3 cümle) Türkçe özetle."
@@ -267,6 +275,13 @@ def run_chain(
     event_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
     require_step_permission: bool = True,
     command_override: Optional[List[str]] = None,
+    policeler_path: Optional[Path] = None,
+    allow_subset: bool = False,
+    max_records_override: Optional[int] = None,
+    scope_label: Optional[str] = None,
+    is_custom_csv: bool = False,
+    cancel_event: Optional[threading.Event] = None,
+    session_mode_override: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Ajan 1 -> Ajan 2 -> Ajan 3 zincirini Zed ACP üzerinden üst limitli red döngüsüyle yürütür.
@@ -290,7 +305,16 @@ def run_chain(
         raise ValueError("Duyuru 12 gereği geri gönderme üst sınırı 0..2 aralığında olmalıdır.")
 
     source = source_override or chain_cfg.get("default_source", "afad")
-    max_records = int(chain_cfg.get("max_records", 0 if source == "tr61-arsiv" else 20))
+    max_records = int(
+        max_records_override
+        if max_records_override is not None
+        else chain_cfg.get("max_records", 0 if source == "tr61-arsiv" else 20)
+    )
+    effective_policeler_rel = (
+        _rel_or_abs(policeler_path, cwd)
+        if policeler_path is not None
+        else _ajan2_policy_path(source)
+    )
 
     if command_override is not None:
         agent_key = agent_override or config["active_agent"]
@@ -306,6 +330,15 @@ def run_chain(
         user_task=user_task,
         max_red_turu=max_red_turu,
         repo_root=cwd,
+        metadata={
+            "source": source,
+            "policeler_path": effective_policeler_rel,
+            "allow_subset": bool(allow_subset),
+            "scope_label": scope_label or ("Seçilen ilçeler" if allow_subset else ("Tam TR61 (43 ilçe)" if source == "tr61-arsiv" else "Genel portföy")),
+            "is_custom_csv": bool(is_custom_csv),
+            "ajan1_artifact_path": None,
+            "ajan2_artifact_path": None,
+        },
     )
 
     def notify(kind: str, **payload: Any) -> None:
@@ -324,6 +357,8 @@ def run_chain(
     )
 
     def _run_acp_step(step_no: int, agent_role: str, tur: int, prompt_text: str, gate_cmd_desc: str) -> Dict[str, Any]:
+        if cancel_event is not None and cancel_event.is_set():
+            raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
         started_at = utc_now_iso()
         notify("step_start", step_no=step_no, agent=agent_role, tur=tur, max_tur=max_red_turu)
 
@@ -345,6 +380,8 @@ def run_chain(
             notify("permission_request", agent=agent_role, tur=tur, params=gate_params)
             gate_decision = permission_handler(gate_params)
             notify("permission_decision", agent=agent_role, tur=tur, decision=gate_decision)
+            if cancel_event is not None and cancel_event.is_set():
+                raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
             step_permissions.append({
                 "timestamp": utc_now_iso(),
                 "source": "cekirdek_step_gate",
@@ -352,7 +389,7 @@ def run_chain(
                 "options": [o["optionId"] for o in gate_params["options"]],
                 "decision": gate_decision,
             })
-            if not _is_permission_allowed(gate_decision):
+            if not is_permission_allowed(gate_decision):
                 return {
                     "step_no": step_no,
                     "agent": agent_role,
@@ -378,6 +415,8 @@ def run_chain(
             notify("permission_request", agent=agent_role, tur=tur, params=params)
             decision = permission_handler(params)
             notify("permission_decision", agent=agent_role, tur=tur, decision=decision)
+            if cancel_event is not None and cancel_event.is_set():
+                raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
             return decision
 
         def stream_cb(chunk: str) -> None:
@@ -390,10 +429,11 @@ def run_chain(
             permission_handler=wrapped_permission,
             stream_printer=stream_cb,
             timeout_sec=timeout_sec,
+            cancel_event=cancel_event,
         )
-        # Kullanıcı step gate üzerinden izin verdikten sonra, ajan Python/web betiklerini
-        # çalıştırabilsin diye ACP sunucusunun desteklediği tam yetkili oturum modu (varsa) seçilir.
-        requested_mode = "agent-full-access" if step_permissions and _is_permission_allowed(step_permissions[-1]["decision"]) else None
+        # Issue #91: Varsayılan olarak `agent-full-access` moduna geçilmez; böylece araç bazlı
+        # `session/request_permission` izin akışı devrede kalır.
+        requested_mode = session_mode_override
         res = client.run_session(prompt_text, session_mode=requested_mode)
 
         for tc in step_logger.record.get("tool_calls", []):
@@ -427,6 +467,8 @@ def run_chain(
 
     try:
         while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
             # ── 1. AJAN 1 ──────────────────────────────────────────────────────
             if pending_target == "ajan1":
                 step_no += 1
@@ -498,6 +540,7 @@ def run_chain(
                     return recorder.record
 
                 seq = int((a1_data.get("envelope") or {}).get("seq", seq)) + 1
+                recorder.record["ajan1_artifact_path"] = a1_rel
                 pending_red_path = None
                 recorder.add_transition("ajan1", "ajan2", "forward", tur, f"{a1_rel} -> Ajan 2")
                 pending_target = "ajan2"
@@ -520,13 +563,16 @@ def run_chain(
                     a2_red_rel,
                     incoming_red_rel=a2_incoming_red_rel,
                     source=source,
+                    policeler_rel=effective_policeler_rel,
+                    allow_subset=allow_subset,
                 )
+                subset_flag = " --allow-subset" if allow_subset else ""
                 step_info = _run_acp_step(
                     step_no=step_no,
                     agent_role="ajan2",
                     tur=tur,
                     prompt_text=prompt_a2,
-                    gate_cmd_desc=f"python src/ajan2_analiz.py --input {a1_rel} --policeler {_ajan2_policy_path(source)} --output {a2_rel} --red-output {a2_red_rel}",
+                    gate_cmd_desc=f"python src/ajan2_analiz.py --input {a1_rel} --policeler {effective_policeler_rel} --output {a2_rel} --red-output {a2_red_rel}{subset_flag}",
                 )
                 step_info["artifact_path"] = a2_red_rel if ajan2_red_path.exists() else a2_rel
                 recorder.add_step(step_info)
@@ -570,6 +616,7 @@ def run_chain(
                 a2_errs = validate_agent_message(a2_data)
                 notify("validation", agent="ajan2", tur=tur, ok=(len(a2_errs) == 0), errors=a2_errs)
                 seq = int((a2_data.get("envelope") or {}).get("seq", seq)) + 1
+                recorder.record["ajan2_artifact_path"] = a2_rel
                 recorder.add_transition("ajan2", "ajan3", "forward", tur, f"{a2_rel} -> Ajan 3")
                 pending_target = "ajan3"
 
@@ -583,7 +630,7 @@ def run_chain(
                 a3_rep_rel = _rel_or_abs(ajan3_rep_path, cwd)
 
                 a1_rel = _rel_or_abs(ajan1_out_path, cwd)
-                police_arg = f" --policeler {_ajan2_policy_path(source)}" if source == "tr61-arsiv" else ""
+                police_arg = f" --policeler {effective_policeler_rel}" if (source == "tr61-arsiv" or policeler_path is not None) else ""
                 prompt_a3 = _build_ajan3_prompt(user_task, a2_rel, a1_rel, a3_dec_rel, a3_rep_rel, police_arg)
                 step_info = _run_acp_step(
                     step_no=step_no,
@@ -649,6 +696,11 @@ def run_chain(
                 recorder.add_transition("ajan3", hedef, "red", tur, dec_obj["gerekce"])
                 notify("retry", from_agent="ajan3", to_agent=hedef, tur=tur, max_tur=max_red_turu, decision=dec_obj)
                 continue
+    except ChainCancelledError as exc:
+        reason = str(exc) or "Kullanıcı işlemi durdurdu (iptal)."
+        log_path = recorder.finalize("cancelled", reason)
+        notify("chain_end", status="cancelled", reason=reason, log_path=str(log_path))
+        return recorder.record
     except Exception as exc:
         reason = f"Zincir çalıştırma hatası: {exc}"
         log_path = recorder.finalize("failed", reason)
@@ -663,6 +715,9 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--config", default="config.json", help="Ayar dosyası yolu")
     parser.add_argument("--agent", default=None, help="config.json içindeki active_agent değerini geçersiz kılar")
     parser.add_argument("--source", choices=("afad", "kandilli", "tr61-arsiv"), default=None, help="Ajan 1 web veri kaynağı")
+    parser.add_argument("--policeler", default=None, help="Ajan 2 ve Ajan 3'e geçirilecek poliçe CSV dosyası")
+    parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri çalıştırır")
+    parser.add_argument("--max-records", type=int, default=None, help="Ajan 1 en fazla kayıt sınırı")
     parser.add_argument("--gorev", default=DEFAULT_USER_TASK, help="Kullanıcı tarafından verilen tek iş")
     parser.add_argument("--max-tur", type=int, default=None, help="En fazla geri gönderme turu (0..2)")
     parser.add_argument("--initial-ajan1", default=None, help="İlk tur için opsiyonel Ajan 1 girdi JSON dosyası (red testi vb.)")
@@ -702,6 +757,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         initial_ajan1_override=Path(args.initial_ajan1) if args.initial_ajan1 else None,
         event_callback=cli_event,
         require_step_permission=not args.no_step_gate,
+        policeler_path=Path(args.policeler) if args.policeler else None,
+        allow_subset=args.allow_subset,
+        max_records_override=args.max_records,
     )
     if res.get("final_report_markdown"):
         safe_print("\n--- NİHAİ YÖNETİCİ RAPORU ---")

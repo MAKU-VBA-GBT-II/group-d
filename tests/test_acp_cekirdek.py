@@ -25,9 +25,12 @@ if str(SRC_DIR) not in sys.path:
 from acp_cekirdek import (  # noqa: E402
     SessionLogger,
     ZedAcpClient,
+    build_acp_subprocess_env,
     load_config,
+    prepare_terminal_command,
     redact_log_value,
     resolve_agent_command,
+    select_permission_decision,
     validate_agent_message,
     validate_rejection_envelope,
     verify_no_repo_secrets,
@@ -225,6 +228,89 @@ class TestAcpCekirdek(unittest.TestCase):
             })
             self.assertEqual(sent[0][0], 7)
             self.assertEqual(sent[0][1]["content"], "satir2\nsatir3\n")
+
+    def test_tc09_subprocess_env_api_anahtarlarini_temizler(self):
+        """Sağlayıcı API anahtarları ACP alt sürecine aktarılmamalı (#91)."""
+        base = {
+            "PATH": "/usr/bin",
+            "OPENAI_API_KEY": "sk-openai-secret",
+            "CODEX_API_KEY": "codex-secret",
+            "ANTHROPIC_API_KEY": "sk-ant-secret",
+            "ANTHROPIC_AUTH_TOKEN": "tok-ant",
+            "MISTRAL_API_KEY": "mis-secret",
+            "GEMINI_API_KEY": "gem-secret",
+            "GOOGLE_API_KEY": "goog-secret",
+            "CUSTOM_LLM_API_KEY": "custom-secret",
+            "SAFE_VAR": "ok",
+        }
+        cleaned = build_acp_subprocess_env(BASE_DIR, base_env=base, is_windows=False)
+        for forbidden in (
+            "OPENAI_API_KEY",
+            "CODEX_API_KEY",
+            "ANTHROPIC_API_KEY",
+            "ANTHROPIC_AUTH_TOKEN",
+            "MISTRAL_API_KEY",
+            "GEMINI_API_KEY",
+            "GOOGLE_API_KEY",
+            "CUSTOM_LLM_API_KEY",
+        ):
+            self.assertNotIn(forbidden, cleaned)
+        self.assertEqual(cleaned["SAFE_VAR"], "ok")
+        self.assertEqual(cleaned["PYTHONUTF8"], "1")
+
+    def test_tc10_dinamik_izin_option_id_secimi(self):
+        """Adaptörden gelen options[].kind alanına göre gerçek optionId seçilmeli (#90)."""
+        opts = [
+            {"optionId": "custom-allow-step", "name": "İzin ver", "kind": "allow_once"},
+            {"optionId": "custom-deny-step", "name": "Reddet", "kind": "reject_once"},
+        ]
+        self.assertEqual(
+            select_permission_decision(opts, True),
+            {"outcome": {"outcome": "selected", "optionId": "custom-allow-step"}},
+        )
+        self.assertEqual(
+            select_permission_decision(opts, False),
+            {"outcome": {"outcome": "selected", "optionId": "custom-deny-step"}},
+        )
+        only_allow = [{"optionId": "always-ok", "kind": "allow_always"}]
+        self.assertEqual(
+            select_permission_decision(only_allow, True),
+            {"outcome": {"outcome": "selected", "optionId": "always-ok"}},
+        )
+        self.assertEqual(
+            select_permission_decision(only_allow, False),
+            {"outcome": {"outcome": "cancelled"}},
+        )
+
+    def test_tc11_terminal_create_guvenlik_ve_shell_izni(self):
+        """terminal/create basit komutta shell=False seçmeli ve izinsiz komutu engellemeli (#91)."""
+        cmd, uses_shell = prepare_terminal_command("python --version")
+        self.assertFalse(uses_shell)
+        self.assertEqual(cmd, ["python", "--version"])
+
+        shell_cmd, needs_shell = prepare_terminal_command("echo merhaba && echo tamam")
+        self.assertTrue(needs_shell)
+        self.assertIn("&&", shell_cmd)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            logger = SessionLogger(logs_dir=tmp_path / "logs", agent_key="term", command=["echo"], cwd=tmp_path)
+            sent_errors = []
+            client = ZedAcpClient(
+                command=["echo"],
+                cwd=tmp_path,
+                logger=logger,
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "reject_once"}},
+                require_terminal_permission=True,
+            )
+            client._send_error = lambda req_id, code, message: sent_errors.append((req_id, code, message))
+            client._handle_server_request({
+                "id": 99,
+                "method": "terminal/create",
+                "params": {"command": "echo test && echo blocked"},
+            })
+            self.assertEqual(len(sent_errors), 1)
+            self.assertIn("reddedildi", sent_errors[0][2])
 
 
 if __name__ == "__main__":
