@@ -487,21 +487,26 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
             self.assertTrue(all(fetch(*key)[1][0]["key"] == key for key in keys))
             self.assertLessEqual(peak, AUTO_REFRESH_WORKERS)
 
-    def test_default_source_preserved_while_tr61_option_available(self):
+    def test_varsayilan_akis_tr61_v2_ve_afad_secenegi(self):
         import json
         import acp_zincir
 
         for cfg_name in ("config.json", "config.example.json"):
             cfg = json.loads((ROOT / cfg_name).read_text(encoding="utf-8"))
-            self.assertEqual(cfg["chain"]["default_source"], "afad")
+            self.assertEqual(cfg["chain"]["default_source"], "tr61-arsiv")
+            self.assertIs(cfg["chain"]["tr61_v2"], True)
             self.assertEqual(cfg["chain"]["max_records"], 20)
 
         args = acp_zincir.parse_args(["--source", "tr61-arsiv"])
         self.assertEqual(args.source, "tr61-arsiv")
+        self.assertIsNone(args.tr61_v2)
+        self.assertEqual(acp_zincir.parse_args(["--source", "afad"]).source, "afad")
+        self.assertIs(acp_zincir.parse_args(["--no-tr61-v2"]).tr61_v2, False)
 
         arayuz_src = (ROOT / "src" / "arayuz.py").read_text(encoding="utf-8")
         self.assertIn('chain_cfg.get("default_source", "afad")', arayuz_src)
-        self.assertIn('"tr61-arsiv"', arayuz_src)
+        for option in ('"tr61-arsiv"', '"afad"', '"kandilli"'):
+            self.assertIn(option, arayuz_src)
 
 
 if __name__ == "__main__":

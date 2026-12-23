@@ -280,7 +280,7 @@ def run_chain(
     command_override: Optional[List[str]] = None,
     policeler_path: Optional[Path] = None,
     allow_subset: bool = False,
-    tr61_v2: bool = False,
+    tr61_v2: Optional[bool] = None,
     max_records_override: Optional[int] = None,
     scope_label: Optional[str] = None,
     is_custom_csv: bool = False,
@@ -309,6 +309,8 @@ def run_chain(
         raise ValueError("Duyuru 12 gereği geri gönderme üst sınırı 0..2 aralığında olmalıdır.")
 
     source = source_override or chain_cfg.get("default_source", "afad")
+    if tr61_v2 is None:
+        tr61_v2 = source == "tr61-arsiv" and bool(chain_cfg.get("tr61_v2", False))
     if tr61_v2 and source != "tr61-arsiv":
         raise ValueError("V2 yalnızca tr61-arsiv kaynağıyla kullanılabilir")
     if tr61_v2 and user_task == DEFAULT_USER_TASK:
@@ -771,7 +773,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument("--config", default="config.json", help="Ayar dosyası yolu")
     parser.add_argument("--agent", default=None, help="config.json içindeki active_agent değerini geçersiz kılar")
-    parser.add_argument("--tr61-v2", action="store_true", help="TR61 için nüfus ve branş analizi")
+    parser.add_argument(
+        "--tr61-v2",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="TR61 için nüfus ve branş analizi (verilmezse config.json chain.tr61_v2)",
+    )
     parser.add_argument("--source", choices=("afad", "kandilli", "tr61-arsiv"), default=None, help="Ajan 1 web veri kaynağı")
     parser.add_argument("--policeler", default=None, help="Ajan 2 ve Ajan 3'e geçirilecek poliçe CSV dosyası")
     parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri çalıştırır")

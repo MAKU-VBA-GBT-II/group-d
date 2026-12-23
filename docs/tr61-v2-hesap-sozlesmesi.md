@@ -57,7 +57,7 @@ python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-resul
 python -m src.ajan2_tr61_v2 analiz-v2.json
 ```
 
-Ajan 3 ham olayları, nüfus dosyasını ve poliçeleri bağımsız okur. Streamlit'te tr61-arsiv kaynağı ve V2 kutusu seçilir. Onaylı koşuda tabloda nüfus ve iki branş, PDF ekinde aynı değerler görünür. Eksik branşlar “Veri yok” olarak gösterilir. V1 varsayılan olarak korunur. Canlı zincir komutu `python src/acp_zincir.py --source tr61-arsiv --tr61-v2`. Birleştirme sonrası temiz ana dal doğrulaması ve gerçek oturum kanıtı #94 kapsamında bekliyor.
+Ajan 3 ham olayları, nüfus dosyasını ve poliçeleri bağımsız okur. Streamlit `tr61-arsiv` kaynağı ve V2 kutusu seçili açılır. Onaylı koşuda tabloda nüfus ve iki branş, PDF ekinde aynı değerler görünür. Eksik branşlar “Veri yok” olarak gösterilir. Varsayılan akış V2'dir (`config.json` içinde `chain.default_source` ve `chain.tr61_v2`). V1 için kutu kapatılır veya `--no-tr61-v2` verilir. AFAD ve Kandilli kaynakları seçilebilir. Canlı zincir komutu `python src/acp_zincir.py`. Birleştirme sonrası temiz ana dal doğrulaması ve gerçek oturum kanıtı #94 kapsamında bekliyor.
 
 ## V2 duyarlılığı
 

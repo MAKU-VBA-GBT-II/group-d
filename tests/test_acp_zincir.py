@@ -118,6 +118,26 @@ class TestAcpZincir(unittest.TestCase):
                     self.assertTrue(any(e["type"] == "validation" and e["agent"] == "ajan2"
                                         and not e["ok"] for e in events))
 
+    def test_tr61_v2_varsayilani_ayardan_gelir(self):
+        """Seçim verilmezse ayar geçerli, açık seçim ayardan üstün, AFAD akışı V2 dışında."""
+        for source, configured, requested, expected in (
+                ("tr61-arsiv", True, None, True), ("tr61-arsiv", True, False, False),
+                ("tr61-arsiv", None, None, False), ("tr61-arsiv", False, True, True),
+                ("afad", True, None, False)):
+            with self.subTest(source=source, configured=configured, requested=requested), \
+                    tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp, \
+                    mock.patch("acp_zincir.ZedAcpClient.run_session", side_effect=RuntimeError("dur")):
+                path = self._write_test_config(Path(tmp))
+                cfg = json.loads(path.read_text(encoding="utf-8"))
+                cfg["chain"]["default_source"] = source
+                if configured is not None:
+                    cfg["chain"]["tr61_v2"] = configured
+                path.write_text(json.dumps(cfg), encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "dur"):
+                    run_chain(config_path=path, tr61_v2=requested, require_step_permission=False)
+                record = json.loads(next(Path(tmp).glob("runs/*/oturum_birlesik.json")).read_text(encoding="utf-8"))
+                self.assertIs(record["tr61_v2"], expected)
+
     def test_01_basarili_uctan_uca_zincir(self):
         """Ajan 1 -> Ajan 2 -> Ajan 3 onay senaryosu birleşik oturum kaydı üretmeli."""
         with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:

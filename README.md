@@ -65,6 +65,7 @@ python3 baslat.py
 ![EMİN SİGORTA — Streamlit Web Arayüzü](visuals/streamlit-arayuz.png)
 
 - **TR61 Bölgesel Mod (`tr61-arsiv`) ve Kapsam Seçimi:** Örnek TR61 portföyü (`data/policeler-tr61.csv`, 43 ilçe) veya kullanıcı tarafından yüklenen poliçe CSV dosyası üzerinde il/ilçe filtresi uygulanabilir; seçilen aynı CSV dosyası Ajan 2 ve Ajan 3'e tutarlı biçimde aktarılır.
+- **Varsayılan Akış:** Arayüz ve CLI, `config.json` içindeki `default_source: tr61-arsiv` ve `tr61_v2: true` ayarlarıyla TR61 V2 akışını (nüfus, DASK ve Konut) açar. Güncel AFAD veya Kandilli depremleri için kaynak menüsü ya da `--source afad` kullanılır.
 - **İlçe Sonuçları ve PDF Rapor İndirme:** Onaylanan (`approved`) koşularda ilçe risk skoru, katsayı, mevcut/önerilen ortalama TL prim, teminat önerisi ve deprem/fay tehlike özeti ekranda gösterilir ve **İlçe raporunu PDF indir** düğmesiyle çok sayfalı Türkçe PDF olarak indirilebilir. Red veya iptal durumlarında nihai PDF sunulmaz.
 - **Dinamik İzin Akışı, Güvenli İptal ve Anahtar Temizliği:** İzin ekranı adaptörün `options[].kind` alanına göre gerçek `optionId`'yi seçer; zincir çalışırken **İşlemi Durdur (İptal Et)** butonuyla alt süreç güvenli sonlandırılır ve ACP alt sürecine sağlayıcı API anahtarları aktarılmaz.
 
