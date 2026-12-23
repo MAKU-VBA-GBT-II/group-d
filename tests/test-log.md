@@ -193,3 +193,15 @@ oturumu veya temiz kurulum kaniti yerine gecmez.
 | Rapor | Ortalama risk 53.10; Balıkesir/Karesi İş Yeri 56.9, prim 1.48 |
 
 Birleşik oturum JSON'u ve rapor içeriği incelendi. Ham kayıt yerelde korunmaktadır; bu bölüm doğrulanmış alanların özeti olup ham log yerine geçmez. Gerçek AFAD verisi sentetik poliçelerle eşleştirilmiştir. #76 PR CI 5/5, #72 ve #73 PR CI 8/8 başarılı; çapraz inceleme onayları mevcut. Ekip çoklu araç kanıtı: [docs/coklu-arac-testi.md](../docs/coklu-arac-testi.md). Nihai release ve bu belge PR'ının CI/incelemesi ayrıca takip edilmelidir.
+
+## 9. TR61 canlı Codex ACP koşusu (#94)
+
+- Ortam: Windows, Codex Zed ACP ve örnek TR61 portföyü.
+- Oturum: `oturum_codex_20261223T162315Z_9fd31433`, 23 Aralık 2026, 16:23:15–16:27:14 UTC.
+- Ajan 1: 8.883 tarihsel kayıt ve ilçe tehlike özeti.
+- Ajan 2: 43 ilçe ve 250 örnek poliçe.
+- Ajan 3: İlk turda onay, 0 geri gönderme. Üç ajan da `end_turn` ile tamamlandı ve ACP oturum kimlikleri kaydedildi.
+- Ekteki üç sayfalık PDF'nin oturum kimliği birleşik kayıtla eşleşiyor. Burdur/Merkez satırında risk 58,3, katsayı 1,50 ve önerilen ortalama prim 12.785,98 TL.
+- Koşunun kullandığı Git SHA oturum kaydında bulunmuyor. Oturum, #100 birleştirilmeden önce başladı. Son `main` commit'i üzerindeki ayrı CI kanıtı [çapraz OS koşusu](https://github.com/MAKU-VBA-GBT-II/group-d/actions/runs/51380908278) üzerinden izlenebilir.
+
+[Birleşik ACP kaydı](../runs/oturum_codex_20261223T162315Z_9fd31433/oturum_birlesik.json) · [Nihai yönetici raporu](../runs/oturum_codex_20261223T162315Z_9fd31433/tur_0_nihai_rapor.md) · [İlçe PDF'i](../runs/oturum_codex_20261223T162315Z_9fd31433/tr61_ilce_raporu_oturum_codex_20261223T162315Z_9fd31433.pdf)
