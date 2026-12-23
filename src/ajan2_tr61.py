@@ -120,13 +120,14 @@ def district_scores(hazards, policies, *, allow_subset=False):
     return result
 
 
-def sensitivity_report(results):
+def sensitivity_report(results, *, base_weights=None):
     """Her ağırlığı ayrı ayrı ±%20 değiştirip toplamı 100'e normalize et."""
     baseline = { (r["il_anahtari"], r["ilce_anahtari"]): r["risk_skoru"] for r in results }
     scenarios = []
-    for component in WEIGHTS:
+    base_weights = WEIGHTS if base_weights is None else base_weights
+    for component in base_weights:
         for factor in (0.8, 1.2):
-            weights = dict(WEIGHTS)
+            weights = dict(base_weights)
             weights[component] *= factor
             total = sum(weights.values())
             scores = {}

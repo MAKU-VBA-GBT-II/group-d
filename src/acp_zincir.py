@@ -221,6 +221,7 @@ def _build_ajan2_prompt(
     source: str = "afad",
     policeler_rel: Optional[str] = None,
     allow_subset: bool = False,
+    tr61_v2: bool = False,
 ) -> str:
     py_hint = f" (Kabukta `python` PATH içinde değilse `{sys.executable}` çalıştırıcısını kullan.)"
     red_part = ""
@@ -231,6 +232,8 @@ def _build_ajan2_prompt(
         )
     policy_arg = policeler_rel or _ajan2_policy_path(source)
     subset_arg = " --allow-subset" if allow_subset else ""
+    if tr61_v2 and source == "tr61-arsiv":
+        subset_arg += " --tr61-v2"
     return (
         f"Sen EMİN SİGORTA Ajan 2 (Veri İşleme ve Eşleme) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
@@ -277,6 +280,7 @@ def run_chain(
     command_override: Optional[List[str]] = None,
     policeler_path: Optional[Path] = None,
     allow_subset: bool = False,
+    tr61_v2: bool = False,
     max_records_override: Optional[int] = None,
     scope_label: Optional[str] = None,
     is_custom_csv: bool = False,
@@ -305,6 +309,10 @@ def run_chain(
         raise ValueError("Duyuru 12 gereği geri gönderme üst sınırı 0..2 aralığında olmalıdır.")
 
     source = source_override or chain_cfg.get("default_source", "afad")
+    if tr61_v2 and source != "tr61-arsiv":
+        raise ValueError("V2 yalnızca tr61-arsiv kaynağıyla kullanılabilir")
+    if tr61_v2 and user_task == DEFAULT_USER_TASK:
+        user_task = DEFAULT_TR61_TASK
     if source == "tr61-arsiv":
         timeout_sec = max(timeout_sec, 300)
     max_records = int(
@@ -336,6 +344,7 @@ def run_chain(
             "source": source,
             "policeler_path": effective_policeler_rel,
             "allow_subset": bool(allow_subset),
+            "tr61_v2": tr61_v2,
             "scope_label": scope_label or ("Seçilen ilçeler" if allow_subset else ("Tam TR61 (43 ilçe)" if source == "tr61-arsiv" else "Genel portföy")),
             "is_custom_csv": bool(is_custom_csv),
             "ajan1_artifact_path": None,
@@ -596,8 +605,11 @@ def run_chain(
                     source=source,
                     policeler_rel=effective_policeler_rel,
                     allow_subset=allow_subset,
+                    tr61_v2=tr61_v2,
                 )
                 subset_flag = " --allow-subset" if allow_subset else ""
+                if tr61_v2 and source == "tr61-arsiv":
+                    subset_flag += " --tr61-v2"
                 step_info = _run_acp_step(
                     step_no=step_no,
                     agent_role="ajan2",
@@ -645,7 +657,18 @@ def run_chain(
 
                 a2_data = json.loads(ajan2_out_path.read_text(encoding="utf-8"))
                 a2_errs = validate_agent_message(a2_data)
-                notify("validation", agent="ajan2", tur=tur, ok=(len(a2_errs) == 0), errors=a2_errs)
+                if tr61_v2:
+                    payload = a2_data.get("payload")
+                    output = payload.get("output") if isinstance(payload, dict) else None
+                    model = output.get("model") if isinstance(output, dict) else None
+                    if model != "tr61-v2-taslak":
+                        a2_errs.append("V2 seçildiğinde payload.output.model 'tr61-v2-taslak' olmalıdır.")
+                notify("validation", agent="ajan2", tur=tur, ok=not a2_errs, errors=a2_errs)
+                if tr61_v2 and a2_errs:
+                    reason = "Ajan 2 V2 doğrulaması başarısız: " + "; ".join(a2_errs)
+                    log_path = recorder.finalize("failed", reason)
+                    notify("chain_end", status="failed", reason=reason, log_path=str(log_path))
+                    return recorder.record
                 seq = int((a2_data.get("envelope") or {}).get("seq", seq)) + 1
                 recorder.record["ajan2_artifact_path"] = a2_rel
                 recorder.add_transition("ajan2", "ajan3", "forward", tur, f"{a2_rel} -> Ajan 3")
@@ -745,6 +768,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument("--config", default="config.json", help="Ayar dosyası yolu")
     parser.add_argument("--agent", default=None, help="config.json içindeki active_agent değerini geçersiz kılar")
+    parser.add_argument("--tr61-v2", action="store_true", help="TR61 için nüfus ve branş analizi")
     parser.add_argument("--source", choices=("afad", "kandilli", "tr61-arsiv"), default=None, help="Ajan 1 web veri kaynağı")
     parser.add_argument("--policeler", default=None, help="Ajan 2 ve Ajan 3'e geçirilecek poliçe CSV dosyası")
     parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri çalıştırır")
@@ -790,6 +814,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         require_step_permission=not args.no_step_gate,
         policeler_path=Path(args.policeler) if args.policeler else None,
         allow_subset=args.allow_subset,
+        tr61_v2=args.tr61_v2,
         max_records_override=args.max_records,
     )
     if res.get("final_report_markdown"):

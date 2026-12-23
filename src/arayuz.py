@@ -177,6 +177,7 @@ def main() -> None:
             st.session_state.task_prompt_source = source_choice
 
         is_tr61_source = source_choice == "tr61-arsiv"
+        use_v2 = is_tr61_source and st.checkbox("V2 · 2025 nüfusu ve DASK/Konut analizi")
         st.divider()
         st.subheader("Portföy ve Kapsam (TR61 / Genel)")
         portfolio_mode = st.radio(
@@ -335,6 +336,7 @@ def main() -> None:
                         user_task=user_task,
                         agent_override=selected_agent,
                         source_override=source_choice,
+                        tr61_v2=use_v2,
                         max_red_turu_override=max_tur,
                         initial_ajan1_override=initial_override,
                         permission_handler=new_bridge.request_permission,
@@ -456,11 +458,15 @@ def main() -> None:
                 m4.metric("Ortalama İlçe Riski", f"{mean_risk:.1f} / 100")
 
                 st.info(tr61_bundle["disclaimer"])
+                if tr61_bundle.get("nufus_kaynagi"):
+                    st.caption(f'Nüfus kaynağı · [TÜİK ADNKS 2025]({tr61_bundle["nufus_kaynagi"]})')
 
                 display_rows = [
                     {
                         "İl": r["il_anahtari"],
                         "İlçe": r["ilce"],
+                        **{k: f"{v:.2f}" if k.endswith(" TL") and isinstance(v, float) else v
+                           for k, v in r.get("v2_ozet", {}).items()},
                         "Poliçe Sayısı": r["police_sayisi"],
                         "Risk Skoru": r["risk_skoru"],
                         "Prim Katsayısı": r["prim_katsayisi"],
