@@ -15,6 +15,7 @@ import json
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -285,6 +286,60 @@ class TestAcpZincir(unittest.TestCase):
             self.assertEqual(birlesik["steps"][0]["status"], "failed")
             self.assertEqual(len(birlesik["unified_tool_trace"]), 1)
             self.assertEqual(len(birlesik["permissions"]), 2)
+
+    def test_09_uzun_terminal_sirasi_iptal_zinciri_gecikmeden_durdurur(self):
+        """Uzun süren terminal/wait_for_exit sırasında İptal'e basıldığında zincir gecikmeden durmalı."""
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=0)
+            mock_agent = tmp_dir / "mock_slow_terminal_acp.py"
+            mock_agent.write_text(
+                "\n".join([
+                    "import json, sys",
+                    "for line in sys.stdin:",
+                    "    line = line.strip()",
+                    "    if not line:",
+                    "        continue",
+                    "    msg = json.loads(line)",
+                    "    method = msg.get('method')",
+                    "    req_id = msg.get('id')",
+                    "    if method == 'initialize':",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': req_id, 'result': {'protocolVersion': 1}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                    "    elif method == 'session/new':",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': req_id, 'result': {'sessionId': 's-slow'}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                    "    elif method == 'session/prompt':",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': 901, 'method': 'terminal/create', 'params': {'command': sys.executable, 'args': ['-c', 'import time; time.sleep(30)']}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                    "    elif req_id == 901 and 'result' in msg:",
+                    "        term_id = msg['result']['terminalId']",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': 902, 'method': 'terminal/wait_for_exit', 'params': {'terminalId': term_id}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            cancel_evt = threading.Event()
+            events = []
+
+            def _on_event(evt):
+                events.append(evt)
+                if evt.get("type") == "tool_call" and (evt.get("tool_call") or {}).get("tool") == "terminal/create":
+                    cancel_evt.set()
+
+            started = time.monotonic()
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="Uzun terminal iptal testi",
+                command_override=[sys.executable, str(mock_agent)],
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "allow_once"}},
+                event_callback=_on_event,
+                cancel_event=cancel_evt,
+            )
+            elapsed = time.monotonic() - started
+            self.assertEqual(record["status"], "cancelled")
+            self.assertLess(elapsed, 5.0)
+            self.assertTrue(any(s.get("status") == "cancelled" for s in record["steps"]))
 
 
 if __name__ == "__main__":

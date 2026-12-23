@@ -15,6 +15,8 @@ import os
 import queue
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -25,6 +27,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from acp_cekirdek import (  # noqa: E402
+    ChainCancelledError,
     SessionLogger,
     ZedAcpClient,
     build_acp_subprocess_env,
@@ -371,6 +374,81 @@ class TestAcpCekirdek(unittest.TestCase):
                     with self.assertRaises(TimeoutError) as ctx:
                         client2.call("session/prompt", {"sessionId": "s2"})
             self.assertIn("etkinlik olmadan", str(ctx.exception))
+
+    def test_tc13_terminal_beklerken_iptal_ve_toplam_sure_siniri(self):
+        """terminal/wait_for_exit beklerken iptal isteğini ve toplam süre sınırını hemen uygulamalı."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            logger = SessionLogger(logs_dir=tmp_path / "logs", agent_key="codex", command=["echo"], cwd=tmp_path)
+
+            # 1) İptal testi: uzun süren terminal işleminde cancel_event erken durdurmalı
+            cancel_evt = threading.Event()
+            sent_results = []
+            client = ZedAcpClient(
+                command=["echo"],
+                cwd=tmp_path,
+                logger=logger,
+                require_terminal_permission=False,
+                timeout_sec=300,
+                cancel_event=cancel_evt,
+            )
+            client._send_json = lambda obj: sent_results.append(obj)
+            client._handle_server_request({
+                "id": 10,
+                "method": "terminal/create",
+                "params": {"command": sys.executable, "args": ["-c", "import time; time.sleep(30)"]},
+            })
+            term_id = sent_results[-1]["result"]["terminalId"]
+            proc = client._terminals[term_id]["proc"]
+
+            timer = threading.Timer(0.15, cancel_evt.set)
+            timer.start()
+            started = time.monotonic()
+            try:
+                with self.assertRaises(ChainCancelledError):
+                    client._handle_server_request({
+                        "id": 11,
+                        "method": "terminal/wait_for_exit",
+                        "params": {"terminalId": term_id},
+                    })
+            finally:
+                timer.cancel()
+                client.close()
+            self.assertLess(time.monotonic() - started, 3.0)
+            self.assertIsNotNone(proc.poll())
+
+            # 2) Toplam süre sınırı: timeout_sec=300 olsa da max_deadline aşılmamalı
+            client_dl = ZedAcpClient(
+                command=["echo"],
+                cwd=tmp_path,
+                logger=logger,
+                require_terminal_permission=False,
+                timeout_sec=300,
+            )
+            dl_results = []
+            client_dl._send_json = lambda obj: dl_results.append(obj)
+            client_dl._handle_server_request({
+                "id": 20,
+                "method": "terminal/create",
+                "params": {"command": sys.executable, "args": ["-c", "import time; time.sleep(30)"]},
+            })
+            term_id_dl = dl_results[-1]["result"]["terminalId"]
+            proc_dl = client_dl._terminals[term_id_dl]["proc"]
+            started_dl = time.monotonic()
+            try:
+                with self.assertRaises(TimeoutError):
+                    client_dl._handle_server_request(
+                        {
+                            "id": 21,
+                            "method": "terminal/wait_for_exit",
+                            "params": {"terminalId": term_id_dl},
+                        },
+                        max_deadline=started_dl + 0.25,
+                    )
+            finally:
+                client_dl.close()
+            self.assertLess(time.monotonic() - started_dl, 3.0)
+            self.assertIsNotNone(proc_dl.poll())
 
 
 if __name__ == "__main__":

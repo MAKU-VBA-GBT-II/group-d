@@ -705,7 +705,78 @@ class ZedAcpClient:
             raise PermissionError(f"Çalışma dizini dışına erişim engellendi: {raw_path}")
         return resolved
 
-    def _handle_server_request(self, msg: Dict[str, Any]) -> None:
+    @staticmethod
+    def _start_terminal_reader(proc: subprocess.Popen[str]) -> Tuple[List[str], threading.Lock, Optional[threading.Thread]]:
+        chunks: List[str] = []
+        lock = threading.Lock()
+        if proc.stdout is None:
+            return chunks, lock, None
+
+        def _drain() -> None:
+            try:
+                assert proc.stdout is not None
+                for chunk in iter(lambda: proc.stdout.read(4096), ""):
+                    with lock:
+                        chunks.append(chunk)
+            except (OSError, ValueError):
+                pass
+
+        reader = threading.Thread(target=_drain, daemon=True)
+        reader.start()
+        return chunks, lock, reader
+
+    @staticmethod
+    def _sync_terminal_output(term: Dict[str, Any]) -> str:
+        chunks = term.get("chunks")
+        lock = term.get("lock")
+        if isinstance(chunks, list) and lock is not None:
+            with lock:
+                if chunks:
+                    term["output"] += "".join(chunks)
+                    chunks.clear()
+        return term["output"]
+
+    def _wait_terminal_process(self, term: Dict[str, Any], max_deadline: Optional[float] = None) -> int:
+        proc: subprocess.Popen[str] = term["proc"]
+        wait_sec = max(1, int(self.timeout_sec))
+        wait_start = time.monotonic()
+        wait_deadline = wait_start + wait_sec
+        if max_deadline is not None:
+            wait_deadline = min(wait_deadline, max_deadline)
+
+        while True:
+            self._check_cancelled()
+            now = time.monotonic()
+            remaining = wait_deadline - now
+            if remaining <= 0:
+                if proc.poll() is None:
+                    proc.kill()
+                    try:
+                        proc.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
+                reader = term.get("reader")
+                if reader is not None:
+                    reader.join(timeout=1)
+                self._sync_terminal_output(term)
+                if max_deadline is not None and now >= max_deadline:
+                    raise TimeoutError(
+                        f"Terminal komutu toplam {max(1, int(self.timeout_sec)) * 3} sn üst sınırını aştı."
+                    )
+                raise TimeoutError(f"Terminal komutu {wait_sec} sn içinde tamamlanmadı.")
+            try:
+                proc.wait(timeout=min(0.2, remaining))
+                break
+            except subprocess.TimeoutExpired:
+                continue
+
+        reader = term.get("reader")
+        if reader is not None:
+            reader.join(timeout=2)
+        self._sync_terminal_output(term)
+        return proc.returncode
+
+    def _handle_server_request(self, msg: Dict[str, Any], max_deadline: Optional[float] = None) -> None:
         req_id = msg.get("id")
         method = msg.get("method", "")
         params = msg.get("params") or {}
@@ -717,6 +788,7 @@ class ZedAcpClient:
                 title = tool_call.get("title") or tool_call.get("name") or method
                 options = params.get("options") or []
                 decision = self.permission_handler(params)
+                self._check_cancelled()
                 self.logger.log_permission(title, options, decision)
                 if is_permission_allowed(decision):
                     raw_cmd = (tool_call.get("rawInput") or {}).get("command")
@@ -796,7 +868,15 @@ class ZedAcpClient:
                     errors="replace",
                     shell=uses_shell,
                 )
-                self._terminals[term_id] = {"proc": proc, "output": "", "command": full_cmd}
+                chunks, chunk_lock, reader = self._start_terminal_reader(proc)
+                self._terminals[term_id] = {
+                    "proc": proc,
+                    "output": "",
+                    "chunks": chunks,
+                    "lock": chunk_lock,
+                    "reader": reader,
+                    "command": full_cmd,
+                }
                 self._record_tool_call({
                     "tool": "terminal/create",
                     "command": full_cmd,
@@ -808,22 +888,18 @@ class ZedAcpClient:
 
             if method == "terminal/wait_for_exit":
                 term = self._terminals[params["terminalId"]]
-                proc: subprocess.Popen[str] = term["proc"]
-                out, _ = proc.communicate(timeout=self.timeout_sec)
-                term["output"] += out or ""
+                exit_code = self._wait_terminal_process(term, max_deadline=max_deadline)
                 self._record_tool_call({
                     "tool": "terminal/wait_for_exit",
                     "terminalId": params["terminalId"],
-                    "exit_code": proc.returncode,
+                    "exit_code": exit_code,
                 })
-                self._send_result(req_id, {"exitCode": proc.returncode})
+                self._send_result(req_id, {"exitCode": exit_code})
                 return
 
             if method == "terminal/output":
                 term = self._terminals[params["terminalId"]]
-                proc = term["proc"]
-                if proc.poll() is not None and not term["output"] and proc.stdout:
-                    term["output"] = proc.stdout.read() or ""
+                self._sync_terminal_output(term)
                 self._send_result(req_id, {"output": term["output"], "truncated": False})
                 return
 
@@ -839,6 +915,13 @@ class ZedAcpClient:
                 return
 
             self._send_error(req_id, -32601, f"Desteklenmeyen istemci metodu: {method}")
+        except ChainCancelledError:
+            raise
+        except TimeoutError as exc:
+            self.logger.log_event("client_handler_error", {"method": method, "error": str(exc)})
+            self._send_error(req_id, -32000, str(exc))
+            if max_deadline is not None and time.monotonic() >= max_deadline:
+                raise
         except Exception as exc:
             self.logger.log_event("client_handler_error", {"method": method, "error": str(exc)})
             self._send_error(req_id, -32000, str(exc))
@@ -923,8 +1006,13 @@ class ZedAcpClient:
                 return msg["result"]
 
             if "method" in msg and "id" in msg:
-                self._handle_server_request(msg)
-                idle_deadline = time.monotonic() + idle_sec
+                self._handle_server_request(msg, max_deadline=max_deadline)
+                now_after = time.monotonic()
+                if now_after >= max_deadline:
+                    raise TimeoutError(
+                        f"ACP '{method}' isteği toplam {max_total_sec} sn üst sınırını aştı."
+                    )
+                idle_deadline = now_after + idle_sec
             elif "method" in msg:
                 self._handle_notification(msg)
                 idle_deadline = time.monotonic() + idle_sec
@@ -1005,8 +1093,21 @@ class ZedAcpClient:
         """Açık alt süreç ve terminalleri temizler."""
         for term in list(self._terminals.values()):
             proc = term.get("proc")
-            if proc and proc.poll() is None:
-                proc.kill()
+            if proc is not None:
+                if proc.poll() is None:
+                    proc.kill()
+                    try:
+                        proc.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
+                if proc.stdout and not proc.stdout.closed:
+                    try:
+                        proc.stdout.close()
+                    except OSError:
+                        pass
+            reader = term.get("reader")
+            if reader is not None:
+                reader.join(timeout=1)
         self._terminals.clear()
 
         if self._proc:
