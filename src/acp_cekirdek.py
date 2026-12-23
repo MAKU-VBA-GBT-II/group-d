@@ -635,6 +635,11 @@ class ZedAcpClient:
             self.close()
             raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
 
+    def _record_tool_call(self, entry: Dict[str, Any]) -> None:
+        self.logger.log_tool_call(entry)
+        if self.tool_callback is not None:
+            self.tool_callback(dict(entry))
+
     def start(self) -> None:
         """ACP ajanını alt süreç olarak başlatır ve okuma iş parçacıklarını kurar."""
         self.logger.log_event("process_start", {"command": self.command, "cwd": str(self.cwd)})
@@ -730,7 +735,7 @@ class ZedAcpClient:
                     start_idx = max(0, (int(line_start) - 1) if line_start is not None else 0)
                     end_idx = (start_idx + int(limit)) if limit is not None else None
                     content = "".join(lines[start_idx:end_idx])
-                self.logger.log_tool_call({
+                self._record_tool_call({
                     "tool": "fs/read_text_file",
                     "path": str(target),
                     "line": line_start,
@@ -744,7 +749,7 @@ class ZedAcpClient:
                 target = self._safe_workspace_path(params["path"])
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(params.get("content", ""), encoding="utf-8")
-                self.logger.log_tool_call({"tool": "fs/write_text_file", "path": str(target), "exit_code": 0})
+                self._record_tool_call({"tool": "fs/write_text_file", "path": str(target), "exit_code": 0})
                 self._send_result(req_id, {})
                 return
 
@@ -792,7 +797,7 @@ class ZedAcpClient:
                     shell=uses_shell,
                 )
                 self._terminals[term_id] = {"proc": proc, "output": "", "command": full_cmd}
-                self.logger.log_tool_call({
+                self._record_tool_call({
                     "tool": "terminal/create",
                     "command": full_cmd,
                     "shell": uses_shell,
@@ -806,7 +811,7 @@ class ZedAcpClient:
                 proc: subprocess.Popen[str] = term["proc"]
                 out, _ = proc.communicate(timeout=self.timeout_sec)
                 term["output"] += out or ""
-                self.logger.log_tool_call({
+                self._record_tool_call({
                     "tool": "terminal/wait_for_exit",
                     "terminalId": params["terminalId"],
                     "exit_code": proc.returncode,
@@ -858,15 +863,12 @@ class ZedAcpClient:
             title = update.get("title") or update.get("toolCallId") or "araç"
             status = update.get("status", "")
             safe_print(f"\n[ARAÇ: {kind}] {title} ({status})", flush=True)
-            entry = {
+            self._record_tool_call({
                 "tool": kind,
                 "toolCallId": update.get("toolCallId"),
                 "title": title,
                 "status": status,
-            }
-            self.logger.log_tool_call(entry)
-            if self.tool_callback is not None:
-                self.tool_callback(dict(entry))
+            })
         elif kind == "plan":
             entries = update.get("entries", [])
             safe_print(f"\n[PLAN] {len(entries)} adım güncellendi.", flush=True)

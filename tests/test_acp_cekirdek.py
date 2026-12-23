@@ -353,6 +353,16 @@ class TestAcpCekirdek(unittest.TestCase):
             self.assertEqual(len(live_tools), 1)
             self.assertEqual(live_tools[0]["toolCallId"], "tc-live-1")
 
+            # fs/read_text_file gibi istemci aracı istekleri de canlı tool_callback tetiklemeli
+            (tmp_path / "ornek.txt").write_text("merhaba", encoding="utf-8")
+            client._handle_server_request({
+                "id": 77,
+                "method": "fs/read_text_file",
+                "params": {"path": "ornek.txt"},
+            })
+            self.assertEqual(len(live_tools), 2)
+            self.assertEqual(live_tools[1]["tool"], "fs/read_text_file")
+
             # Etkinlik yoksa idle_sec (1 sn) sonunda TimeoutError üretmeli
             client2 = ZedAcpClient(command=["echo"], cwd=tmp_path, logger=logger, timeout_sec=1)
             client2._send_json = lambda obj: None
