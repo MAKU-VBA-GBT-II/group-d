@@ -790,7 +790,11 @@ def collect_tr61_hazard_and_faults(
 
     # Özet istatistikler
     pga_vals = [d["pga_475_g"] for d in districts_out if d["pga_475_g"] is not None]
-    status = "success" if (gem_ok and efehr_success_count == len(TR61_DISTRICT_CATALOG)) else (
+    # Tam başarı için fay segmentleri ve 43 ilçenin PGA, Ss ve S1 değerlerinin tamamı gerekir.
+    hazard_complete = len(efehr_by_key) == len(TR61_DISTRICT_CATALOG) and all(
+        value is not None for vals in efehr_by_key.values() for value in vals.values()
+    )
+    status = "success" if (gem_ok and tr61_faults_fc["features"] and hazard_complete) else (
         "partial" if (gem_ok or efehr_success_count > 0) else "failed"
     )
     paket = {

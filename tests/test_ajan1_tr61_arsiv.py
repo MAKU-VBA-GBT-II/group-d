@@ -426,6 +426,55 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
                 self.assertEqual(used, cached)
                 self.assertEqual(saved, cached)
 
+    def test_eksik_ss_s1_veya_bos_fay_yenilemesi_dosyalari_degistirmez(self):
+        """Gerçek toplayıcı çalışır, yalnızca ağ yanıtları taklit edilir."""
+        import json
+        import shutil
+        import ajan1_tehlike
+
+        source_dir = ROOT / "data/ajan1/tr61"
+        faults = json.loads((source_dir / "tr61-diri-faylar.geojson").read_text(encoding="utf-8"))
+        curve = [{"iml": 0.01, "poe": 0.9}, {"iml": 0.1, "poe": 0.3}, {"iml": 1.0, "poe": 0.001}]
+        first = (ajan1_tehlike.TR61_DISTRICT_CATALOG[0]["enlem"], ajan1_tehlike.TR61_DISTRICT_CATALOG[0]["boylam"])
+        cases = {
+            "tam": (lambda la, lo, imt: True, faults, True),
+            "ss ve s1 yok": (lambda la, lo, imt: imt == "PGA", faults, False),
+            "ss yok": (lambda la, lo, imt: imt != "SA[0.20s]", faults, False),
+            "tek ilçede s1 yok": (lambda la, lo, imt: (la, lo) != first or imt != "SA[1.00s]", faults, False),
+            "fay listesi boş": (lambda la, lo, imt: True, {"type": "FeatureCollection", "features": []}, False),
+        }
+        for name, (available, gem, refreshed) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                paths = [Path(tmp) / n for n in ("haz.json", "haz.csv", "faults.geojson")]
+                cached = json.loads((source_dir / "tr61-ilce-tehlike.json").read_text(encoding="utf-8"))
+                for source in cached["kaynaklar"]:
+                    source["fetched_at"] = "2020-01-01T00:00:00Z"
+                paths[0].write_text(json.dumps(cached), encoding="utf-8")
+                shutil.copy(source_dir / "tr61-ilce-tehlike.csv", paths[1])
+                shutil.copy(source_dir / "tr61-diri-faylar.geojson", paths[2])
+                before = [p.read_bytes() for p in paths]
+                now = ajan1_toplayici.utc_now_iso()
+                with mock.patch.object(ajan1_tehlike, "_fetch_gem_geojson_http", return_value=(0, gem, "")), \
+                        mock.patch.object(ajan1_tehlike, "_fetch_efehr_curve_http", side_effect=lambda la, lo, imt: (
+                            (0, curve, "") if available(la, lo, imt) else (0, [], "boş"))), \
+                        mock.patch.object(ajan1_tehlike, "AUTO_REFRESH_MAX_CONSECUTIVE_FAILURES", 1000):
+                    result, _ = ajan1_arsiv.collect_region_archive(
+                        include_live=True, full_refresh=False,
+                        baseline_json_path=source_dir / "tr61-deprem-arsivi-task-result.json",
+                        hazard_json_path=paths[0], hazard_csv_path=paths[1], faults_geojson_path=paths[2],
+                        wait_sec=0, max_attempts=1, sleep_fn=lambda _: None,
+                        robots_checker=mock.Mock(return_value=AccessDecision(AccessStatus.UNKNOWN, "HTTP 404", now)),
+                        kandilli_live_fetcher=lambda _: (1, "", "test"),
+                        afad_apiv2_fetcher=lambda _: (1, [], "test"),
+                    )
+                used = result["payload"]["output"]["tehlike_kaynaklari"]
+                if refreshed:
+                    self.assertNotEqual(used, cached["kaynaklar"])
+                    self.assertEqual(json.loads(paths[0].read_text(encoding="utf-8"))["kaynaklar"], used)
+                else:
+                    self.assertEqual(used, cached["kaynaklar"])
+                    self.assertEqual([p.read_bytes() for p in paths], before)
+
     def test_no_live_modunda_eski_veri_icin_aga_cikilmaz(self):
         called, used, _, cached, _ = self._collect_with_hazard_age(20, include_live=False)
         self.assertFalse(called)
