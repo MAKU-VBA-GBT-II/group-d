@@ -200,7 +200,7 @@ def _build_ajan1_prompt(
         f"Sen EMİN SİGORTA Ajan 1 (Web Veri Toplayıcı) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan1-alma/SKILL.md`, `skills/ajan1-isleme/SKILL.md` ve `skills/ajan1-teslim/SKILL.md` dosyalarını oku.{red_part} "
-        f"Ardından depo kökünde şu komutu çalıştır:\n"
+        f"Beceri dosyalarını okuduktan sonra bu adımda yalnızca aşağıdaki komutu çalıştır; test paketi (`unittest`) çalıştırma ve üretilen büyük çıktı JSON dosyasını (`{out_rel}`) satır satır okuma, Çekirdek sözleşme doğrulamasını otomatik yapar.\n"
         f"`{cmd}`\n"
         f"{py_hint}\n"
         f"`{out_rel}` dosyası üretildikten sonra sonucu kısaca (en fazla 3 cümle) Türkçe özetle."
@@ -235,7 +235,7 @@ def _build_ajan2_prompt(
         f"Sen EMİN SİGORTA Ajan 2 (Veri İşleme ve Eşleme) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md` ve `skills/ajan2-teslim/SKILL.md` dosyalarını oku.{red_part} "
-        f"Ardından depo kökünde şu komutu çalıştır:\n"
+        f"Beceri dosyalarını okuduktan sonra bu adımda yalnızca aşağıdaki komutu çalıştır; test paketi (`unittest`) çalıştırma ve büyük girdi/çıktı JSON dosyalarını satır satır okuma, Çekirdek sözleşme doğrulamasını otomatik yapar.\n"
         f"`python src/ajan2_analiz.py --input {in_rel} --policeler {policy_arg} --output {out_rel} --red-output {red_rel}{subset_arg}`\n"
         f"{py_hint}\n"
         f"Komut exit code 1 dönerse `{red_rel}` red zarfını yazmış demektir; bunu hata olarak gizleme. "
@@ -249,7 +249,7 @@ def _build_ajan3_prompt(user_task: str, in_rel: str, source_rel: str, decision_r
         f"Sen EMİN SİGORTA Ajan 3 (Denetim ve Nihai Rapor) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan3-alma/SKILL.md`, `skills/ajan3-isleme/SKILL.md` ve `skills/ajan3-teslim/SKILL.md` dosyalarını oku. "
-        f"Ardından depo kökünde şu komutu çalıştır:\n"
+        f"Beceri dosyalarını okuduktan sonra bu adımda yalnızca aşağıdaki komutu çalıştır; test paketi (`unittest`) çalıştırma ve büyük girdi JSON dosyalarını satır satır okuma.\n"
         f"`python src/ajan3_denetim.py --input {in_rel} --ajan1-input {source_rel}{police_arg} --decision {decision_rel} --report {report_rel}`\n"
         f"{py_hint}\n"
         f"Denetim sonucunu (`onay` veya `red` ve varsa gerekçeyi) kısaca (en fazla 3 cümle) Türkçe özetle."
@@ -294,7 +294,7 @@ def run_chain(
     cwd = (repo_root / session_cfg.get("cwd", ".")).resolve()
     logs_dir = (repo_root / session_cfg.get("logs_dir", "logs")).resolve()
     runs_dir = (repo_root / session_cfg.get("runs_dir", "runs")).resolve()
-    timeout_sec = int(session_cfg.get("timeout_sec", 180))
+    timeout_sec = int(session_cfg.get("timeout_sec", 300))
 
     max_red_turu = int(
         max_red_turu_override
@@ -305,6 +305,8 @@ def run_chain(
         raise ValueError("Duyuru 12 gereği geri gönderme üst sınırı 0..2 aralığında olmalıdır.")
 
     source = source_override or chain_cfg.get("default_source", "afad")
+    if source == "tr61-arsiv":
+        timeout_sec = max(timeout_sec, 300)
     max_records = int(
         max_records_override
         if max_records_override is not None
@@ -422,40 +424,69 @@ def run_chain(
         def stream_cb(chunk: str) -> None:
             notify("stream", agent=agent_role, tur=tur, text=chunk)
 
+        def tool_cb(tc: Dict[str, Any]) -> None:
+            notify("tool_call", agent=agent_role, tur=tur, tool_call=tc)
+
         client = ZedAcpClient(
             command=command,
             cwd=cwd,
             logger=step_logger,
             permission_handler=wrapped_permission,
             stream_printer=stream_cb,
+            tool_callback=tool_cb,
             timeout_sec=timeout_sec,
             cancel_event=cancel_event,
         )
         # Issue #91: Varsayılan olarak `agent-full-access` moduna geçilmez; böylece araç bazlı
         # `session/request_permission` izin akışı devrede kalır.
         requested_mode = session_mode_override
-        res = client.run_session(prompt_text, session_mode=requested_mode)
 
-        for tc in step_logger.record.get("tool_calls", []):
-            notify("tool_call", agent=agent_role, tur=tur, tool_call=tc)
+        def _build_step_info(
+            status: str,
+            session_id: Optional[str],
+            assistant_text: str,
+            log_path: Optional[Path],
+        ) -> Dict[str, Any]:
+            combined_perms = step_permissions + [
+                {"source": "acp_request_permission", **p}
+                for p in step_logger.record.get("permissions", [])
+            ]
+            return {
+                "step_no": step_no,
+                "agent": agent_role,
+                "tur": tur,
+                "started_at": started_at,
+                "finished_at": utc_now_iso(),
+                "status": status,
+                "acp_session_id": session_id,
+                "assistant_output": assistant_text,
+                "tool_calls": step_logger.record.get("tool_calls", []),
+                "permissions": combined_perms,
+                "step_log_path": _rel_or_abs(log_path, cwd) if log_path else None,
+            }
 
-        combined_perms = step_permissions + [
-            {"source": "acp_request_permission", **p}
-            for p in step_logger.record.get("permissions", [])
-        ]
-        return {
-            "step_no": step_no,
-            "agent": agent_role,
-            "tur": tur,
-            "started_at": started_at,
-            "finished_at": utc_now_iso(),
-            "status": res.get("stop_reason", "completed"),
-            "acp_session_id": res.get("session_id"),
-            "assistant_output": res.get("assistant_output", ""),
-            "tool_calls": step_logger.record.get("tool_calls", []),
-            "permissions": combined_perms,
-            "step_log_path": _rel_or_abs(Path(res["log_path"]), cwd) if res.get("log_path") else None,
-        }
+        try:
+            res = client.run_session(prompt_text, session_mode=requested_mode)
+        except Exception as exc:
+            failed_status = "cancelled" if isinstance(exc, ChainCancelledError) else "failed"
+            partial_output = step_logger.record.get("assistant_output") or "".join(client._assistant_chunks).strip()
+            log_file = step_logger.json_path if step_logger.json_path.exists() else None
+            step_info = _build_step_info(
+                status=failed_status,
+                session_id=step_logger.record.get("session_id"),
+                assistant_text=partial_output,
+                log_path=log_file,
+            )
+            step_info["error"] = str(exc)
+            recorder.add_step(step_info)
+            raise
+
+        return _build_step_info(
+            status=res.get("stop_reason", "completed"),
+            session_id=res.get("session_id"),
+            assistant_text=res.get("assistant_output", ""),
+            log_path=Path(res["log_path"]) if res.get("log_path") else None,
+        )
 
     seq = 1
     step_no = 0

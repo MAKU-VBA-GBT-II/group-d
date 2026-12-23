@@ -608,7 +608,8 @@ class ZedAcpClient:
         logger: SessionLogger,
         permission_handler: Callable[[Dict[str, Any]], Dict[str, Any]] = default_permission_prompt,
         stream_printer: Callable[[str], None] = lambda text: safe_print(text, end="", flush=True),
-        timeout_sec: int = 180,
+        tool_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        timeout_sec: int = 300,
         require_terminal_permission: bool = True,
         cancel_event: Optional[threading.Event] = None,
     ) -> None:
@@ -617,6 +618,7 @@ class ZedAcpClient:
         self.logger = logger
         self.permission_handler = permission_handler
         self.stream_printer = stream_printer
+        self.tool_callback = tool_callback
         self.timeout_sec = timeout_sec
         self.require_terminal_permission = require_terminal_permission
         self.cancel_event = cancel_event
@@ -856,12 +858,15 @@ class ZedAcpClient:
             title = update.get("title") or update.get("toolCallId") or "araç"
             status = update.get("status", "")
             safe_print(f"\n[ARAÇ: {kind}] {title} ({status})", flush=True)
-            self.logger.log_tool_call({
+            entry = {
                 "tool": kind,
                 "toolCallId": update.get("toolCallId"),
                 "title": title,
                 "status": status,
-            })
+            }
+            self.logger.log_tool_call(entry)
+            if self.tool_callback is not None:
+                self.tool_callback(dict(entry))
         elif kind == "plan":
             entries = update.get("entries", [])
             safe_print(f"\n[PLAN] {len(entries)} adım güncellendi.", flush=True)
@@ -876,13 +881,26 @@ class ZedAcpClient:
         self._send_json({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params})
         self.logger.log_event("client_request", {"id": req_id, "method": method})
 
-        deadline = time.monotonic() + self.timeout_sec
+        idle_sec = max(1, int(self.timeout_sec))
+        max_total_sec = max(idle_sec * 3, idle_sec)
+        start_time = time.monotonic()
+        idle_deadline = start_time + idle_sec
+        max_deadline = start_time + max_total_sec
         while True:
             self._check_cancelled()
-            remaining = max(0.1, deadline - time.monotonic())
-            if time.monotonic() >= deadline:
-                raise TimeoutError(f"ACP '{method}' isteği {self.timeout_sec} sn içinde yanıtlanmadı.")
+            now = time.monotonic()
+            deadline = min(idle_deadline, max_deadline)
+            if now >= deadline:
+                elapsed = int(round(now - start_time))
+                if now >= max_deadline:
+                    raise TimeoutError(
+                        f"ACP '{method}' isteği toplam {max_total_sec} sn üst sınırını aştı."
+                    )
+                raise TimeoutError(
+                    f"ACP '{method}' isteği {idle_sec} sn boyunca etkinlik olmadan yanıtlanmadı (toplam {elapsed} sn)."
+                )
 
+            remaining = max(0.1, deadline - now)
             try:
                 kind, payload = self._msg_queue.get(timeout=min(0.5, remaining))
             except queue.Empty:
@@ -893,6 +911,7 @@ class ZedAcpClient:
                 raise RuntimeError(f"ACP alt süreci beklenmedik biçimde sonlandı (exit_code={rc}).")
             if kind == "stdout_raw":
                 self.logger.log_event("stdout_raw", payload)
+                idle_deadline = time.monotonic() + idle_sec
                 continue
 
             msg: Dict[str, Any] = payload
@@ -903,8 +922,10 @@ class ZedAcpClient:
 
             if "method" in msg and "id" in msg:
                 self._handle_server_request(msg)
+                idle_deadline = time.monotonic() + idle_sec
             elif "method" in msg:
                 self._handle_notification(msg)
+                idle_deadline = time.monotonic() + idle_sec
 
     def run_session(self, prompt_text: str, session_mode: Optional[str] = None) -> Dict[str, Any]:
         """initialize -> session/new -> (opsiyonel session/set_mode) -> session/prompt akışını uçtan uca yürütür."""
@@ -1055,7 +1076,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     session_cfg = config.get("session", {})
     cwd = (config_path.parent / session_cfg.get("cwd", ".")).resolve()
     logs_dir = (config_path.parent / session_cfg.get("logs_dir", "logs")).resolve()
-    timeout_sec = int(session_cfg.get("timeout_sec", 180))
+    timeout_sec = int(session_cfg.get("timeout_sec", 300))
     prompt_text = args.prompt or config.get("default_prompt", "Merhaba, çalışma dizinini özetle.")
 
     print(f"=== EMİN SİGORTA Çekirdek (Zed ACP) ===")

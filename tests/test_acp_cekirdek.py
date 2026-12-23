@@ -12,10 +12,12 @@ Kapsam:
 
 import json
 import os
+import queue
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = BASE_DIR / "src"
@@ -311,6 +313,54 @@ class TestAcpCekirdek(unittest.TestCase):
             })
             self.assertEqual(len(sent_errors), 1)
             self.assertIn("reddedildi", sent_errors[0][2])
+
+    def test_tc12_etkinlik_bazli_timeout_ve_canli_arac_bildirimi(self):
+        """Ara bildirim geldikçe bekleme süresi sıfırlanmalı ve tool_callback canlı tetiklenmeli."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            logger = SessionLogger(logs_dir=tmp_path / "logs", agent_key="codex", command=["echo"], cwd=tmp_path)
+            live_tools = []
+            client = ZedAcpClient(
+                command=["echo"],
+                cwd=tmp_path,
+                logger=logger,
+                tool_callback=live_tools.append,
+                timeout_sec=1,
+            )
+            client._send_json = lambda obj: None
+            client._msg_queue.put((
+                "msg",
+                {
+                    "jsonrpc": "2.0",
+                    "method": "session/update",
+                    "params": {
+                        "update": {
+                            "sessionUpdate": "tool_call",
+                            "toolCallId": "tc-live-1",
+                            "title": "python src/ajan1_toplayici.py",
+                            "status": "completed",
+                        }
+                    },
+                },
+            ))
+            client._msg_queue.put(("msg", {"jsonrpc": "2.0", "id": 1, "result": {"stopReason": "end_turn"}}))
+
+            # t=100.0 başlangıç -> t=100.8 araç bildirimi idle süresini 101.8'e uzatır -> t=101.5 başarılı biter
+            with mock.patch("acp_cekirdek.time.monotonic", side_effect=[100.0, 100.0, 100.8, 101.5]):
+                res = client.call("session/prompt", {"sessionId": "s1"})
+
+            self.assertEqual(res["stopReason"], "end_turn")
+            self.assertEqual(len(live_tools), 1)
+            self.assertEqual(live_tools[0]["toolCallId"], "tc-live-1")
+
+            # Etkinlik yoksa idle_sec (1 sn) sonunda TimeoutError üretmeli
+            client2 = ZedAcpClient(command=["echo"], cwd=tmp_path, logger=logger, timeout_sec=1)
+            client2._send_json = lambda obj: None
+            with mock.patch.object(client2._msg_queue, "get", side_effect=queue.Empty):
+                with mock.patch("acp_cekirdek.time.monotonic", side_effect=[200.0, 200.0, 201.1]):
+                    with self.assertRaises(TimeoutError) as ctx:
+                        client2.call("session/prompt", {"sessionId": "s2"})
+            self.assertIn("etkinlik olmadan", str(ctx.exception))
 
 
 if __name__ == "__main__":
