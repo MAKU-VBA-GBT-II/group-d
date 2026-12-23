@@ -657,7 +657,18 @@ def run_chain(
 
                 a2_data = json.loads(ajan2_out_path.read_text(encoding="utf-8"))
                 a2_errs = validate_agent_message(a2_data)
-                notify("validation", agent="ajan2", tur=tur, ok=(len(a2_errs) == 0), errors=a2_errs)
+                if tr61_v2:
+                    payload = a2_data.get("payload")
+                    output = payload.get("output") if isinstance(payload, dict) else None
+                    model = output.get("model") if isinstance(output, dict) else None
+                    if model != "tr61-v2-taslak":
+                        a2_errs.append("V2 seçildiğinde payload.output.model 'tr61-v2-taslak' olmalıdır.")
+                notify("validation", agent="ajan2", tur=tur, ok=not a2_errs, errors=a2_errs)
+                if tr61_v2 and a2_errs:
+                    reason = "Ajan 2 V2 doğrulaması başarısız: " + "; ".join(a2_errs)
+                    log_path = recorder.finalize("failed", reason)
+                    notify("chain_end", status="failed", reason=reason, log_path=str(log_path))
+                    return recorder.record
                 seq = int((a2_data.get("envelope") or {}).get("seq", seq)) + 1
                 recorder.record["ajan2_artifact_path"] = a2_rel
                 recorder.add_transition("ajan2", "ajan3", "forward", tur, f"{a2_rel} -> Ajan 3")

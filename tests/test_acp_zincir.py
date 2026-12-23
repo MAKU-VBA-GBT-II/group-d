@@ -59,6 +59,58 @@ class TestAcpZincir(unittest.TestCase):
         cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
         return cfg_path
 
+    def test_tr61_istenen_model_zincirde_korunur(self):
+        """Ajan 3 için geçerli V1 bile V2 isteğini karşılamaz."""
+        import csv
+        from datetime import datetime, timedelta
+        from src import ajan2_analiz
+        from src.ajan3_denetim import denetle
+
+        archive = BASE_DIR / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
+        portfolio = BASE_DIR / "data/policeler-tr61.csv"
+        raw = json.loads(archive.read_text(encoding="utf-8"))
+        with portfolio.open(encoding="utf-8-sig", newline="") as f:
+            policies = list(csv.DictReader(f))
+        fetched = raw["payload"]["source_ref"]["fetched_at"]
+        now = datetime.fromisoformat(fetched.replace("Z", "+00:00")).replace(microsecond=0) + timedelta(days=1)
+
+        def session(prompt, session_mode=None):
+            # ACP taşımasını taklit et, gerçek hesap ve denetim kodlarını çalıştır.
+            args = prompt.split("`python src/", 1)[1].split("`", 1)[0].split()
+            if args[0] == "ajan2_analiz.py":
+                out = BASE_DIR / args[args.index("--output") + 1]
+                with mock.patch.object(ajan2_analiz, "datetime", wraps=datetime) as clock:
+                    clock.now.return_value = now
+                    self.assertTrue(ajan2_analiz.run_analysis(archive, portfolio, out, tr61_v2=returned_v2))
+            else:
+                self.assertEqual(args[0], "ajan3_denetim.py")
+                src = BASE_DIR / args[args.index("--input") + 1]
+                msg = json.loads(src.read_text(encoding="utf-8"))
+                decision = denetle(msg, now, raw, policies)
+                dest = BASE_DIR / args[args.index("--decision") + 1]
+                dest.write_text(json.dumps(decision), encoding="utf-8")
+            return {"stop_reason": "end_turn"}
+
+        for requested_v2, returned_v2 in ((False, False), (True, True), (True, False)):
+            with self.subTest(requested_v2=requested_v2, returned_v2=returned_v2), \
+                    tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp, \
+                    mock.patch("acp_zincir.ZedAcpClient.run_session", side_effect=session):
+                events = []
+                result = run_chain(
+                    config_path=self._write_test_config(Path(tmp)), source_override="tr61-arsiv",
+                    tr61_v2=requested_v2, initial_ajan1_override=archive, max_red_turu_override=0,
+                    require_step_permission=False, event_callback=events.append,
+                )
+                if requested_v2 == returned_v2:
+                    self.assertEqual(result["status"], "approved", result["status_reason"])
+                else:
+                    self.assertEqual(result["status"], "failed")
+                    self.assertIn("payload.output.model", result["status_reason"])
+                    self.assertIsNone(result["final_report_path"])
+                    self.assertEqual([s["agent"] for s in result["steps"]], ["ajan1", "ajan2"])
+                    self.assertTrue(any(e["type"] == "validation" and e["agent"] == "ajan2"
+                                        and not e["ok"] for e in events))
+
     def test_01_basarili_uctan_uca_zincir(self):
         """Ajan 1 -> Ajan 2 -> Ajan 3 onay senaryosu birleşik oturum kaydı üretmeli."""
         with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
