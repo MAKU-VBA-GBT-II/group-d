@@ -23,6 +23,27 @@ Bu kontrol önceki kaydın yeniden denetimidir. #94 için son birleşimden sonra
 
 İki kaydın Ajan 1 ve Ajan 2 çıktıları regresyon testindedir ve ikisi de onaylanır. Sınırdaki iki ilçenin karma, DASK ve Konut tutarlarında tek tek denenen ±1 kuruşluk sapmaların hepsi reddedilir. Windows'ta Python 3.11.9 ve 3.13.7 ile 174/174 test geçti. Yeni canlı koşu yapılmadı.
 
+## TR61 V2 — 24 Aralık 2026, güncel ana dalda temiz kurulum ve canlı koşu (#94)
+
+#105 birleştikten sonra `main` (`7507fe2`) boş bir klasöre klonlandı. Windows'ta Python 3.11.9 ile `python baslat.py --sadece-kur` başarılı oldu (Playwright Chromium dahil). Kurulan `.venv` içinde 174/174 test geçti ve Streamlit arayüzü hatasız yüklendi. GitHub'da aynı commit için Ubuntu, Windows ve macOS üzerinde Python 3.11 ve 3.13 testleri ile veri kalitesi kontrolü geçti (7/7).
+
+Aynı klonda Claude Code ACP ile gerçek üç ajanlı TR61 V2 koşusu yapıldı.
+
+| Alan | Sonuç |
+|---|---|
+| Oturum | [`080b93d1`](../runs/oturum_claude-code_20261223T215621Z_080b93d1/oturum_birlesik.json), 23.12.2026 21:56:21–21:57:05 UTC |
+| Zincir | Ajan 1 → Ajan 2 → Ajan 3, üçü de `end_turn`, ilk turda onay |
+| Kapsam | 43 ilçe, `tr61-v2-taslak`, `prim_toplama_kurali: csv-sirali` |
+| Deprem verisi | 8.883 kayıt. Yerel tarihsel arşiv canlı Kandilli ve AFAD kayıtlarıyla birleştirildi, arşiv baştan indirilmedi. |
+| Yeniden denetim | Onay. Bir önerilen prime 1 kuruş eklenince red. |
+| Raporlar | [Yönetici raporu](../runs/oturum_claude-code_20261223T215621Z_080b93d1/tur_0_nihai_rapor.md) (43 DASK, 43 Konut satırı) ve [10 sayfalık ilçe PDF'i](../runs/oturum_claude-code_20261223T215621Z_080b93d1/tr61_ilce_raporu_oturum_claude-code_20261223T215621Z_080b93d1.pdf) |
+
+- **İzinler:** Zincir `run_chain` üzerinden, araç izinlerini soran `default` kipinde çalıştırıldı. İzinler tek tek elle verilmedi. Yalnızca her ajanın kendi betiğini çalıştırmasına ve beceri dosyalarını okumasına izin veren bir kural otomatik yanıtladı.
+- **PDF:** Koşudan sonra bu oturum kaydından `src/tr61_rapor.py` işlevleriyle üretildi. Arayüzdeki indirme düğmesi kullanılmadı.
+- **Önceki denemeler:** Codex denemesi hesap kullanım sınırı nedeniyle başlamadan durdu. Üç Claude Code denemesini izin kuralı, zararsız ama tanımadığı yazımlar nedeniyle iptal etti. Bu dört yarım oturum depoya eklenmedi.
+
+`final` sürümü bu kayıt birleştirildikten sonra güncellenecek.
+
 ## 1. Test Yürütme Özeti
 
 Dönem planı (§GÖREV 1 → Hafta 4) gereğince, `tests/test-cases.md` dosyasında tanımlanan **7 veri kalitesi senaryosu**, şirketin gerçek sektör veri seti (`data/talepler-odemeler.csv`) üzerinde tek tek çalıştırılmış ve sonuçlar doğrulanmıştır.
