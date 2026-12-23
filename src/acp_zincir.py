@@ -663,6 +663,9 @@ def run_chain(
                     model = output.get("model") if isinstance(output, dict) else None
                     if model != "tr61-v2-taslak":
                         a2_errs.append("V2 seçildiğinde payload.output.model 'tr61-v2-taslak' olmalıdır.")
+                    elif output.get("prim_toplama_kurali") != "csv-sirali":
+                        # Alanı olmayan mesajlar yalnızca eski kayıtların yeniden denetiminde kabul edilir.
+                        a2_errs.append("Yeni V2 koşusunda payload.output.prim_toplama_kurali 'csv-sirali' olmalıdır.")
                 notify("validation", agent="ajan2", tur=tur, ok=not a2_errs, errors=a2_errs)
                 if tr61_v2 and a2_errs:
                     reason = "Ajan 2 V2 doğrulaması başarısız: " + "; ".join(a2_errs)

@@ -82,6 +82,10 @@ class TestAcpZincir(unittest.TestCase):
                 with mock.patch.object(ajan2_analiz, "datetime", wraps=datetime) as clock:
                     clock.now.return_value = now
                     self.assertTrue(ajan2_analiz.run_analysis(archive, portfolio, out, tr61_v2=returned_v2))
+                if drop_rule:
+                    msg = json.loads(out.read_text(encoding="utf-8"))
+                    del msg["payload"]["output"]["prim_toplama_kurali"]
+                    out.write_text(json.dumps(msg), encoding="utf-8")
             else:
                 self.assertEqual(args[0], "ajan3_denetim.py")
                 src = BASE_DIR / args[args.index("--input") + 1]
@@ -91,8 +95,11 @@ class TestAcpZincir(unittest.TestCase):
                 dest.write_text(json.dumps(decision), encoding="utf-8")
             return {"stop_reason": "end_turn"}
 
-        for requested_v2, returned_v2 in ((False, False), (True, True), (True, False)):
-            with self.subTest(requested_v2=requested_v2, returned_v2=returned_v2), \
+        for requested_v2, returned_v2, drop_rule, error in (
+                (False, False, False, None), (True, True, False, None),
+                (True, False, False, "payload.output.model"),
+                (True, True, True, "payload.output.prim_toplama_kurali")):
+            with self.subTest(requested_v2=requested_v2, returned_v2=returned_v2, drop_rule=drop_rule), \
                     tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp, \
                     mock.patch("acp_zincir.ZedAcpClient.run_session", side_effect=session):
                 events = []
@@ -101,11 +108,11 @@ class TestAcpZincir(unittest.TestCase):
                     tr61_v2=requested_v2, initial_ajan1_override=archive, max_red_turu_override=0,
                     require_step_permission=False, event_callback=events.append,
                 )
-                if requested_v2 == returned_v2:
+                if error is None:
                     self.assertEqual(result["status"], "approved", result["status_reason"])
                 else:
                     self.assertEqual(result["status"], "failed")
-                    self.assertIn("payload.output.model", result["status_reason"])
+                    self.assertIn(error, result["status_reason"])
                     self.assertIsNone(result["final_report_path"])
                     self.assertEqual([s["agent"] for s in result["steps"]], ["ajan1", "ajan2"])
                     self.assertTrue(any(e["type"] == "validation" and e["agent"] == "ajan2"

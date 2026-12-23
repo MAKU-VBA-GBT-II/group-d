@@ -10,6 +10,7 @@ else:
     from simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 
 MODEL = "tr61-v2-taslak"
+PREMIUM_RULE = "csv-sirali"  # Ajan 3 denetimi bu kurala göre yapar.
 SOURCE = "https://veriportali.tuik.gov.tr/tr/databrowser/tuik/categories/11/11_1/11_1_1/TR%2CDF_ADNKS_T22%2C1.1"
 DEFAULT_POPULATION = Path(__file__).resolve().parents[1] / "data/tr61-nufus-2025.csv"
 
@@ -35,12 +36,20 @@ def load_population(path=DEFAULT_POPULATION):
         raise ValueError("43 ilçe nüfusu zorunlu")
     return result
 
+def premium_mean(values):
+    """V2'de Python 3.11 ile aynı sırada topla. 3.12+ sum farklı sonuç verebilir."""
+    total = 0.0
+    for value in values:
+        total += value
+    return total / len(values)
+
+
 def branch_summary(rows, branch, risk, coefficient):
     values = [number(p, "prim_tutari") for p in rows if p["police_turu"] == branch]
     if not values:
         return dict(police_sayisi=0, ortalama_mevcut_prim_tl=None,
                     ortalama_onerilen_prim_tl=None, police_onerisi=None)
-    mean = sum(values)/len(values)
+    mean = premium_mean(values)
     if not math.isfinite(mean * coefficient):
         raise ValueError("Prim sonlu olmalı")
     rules = {
@@ -66,10 +75,11 @@ def district_scores_v2(hazards, policies, *, allow_subset=False, population_path
         risk = round(max(20,min(95,0.9*raw+10*n)),1)
         coefficient = round(1+risk*0.0085,2)
         rows = [p for p in policies if (il_anahtari_uret(p["il"]),il_anahtari_uret(p["ilce"])) == key]
-        mean = sum(number(p,"prim_tutari") for p in rows)/len(rows)
+        mean = premium_mean([number(p, "prim_tutari") for p in rows])
         if not math.isfinite(mean*coefficient):
             raise ValueError("Prim sonlu olmalı")
         row.update(model=MODEL, risk_skoru=risk, prim_katsayisi=coefficient,
+                   ortalama_mevcut_prim_tl=round(mean, 2),
                    ortalama_onerilen_prim_tl=round(mean*coefficient,2),
                    police_onerisi=("Deprem teminatı ve bina dayanımı öncelikli incelensin" if risk>=65 else
                                    "Deprem teminatı ve mevcut limitler gözden geçirilsin" if risk>=40 else
