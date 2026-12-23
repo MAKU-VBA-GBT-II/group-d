@@ -27,7 +27,20 @@ Eski karma alanlar korunur. Ajan 3 bağımsız CSV ve ham arşiv üzerinden hesa
 
 ### Kuruş hassasiyeti ve rapor eşitliği
 
-V2 karma ve branş ortalamalarında aynı ilçe ve grup için CSV sırasını koruyun. Toplamı 0.0 ile başlatıp her prim tutarını sırayla kayan noktalı sayı olarak ekleyin. Python 3.12 ile değişen yerleşik `sum` işlemi, yarım kuruş sınırında farklı sonuç verebilir. Bu kural Python 3.11 ile üretilen canlı oturumun yeniden denetlenmesini sağlar. Bölümden önce veya katsayı uygulanmadan önce ara yuvarlama yapılmaz. Son TL tutarlarında bir kuruş fark bile red nedenidir. Bu sıralama kuralı V1’i değiştirmez.
+V2 karma ve branş ortalamalarında aynı ilçe ve grup için CSV sırasını koruyun. Toplamı 0.0 ile başlatıp her prim tutarını sırayla kayan noktalı sayı olarak ekleyin. Python 3.12 ile değişen yerleşik `sum` işlemi, yarım kuruş sınırında farklı sonuç verebilir. Bölümden önce veya katsayı uygulanmadan önce ara yuvarlama yapılmaz. Son TL tutarlarında bir kuruş fark bile red nedenidir. Bu sıralama kuralı V1’i değiştirmez.
+
+### Eski V2 kayıtlarının yeniden denetimi
+
+Yeni V2 çıktısı kullandığı kuralı `payload.output.prim_toplama_kurali` alanında `csv-sirali` olarak yazar. Ajan 3 bu durumda yalnızca yukarıdaki kuralı uygular. Alanda başka bir değer varsa mesaj reddedilir. Canlı zincir, alanı olmayan yeni V2 çıktısını Ajan 3'e geçirmez.
+
+#105 öncesindeki V2 kayıtlarında bu alan yoktur ve sonuç, çalıştıkları Python sürümünün `sum` davranışına bağlıdır. Bu kayıtlar değiştirilmez. Ajan 3 onları iki bilinen kuralla ayrı ayrı hesaplar:
+
+Kural | Hesap | Örnek canlı oturum
+---|---|---
+csv-sirali | 0.0'dan başlayan sıralı toplama. Python 3.11 `sum` ile aynıdır. | `f0d6485c`
+telafili | Yuvarlama hatası giderilmiş toplama (`math.fsum`). Bu verideki tüm gruplarda Python 3.12+ `sum` ile aynı kuruşu verir. | `696738ff`
+
+Kaydın bütün satırları ve branşları aynı kurala kuruşu kuruşuna uymalıdır. Kurallar satır bazında karıştırılamaz ve kuruş toleransı yoktur. İki kurala da tam uymayan kayıt reddedilir. Gerekçede en az sapma veren kuralın beklediği değerler yazar. İki kural yalnızca Isparta Merkez (önerilen 29.750,78 / 29.750,77 TL) ve Şarkikaraağaç'ta (mevcut 16.194,23 / 16.194,22 TL, önerilen 22.671,92 / 22.671,91 TL) ayrışır.
 
 Onaylı yönetici raporunda karma tablonun altında ilçe başına iki branş satırı yer alır. Nüfus katkısı üç ondalık, TL tutarları iki ondalık ile gösterilir. Nüfus verisinin yılı ve bağlantısı tablo başındadır.
 
@@ -35,7 +48,7 @@ Onaylı yönetici raporunda karma tablonun altında ilçe başına iki branş sa
 
 [43 ilçelik örnek Ajan 2 zarfı](ornek-tr61-v2.json) depodaki Ajan 1 arşivi, 2025 nüfus tablosu (3.500.206 kişi) ve 250 sentetik poliçeden üretildi. Örnek üretim tarihini korur. Süre sınırı aşıldığında denetim için güncel arşivle yeni çıktı üretin. Örnek canlı ACP oturum kaydı değildir.
 
-`payload.output.model` değeri `tr61-v2-taslak`, `nufus_data_ref` değeri `data/tr61-nufus-2025.csv` olmalıdır. `bolge_riskleri` satırlarında on bileşen `bilesenler` içinde, nüfus bilgileri ayrı `nufus` nesnesindedir. Anahtar il ve ilçe anahtarlarının birleşimidir. Karma ortalama tüm branşları kapsar. Örneğin Alanya'da 6 poliçe, 371.547 kişi, 43,1 risk puanı ve 1,37 katsayı vardır. DASK kaydı yoktur. Tek Konut poliçesinin mevcut ve önerilen tutarları 5.601,83 TL ve 7.674,51 TL'dir.
+`payload.output.model` değeri `tr61-v2-taslak`, `nufus_data_ref` değeri `data/tr61-nufus-2025.csv`, `prim_toplama_kurali` değeri `csv-sirali` olmalıdır. `bolge_riskleri` satırlarında on bileşen `bilesenler` içinde, nüfus bilgileri ayrı `nufus` nesnesindedir. Anahtar il ve ilçe anahtarlarının birleşimidir. Karma ortalama tüm branşları kapsar. Örneğin Alanya'da 6 poliçe, 371.547 kişi, 43,1 risk puanı ve 1,37 katsayı vardır. DASK kaydı yoktur. Tek Konut poliçesinin mevcut ve önerilen tutarları 5.601,83 TL ve 7.674,51 TL'dir.
 
 Depo kökünde örneği yeniden üretmek ve duyarlılığı hesaplamak için şu komutları kullanın.
 

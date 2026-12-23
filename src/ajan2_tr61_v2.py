@@ -10,6 +10,7 @@ else:
     from simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 
 MODEL = "tr61-v2-taslak"
+PREMIUM_RULE = "csv-sirali"  # Ajan 3 denetimi bu kurala göre yapar.
 SOURCE = "https://veriportali.tuik.gov.tr/tr/databrowser/tuik/categories/11/11_1/11_1_1/TR%2CDF_ADNKS_T22%2C1.1"
 DEFAULT_POPULATION = Path(__file__).resolve().parents[1] / "data/tr61-nufus-2025.csv"
 

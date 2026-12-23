@@ -2464,6 +2464,7 @@
       ],
       "model": "tr61-v2-taslak",
       "nufus_data_ref": "data/tr61-nufus-2025.csv",
+      "prim_toplama_kurali": "csv-sirali",
       "police_data_ref": "data/policeler-tr61.csv",
       "tehlike_kaynaklari": [
         {

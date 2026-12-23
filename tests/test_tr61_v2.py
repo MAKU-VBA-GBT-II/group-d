@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from src import ajan2_analiz
 from src.ajan2_tr61 import WEIGHTS
-from src.ajan2_tr61_v2 import load_population, district_scores_v2, branch_summary, DEFAULT_POPULATION
+from src.ajan2_tr61_v2 import load_population, district_scores_v2, branch_summary, DEFAULT_POPULATION, PREMIUM_RULE
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,6 +75,7 @@ class TR61V2Tests(unittest.TestCase):
             self.assertTrue(ajan2_analiz.run_analysis(self.archive,self.portfolio,out,red,tr61_v2=True))
             output=json.loads(out.read_text(encoding="utf-8"))["payload"]["output"]
             self.assertEqual(output["model"],"tr61-v2-taslak")
+            self.assertEqual(output["prim_toplama_kurali"],PREMIUM_RULE)
             self.assertEqual(output["records"],43)
             self.assertTrue(all("branslar" in r and "nufus" in r for r in output["bolge_riskleri"]))
             print("TR61_V2_EXAMPLE",json.dumps(next(r for r in output["bolge_riskleri"] if r["il_anahtari"]=="ANTALYA" and r["ilce_anahtari"]=="ALANYA"),ensure_ascii=False))
@@ -156,21 +157,71 @@ class TR61V2Tests(unittest.TestCase):
         self.assertIn(" | 0 | Veri yok | Veri yok | Veri yok |", report)
         self.assertNotIn(rows[0]["police_idleri"][0], report)
 
-    def test_windows_v2_replay_and_cent_precision(self):
-        from src.ajan3_denetim import denetle
-
-        run = ROOT / "runs/oturum_codex_20261223T190535Z_f0d6485c"
-        source = json.loads((run / "tur_0_ajan1.json").read_text(encoding="utf-8"))
-        message = json.loads((run / "tur_0_ajan2.json").read_text(encoding="utf-8"))
+    def load_run(self, name):
+        run = ROOT / "runs" / name
+        source, message = (json.loads((run / f"tur_0_ajan{n}.json").read_text(encoding="utf-8")) for n in (1, 2))
         stamp = message["envelope"]["created_at"]
         now = datetime.fromisoformat(stamp.replace("Z", "+00:00")) + timedelta(minutes=1)
-        decision = denetle(message, now, source, self.policies)
-        self.assertEqual(decision["durum"], "onay", decision["gerekce"])
-        rows = message["payload"]["output"]["bolge_riskleri"]
+        return source, message, now
+
+    def boundary_rows(self, message):
+        """İki toplama kuralının bir kuruş ayrıştığı ilçeler."""
+        rows = {(r["il_anahtari"], r["ilce_anahtari"]): r for r in message["payload"]["output"]["bolge_riskleri"]}
+        return rows["ISPARTA", "MERKEZ"], rows["ISPARTA", "SARKIKARAAGAC"]
+
+    def assert_one_cent_rejected(self, source, message, now):
+        """Sınırdaki ilçelerin tüm karma ve branş tutarlarını tek tek bir kuruş oynat."""
+        from src.ajan3_denetim import denetle
+
+        for row in self.boundary_rows(message):
+            for name, target in (("karma", row), *row["branslar"].items()):
+                for field in ("ortalama_mevcut_prim_tl", "ortalama_onerilen_prim_tl"):
+                    original = target[field]
+                    if original is None:
+                        continue
+                    for delta in (-.01, .01):
+                        with self.subTest(ilce=row["ilce"], grup=name, alan=field, fark=delta):
+                            target[field] = round(original + delta, 2)
+                            self.assertEqual(denetle(message, now, source, self.policies)["durum"], "red")
+                    target[field] = original
+        self.assertEqual(denetle(message, now, source, self.policies)["durum"], "onay")
+
+    def test_legacy_v2_replays_and_cent_precision(self):
+        from src.ajan3_denetim import denetle
+
+        # Beklenen: Merkez önerilen, Şarkikaraağaç mevcut ve önerilen.
+        for name, cents in (("oturum_codex_20261223T190535Z_f0d6485c", (29750.78, 16194.23, 22671.92)),
+                            ("oturum_codex_20261223T202032Z_696738ff", (29750.77, 16194.22, 22671.91))):
+            with self.subTest(oturum=name):
+                source, message, now = self.load_run(name)
+                self.assertNotIn("prim_toplama_kurali", message["payload"]["output"])
+                decision = denetle(message, now, source, self.policies)
+                self.assertEqual(decision["durum"], "onay", decision["gerekce"])
+                merkez, sarki = self.boundary_rows(message)
+                self.assertEqual((merkez["ortalama_onerilen_prim_tl"], sarki["ortalama_mevcut_prim_tl"],
+                                  sarki["ortalama_onerilen_prim_tl"]), cents)
+                self.assert_one_cent_rejected(source, message, now)
+
+    def test_declared_rule_is_strict(self):
+        from src.ajan3_denetim import denetle
+
+        source, message, now = self.load_run("oturum_codex_20261223T190535Z_f0d6485c")
+        output = message["payload"]["output"]
         computed = district_scores_v2(source["payload"]["output"]["ilce_tehlike_ozeti"], self.policies)
-        for expected, actual in zip(rows, computed, strict=True):
+        for recorded, actual in zip(output["bolge_riskleri"], computed, strict=True):
             for field in ("il_anahtari", "ilce_anahtari", "ortalama_mevcut_prim_tl",
                           "ortalama_onerilen_prim_tl", "branslar"):
-                self.assertEqual(expected[field], actual[field], (expected["ilce"], field))
-        rows[0]["ortalama_mevcut_prim_tl"] = round(rows[0]["ortalama_mevcut_prim_tl"] + .01, 2)
-        self.assertEqual(denetle(message, now, source, self.policies)["durum"], "red")
+                self.assertEqual(recorded[field], actual[field], (recorded["ilce"], field))
+        output["prim_toplama_kurali"] = PREMIUM_RULE
+        self.assertEqual(denetle(message, now, source, self.policies)["durum"], "onay")
+        self.assert_one_cent_rejected(source, message, now)
+        for invalid in ("telafili", "", None, []):
+            output["prim_toplama_kurali"] = invalid
+            self.assertEqual(denetle(message, now, source, self.policies)["durum"], "red", invalid)
+
+        # Eski kaydın telafili sonucu, yeni kuralı beyan ederse kabul edilmez.
+        source, message, now = self.load_run("oturum_codex_20261223T202032Z_696738ff")
+        message["payload"]["output"]["prim_toplama_kurali"] = PREMIUM_RULE
+        decision = denetle(message, now, source, self.policies)
+        self.assertEqual(decision["durum"], "red")
+        self.assertEqual(len(decision["sorunlu_alanlar"]), 3)

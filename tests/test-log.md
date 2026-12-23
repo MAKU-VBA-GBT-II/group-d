@@ -17,6 +17,12 @@ Temiz `main` klonu `3fda8ab` üzerinde Linux ve Python 3.12.16 ile 171/171 test 
 
 Bu kontrol önceki kaydın yeniden denetimidir. #94 için son birleşimden sonra temiz ana dalda yeni canlı ACP oturumu, rapor, PDF ve sürüm doğrulaması bekliyor.
 
+### İnceleme sonrası: `696738ff` kaydı ve prim toplama kuralı (#105)
+
+#101'deki canlı V2 kaydı (`696738ff`) bu dalın ilk halinde üç karma prim alanından red aldı. Alanlar Isparta Merkez önerilen, Şarkikaraağaç mevcut ve önerilen tutarlarıdır. Kayıttaki değerler Python 3.12+ `sum` sonucuyla, `f0d6485c` kaydındakiler Python 3.11 `sum` sonucuyla aynıdır. Yeni çıktılar artık `prim_toplama_kurali: csv-sirali` alanını taşır ve yalnızca bu kuralla denetlenir. Alanı olmayan eski kayıtlar [sözleşmedeki](../docs/tr61-v2-hesap-sozlesmesi.md) iki kuraldan birine bütünüyle uymalıdır.
+
+İki kaydın Ajan 1 ve Ajan 2 çıktıları regresyon testindedir ve ikisi de onaylanır. Sınırdaki iki ilçenin karma, DASK ve Konut tutarlarında tek tek denenen ±1 kuruşluk sapmaların hepsi reddedilir. Windows'ta Python 3.11.9 ve 3.13.7 ile 174/174 test geçti. Yeni canlı koşu yapılmadı.
+
 ## 1. Test Yürütme Özeti
 
 Dönem planı (§GÖREV 1 → Hafta 4) gereğince, `tests/test-cases.md` dosyasında tanımlanan **7 veri kalitesi senaryosu**, şirketin gerçek sektör veri seti (`data/talepler-odemeler.csv`) üzerinde tek tek çalıştırılmış ve sonuçlar doğrulanmıştır.

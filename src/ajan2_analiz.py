@@ -25,11 +25,11 @@ import csv
 import math
 if __package__:
     from .ajan2_tr61 import district_scores, PolicyValidationError
-    from .ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION
+    from .ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION, PREMIUM_RULE
     from .simulasyon import police_uret, csv_yaz
 else:
     from ajan2_tr61 import district_scores, PolicyValidationError
-    from ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION
+    from ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION, PREMIUM_RULE
     from simulasyon import police_uret, csv_yaz
 
 
@@ -491,7 +491,8 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
                                    "summary": f"TR61: {len(scores)} ilçe, eğitim amaçlı risk endeksi",
                                    "kapsam": "csv-ilceleri" if allow_subset else "tam-tr61",
                                    "bolge_riskleri": scores, "model": scores[0]["model"],
-                                   **({"nufus_data_ref": portable_path(DEFAULT_POPULATION)} if tr61_v2 else {}),
+                                   **({"nufus_data_ref": portable_path(DEFAULT_POPULATION),
+                                       "prim_toplama_kurali": PREMIUM_RULE} if tr61_v2 else {}),
                                    "police_data_ref": portable_path(policeler_path),
                                    "tehlike_kaynaklari": output["tehlike_kaynaklari"]},
                         "source_ref": {"url": portable_path(input_path), "fetched_at": start_time},

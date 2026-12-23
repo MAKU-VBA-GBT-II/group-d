@@ -52,11 +52,28 @@ def v2_prim_ortalamasi(primler):
     return toplam / len(primler) if primler else 0.0
 
 
-def brans_hesabi(policeler, risk, katsayi):
+def telafili_prim_ortalamasi(primler):
+    """Python 3.12+ yerleşik sum ile üretilmiş eski V2 kayıtları için, her sürümde aynı sonuç."""
+    return math.fsum(primler) / len(primler) if primler else 0.0
+
+
+V2_PRIM_KURALLARI = {"csv-sirali": v2_prim_ortalamasi, "telafili": telafili_prim_ortalamasi}
+
+
+def v2_prim_kurallari(cikti):
+    """Beyan edilen tek kuralı, kural alanı olmayan eski kayıtta bilinen iki kuralı döndür."""
+    if "prim_toplama_kurali" not in cikti:
+        return list(V2_PRIM_KURALLARI.values())
+    if cikti["prim_toplama_kurali"] != "csv-sirali":
+        raise ValueError("Prim toplama kuralı csv-sirali olmalı")
+    return [v2_prim_ortalamasi]
+
+
+def brans_hesabi(policeler, risk, katsayi, prim_ortalamasi):
     sonuc = {}
     for ad, oneriler in ONERILER.items():
         primler = [sayisal(p["prim_tutari"]) for p in policeler if p["police_turu"] == ad]
-        prim = v2_prim_ortalamasi(primler)
+        prim = prim_ortalamasi(primler)
         if not math.isfinite(prim * katsayi):
             raise ValueError("Branş primi sonlu olmalı")
         sonuc[ad.lower()] = {
@@ -107,7 +124,7 @@ def ortalama(liste):
     return sum(liste) / len(liste) if liste else 0
 
 
-def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None):
+def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None, prim_ortalamasi=ortalama):
     buyuklukler = [sayisal(o["buyukluk"], -2) for o in olaylar]
     derinlikler = [sayisal(o["derinlik_km"]) for o in olaylar if o["derinlik_km"] is not None]
     enerji = sum(10 ** (1.5 * m + 4.8) for m in buyuklukler)
@@ -150,9 +167,9 @@ def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None):
     risk = round(max(20, min(95, ham)), 1)
     katsayi = round(1 + risk * 0.0085, 2)
     if nufuslar:
-        ek["branslar"] = brans_hesabi(policeler, risk, katsayi)
+        ek["branslar"] = brans_hesabi(policeler, risk, katsayi, prim_ortalamasi)
     primler = [sayisal(p["prim_tutari"]) for p in policeler]
-    prim = v2_prim_ortalamasi(primler) if nufuslar else ortalama(primler)
+    prim = prim_ortalamasi(primler)
     if not math.isfinite(prim * katsayi):
         raise ValueError("Ortalama prim sonlu olmalı")
     oneri = (
@@ -174,6 +191,7 @@ def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None):
 
 
 def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
+    """Her aday prim kuralı için ilçe sonuçlarını döndür. V1 ve yeni V2 tek adaylıdır."""
     if ajan1["envelope"]["source_agent"] != "ajan1" or ajan1["envelope"]["run_id"] != run_id:
         raise ValueError("Aynı koşunun Ajan 1 zarfı gerekli")
     ham = ajan1["payload"]["output"]
@@ -222,22 +240,28 @@ def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
     kapsam = cikti["kapsam"]
     if not portfoy or kapsam not in ("tam-tr61", "csv-ilceleri") or (kapsam == "tam-tr61" and set(portfoy) != ILCELER):
         raise ValueError("Poliçe kapsamı geçersiz")
-    nufuslar = None
+    nufuslar, kurallar = None, [ortalama]
     if cikti["model"] == MODEL_V2:
         if cikti.get("nufus_data_ref") != NUFUS_REF:
             raise ValueError("Nüfus dosyası referansı hatalı")
-        nufuslar = nufus_oku()
-    return {k: ilce_hesabi(tehlikeler[k], arsiv[k], grup, nufuslar) for k, grup in portfoy.items()}
+        nufuslar, kurallar = nufus_oku(), v2_prim_kurallari(cikti)
+    return [{k: ilce_hesabi(tehlikeler[k], arsiv[k], grup, nufuslar, kural) for k, grup in portfoy.items()}
+            for kural in kurallar]
 
 
 def denetle_tr61(cikti, ajan1, run_id, policeler, simdi):
-    yol = "payload.output.bolge_riskleri"
     if policeler is None or ajan1 is None:
         return {"tr61_girdileri": "Aynı koşunun Ajan 1 zarfı ve kullanılan poliçe CSV'si gerekli"}
     try:
-        beklenen = beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi)
+        adaylar = beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi)
     except (OSError, csv.Error, KeyError, AttributeError, TypeError, ValueError, OverflowError) as hata:
         return {"tr61_girdileri": f"Bağımsız hesap yapılamadı ({hata})"}
+    # Mesajın tamamı tek bir kurala uymalı; satır satır kural karıştırılamaz.
+    return min((satirlari_denetle(cikti, beklenen, simdi) for beklenen in adaylar), key=len)
+
+
+def satirlari_denetle(cikti, beklenen, simdi):
+    yol = "payload.output.bolge_riskleri"
     hatalar = {}
     gorulen = set()
     for sira, satir in enumerate(cikti["bolge_riskleri"]):
