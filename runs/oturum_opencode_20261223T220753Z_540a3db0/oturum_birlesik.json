@@ -1,0 +1,1064 @@
+{
+  "run_id": "540a3db0-65c9-4800-b5ef-7bb72267ca0e",
+  "session_slug": "oturum_opencode_20261223T220753Z_540a3db0",
+  "agent_key": "opencode",
+  "command": [
+    "<local-path>",
+    "acp"
+  ],
+  "user_task": "TR61 (Burdur, Isparta, Antalya) tarihsel deprem arşivi ve diri fay/tehlike verilerini topla, seçilen poliçe portföyü ile eşleştirip ilçe bazlı risk skoru, dinamik prim katsayısı ve TL prim önerilerini hesapla, ardından bağımsız denetimden geçirerek nihai ilçe yönetici raporunu üret.",
+  "max_red_turu": 2,
+  "total_red_turu": 0,
+  "started_at": "2026-12-23T22:07:53Z",
+  "finished_at": "2026-12-23T22:10:22Z",
+  "status": "approved",
+  "status_reason": "Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetimden geçti.",
+  "steps": [
+    {
+      "step_no": 1,
+      "agent": "ajan1",
+      "tur": 0,
+      "started_at": "2026-12-23T22:07:53Z",
+      "finished_at": "2026-12-23T22:08:32Z",
+      "status": "end_turn",
+      "acp_session_id": "ses_d5b0da601ffeSgZ0Ipne1vRg19",
+      "assistant_output": "`ajan1_toplayici.py` çalıştırıldı (TR61 arsiv + canlı KOERI/AFAD birleşimi); çıktı `success`, toplam 8883 kayıt üretildi.\nİl dağılımı: Antalya 4361, Burdur 2730, Isparta 1792.\nSonuç dosyası: `runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json`.",
+      "tool_calls": [
+        {
+          "timestamp": "2026-12-23T22:08:02Z",
+          "tool": "tool_call",
+          "toolCallId": "d026ccc8-7b17-4f8f-b362-bd347fa00d4e",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "d026ccc8-7b17-4f8f-b362-bd347fa00d4e",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:02Z",
+          "tool": "tool_call",
+          "toolCallId": "301c87f1-7d47-4b49-9cf8-85876b1e02ca",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "d026ccc8-7b17-4f8f-b362-bd347fa00d4e",
+          "title": "skills\\ajan1-alma\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "301c87f1-7d47-4b49-9cf8-85876b1e02ca",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:02Z",
+          "tool": "tool_call",
+          "toolCallId": "3142523a-ca31-4035-acfe-903f084f9944",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "301c87f1-7d47-4b49-9cf8-85876b1e02ca",
+          "title": "skills\\ajan1-isleme\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:03Z",
+          "tool": "tool_call_update",
+          "toolCallId": "3142523a-ca31-4035-acfe-903f084f9944",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:03Z",
+          "tool": "tool_call_update",
+          "toolCallId": "3142523a-ca31-4035-acfe-903f084f9944",
+          "title": "skills\\ajan1-teslim\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:12Z",
+          "tool": "tool_call",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "bash",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:13Z",
+          "tool": "tool_call_update",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:13Z",
+          "tool": "tool_call_update",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:15Z",
+          "tool": "tool_call_update",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:15Z",
+          "tool": "tool_call_update",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:21Z",
+          "tool": "tool_call_update",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:25Z",
+          "tool": "tool_call_update",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:25Z",
+          "tool": "tool_call_update",
+          "toolCallId": "2757c947-e784-4df5-8daa-c106a6a8e1cd",
+          "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+          "status": "completed"
+        }
+      ],
+      "permissions": [
+        {
+          "timestamp": "2026-12-23T22:07:53Z",
+          "source": "cekirdek_step_gate",
+          "title": "AJAN1 (Tur 0) araç/komut çalıştırma izni",
+          "options": [
+            "allow_once",
+            "reject_once"
+          ],
+          "decision": {
+            "outcome": {
+              "outcome": "selected",
+              "optionId": "allow_once"
+            }
+          }
+        }
+      ],
+      "step_log_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/adim_loglari/oturum_opencode_ajan1_t0_20261223T220753Z.json",
+      "artifact_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json"
+    },
+    {
+      "step_no": 2,
+      "agent": "ajan2",
+      "tur": 0,
+      "started_at": "2026-12-23T22:08:32Z",
+      "finished_at": "2026-12-23T22:09:36Z",
+      "status": "end_turn",
+      "acp_session_id": "ses_d5b0d0c93ffeCr1pWXghMVZDRJ",
+      "assistant_output": "Komut başarıyla tamamlandı (çıkış kodu 0, `--tr61-v2`). `runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json` üretildi; red zarfı (`tur_0_ajan2_red.json`) oluşmadı. Ajan 1 girdisi doğrulanıp TR61 poliçe portföyüyle eşleştirilerek Ajan 3’e teslim edilecek analiz çıktısı yazıldı.",
+      "tool_calls": [
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call",
+          "toolCallId": "ed1c694e-3ee8-4364-a0a5-5031866c46d0",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call_update",
+          "toolCallId": "ed1c694e-3ee8-4364-a0a5-5031866c46d0",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call",
+          "toolCallId": "77b9e637-d6d9-40d3-bf3f-506e4969cf41",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call_update",
+          "toolCallId": "ed1c694e-3ee8-4364-a0a5-5031866c46d0",
+          "title": "skills\\ajan2-alma\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call_update",
+          "toolCallId": "77b9e637-d6d9-40d3-bf3f-506e4969cf41",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call",
+          "toolCallId": "592ac11a-762b-4c92-8e40-28516fd32274",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call_update",
+          "toolCallId": "592ac11a-762b-4c92-8e40-28516fd32274",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call_update",
+          "toolCallId": "77b9e637-d6d9-40d3-bf3f-506e4969cf41",
+          "title": "skills\\ajan2-isleme\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:42Z",
+          "tool": "tool_call_update",
+          "toolCallId": "592ac11a-762b-4c92-8e40-28516fd32274",
+          "title": "skills\\ajan2-teslim\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:47Z",
+          "tool": "tool_call",
+          "toolCallId": "564c4903-3e5a-4259-9ceb-af6a4eeb3d15",
+          "title": "bash",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:48Z",
+          "tool": "tool_call_update",
+          "toolCallId": "564c4903-3e5a-4259-9ceb-af6a4eeb3d15",
+          "title": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:49Z",
+          "tool": "tool_call_update",
+          "toolCallId": "564c4903-3e5a-4259-9ceb-af6a4eeb3d15",
+          "title": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:54Z",
+          "tool": "tool_call_update",
+          "toolCallId": "564c4903-3e5a-4259-9ceb-af6a4eeb3d15",
+          "title": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:08:54Z",
+          "tool": "tool_call_update",
+          "toolCallId": "564c4903-3e5a-4259-9ceb-af6a4eeb3d15",
+          "title": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:05Z",
+          "tool": "tool_call",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "bash",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:07Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:07Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:14Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:16Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:16Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:17Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:17Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:09:17Z",
+          "tool": "tool_call_update",
+          "toolCallId": "37613634-3685-4b7e-bdac-83a17364309c",
+          "title": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+          "status": "completed"
+        }
+      ],
+      "permissions": [
+        {
+          "timestamp": "2026-12-23T22:08:32Z",
+          "source": "cekirdek_step_gate",
+          "title": "AJAN2 (Tur 0) araç/komut çalıştırma izni",
+          "options": [
+            "allow_once",
+            "reject_once"
+          ],
+          "decision": {
+            "outcome": {
+              "outcome": "selected",
+              "optionId": "allow_once"
+            }
+          }
+        }
+      ],
+      "step_log_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/adim_loglari/oturum_opencode_ajan2_t0_20261223T220832Z.json",
+      "artifact_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json"
+    },
+    {
+      "step_no": 3,
+      "agent": "ajan3",
+      "tur": 0,
+      "started_at": "2026-12-23T22:09:36Z",
+      "finished_at": "2026-12-23T22:10:22Z",
+      "status": "end_turn",
+      "acp_session_id": "ses_d5b0bf160ffeTfTPeLtHLguStT",
+      "assistant_output": "Denetim sonucu: **onay** (çıkış kodu 0). Gerekçe: Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetiminden geçti; sorunlu alan yok. Karar ve nihai rapor belirtilen `runs/.../tur_0_ajan3_karar.json` ve `tur_0_nihai_rapor.md` yollarına yazıldı.",
+      "tool_calls": [
+        {
+          "timestamp": "2026-12-23T22:10:01Z",
+          "tool": "tool_call",
+          "toolCallId": "cd2e19fc-ffe3-4c3c-8ae8-aa68986f23c0",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:01Z",
+          "tool": "tool_call_update",
+          "toolCallId": "cd2e19fc-ffe3-4c3c-8ae8-aa68986f23c0",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:01Z",
+          "tool": "tool_call",
+          "toolCallId": "731231cc-2f0f-45bb-88c9-df752ad9d714",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:01Z",
+          "tool": "tool_call_update",
+          "toolCallId": "731231cc-2f0f-45bb-88c9-df752ad9d714",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:02Z",
+          "tool": "tool_call",
+          "toolCallId": "c355c632-e40d-464f-89df-eb53fbb3c5d3",
+          "title": "read",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "cd2e19fc-ffe3-4c3c-8ae8-aa68986f23c0",
+          "title": "skills\\ajan3-alma\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "731231cc-2f0f-45bb-88c9-df752ad9d714",
+          "title": "skills\\ajan3-isleme\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "c355c632-e40d-464f-89df-eb53fbb3c5d3",
+          "title": "read",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:02Z",
+          "tool": "tool_call_update",
+          "toolCallId": "c355c632-e40d-464f-89df-eb53fbb3c5d3",
+          "title": "skills\\ajan3-teslim\\SKILL.md",
+          "status": "completed"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:10Z",
+          "tool": "tool_call",
+          "toolCallId": "43e663ce-3f73-457b-9d6c-534e885d9e4a",
+          "title": "bash",
+          "status": "pending"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:12Z",
+          "tool": "tool_call_update",
+          "toolCallId": "43e663ce-3f73-457b-9d6c-534e885d9e4a",
+          "title": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:12Z",
+          "tool": "tool_call_update",
+          "toolCallId": "43e663ce-3f73-457b-9d6c-534e885d9e4a",
+          "title": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:13Z",
+          "tool": "tool_call_update",
+          "toolCallId": "43e663ce-3f73-457b-9d6c-534e885d9e4a",
+          "title": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+          "status": "in_progress"
+        },
+        {
+          "timestamp": "2026-12-23T22:10:13Z",
+          "tool": "tool_call_update",
+          "toolCallId": "43e663ce-3f73-457b-9d6c-534e885d9e4a",
+          "title": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+          "status": "completed"
+        }
+      ],
+      "permissions": [
+        {
+          "timestamp": "2026-12-23T22:09:36Z",
+          "source": "cekirdek_step_gate",
+          "title": "AJAN3 (Tur 0) araç/komut çalıştırma izni",
+          "options": [
+            "allow_once",
+            "reject_once"
+          ],
+          "decision": {
+            "outcome": {
+              "outcome": "selected",
+              "optionId": "allow_once"
+            }
+          }
+        }
+      ],
+      "step_log_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/adim_loglari/oturum_opencode_ajan3_t0_20261223T220936Z.json",
+      "artifact_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json"
+    }
+  ],
+  "transitions": [
+    {
+      "timestamp": "2026-12-23T22:08:32Z",
+      "from": "ajan1",
+      "to": "ajan2",
+      "kind": "forward",
+      "tur": 0,
+      "detail": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json -> Ajan 2"
+    },
+    {
+      "timestamp": "2026-12-23T22:09:36Z",
+      "from": "ajan2",
+      "to": "ajan3",
+      "kind": "forward",
+      "tur": 0,
+      "detail": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json -> Ajan 3"
+    }
+  ],
+  "unified_tool_trace": [
+    {
+      "timestamp": "2026-12-23T22:08:02Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:02Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:02Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:02Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan1-alma\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:02Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:02Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:02Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan1-isleme\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:03Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:03Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan1-teslim\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:12Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "bash",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:13Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:13Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:15Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:15Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:21Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:25Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:25Z",
+      "agent": "ajan1",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --run-id 540a3db0-65c9-4800-b5ef-7bb72267ca0e --seq 1",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan2-alma\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan2-isleme\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:42Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan2-teslim\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:47Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "bash",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:48Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:49Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:54Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:08:54Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:05Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "bash",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:07Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:07Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:14Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:16Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:16Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:17Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:17Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:09:17Z",
+      "agent": "ajan2",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "$ErrorActionPreference='Continue'; python src/ajan2_analiz.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --red-output runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json --tr61-v2; Write-Output \"EXIT:$LASTEXITCODE\"; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json) { Write-Output \"OUT:exists\" } else { Write-Output \"OUT:missing\" }; if (Test-Path runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2_red.json) { Write-Output \"RED:exists\" } else { Write-Output \"RED:missing\" }",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:01Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:01Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:01Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:01Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:02Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "read",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:02Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan3-alma\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:02Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan3-isleme\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:02Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "read",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:02Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": "skills\\ajan3-teslim\\SKILL.md",
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:10Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call",
+      "command": "bash",
+      "status": "pending",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:12Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:12Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:13Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+      "status": "in_progress",
+      "exit_code": null
+    },
+    {
+      "timestamp": "2026-12-23T22:10:13Z",
+      "agent": "ajan3",
+      "tur": 0,
+      "tool": "tool_call_update",
+      "command": ".\\.venv\\Scripts\\python.exe src/ajan3_denetim.py --input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json --ajan1-input runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json --policeler data/policeler-tr61.csv --decision runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan3_karar.json --report runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+      "status": "completed",
+      "exit_code": null
+    }
+  ],
+  "permissions": [
+    {
+      "agent": "ajan1",
+      "tur": 0,
+      "timestamp": "2026-12-23T22:07:53Z",
+      "source": "cekirdek_step_gate",
+      "title": "AJAN1 (Tur 0) araç/komut çalıştırma izni",
+      "options": [
+        "allow_once",
+        "reject_once"
+      ],
+      "decision": {
+        "outcome": {
+          "outcome": "selected",
+          "optionId": "allow_once"
+        }
+      }
+    },
+    {
+      "agent": "ajan2",
+      "tur": 0,
+      "timestamp": "2026-12-23T22:08:32Z",
+      "source": "cekirdek_step_gate",
+      "title": "AJAN2 (Tur 0) araç/komut çalıştırma izni",
+      "options": [
+        "allow_once",
+        "reject_once"
+      ],
+      "decision": {
+        "outcome": {
+          "outcome": "selected",
+          "optionId": "allow_once"
+        }
+      }
+    },
+    {
+      "agent": "ajan3",
+      "tur": 0,
+      "timestamp": "2026-12-23T22:09:36Z",
+      "source": "cekirdek_step_gate",
+      "title": "AJAN3 (Tur 0) araç/komut çalıştırma izni",
+      "options": [
+        "allow_once",
+        "reject_once"
+      ],
+      "decision": {
+        "outcome": {
+          "outcome": "selected",
+          "optionId": "allow_once"
+        }
+      }
+    }
+  ],
+  "final_decision": {
+    "durum": "onay",
+    "hedef_ajan": null,
+    "gerekce": "Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetimden geçti.",
+    "sorunlu_alanlar": []
+  },
+  "final_report_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md",
+  "final_report_markdown": "# Emin Sigorta — Nihai Yönetici Raporu\n\nDenetim zamanı (UTC) **2026-12-23T22:10:13.740363+00:00**\nGirdi **runs\\oturum_opencode_20261223T220753Z_540a3db0\\tur_0_ajan2.json** · Ajan 2 mesajı `5e2e5b5f-8dcd-43d5-ac9c-8531e0929f99`\nModel **tr61-v2-taslak** · Kapsam **tam-tr61**\nEğitim amaçlı göreli risk endeksi ve TL tahmini. Gerçek fiyat teklifi olarak kullanılmaz.\nAjan 2 işlem durumu **success**\n\n## Yönetici özeti\n\n**43** bölge kaydı denetimden geçti. Ortalama risk skoru **48.45/100**.\nEn yüksek skor **61.2/100** ile **BURDUR / Merkez** bölgesinde. Önerilen prim katsayısı **1.52**.\n\nBulgular prim değerlendirmesinde öncelik sıralaması için kullanılabilir. Girdi örnek veri ise sonuçlar da örnek değerlendirmedir.\n\n## Denetlenen kayıtlar\n\n| İl | İlçe | Poliçe sayısı | Risk | Prim katsayısı | Mevcut ortalama TL | Önerilen ortalama TL | Teminat önerisi |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |\n| BURDUR | Merkez | 6 | 61.2 | 1.52 | 8523.99 | 12956.46 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Gölhisar | 6 | 56.5 | 1.48 | 10366.26 | 15342.06 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Yeşilova | 6 | 55.8 | 1.47 | 31887.88 | 46875.19 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Eğirdir | 6 | 55.8 | 1.47 | 12657.83 | 18607.01 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Gelendost | 6 | 54.4 | 1.46 | 34517.49 | 50395.54 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Kaş | 6 | 53.9 | 1.46 | 13223.8 | 19306.74 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Keçiborlu | 6 | 53.9 | 1.46 | 17487.83 | 25532.22 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Döşemealtı | 6 | 52.5 | 1.45 | 5057.52 | 7333.4 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Konyaaltı | 6 | 52.3 | 1.44 | 15790.87 | 22738.86 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Korkuteli | 5 | 52.3 | 1.44 | 20902.09 | 30099.01 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Yalvaç | 6 | 52.3 | 1.44 | 7950.13 | 11448.18 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Elmalı | 6 | 52.1 | 1.44 | 16811.98 | 24209.25 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Manavgat | 6 | 51.9 | 1.44 | 16836.86 | 24245.08 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Karamanlı | 6 | 51.4 | 1.44 | 21781.51 | 31365.38 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Çavdır | 6 | 51.3 | 1.44 | 24537.45 | 35333.92 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Altınyayla | 6 | 50.9 | 1.43 | 13703.94 | 19596.64 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Kumluca | 5 | 50.4 | 1.43 | 30360.92 | 43416.12 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Kemer | 6 | 50.3 | 1.43 | 21639.33 | 30944.23 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Bucak | 6 | 50.2 | 1.43 | 11268.86 | 16114.47 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Merkez | 6 | 49.9 | 1.42 | 20951.25 | 29750.78 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Demre | 6 | 49.7 | 1.42 | 17551.39 | 24922.97 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Aksu | 6 | 48.8 | 1.41 | 28461.17 | 40130.25 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Tefenni | 6 | 48.4 | 1.41 | 16176.94 | 22809.49 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Senirkent | 6 | 48.4 | 1.41 | 30456.19 | 42943.23 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Kepez | 6 | 47.4 | 1.4 | 10920.87 | 15289.22 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Serik | 6 | 47.0 | 1.4 | 10849.63 | 15189.48 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Şarkikaraağaç | 6 | 47.0 | 1.4 | 16194.23 | 22671.92 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Finike | 5 | 46.5 | 1.4 | 23353.38 | 32694.73 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Atabey | 6 | 46.2 | 1.39 | 18178.2 | 25267.7 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Ağlasun | 6 | 45.2 | 1.38 | 6827.85 | 9422.43 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Muratpaşa | 5 | 44.6 | 1.38 | 18394.78 | 25384.8 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Gönen | 6 | 44.6 | 1.38 | 15558.81 | 21471.16 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Sütçüler | 6 | 44.5 | 1.38 | 18211.13 | 25131.35 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Akseki | 6 | 44.1 | 1.37 | 18872.76 | 25855.68 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Aksu | 5 | 44.1 | 1.37 | 5541.19 | 7591.43 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Alanya | 6 | 43.1 | 1.37 | 18194.98 | 24927.12 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Kemer | 6 | 43.0 | 1.37 | 15219.02 | 20850.05 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | Gündoğmuş | 5 | 42.9 | 1.36 | 28162.75 | 38301.34 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Uluborlu | 5 | 42.9 | 1.36 | 28817.35 | 39191.59 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ISPARTA | Yenişarbademli | 6 | 41.5 | 1.35 | 5819.74 | 7856.66 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| ANTALYA | İbradı | 6 | 41.1 | 1.35 | 3631.69 | 4902.78 | Deprem teminatı ve mevcut limitler gözden geçirilsin |\n| BURDUR | Çeltikçi | 6 | 39.9 | 1.34 | 32555.87 | 43624.86 | Mevcut teminatlar düzenli olarak gözden geçirilsin |\n| ANTALYA | Gazipaşa | 5 | 33.3 | 1.28 | 9953.92 | 12741.01 | Mevcut teminatlar düzenli olarak gözden geçirilsin |\n\n## İlçe nüfusu ve branş bazında ortalama primler\n\n[TÜİK ADNKS 2025](http<local-path>) · Nüfus katkısı en fazla 10 puandır. Tutarlar TL cinsindendir.\nKarma ortalama tüm branşları kapsar. Poliçesi bulunmayan branşlarda tutar ve öneri yoktur.\n\n| İl / İlçe | Nüfus | Katkı (puan) | Branş | Adet | Mevcut ort. TL | Önerilen ort. TL | Teminat önerisi |\n| --- | ---: | ---: | --- | ---: | ---: | ---: | --- |\n| BURDUR / Merkez | 120832 | 8.744 | DASK | 3 | 2198.22 | 3341.29 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Merkez | 120832 | 8.744 | Konut | 1 | 5861.08 | 8908.84 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Gölhisar | 23969 | 7.535 | DASK | 2 | 2293.83 | 3394.87 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Gölhisar | 23969 | 7.535 | Konut | 1 | 8950.76 | 13247.12 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Yeşilova | 13915 | 7.129 | DASK | 1 | 1039.45 | 1527.99 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Yeşilova | 13915 | 7.129 | Konut | 1 | 17982.88 | 26434.83 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Eğirdir | 29200 | 7.683 | DASK | 2 | 2508.97 | 3688.19 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Eğirdir | 29200 | 7.683 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Gelendost | 13985 | 7.133 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Gelendost | 13985 | 7.133 | Konut | 1 | 11633.66 | 16985.14 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Kaş | 63957 | 8.268 | DASK | 1 | 2162.48 | 3157.22 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Kaş | 63957 | 8.268 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Keçiborlu | 14033 | 7.135 | DASK | 2 | 2226.82 | 3251.15 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Keçiborlu | 14033 | 7.135 | Konut | 1 | 7978.06 | 11647.97 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Döşemealtı | 97121 | 8.581 | DASK | 2 | 812.76 | 1178.50 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Döşemealtı | 97121 | 8.581 | Konut | 2 | 8589.10 | 12454.20 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Konyaaltı | 199414 | 9.118 | DASK | 1 | 3060.54 | 4407.18 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Konyaaltı | 199414 | 9.118 | Konut | 1 | 7496.39 | 10794.80 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Korkuteli | 58381 | 8.200 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Korkuteli | 58381 | 8.200 | Konut | 1 | 14724.48 | 21203.25 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Yalvaç | 44596 | 7.999 | DASK | 2 | 2408.54 | 3468.30 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Yalvaç | 44596 | 7.999 | Konut | 2 | 10285.68 | 14811.38 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Elmalı | 41550 | 7.946 | DASK | 3 | 2406.98 | 3466.05 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Elmalı | 41550 | 7.946 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Manavgat | 266480 | 9.335 | DASK | 2 | 2665.07 | 3837.69 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Manavgat | 266480 | 9.335 | Konut | 1 | 6060.99 | 8727.83 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Karamanlı | 8097 | 6.724 | DASK | 1 | 2441.64 | 3515.96 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Karamanlı | 8097 | 6.724 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| BURDUR / Çavdır | 12539 | 7.051 | DASK | 1 | 1475.59 | 2124.85 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Çavdır | 12539 | 7.051 | Konut | 1 | 2884.19 | 4153.23 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Altınyayla | 5060 | 6.373 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| BURDUR / Altınyayla | 5060 | 6.373 | Konut | 2 | 9086.41 | 12993.57 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Kumluca | 75588 | 8.393 | DASK | 1 | 830.02 | 1186.93 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Kumluca | 75588 | 8.393 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Kemer | 52339 | 8.119 | DASK | 2 | 2327.93 | 3328.95 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Kemer | 52339 | 8.119 | Konut | 1 | 5389.30 | 7706.70 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Bucak | 68312 | 8.318 | DASK | 1 | 1444.46 | 2065.58 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Bucak | 68312 | 8.318 | Konut | 3 | 6414.13 | 9172.20 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Merkez | 273638 | 9.355 | DASK | 1 | 2746.27 | 3899.70 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Merkez | 273638 | 9.355 | Konut | 1 | 8346.40 | 11851.89 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Demre | 28075 | 7.653 | DASK | 1 | 1022.68 | 1452.21 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Demre | 28075 | 7.653 | Konut | 1 | 9782.37 | 13890.97 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Aksu | 4073 | 6.211 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Aksu | 4073 | 6.211 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| BURDUR / Tefenni | 9514 | 6.845 | DASK | 1 | 646.17 | 911.10 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Tefenni | 9514 | 6.845 | Konut | 3 | 15086.42 | 21271.85 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Senirkent | 10331 | 6.906 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Senirkent | 10331 | 6.906 | Konut | 1 | 9965.35 | 14051.14 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Kepez | 649102 | 10.000 | DASK | 2 | 2125.97 | 2976.35 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Kepez | 649102 | 10.000 | Konut | 2 | 9414.10 | 13179.74 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Serik | 147062 | 8.891 | DASK | 1 | 2604.26 | 3645.96 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Serik | 147062 | 8.891 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Şarkikaraağaç | 24310 | 7.546 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Şarkikaraağaç | 24310 | 7.546 | Konut | 1 | 8323.08 | 11652.31 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Finike | 52436 | 8.120 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Finike | 52436 | 8.120 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Atabey | 6204 | 6.525 | DASK | 1 | 2267.47 | 3151.78 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Atabey | 6204 | 6.525 | Konut | 1 | 7455.26 | 10362.81 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Ağlasun | 7347 | 6.652 | DASK | 3 | 2092.35 | 2887.44 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Ağlasun | 7347 | 6.652 | Konut | 2 | 13866.75 | 19136.11 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Muratpaşa | 510887 | 9.821 | DASK | 1 | 1929.37 | 2662.53 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Muratpaşa | 510887 | 9.821 | Konut | 1 | 10633.78 | 14674.62 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Gönen | 7065 | 6.622 | DASK | 2 | 1719.74 | 2373.24 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Gönen | 7065 | 6.622 | Konut | 1 | 3361.03 | 4638.22 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Sütçüler | 9228 | 6.822 | DASK | 2 | 3849.07 | 5311.71 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Sütçüler | 9228 | 6.822 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Akseki | 10609 | 6.926 | DASK | 1 | 1428.25 | 1956.70 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Akseki | 10609 | 6.926 | Konut | 1 | 7268.75 | 9958.19 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Aksu | 87070 | 8.499 | DASK | 1 | 643.30 | 881.32 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / Aksu | 87070 | 8.499 | Konut | 2 | 8007.67 | 10970.51 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / Alanya | 371547 | 9.583 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Alanya | 371547 | 9.583 | Konut | 1 | 5601.83 | 7674.51 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Kemer | 2727 | 5.911 | DASK | 1 | 2819.74 | 3863.04 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| BURDUR / Kemer | 2727 | 5.911 | Konut | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Gündoğmuş | 6953 | 6.611 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Gündoğmuş | 6953 | 6.611 | Konut | 2 | 16339.73 | 22222.03 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Uluborlu | 6287 | 6.535 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ISPARTA / Uluborlu | 6287 | 6.535 | Konut | 1 | 9552.39 | 12991.25 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ISPARTA / Yenişarbademli | 2353 | 5.801 | DASK | 2 | 1132.35 | 1528.67 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ISPARTA / Yenişarbademli | 2353 | 5.801 | Konut | 1 | 18465.59 | 24928.55 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| ANTALYA / İbradı | 3256 | 6.044 | DASK | 3 | 2551.87 | 3445.02 | DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin. |\n| ANTALYA / İbradı | 3256 | 6.044 | Konut | 1 | 5243.73 | 7079.04 | Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin. |\n| BURDUR / Çeltikçi | 4914 | 6.351 | DASK | 1 | 3302.24 | 4425.00 | DASK poliçesinin geçerliliği ve beyan bilgileri kontrol edilsin. |\n| BURDUR / Çeltikçi | 4914 | 6.351 | Konut | 1 | 3099.46 | 4153.28 | Konut poliçesinin mevcut teminatları düzenli gözden geçirilsin. |\n| ANTALYA / Gazipaşa | 55850 | 8.167 | DASK | 0 | Veri yok | Veri yok | Veri yok |\n| ANTALYA / Gazipaşa | 55850 | 8.167 | Konut | 1 | 2489.21 | 3186.19 | Konut poliçesinin mevcut teminatları düzenli gözden geçirilsin. |\n",
+  "source": "tr61-arsiv",
+  "policeler_path": "data/policeler-tr61.csv",
+  "allow_subset": false,
+  "tr61_v2": true,
+  "scope_label": "Tam TR61 (43 ilçe)",
+  "is_custom_csv": false,
+  "ajan1_artifact_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan1.json",
+  "ajan2_artifact_path": "runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ajan2.json"
+}
