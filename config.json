@@ -36,7 +36,7 @@
     "cwd": ".",
     "logs_dir": "logs",
     "runs_dir": "runs",
-    "timeout_sec": 180
+    "timeout_sec": 300
   },
   "chain": {
     "max_red_turu": 2,

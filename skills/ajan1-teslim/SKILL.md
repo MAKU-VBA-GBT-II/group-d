@@ -29,7 +29,9 @@ Bu skill, `ajan1-isleme` aşamasından geçen TR61 deprem kayıtlarını ve 43 i
 - `data/ajan1/tr61/tr61-ilce-tehlike.json` ve `tr61-ilce-tehlike.csv` — 43 ilçe diri fay + ESHM20 PGA/Ss/S1 + tarihsel deprem özeti
 - `data/ajan1/tr61/tr61-diri-faylar.geojson` — TR61 + 50 km tampon bölgesindeki GEM/EMME diri fay segmentleri
 
-## Teslim öncesi zorunlu kontroller
+## Geliştirici ve CI doğrulama komutları (Zincir dışında)
+
+> Not: Üç ajanlı zincir çalışması sırasında Ajan 1 bu komutları ayrıca çalıştırmaz (Çekirdek ortak zarf sözleşmesini otomatik doğrular; büyük JSON çıktısı satır satır okunmaz).
 
 ```bash
 python src/acp_cekirdek.py --check

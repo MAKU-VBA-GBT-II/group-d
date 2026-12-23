@@ -15,15 +15,22 @@ import json
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = BASE_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from acp_zincir import _build_ajan2_prompt, _build_ajan3_prompt, run_chain  # noqa: E402
+from acp_zincir import (  # noqa: E402
+    _build_ajan1_prompt,
+    _build_ajan2_prompt,
+    _build_ajan3_prompt,
+    run_chain,
+)
 
 
 class TestAcpZincir(unittest.TestCase):
@@ -221,6 +228,118 @@ class TestAcpZincir(unittest.TestCase):
             )
             self.assertEqual(record["status"], "cancelled")
             self.assertIsNone(record["final_report_markdown"])
+
+    def test_08_tr61_prompt_ve_zaman_asiminda_adim_izi_korunur(self):
+        """İstemler unittest/dev JSON okumayı yasaklamalı; zaman aşımında kısmi adım izi korunmalı."""
+        p1 = _build_ajan1_prompt(
+            "TR61", "tr61-arsiv", "runs/x/tur_0_ajan1.json", "r1", 1, 20
+        )
+        p2 = _build_ajan2_prompt(
+            "TR61", "runs/x/tur_0_ajan1.json", "runs/x/tur_0_ajan2.json", "runs/x/tur_0_red.json", source="tr61-arsiv"
+        )
+        p3 = _build_ajan3_prompt(
+            "TR61", "runs/x/tur_0_ajan2.json", "runs/x/tur_0_ajan1.json", "runs/x/k.json", "runs/x/r.md"
+        )
+        for prompt in (p1, p2, p3):
+            self.assertIn("unittest", prompt)
+            self.assertIn("satır satır okuma", prompt)
+
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=2)
+            events = []
+            seen_timeouts = []
+
+            class TimeoutFakeClient:
+                def __init__(self, command, cwd, logger, permission_handler=None, stream_printer=None, tool_callback=None, timeout_sec=300, cancel_event=None):
+                    self.logger = logger
+                    self.tool_callback = tool_callback
+                    self._assistant_chunks = ["Kısmi yanıt "]
+                    seen_timeouts.append(timeout_sec)
+
+                def run_session(self, prompt_text, session_mode=None):
+                    self.logger.record["session_id"] = "sess-timeout-1"
+                    tc = {"tool": "tool_call", "toolCallId": "tc-1", "title": "python src/ajan1_toplayici.py", "status": "completed"}
+                    self.logger.log_tool_call(tc)
+                    if self.tool_callback:
+                        self.tool_callback(tc)
+                    self.logger.log_permission("Araç izni", [{"optionId": "allow_once"}], {"outcome": {"outcome": "selected", "optionId": "allow_once"}})
+                    self.logger.finalize("failed", "Kısmi yanıt", extra={"error": "timeout"})
+                    raise TimeoutError("ACP 'session/prompt' isteği 300 sn boyunca etkinlik olmadan yanıtlanmadı.")
+
+            with mock.patch("acp_zincir.ZedAcpClient", TimeoutFakeClient):
+                with self.assertRaises(TimeoutError):
+                    run_chain(
+                        config_path=cfg_path,
+                        user_task="TR61 zaman aşımı testi",
+                        source_override="tr61-arsiv",
+                        permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "allow_once"}},
+                        event_callback=events.append,
+                    )
+
+            self.assertGreaterEqual(seen_timeouts[0], 300)
+            self.assertTrue(any(e.get("type") == "tool_call" for e in events))
+            end_ev = [e for e in events if e.get("type") == "chain_end"][-1]
+            birlesik = json.loads(Path(end_ev["log_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(birlesik["status"], "failed")
+            self.assertEqual(len(birlesik["steps"]), 1)
+            self.assertEqual(birlesik["steps"][0]["status"], "failed")
+            self.assertEqual(len(birlesik["unified_tool_trace"]), 1)
+            self.assertEqual(len(birlesik["permissions"]), 2)
+
+    def test_09_uzun_terminal_sirasi_iptal_zinciri_gecikmeden_durdurur(self):
+        """Uzun süren terminal/wait_for_exit sırasında İptal'e basıldığında zincir gecikmeden durmalı."""
+        with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+            tmp_dir = Path(tmp)
+            cfg_path = self._write_test_config(tmp_dir, max_red_turu=0)
+            mock_agent = tmp_dir / "mock_slow_terminal_acp.py"
+            mock_agent.write_text(
+                "\n".join([
+                    "import json, sys",
+                    "for line in sys.stdin:",
+                    "    line = line.strip()",
+                    "    if not line:",
+                    "        continue",
+                    "    msg = json.loads(line)",
+                    "    method = msg.get('method')",
+                    "    req_id = msg.get('id')",
+                    "    if method == 'initialize':",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': req_id, 'result': {'protocolVersion': 1}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                    "    elif method == 'session/new':",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': req_id, 'result': {'sessionId': 's-slow'}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                    "    elif method == 'session/prompt':",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': 901, 'method': 'terminal/create', 'params': {'command': sys.executable, 'args': ['-c', 'import time; time.sleep(30)']}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                    "    elif req_id == 901 and 'result' in msg:",
+                    "        term_id = msg['result']['terminalId']",
+                    "        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': 902, 'method': 'terminal/wait_for_exit', 'params': {'terminalId': term_id}}) + '\\n')",
+                    "        sys.stdout.flush()",
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            cancel_evt = threading.Event()
+            events = []
+
+            def _on_event(evt):
+                events.append(evt)
+                if evt.get("type") == "tool_call" and (evt.get("tool_call") or {}).get("tool") == "terminal/create":
+                    cancel_evt.set()
+
+            started = time.monotonic()
+            record = run_chain(
+                config_path=cfg_path,
+                user_task="Uzun terminal iptal testi",
+                command_override=[sys.executable, str(mock_agent)],
+                permission_handler=lambda _: {"outcome": {"outcome": "selected", "optionId": "allow_once"}},
+                event_callback=_on_event,
+                cancel_event=cancel_evt,
+            )
+            elapsed = time.monotonic() - started
+            self.assertEqual(record["status"], "cancelled")
+            self.assertLess(elapsed, 5.0)
+            self.assertTrue(any(s.get("status") == "cancelled" for s in record["steps"]))
 
 
 if __name__ == "__main__":

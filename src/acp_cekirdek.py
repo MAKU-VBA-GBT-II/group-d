@@ -608,7 +608,8 @@ class ZedAcpClient:
         logger: SessionLogger,
         permission_handler: Callable[[Dict[str, Any]], Dict[str, Any]] = default_permission_prompt,
         stream_printer: Callable[[str], None] = lambda text: safe_print(text, end="", flush=True),
-        timeout_sec: int = 180,
+        tool_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        timeout_sec: int = 300,
         require_terminal_permission: bool = True,
         cancel_event: Optional[threading.Event] = None,
     ) -> None:
@@ -617,6 +618,7 @@ class ZedAcpClient:
         self.logger = logger
         self.permission_handler = permission_handler
         self.stream_printer = stream_printer
+        self.tool_callback = tool_callback
         self.timeout_sec = timeout_sec
         self.require_terminal_permission = require_terminal_permission
         self.cancel_event = cancel_event
@@ -632,6 +634,11 @@ class ZedAcpClient:
         if self.cancel_event is not None and self.cancel_event.is_set():
             self.close()
             raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
+
+    def _record_tool_call(self, entry: Dict[str, Any]) -> None:
+        self.logger.log_tool_call(entry)
+        if self.tool_callback is not None:
+            self.tool_callback(dict(entry))
 
     def start(self) -> None:
         """ACP ajanını alt süreç olarak başlatır ve okuma iş parçacıklarını kurar."""
@@ -698,7 +705,78 @@ class ZedAcpClient:
             raise PermissionError(f"Çalışma dizini dışına erişim engellendi: {raw_path}")
         return resolved
 
-    def _handle_server_request(self, msg: Dict[str, Any]) -> None:
+    @staticmethod
+    def _start_terminal_reader(proc: subprocess.Popen[str]) -> Tuple[List[str], threading.Lock, Optional[threading.Thread]]:
+        chunks: List[str] = []
+        lock = threading.Lock()
+        if proc.stdout is None:
+            return chunks, lock, None
+
+        def _drain() -> None:
+            try:
+                assert proc.stdout is not None
+                for chunk in iter(lambda: proc.stdout.read(4096), ""):
+                    with lock:
+                        chunks.append(chunk)
+            except (OSError, ValueError):
+                pass
+
+        reader = threading.Thread(target=_drain, daemon=True)
+        reader.start()
+        return chunks, lock, reader
+
+    @staticmethod
+    def _sync_terminal_output(term: Dict[str, Any]) -> str:
+        chunks = term.get("chunks")
+        lock = term.get("lock")
+        if isinstance(chunks, list) and lock is not None:
+            with lock:
+                if chunks:
+                    term["output"] += "".join(chunks)
+                    chunks.clear()
+        return term["output"]
+
+    def _wait_terminal_process(self, term: Dict[str, Any], max_deadline: Optional[float] = None) -> int:
+        proc: subprocess.Popen[str] = term["proc"]
+        wait_sec = max(1, int(self.timeout_sec))
+        wait_start = time.monotonic()
+        wait_deadline = wait_start + wait_sec
+        if max_deadline is not None:
+            wait_deadline = min(wait_deadline, max_deadline)
+
+        while True:
+            self._check_cancelled()
+            now = time.monotonic()
+            remaining = wait_deadline - now
+            if remaining <= 0:
+                if proc.poll() is None:
+                    proc.kill()
+                    try:
+                        proc.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
+                reader = term.get("reader")
+                if reader is not None:
+                    reader.join(timeout=1)
+                self._sync_terminal_output(term)
+                if max_deadline is not None and now >= max_deadline:
+                    raise TimeoutError(
+                        f"Terminal komutu toplam {max(1, int(self.timeout_sec)) * 3} sn üst sınırını aştı."
+                    )
+                raise TimeoutError(f"Terminal komutu {wait_sec} sn içinde tamamlanmadı.")
+            try:
+                proc.wait(timeout=min(0.2, remaining))
+                break
+            except subprocess.TimeoutExpired:
+                continue
+
+        reader = term.get("reader")
+        if reader is not None:
+            reader.join(timeout=2)
+        self._sync_terminal_output(term)
+        return proc.returncode
+
+    def _handle_server_request(self, msg: Dict[str, Any], max_deadline: Optional[float] = None) -> None:
         req_id = msg.get("id")
         method = msg.get("method", "")
         params = msg.get("params") or {}
@@ -710,6 +788,7 @@ class ZedAcpClient:
                 title = tool_call.get("title") or tool_call.get("name") or method
                 options = params.get("options") or []
                 decision = self.permission_handler(params)
+                self._check_cancelled()
                 self.logger.log_permission(title, options, decision)
                 if is_permission_allowed(decision):
                     raw_cmd = (tool_call.get("rawInput") or {}).get("command")
@@ -728,7 +807,7 @@ class ZedAcpClient:
                     start_idx = max(0, (int(line_start) - 1) if line_start is not None else 0)
                     end_idx = (start_idx + int(limit)) if limit is not None else None
                     content = "".join(lines[start_idx:end_idx])
-                self.logger.log_tool_call({
+                self._record_tool_call({
                     "tool": "fs/read_text_file",
                     "path": str(target),
                     "line": line_start,
@@ -742,7 +821,7 @@ class ZedAcpClient:
                 target = self._safe_workspace_path(params["path"])
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(params.get("content", ""), encoding="utf-8")
-                self.logger.log_tool_call({"tool": "fs/write_text_file", "path": str(target), "exit_code": 0})
+                self._record_tool_call({"tool": "fs/write_text_file", "path": str(target), "exit_code": 0})
                 self._send_result(req_id, {})
                 return
 
@@ -789,8 +868,16 @@ class ZedAcpClient:
                     errors="replace",
                     shell=uses_shell,
                 )
-                self._terminals[term_id] = {"proc": proc, "output": "", "command": full_cmd}
-                self.logger.log_tool_call({
+                chunks, chunk_lock, reader = self._start_terminal_reader(proc)
+                self._terminals[term_id] = {
+                    "proc": proc,
+                    "output": "",
+                    "chunks": chunks,
+                    "lock": chunk_lock,
+                    "reader": reader,
+                    "command": full_cmd,
+                }
+                self._record_tool_call({
                     "tool": "terminal/create",
                     "command": full_cmd,
                     "shell": uses_shell,
@@ -801,22 +888,18 @@ class ZedAcpClient:
 
             if method == "terminal/wait_for_exit":
                 term = self._terminals[params["terminalId"]]
-                proc: subprocess.Popen[str] = term["proc"]
-                out, _ = proc.communicate(timeout=self.timeout_sec)
-                term["output"] += out or ""
-                self.logger.log_tool_call({
+                exit_code = self._wait_terminal_process(term, max_deadline=max_deadline)
+                self._record_tool_call({
                     "tool": "terminal/wait_for_exit",
                     "terminalId": params["terminalId"],
-                    "exit_code": proc.returncode,
+                    "exit_code": exit_code,
                 })
-                self._send_result(req_id, {"exitCode": proc.returncode})
+                self._send_result(req_id, {"exitCode": exit_code})
                 return
 
             if method == "terminal/output":
                 term = self._terminals[params["terminalId"]]
-                proc = term["proc"]
-                if proc.poll() is not None and not term["output"] and proc.stdout:
-                    term["output"] = proc.stdout.read() or ""
+                self._sync_terminal_output(term)
                 self._send_result(req_id, {"output": term["output"], "truncated": False})
                 return
 
@@ -832,6 +915,13 @@ class ZedAcpClient:
                 return
 
             self._send_error(req_id, -32601, f"Desteklenmeyen istemci metodu: {method}")
+        except ChainCancelledError:
+            raise
+        except TimeoutError as exc:
+            self.logger.log_event("client_handler_error", {"method": method, "error": str(exc)})
+            self._send_error(req_id, -32000, str(exc))
+            if max_deadline is not None and time.monotonic() >= max_deadline:
+                raise
         except Exception as exc:
             self.logger.log_event("client_handler_error", {"method": method, "error": str(exc)})
             self._send_error(req_id, -32000, str(exc))
@@ -856,7 +946,7 @@ class ZedAcpClient:
             title = update.get("title") or update.get("toolCallId") or "araç"
             status = update.get("status", "")
             safe_print(f"\n[ARAÇ: {kind}] {title} ({status})", flush=True)
-            self.logger.log_tool_call({
+            self._record_tool_call({
                 "tool": kind,
                 "toolCallId": update.get("toolCallId"),
                 "title": title,
@@ -876,13 +966,26 @@ class ZedAcpClient:
         self._send_json({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params})
         self.logger.log_event("client_request", {"id": req_id, "method": method})
 
-        deadline = time.monotonic() + self.timeout_sec
+        idle_sec = max(1, int(self.timeout_sec))
+        max_total_sec = max(idle_sec * 3, idle_sec)
+        start_time = time.monotonic()
+        idle_deadline = start_time + idle_sec
+        max_deadline = start_time + max_total_sec
         while True:
             self._check_cancelled()
-            remaining = max(0.1, deadline - time.monotonic())
-            if time.monotonic() >= deadline:
-                raise TimeoutError(f"ACP '{method}' isteği {self.timeout_sec} sn içinde yanıtlanmadı.")
+            now = time.monotonic()
+            deadline = min(idle_deadline, max_deadline)
+            if now >= deadline:
+                elapsed = int(round(now - start_time))
+                if now >= max_deadline:
+                    raise TimeoutError(
+                        f"ACP '{method}' isteği toplam {max_total_sec} sn üst sınırını aştı."
+                    )
+                raise TimeoutError(
+                    f"ACP '{method}' isteği {idle_sec} sn boyunca etkinlik olmadan yanıtlanmadı (toplam {elapsed} sn)."
+                )
 
+            remaining = max(0.1, deadline - now)
             try:
                 kind, payload = self._msg_queue.get(timeout=min(0.5, remaining))
             except queue.Empty:
@@ -893,6 +996,7 @@ class ZedAcpClient:
                 raise RuntimeError(f"ACP alt süreci beklenmedik biçimde sonlandı (exit_code={rc}).")
             if kind == "stdout_raw":
                 self.logger.log_event("stdout_raw", payload)
+                idle_deadline = time.monotonic() + idle_sec
                 continue
 
             msg: Dict[str, Any] = payload
@@ -902,9 +1006,16 @@ class ZedAcpClient:
                 return msg["result"]
 
             if "method" in msg and "id" in msg:
-                self._handle_server_request(msg)
+                self._handle_server_request(msg, max_deadline=max_deadline)
+                now_after = time.monotonic()
+                if now_after >= max_deadline:
+                    raise TimeoutError(
+                        f"ACP '{method}' isteği toplam {max_total_sec} sn üst sınırını aştı."
+                    )
+                idle_deadline = now_after + idle_sec
             elif "method" in msg:
                 self._handle_notification(msg)
+                idle_deadline = time.monotonic() + idle_sec
 
     def run_session(self, prompt_text: str, session_mode: Optional[str] = None) -> Dict[str, Any]:
         """initialize -> session/new -> (opsiyonel session/set_mode) -> session/prompt akışını uçtan uca yürütür."""
@@ -982,8 +1093,21 @@ class ZedAcpClient:
         """Açık alt süreç ve terminalleri temizler."""
         for term in list(self._terminals.values()):
             proc = term.get("proc")
-            if proc and proc.poll() is None:
-                proc.kill()
+            if proc is not None:
+                if proc.poll() is None:
+                    proc.kill()
+                    try:
+                        proc.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
+                if proc.stdout and not proc.stdout.closed:
+                    try:
+                        proc.stdout.close()
+                    except OSError:
+                        pass
+            reader = term.get("reader")
+            if reader is not None:
+                reader.join(timeout=1)
         self._terminals.clear()
 
         if self._proc:
@@ -1055,7 +1179,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     session_cfg = config.get("session", {})
     cwd = (config_path.parent / session_cfg.get("cwd", ".")).resolve()
     logs_dir = (config_path.parent / session_cfg.get("logs_dir", "logs")).resolve()
-    timeout_sec = int(session_cfg.get("timeout_sec", 180))
+    timeout_sec = int(session_cfg.get("timeout_sec", 300))
     prompt_text = args.prompt or config.get("default_prompt", "Merhaba, çalışma dizinini özetle.")
 
     print(f"=== EMİN SİGORTA Çekirdek (Zed ACP) ===")
