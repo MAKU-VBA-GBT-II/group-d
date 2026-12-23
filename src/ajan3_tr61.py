@@ -44,11 +44,19 @@ def nufus_oku():
     return tablo
 
 
+def v2_prim_ortalamasi(primler):
+    """CSV sıralı toplama, V2 denetiminde sürüme bağlı sum farkını önler."""
+    toplam = 0.0
+    for tutar in primler:
+        toplam += tutar
+    return toplam / len(primler) if primler else 0.0
+
+
 def brans_hesabi(policeler, risk, katsayi):
     sonuc = {}
     for ad, oneriler in ONERILER.items():
         primler = [sayisal(p["prim_tutari"]) for p in policeler if p["police_turu"] == ad]
-        prim = ortalama(primler)
+        prim = v2_prim_ortalamasi(primler)
         if not math.isfinite(prim * katsayi):
             raise ValueError("Branş primi sonlu olmalı")
         sonuc[ad.lower()] = {
@@ -143,7 +151,8 @@ def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None):
     katsayi = round(1 + risk * 0.0085, 2)
     if nufuslar:
         ek["branslar"] = brans_hesabi(policeler, risk, katsayi)
-    prim = ortalama([sayisal(p["prim_tutari"]) for p in policeler])
+    primler = [sayisal(p["prim_tutari"]) for p in policeler]
+    prim = v2_prim_ortalamasi(primler) if nufuslar else ortalama(primler)
     if not math.isfinite(prim * katsayi):
         raise ValueError("Ortalama prim sonlu olmalı")
     oneri = (

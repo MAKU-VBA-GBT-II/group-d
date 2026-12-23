@@ -9,6 +9,14 @@
 
 ---
 
+## TR61 V2 — 23 Aralık 2026, birleştirme sonrası ön kontrol (#89, #94)
+
+Temiz `main` klonu `3fda8ab` üzerinde Linux ve Python 3.12.16 ile 171/171 test geçti. Yerel Playwright Chromium indirmesinde HTTP 403 görüldüğünden `python baslat.py --sadece-kur --playwright-atla` kullanıldı. [GitHub Actions tam kurulum ve testleri](https://github.com/MAKU-VBA-GBT-II/group-d/actions/runs/51421051927) Ubuntu, Windows ve macOS üzerinde Python 3.11 ve 3.13 ile geçti. [Veri kalitesi kontrolü](https://github.com/MAKU-VBA-GBT-II/group-d/actions/runs/51421051998) de başarılı.
+
+[Windows V2 kaydını](../runs/oturum_codex_20261223T190535Z_f0d6485c/oturum_birlesik.json) Python 3.12'de yeniden denetlerken Isparta Merkez ve Şarkikaraağaç için üç prim alanında birer kuruş sapma görüldü. Düzeltme dalında CSV sırasıyla toplama uygulandı. Eski kayıtlar değiştirilmedi. Aynı girdi onaylandı, bir kuruşluk kasıtlı sapma reddedildi. Yönetici raporundaki 43 DASK ve 43 Konut satırı ekran ve PDF alanlarıyla karşılaştırıldı. Düzeltme dalında `python -m unittest discover -s tests -v` ile 173/173 test geçti.
+
+Bu kontrol önceki kaydın yeniden denetimidir. #94 için son birleşimden sonra temiz ana dalda yeni canlı ACP oturumu, rapor, PDF ve sürüm doğrulaması bekliyor.
+
 ## 1. Test Yürütme Özeti
 
 Dönem planı (§GÖREV 1 → Hafta 4) gereğince, `tests/test-cases.md` dosyasında tanımlanan **7 veri kalitesi senaryosu**, şirketin gerçek sektör veri seti (`data/talepler-odemeler.csv`) üzerinde tek tek çalıştırılmış ve sonuçlar doğrulanmıştır.

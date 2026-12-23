@@ -132,3 +132,45 @@ class TR61V2Tests(unittest.TestCase):
         self.assertIn("--allow-subset --tr61-v2", _build_ajan2_prompt(
             *args, source="tr61-arsiv", allow_subset=True, tr61_v2=True))
         self.assertNotIn("--tr61-v2", _build_ajan2_prompt(*args, source="tr61-arsiv"))
+
+    def test_v2_markdown_matches_screen_and_pdf(self):
+        from src.ajan3_denetim import raporla
+        from src.tr61_rapor import v2_ozet
+
+        rows = district_scores_v2(self.hazards, self.policies)
+        output = {"model": rows[0]["model"], "kapsam": "tam-tr61", "bolge_riskleri": rows}
+        msg = {"envelope": {"msg_id": "test"}, "payload": {"status": "success", "output": output}}
+        report = raporla(msg, "a2.json", datetime(2026, 12, 23))
+        self.assertIn(rows[0]["nufus"]["kaynak_url"], report)
+        self.assertIn("ADNKS 2025", report)
+        self.assertEqual(report.count(" | DASK | "), 43)
+        self.assertEqual(report.count(" | Konut | "), 43)
+        for row in rows:
+            fields = v2_ozet(row)
+            prefix = (f'| {row["il_anahtari"]} / {row["ilce"]} | {fields["2025 nüfusu"]} | '
+                      f'{fields["Nüfus katkısı (puan)"]:.3f} | ')
+            for name in ("DASK", "Konut"):
+                values = [fields[name + suffix] for suffix in (" adet", " mevcut TL", " önerilen TL", " öneri")]
+                cells = [f"{v:.2f}" if isinstance(v, float) else str(v) for v in values]
+                self.assertIn(prefix + name + " | " + " | ".join(cells) + " |", report)
+        self.assertIn(" | 0 | Veri yok | Veri yok | Veri yok |", report)
+        self.assertNotIn(rows[0]["police_idleri"][0], report)
+
+    def test_windows_v2_replay_and_cent_precision(self):
+        from src.ajan3_denetim import denetle
+
+        run = ROOT / "runs/oturum_codex_20261223T190535Z_f0d6485c"
+        source = json.loads((run / "tur_0_ajan1.json").read_text(encoding="utf-8"))
+        message = json.loads((run / "tur_0_ajan2.json").read_text(encoding="utf-8"))
+        stamp = message["envelope"]["created_at"]
+        now = datetime.fromisoformat(stamp.replace("Z", "+00:00")) + timedelta(minutes=1)
+        decision = denetle(message, now, source, self.policies)
+        self.assertEqual(decision["durum"], "onay", decision["gerekce"])
+        rows = message["payload"]["output"]["bolge_riskleri"]
+        computed = district_scores_v2(source["payload"]["output"]["ilce_tehlike_ozeti"], self.policies)
+        for expected, actual in zip(rows, computed, strict=True):
+            for field in ("il_anahtari", "ilce_anahtari", "ortalama_mevcut_prim_tl",
+                          "ortalama_onerilen_prim_tl", "branslar"):
+                self.assertEqual(expected[field], actual[field], (expected["ilce"], field))
+        rows[0]["ortalama_mevcut_prim_tl"] = round(rows[0]["ortalama_mevcut_prim_tl"] + .01, 2)
+        self.assertEqual(denetle(message, now, source, self.policies)["durum"], "red")

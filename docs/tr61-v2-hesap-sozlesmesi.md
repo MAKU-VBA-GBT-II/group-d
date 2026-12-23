@@ -25,6 +25,12 @@ Konut >=65: Konut deprem ek teminatı, limitler ve bina dayanımı öncelikli in
 DASK zorunlu sigortasının yerine konut poliçesi önerilmez; gerçek fiyat veya kapsam garantisi verilmez.
 Eski karma alanlar korunur. Ajan 3 bağımsız CSV ve ham arşiv üzerinden hesaplar; sayısal risk/prim alanları yuvarlama sonrası eşit, bileşen ve nüfus katkısı abs_tol=1e-8, rel_tol=0. Eski v1 kayıtları ayrı okunur.
 
+### Kuruş hassasiyeti ve rapor eşitliği
+
+V2 karma ve branş ortalamalarında aynı ilçe ve grup için CSV sırasını koruyun. Toplamı 0.0 ile başlatıp her prim tutarını sırayla kayan noktalı sayı olarak ekleyin. Python 3.12 ile değişen yerleşik `sum` işlemi, yarım kuruş sınırında farklı sonuç verebilir. Bu kural Python 3.11 ile üretilen canlı oturumun yeniden denetlenmesini sağlar. Bölümden önce veya katsayı uygulanmadan önce ara yuvarlama yapılmaz. Son TL tutarlarında bir kuruş fark bile red nedenidir. Bu sıralama kuralı V1’i değiştirmez.
+
+Onaylı yönetici raporunda karma tablonun altında ilçe başına iki branş satırı yer alır. Nüfus katkısı üç ondalık, TL tutarları iki ondalık ile gösterilir. Nüfus verisinin yılı ve bağlantısı tablo başındadır.
+
 ## Örnek ve doğrulama
 
 [43 ilçelik örnek Ajan 2 zarfı](ornek-tr61-v2.json) depodaki Ajan 1 arşivi, 2025 nüfus tablosu (3.500.206 kişi) ve 250 sentetik poliçeden üretildi. Örnek üretim tarihini korur. Süre sınırı aşıldığında denetim için güncel arşivle yeni çıktı üretin. Örnek canlı ACP oturum kaydı değildir.

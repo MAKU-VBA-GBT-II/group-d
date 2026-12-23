@@ -193,6 +193,34 @@ def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None):
     return karar(hatalar)
 
 
+def brans_tablosu(sirali):
+    """Denetlenen V2 tutarlarını yeniden hesaplamadan rapora aktar."""
+    kaynak = sirali[0]["nufus"]
+    satirlar = [
+        "", "## İlçe nüfusu ve branş bazında ortalama primler", "",
+        f'[TÜİK ADNKS {kaynak["referans_yili"]}]({kaynak["kaynak_url"]}) · '
+        f'Nüfus katkısı en fazla {kaynak["agirlik"]} puandır. Tutarlar TL cinsindendir.',
+        "Karma ortalama tüm branşları kapsar. Poliçesi bulunmayan branşlarda tutar ve öneri yoktur.",
+        "",
+        "| İl / İlçe | Nüfus | Katkı (puan) | Branş | Adet | Mevcut ort. TL | Önerilen ort. TL | Teminat önerisi |",
+        "| --- | ---: | ---: | --- | ---: | ---: | ---: | --- |",
+    ]
+    for kayit in sirali:
+        nufus = kayit["nufus"]
+        konum = f'{kayit["il_anahtari"]} / {kayit["ilce"]}'
+        for ad in ("DASK", "Konut"):
+            brans = kayit["branslar"][ad.lower()]
+            adet = brans["police_sayisi"]
+            mevcut = f'{brans["ortalama_mevcut_prim_tl"]:.2f}' if adet else "Veri yok"
+            onerilen = f'{brans["ortalama_onerilen_prim_tl"]:.2f}' if adet else "Veri yok"
+            oneri = brans["police_onerisi"] if adet else "Veri yok"
+            satirlar.append(
+                f'| {konum} | {nufus["deger"]} | {nufus["risk_katkisi"]:.3f} | {ad} |'
+                f' {adet} | {mevcut} | {onerilen} | {oneri} |'
+            )
+    return satirlar
+
+
 def raporla(mesaj, girdi, simdi):
     riskler = mesaj["payload"]["output"]["bolge_riskleri"]
     sirali = sorted(riskler, key=lambda satir: satir["risk_skoru"], reverse=True)
@@ -232,6 +260,8 @@ def raporla(mesaj, girdi, simdi):
         hucreler = [str(kayit[alan]).replace("|", "\\|").replace("\n", " ").replace("\r", " ")
                     for alan in alanlar]
         satirlar.append("| " + " | ".join(hucreler) + " |")
+    if mesaj["payload"]["output"].get("model") == MODEL_V2:
+        satirlar.extend(brans_tablosu(sirali))
     return "\n".join(satirlar) + "\n"
 
 
