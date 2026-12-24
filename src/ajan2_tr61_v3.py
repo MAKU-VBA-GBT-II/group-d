@@ -37,6 +37,10 @@ def read_policies(path):
     return rows
 
 
+def by_id(rows):
+    return {p["police_id"].strip(): p for p in rows}
+
+
 def reference_portfolio(policies, *, allow_subset=False, reference_policies=None, default_policies=None):
     """(seçili gruplar, 43 ilçenin grupları, her grubun kaynağı) döndür.
 
@@ -51,7 +55,7 @@ def reference_portfolio(policies, *, allow_subset=False, reference_policies=None
     uploaded = (validate_policies(reference_policies, expected, True, require_premium=False)
                 if reference_policies else {})
     for key, rows in selected.items():
-        if uploaded and sorted(p["police_id"] for p in uploaded.get(key, [])) != sorted(p["police_id"] for p in rows):
+        if uploaded and by_id(uploaded.get(key, [])) != by_id(rows):
             raise PolicyValidationError(f"Seçili portföy referans portföyle uyuşmuyor: {key}")
     defaults = validate_policies(default_policies, expected, require_premium=False)
     groups, origins = {}, {}

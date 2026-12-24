@@ -108,6 +108,22 @@ class TR61V3Tests(unittest.TestCase):
             with self.assertRaises(PolicyValidationError):
                 district_scores_v3(self.hazards, rows, allow_subset=True, reference_policies=reference)
 
+    def test_changed_row_with_same_id_is_rejected(self):
+        rows = [p for p in self.custom if district(p) == ("ANTALYA", "ALANYA")]
+        target = next(i for i, p in enumerate(rows) if p["bina_yasi"])
+
+        def score(selection):
+            return district_scores_v3(self.hazards, selection, allow_subset=True, reference_policies=self.custom)
+        expected = score(rows)
+        self.assertEqual(score(list(reversed(rows)))[1], expected[1])
+        for field in rows[target]:
+            if field in ("police_id", "il", "ilce", "il_anahtari"):
+                continue
+            value = {"police_turu": "Trafik", "bina_yasi": "59"}.get(field, "değişti")
+            changed = [dict(p, **({field: value} if i == target else {})) for i, p in enumerate(rows)]
+            with self.subTest(alan=field), self.assertRaisesRegex(PolicyValidationError, "uyuşmuyor"):
+                score(changed)
+
     def test_row_order_does_not_matter(self):
         rows = list(self.policies)
         random.Random(7).shuffle(rows)
