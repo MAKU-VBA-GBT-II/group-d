@@ -45,7 +45,9 @@ if str(_SRC_DIR) not in sys.path:
 from ajan1_sources.base import AccessDecision, AccessStatus, evaluate_robots  # noqa: E402
 from ajan1_tehlike import (  # noqa: E402
     TR61_DISTRICT_CATALOG,
+    bounded_efehr_fetcher,
     collect_tr61_hazard_and_faults,
+    hazard_needs_refresh,
     load_cached_tr61_hazard,
     merge_earthquake_stats_into_hazard,
     resolve_tr61_district,
@@ -641,6 +643,16 @@ def _load_baseline_records(baseline_path: Path, allowed_provinces: frozenset[str
     return cleaned
 
 
+def _write_hazard_files(
+    hazard: dict[str, Any], faults: dict[str, Any], json_path: Path, csv_path: Path, geojson_path: Path
+) -> None:
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(json.dumps(hazard, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_hazard_csv(hazard["ilceler"], csv_path)
+    geojson_path.parent.mkdir(parents=True, exist_ok=True)
+    geojson_path.write_text(json.dumps(faults, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def collect_region_archive(
     region_code: str = "TR61",
     data_ref: str = "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json",
@@ -946,7 +958,29 @@ def collect_region_archive(
 
     if include_hazard and code == "TR61":
         cached_hazard = None if refresh_hazard else load_cached_tr61_hazard(resolved_h_json)
-        if cached_hazard is not None and gem_fetcher is None and efehr_fetcher is None:
+        use_cache = cached_hazard is not None and gem_fetcher is None and efehr_fetcher is None
+        fresh_faults: dict[str, Any] | None = None
+        if use_cache and include_live and hazard_needs_refresh(cached_hazard):
+            if progress_cb:
+                progress_cb("[TR61-TEHLIKE] Yerel fay/PGA verisi eskimiş, canlı yenileniyor...")
+            candidate, candidate_faults = collect_tr61_hazard_and_faults(
+                earthquake_records=deduped,
+                wait_sec=0,
+                max_attempts=1,
+                backoff_sec=0,
+                allow_404_robots=allow_issue57_exceptions,
+                robots_checker=robots_checker,
+                efehr_fetcher=bounded_efehr_fetcher(),
+                sleep_fn=sleep_fn,
+                progress_cb=progress_cb,
+            )
+            traces.extend(candidate.get("tool_trace") or [])
+            # Eksik yenileme sağlam yerel veriyi ezmesin. Eski tarih korunur, son kararı Ajan 3 verir.
+            if candidate.get("status") == "success":
+                cached_hazard, fresh_faults = candidate, candidate_faults
+            elif progress_cb:
+                progress_cb("[TR61-TEHLIKE] Yenileme tamamlanamadı, yerel veri eski tarihiyle kullanılıyor.")
+        if use_cache:
             t_hz0 = utc_now_iso()
             hazard_paket = merge_earthquake_stats_into_hazard(cached_hazard, deduped, produced_at=fetched_at)
             t_hz1 = utc_now_iso()
@@ -960,6 +994,10 @@ def collect_region_archive(
                 "finished_at": t_hz1,
                 "exit_code": 0,
             })
+            if fresh_faults is not None:
+                _write_hazard_files(
+                    hazard_paket, fresh_faults, resolved_h_json, resolved_h_csv, resolved_f_geojson
+                )
         else:
             hazard_paket, faults_fc = collect_tr61_hazard_and_faults(
                 earthquake_records=deduped,
@@ -977,11 +1015,9 @@ def collect_region_archive(
             if hazard_paket.get("status") in ("success", "partial") and (
                 hazard_json_path is not None or (gem_fetcher is None and efehr_fetcher is None)
             ):
-                resolved_h_json.parent.mkdir(parents=True, exist_ok=True)
-                resolved_h_json.write_text(json.dumps(hazard_paket, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                write_hazard_csv(hazard_paket["ilceler"], resolved_h_csv)
-                resolved_f_geojson.parent.mkdir(parents=True, exist_ok=True)
-                resolved_f_geojson.write_text(json.dumps(faults_fc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                _write_hazard_files(
+                    hazard_paket, faults_fc, resolved_h_json, resolved_h_csv, resolved_f_geojson
+                )
 
     summary_stats = summarize_records(deduped, code, region["ad"], provinces)
     if hazard_paket is not None:

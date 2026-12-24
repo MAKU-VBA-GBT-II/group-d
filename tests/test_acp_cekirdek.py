@@ -67,6 +67,28 @@ class TestAcpCekirdek(unittest.TestCase):
             self.assertNotIn("Users", persisted)
             self.assertNotIn("student", persisted)
 
+    def test_web_adresleri_korunur_yerel_yollar_gizlenir(self):
+        root = Path("C:/Users/student/group-d")
+        for text in (
+                "[TÜİK](https://veriportali.tuik.gov.tr/tr/databrowser) · Tutarlar TL",
+                "http://www.koeri.boun.edu.tr/sismo/a.asp", "HTTPS://ornek.org/a",
+                "https://ornek.org/home/rapor", "[Rapor](https://ornek.org/tr/home/rapor?yil=2025) · TL",
+                "https://ornek.org:8443/Users/rapor.html"):
+            with self.subTest(text=text):
+                self.assertEqual(redact_log_value(text, root), text)
+        for text in (
+                r"D:\gizli\a.txt", "D:/gizli/a.txt", "/D:/gizli/a.txt", "file:///D:/gizli/a.txt",
+                r"satir\nD:\gizli\a.txt", "/home/gizli/a", "/Users/gizli/a",
+                "https://ornek.org/a D:/gizli/a.txt", "https://ornek.org/D:/gizli/a.txt",
+                "https://ornek.org/a?dosya=file:///D:/gizli/a.txt", "s:/gizli/a", "p://gizli/a",
+                "https://ornek.org/home/rapor /home/gizli/a", "https://ornek.org/a?dosya=/home/gizli/a",
+                "https://ornek.org/home/rapor,/Users/gizli/a", "https://ornek.org:/home/gizli/a",
+                r"https://ornek.org/a\n/home/gizli/a", "https://ornek.org/home/D:/gizli/a"):
+            with self.subTest(text=text):
+                saved = redact_log_value(text, root)
+                self.assertNotIn("gizli", saved)
+                self.assertIn("<local-path>", saved)
+
     def test_tc01_config_ve_coklu_arac_secimi(self):
         """config.json geçerli olmalı ve ayar üzerinden araç değiştirilebilmeli."""
         config = load_config(BASE_DIR / "config.json")

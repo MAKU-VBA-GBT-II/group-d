@@ -26,8 +26,10 @@ import csv
 import json
 import math
 import sys
+import threading
 import time
 from collections import defaultdict
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -788,7 +790,11 @@ def collect_tr61_hazard_and_faults(
 
     # Özet istatistikler
     pga_vals = [d["pga_475_g"] for d in districts_out if d["pga_475_g"] is not None]
-    status = "success" if (gem_ok and efehr_success_count == len(TR61_DISTRICT_CATALOG)) else (
+    # Tam başarı için fay segmentleri ve 43 ilçenin PGA, Ss ve S1 değerlerinin tamamı gerekir.
+    hazard_complete = len(efehr_by_key) == len(TR61_DISTRICT_CATALOG) and all(
+        value is not None for vals in efehr_by_key.values() for value in vals.values()
+    )
+    status = "success" if (gem_ok and tr61_faults_fc["features"] and hazard_complete) else (
         "partial" if (gem_ok or efehr_success_count > 0) else "failed"
     )
     paket = {
@@ -854,6 +860,80 @@ def load_cached_tr61_hazard(hazard_json_path: Path) -> dict[str, Any] | None:
     except (OSError, json.JSONDecodeError):
         return None
     return None
+
+
+# Ajan 3 tehlike kaynağını 14 gün sonra reddeder. İki günlük pay bırakılarak yenilenir.
+HAZARD_REFRESH_AFTER = timedelta(days=12)
+# Ajan araçları uzun komutları yaklaşık iki dakikada kesebildiği için yenileme kısa tutulur.
+AUTO_REFRESH_BUDGET_SEC = 75.0
+AUTO_REFRESH_WORKERS = 4
+AUTO_REFRESH_MAX_CONSECUTIVE_FAILURES = 3
+
+
+def hazard_needs_refresh(hazard_paket: dict[str, Any], now: datetime | None = None) -> bool:
+    """Kaynaklardan biri eskiyse, tarihi okunamıyorsa veya gelecekteyse True döner."""
+    now = now or datetime.now(timezone.utc)
+    sources = hazard_paket.get("kaynaklar")
+    if not isinstance(sources, list) or not sources:
+        return True
+    for source in sources:
+        try:
+            fetched = datetime.fromisoformat(source["fetched_at"].replace("Z", "+00:00"))
+            if not timedelta(0) <= now - fetched < HAZARD_REFRESH_AFTER:
+                return True
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return True
+    return False
+
+
+def bounded_efehr_fetcher(
+    fetcher: Callable[[float, float, str], tuple[int, list[dict[str, Any]], str]] | None = None,
+    *,
+    budget_sec: float = AUTO_REFRESH_BUDGET_SEC,
+    clock: Callable[[], float] = time.monotonic,
+) -> Callable[[float, float, str], tuple[int, list[dict[str, Any]], str]]:
+    """43 ilçenin eğrilerini en fazla dört eşzamanlı istekle çeker.
+
+    İstekler ilk çağrıda, yani robots.txt izninden sonra başlar. Süre dolunca veya
+    servis art arda hata verince yeni istek gönderilmez.
+    """
+    fetch = fetcher or _fetch_efehr_curve_http
+    lock = threading.Lock()
+    failures = 0
+    deadline = 0.0
+    futures: dict[tuple[float, float, str], Future] = {}
+
+    def fetch_one(lat: float, lon: float, imt: str) -> tuple[int, list[dict[str, Any]], str]:
+        nonlocal failures
+        for _ in range(2):  # Geçici tek hata için bir tekrar
+            with lock:
+                stopped = failures >= AUTO_REFRESH_MAX_CONSECUTIVE_FAILURES
+            if stopped or clock() >= deadline:
+                return 1, [], "Otomatik yenileme sınırına ulaşıldı"
+            try:
+                code, points, error = fetch(lat, lon, imt)
+            except Exception as exc:
+                code, points, error = 1, [], f"{type(exc).__name__}: {exc}"
+            ok = code == 0 and bool(points)
+            with lock:
+                failures = 0 if ok else failures + 1
+            if ok:
+                break
+        return code, points, error
+
+    def bounded(lat: float, lon: float, imt: str) -> tuple[int, list[dict[str, Any]], str]:
+        nonlocal deadline
+        if not futures:
+            deadline = clock() + budget_sec
+            pool = ThreadPoolExecutor(max_workers=AUTO_REFRESH_WORKERS)
+            for dist in TR61_DISTRICT_CATALOG:
+                for name in ("PGA", "SA[0.20s]", "SA[1.00s]"):
+                    key = (dist["enlem"], dist["boylam"], name)
+                    futures[key] = pool.submit(fetch_one, *key)
+            pool.shutdown(wait=False)
+        return futures[lat, lon, imt].result()
+
+    return bounded
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -177,7 +177,10 @@ def main() -> None:
             st.session_state.task_prompt_source = source_choice
 
         is_tr61_source = source_choice == "tr61-arsiv"
-        use_v2 = is_tr61_source and st.checkbox("V2 · 2025 nüfusu ve DASK/Konut analizi")
+        use_v2 = is_tr61_source and st.checkbox(
+            "V2 · 2025 nüfusu ve DASK/Konut analizi",
+            value=bool(chain_cfg.get("tr61_v2", False)),
+        )
         st.divider()
         st.subheader("Portföy ve Kapsam (TR61 / Genel)")
         portfolio_mode = st.radio(
