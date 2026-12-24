@@ -33,6 +33,8 @@ def _make_fresh_tr61_ajan1(dst_path: Path) -> None:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data["envelope"]["created_at"] = now
     data["payload"]["source_ref"]["fetched_at"] = now
+    for row in data["payload"]["output"]["kayitlar"]:
+        row["uretim_zamani"] = now
     for item in data["payload"]["output"]["tehlike_kaynaklari"]:
         item["fetched_at"] = now
     for item in data["payload"]["output"]["ilce_tehlike_ozeti"]:
