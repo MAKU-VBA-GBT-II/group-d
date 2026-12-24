@@ -54,6 +54,15 @@ Aynı klonda Claude Code ACP ile gerçek üç ajanlı TR61 V2 koşusu yapıldı.
   - **Akış ve Karar:** Ajan 1 (`8.883` kayıt: Antalya `4.361`, Burdur `2.730`, Isparta `1.792`, `end_turn`) → Ajan 2 (`tr61-v2-taslak`, 43 ilçe, TÜİK ADNKS 2025 `3.500.206` nüfus ve DASK/Konut branşları, `end_turn`) → Ajan 3 (`approved` / `onay`, Tur 0, 0 red; ortalama risk **48.45/100**, BURDUR/Merkez **61.2/100**, katsayı **1.52**).
   - **İzinler ve Çıktılar:** 3 adet `cekirdek_step_gate` (`allow_once`); [Nihai yönetici raporu](../runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_nihai_rapor.md) ve 43 ilçeli 10 sayfalık V2 PDF raporu ([tur_0_ilce_raporu.pdf](../runs/oturum_opencode_20261223T220753Z_540a3db0/tur_0_ilce_raporu.pdf), `56.287` bayt) eklendi.
 
+### `c72a399` (#107 Sonrası `main`) Canlı TR61 V2 ACP Koşusu ve TÜİK Bağlantı Doğrulaması (Ayşe AYDIN, #82 / #94)
+
+- **Ortam ve Tarih:** 2026-12-24 (TSİ) · Commit: `c72a399` · Windows · PowerShell · Python 3.14.0 · ACP aracı: `opencode` (`opencode acp`, `config.json` varsayılanları: `default_source: tr61-arsiv`, `tr61_v2: true`) *(Not: `codex` ACP hesabı `usageLimitExceeded` sınırına ulaştığı için `opencode` ACP ile çalıştırıldı.)*
+- **Temel kontroller ve birim testleri:** `python src/acp_cekirdek.py --check` geçti; `python -m unittest discover -s tests` → **183/183 test geçti** (`88.496s`, `OK`).
+- **Canlı 3 ajanlı TR61 V2 ACP oturumu (`tr61-arsiv`, `--tr61-v2`):**
+  - **Oturum:** [`runs/oturum_opencode_20261224T083556Z_77f8ced2`](../runs/oturum_opencode_20261224T083556Z_77f8ced2/oturum_birlesik.json) · Run ID: `77f8ced2-c69e-40ac-853f-c17c2350a1a8` · UTC: `2026-12-24T08:35:56Z` – `2026-12-24T08:37:59Z` (`123 sn`).
+  - **Akış ve Karar:** Ajan 1 (`8.885` tekil kayıt: Antalya `4.363`, Burdur `2.730`, Isparta `1.792`, `end_turn`) → Ajan 2 (`tr61-v2-taslak`, 43 ilçe, TÜİK ADNKS 2025 `3.500.206` nüfus ve DASK/Konut branşları, `end_turn`) → Ajan 3 (`approved` / `onay`, Tur 0, 0 red; ortalama risk **48.46/100**, BURDUR/Merkez **61.2/100**, katsayı **1.52**).
+  - **Çıktılar ve TÜİK bağlantısı doğrulaması:** 3 adet `cekirdek_step_gate` (`allow_once`); [Nihai yönetici raporu](../runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_nihai_rapor.md) ve 43 ilçeli 10 sayfalık V2 PDF raporu ([tur_0_ilce_raporu.pdf](../runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ilce_raporu.pdf), `56.286` bayt) eklendi. Rapordaki [TÜİK ADNKS 2025](https://veriportali.tuik.gov.tr/tr/databrowser/tuik/categories/11/11_1/11_1_1/TR%2CDF_ADNKS_T22%2C1.1) bağlantısının tarayıcıda HTTP 200 ile açıldığı (`İl ve İlçelere Göre İl/İlçe Merkezi, Belde/Köy Nüfusu`, `Zaman: 2025` tablosu) doğrulandı.
+
 ## 1. Test Yürütme Özeti
 
 Dönem planı (§GÖREV 1 → Hafta 4) gereğince, `tests/test-cases.md` dosyasında tanımlanan **7 veri kalitesi senaryosu**, şirketin gerçek sektör veri seti (`data/talepler-odemeler.csv`) üzerinde tek tek çalıştırılmış ve sonuçlar doğrulanmıştır.
