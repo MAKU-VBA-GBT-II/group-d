@@ -1,0 +1,646 @@
+{
+  "run_id": "a2066083-bf31-43d1-9fd9-57932d00c1fc",
+  "agent_key": "opencode_ajan1_t0",
+  "command": [
+    "<local-path>",
+    "acp"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-24T08:35:56Z",
+  "finished_at": "2026-12-24T08:36:53Z",
+  "status": "end_turn",
+  "session_id": "ses_d58cea8c4ffeNT0JDhFrZz6seb",
+  "agent_info": {
+    "name": "OpenCode",
+    "version": "1.19.6"
+  },
+  "prompt": "Sen EMİN SİGORTA Ajan 1 (Web Veri Toplayıcı) rolündesin. Kullanıcı görevi: \"TR61 (Burdur, Isparta, Antalya) tarihsel deprem arşivi ve diri fay/tehlike verilerini topla, seçilen poliçe portföyü ile eşleştirip ilçe bazlı risk skoru, dinamik prim katsayısı ve TL prim önerilerini hesapla, ardından bağımsız denetimden geçirerek nihai ilçe yönetici raporunu üret.\". Önce `skills/ajan1-alma/SKILL.md`, `skills/ajan1-isleme/SKILL.md` ve `skills/ajan1-teslim/SKILL.md` dosyalarını oku. Beceri dosyalarını okuduktan sonra bu adımda yalnızca aşağıdaki komutu çalıştır; test paketi (`unittest`) çalıştırma ve üretilen büyük çıktı JSON dosyasını (`runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json`) satır satır okuma, Çekirdek sözleşme doğrulamasını otomatik yapar.\n`python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1`\n (Kabukta `python` PATH içinde değilse `<local-path>` çalıştırıcısını kullan.)\n`runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json` dosyası üretildikten sonra sonucu kısaca (en fazla 3 cümle) Türkçe özetle.",
+  "assistant_output": "I'll start by reading the three skill files.Now running the specified collector command.TR61 tarihsel deprem arşivi ve canlı kaynaklar başarıyla toplandı; 8.885 kayıt (Antalya 4.363, Burdur 2.730, Isparta 1.792) `runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json` dosyasına `status=success` ile yazıldı. Çıktı, 43 resmi ilçe için diri fay ve ESHM20 PGA/Ss/S1 tehlike özetini de içeriyor.",
+  "tool_calls": [
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "tool": "tool_call",
+      "toolCallId": "chatcmpl-tool-b946f9ef8c399fe1",
+      "title": "read",
+      "status": "pending"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-b946f9ef8c399fe1",
+      "title": "read",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "tool": "tool_call",
+      "toolCallId": "chatcmpl-tool-b32dcd720fb03d73",
+      "title": "read",
+      "status": "pending"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-b946f9ef8c399fe1",
+      "title": "skills\\ajan1-alma\\SKILL.md",
+      "status": "completed"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-b32dcd720fb03d73",
+      "title": "read",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "tool": "tool_call",
+      "toolCallId": "chatcmpl-tool-9d7d21a0e4d276ef",
+      "title": "read",
+      "status": "pending"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-b32dcd720fb03d73",
+      "title": "skills\\ajan1-isleme\\SKILL.md",
+      "status": "completed"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9d7d21a0e4d276ef",
+      "title": "read",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9d7d21a0e4d276ef",
+      "title": "skills\\ajan1-teslim\\SKILL.md",
+      "status": "completed"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "tool": "tool_call",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "bash",
+      "status": "pending"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:17Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:17Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:33Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:38Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:43Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:46Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+      "status": "in_progress"
+    },
+    {
+      "timestamp": "2026-12-24T08:36:46Z",
+      "tool": "tool_call_update",
+      "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+      "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+      "status": "completed"
+    }
+  ],
+  "permissions": [],
+  "events": [
+    {
+      "timestamp": "2026-12-24T08:35:56Z",
+      "event": "process_start",
+      "data": {
+        "command": [
+          "<local-path>",
+          "acp"
+        ],
+        "cwd": "."
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:35:56Z",
+      "event": "client_request",
+      "data": {
+        "id": 1,
+        "method": "initialize"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:35:57Z",
+      "event": "initialized",
+      "data": {
+        "protocolVersion": 1,
+        "agentCapabilities": {
+          "loadSession": true,
+          "mcpCapabilities": {
+            "http": true,
+            "sse": true
+          },
+          "promptCapabilities": {
+            "embeddedContext": true,
+            "image": true
+          },
+          "sessionCapabilities": {
+            "close": {},
+            "fork": {},
+            "list": {},
+            "resume": {}
+          }
+        },
+        "authMethods": [
+          {
+            "description": "Run `opencode auth login` in the terminal",
+            "name": "Login with opencode",
+            "id": "opencode-login"
+          }
+        ],
+        "agentInfo": {
+          "name": "OpenCode",
+          "version": "1.19.6"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:35:57Z",
+      "event": "client_request",
+      "data": {
+        "id": 2,
+        "method": "session/new"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:35:58Z",
+      "event": "session_created",
+      "data": {
+        "sessionId": "ses_d58cea8c4ffeNT0JDhFrZz6seb",
+        "modes": null
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:35:58Z",
+      "event": "client_request",
+      "data": {
+        "id": 3,
+        "method": "session/prompt"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:35:58Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "available_commands_update",
+        "availableCommands": [
+          {
+            "name": "customize-opencode",
+            "description": "Use ONLY when the user is editing or creating opencode's own configuration: opencode.json, opencode.jsonc, files under .opencode/, or files under ~/.config/opencode/. Also use when creating or fixing opencode agents, subagents, skills, plugins, MCP servers, or permission rules. Do not use for the user's own application code, or for any project that is not configuring opencode itself."
+          },
+          {
+            "name": "init",
+            "description": "guided AGENTS.md setup"
+          },
+          {
+            "name": "review",
+            "description": "review changes [commit|branch|pr], defaults to uncommitted"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:06Z",
+        "tool": "tool_call",
+        "toolCallId": "chatcmpl-tool-b946f9ef8c399fe1",
+        "title": "read",
+        "status": "pending"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:06Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-b946f9ef8c399fe1",
+        "title": "read",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:06Z",
+        "tool": "tool_call",
+        "toolCallId": "chatcmpl-tool-b32dcd720fb03d73",
+        "title": "read",
+        "status": "pending"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:06Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:06Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-b946f9ef8c399fe1",
+        "title": "skills\\ajan1-alma\\SKILL.md",
+        "status": "completed"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:07Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-b32dcd720fb03d73",
+        "title": "read",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:07Z",
+        "tool": "tool_call",
+        "toolCallId": "chatcmpl-tool-9d7d21a0e4d276ef",
+        "title": "read",
+        "status": "pending"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:07Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-b32dcd720fb03d73",
+        "title": "skills\\ajan1-isleme\\SKILL.md",
+        "status": "completed"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:07Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9d7d21a0e4d276ef",
+        "title": "read",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:07Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:07Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9d7d21a0e4d276ef",
+        "title": "skills\\ajan1-teslim\\SKILL.md",
+        "status": "completed"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": "Now"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " run"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " the specified"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " command. Let"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " me check python availability implicitly"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " by"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " trying"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " `"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": "python` first, falling"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " back to the full"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a7319e55001WCDRjVhbi3V8Tk",
+        "content": {
+          "type": "text",
+          "text": " path."
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:16Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:16Z",
+        "tool": "tool_call",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "bash",
+        "status": "pending"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:17Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:17Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:17Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:17Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:33Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:33Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:38Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:38Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:43Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:43Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:46Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:46Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+        "status": "in_progress"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:46Z",
+      "event": "tool_call",
+      "data": {
+        "timestamp": "2026-12-24T08:36:46Z",
+        "tool": "tool_call_update",
+        "toolCallId": "chatcmpl-tool-9e76d1bdfe6befc6",
+        "title": "python src/ajan1_toplayici.py --source tr61-arsiv --region TR61 --output runs/oturum_opencode_20261224T083556Z_77f8ced2/tur_0_ajan1.json --run-id 77f8ced2-c69e-40ac-853f-c17c2350a1a8 --seq 1",
+        "status": "completed"
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:51Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a732284c001bwRu0aZ1CbZRyk",
+        "content": {
+          "type": "text",
+          "text": "Command"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:51Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a732284c001bwRu0aZ1CbZRyk",
+        "content": {
+          "type": "text",
+          "text": " succeeded"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:51Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a732284c001bwRu0aZ1CbZRyk",
+        "content": {
+          "type": "text",
+          "text": ". Sum"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:52Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a732284c001bwRu0aZ1CbZRyk",
+        "content": {
+          "type": "text",
+          "text": "marize briefly"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:52Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a732284c001bwRu0aZ1CbZRyk",
+        "content": {
+          "type": "text",
+          "text": " in Turkish"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:52Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "agent_thought_chunk",
+        "messageId": "prt_2a732284c001bwRu0aZ1CbZRyk",
+        "content": {
+          "type": "text",
+          "text": ", max 3 sentences."
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:36:53Z",
+      "event": "session_update",
+      "data": {
+        "sessionUpdate": "usage_update",
+        "used": 14469,
+        "size": 200000,
+        "cost": {
+          "amount": 0,
+          "currency": "USD"
+        }
+      }
+    }
+  ]
+}
