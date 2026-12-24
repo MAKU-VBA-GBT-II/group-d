@@ -190,14 +190,18 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 generate_tr61_district_pdf(dict(bundle, status="cancelled"))
 
     def test_02b_kurumsal_pdf_tek_ilce_karar_ve_uzun_oneri_duzeni(self):
-        """Kurumsal HTML/CSS/SVG PDF şablonu (#110, #111, #112, #113) ve gömülü fontları doğrular."""
+        """Kurumsal HTML/CSS/SVG PDF şablonunu (#110-#113) ve `assets/marka/` kimliğini doğrular."""
         from tr61_rapor import build_tr61_pdf_html
 
-        fonts_dir = BASE_DIR / "assets" / "fonts"
-        self.assertTrue((fonts_dir / "IBMPlexSans-Variable.ttf").exists())
-        self.assertTrue((fonts_dir / "SourceSans3-Variable.ttf").exists())
-        self.assertTrue((fonts_dir / "OFL-IBMPlexSans.txt").exists())
-        self.assertTrue((fonts_dir / "OFL-SourceSans3.txt").exists())
+        marka_dir = BASE_DIR / "assets" / "marka"
+        fonts_dir = marka_dir / "fonts"
+        self.assertFalse((BASE_DIR / "assets" / "fonts").exists())
+        self.assertTrue((marka_dir / "logo-yatay.svg").exists())
+        self.assertTrue((fonts_dir / "SourceSans3-Regular.ttf").exists())
+        self.assertTrue((fonts_dir / "SourceSans3-Semibold.ttf").exists())
+        self.assertTrue((fonts_dir / "SourceSerif4-Semibold.ttf").exists())
+        self.assertTrue((fonts_dir / "LICENSE-SourceSans3.md").exists())
+        self.assertTrue((fonts_dir / "LICENSE-SourceSerif4.md").exists())
 
         long_rec = (
             "En yakın diri fay hattı 3.2 km mesafededir ve son 10 yılda 145 deprem kaydedilmiştir; "
@@ -263,8 +267,12 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         }
 
         html_out = build_tr61_pdf_html(single_bundle)
-        self.assertIn("IBM Plex Sans", html_out)
+        self.assertIn("Source Serif 4", html_out)
         self.assertIn("Source Sans 3", html_out)
+        self.assertIn("#0E3A53", html_out)
+        self.assertIn("#0B6699", html_out)
+        self.assertIn("#BF4F26", html_out)
+        self.assertIn("1,26", html_out)
         self.assertIn("<svg", html_out)
         self.assertIn("ortalamanın %26 üstünde", html_out)
         self.assertIn("Artır: 2", html_out)

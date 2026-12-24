@@ -520,19 +520,19 @@ def main() -> None:
                         except (TypeError, ValueError):
                             return ""
                         if num < 1.0:
-                            return "background-color: #ecfdf5; color: #0f766e; font-weight: 600;"
+                            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
                         if num > 1.0:
-                            return "background-color: #fef2f2; color: #b91c1c; font-weight: 600;"
-                        return "background-color: #f1f5f9; color: #475569; font-weight: 600;"
+                            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
+                        return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
 
                     def _decision_css(val: Any) -> str:
                         s = str(val or "").strip().lower()
                         if s == "artır":
-                            return "background-color: #fef2f2; color: #b91c1c; font-weight: 600;"
+                            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
                         if s == "koru":
-                            return "background-color: #eff6ff; color: #1d4ed8; font-weight: 600;"
+                            return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
                         if s == "azalt":
-                            return "background-color: #ecfdf5; color: #0f766e; font-weight: 600;"
+                            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
                         return ""
 
                     styler = df.style.map(_coeff_css, subset=["Katsayı"])

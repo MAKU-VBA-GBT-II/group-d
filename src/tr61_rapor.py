@@ -55,22 +55,63 @@ TR61_EXPECTED_KEYS = {
 }
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_FONTS_DIR = _REPO_ROOT / "assets" / "fonts"
-_HEADING_FONT_FILE = _FONTS_DIR / "IBMPlexSans-Variable.ttf"
-_BODY_FONT_FILE = _FONTS_DIR / "SourceSans3-Variable.ttf"
+_MARKA_DIR = _REPO_ROOT / "assets" / "marka"
+_MARKA_FONTS_DIR = _MARKA_DIR / "fonts"
+_LOGO_YATAY_FILE = _MARKA_DIR / "logo-yatay.svg"
+_LOGO_ISARET_BEYAZ_FILE = _MARKA_DIR / "logo-isaret-beyaz.svg"
 
-# Özgün kurumsal amblem (gerçek bir sigorta şirketine ait olmayan geometrik logo)
-EMIN_SIGORTA_LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="34" height="34" role="img" aria-label="Emin Sigorta Logosu">
-  <defs>
-    <linearGradient id="esShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f2942"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
-    </linearGradient>
-  </defs>
-  <path d="M22 3L6 9.5V21c0 10.1 6.8 18.2 16 20.5C31.2 39.2 38 31.1 38 21V9.5L22 3z" fill="url(#esShieldGrad)"/>
-  <path d="M22 6.8L9.6 11.8v9.1c0 8.1 5.2 14.7 12.4 16.8 7.2-2.1 12.4-8.7 12.4-16.8v-9.1L22 6.8z" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.7"/>
-  <polyline points="11,23 16,23 18.5,16 22,29 25.5,19 28,23 33,23" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>"""
+_MARKA_KOYU = "#0E3A53"
+_MARKA_ANA = "#0B6699"
+_MARKA_VURGU = "#BF4F26"
+_MARKA_ANA_ACIK = "#E5F0F6"
+_MARKA_VURGU_ACIK = "#FAEBE4"
+_GRI_METIN = "#1F2A30"
+_GRI_IKINCIL = "#5B6870"
+_GRI_ORTA = "#7A878E"
+_GRI_CIZGI = "#D5DBDE"
+_GRI_ZEMIN = "#F3F5F6"
+
+_MARKA_GRAFIK_PALETI: Dict[str, Any] = {
+    "ana": _MARKA_KOYU,
+    "vurgu": _MARKA_ANA,
+    "alt": _MARKA_ANA,
+    "orta": _GRI_ORTA,
+    "ust": _MARKA_VURGU,
+    "metin": _GRI_METIN,
+    "ikincil_metin": _GRI_IKINCIL,
+    "izgara": _GRI_CIZGI,
+    "yuzey": _GRI_ZEMIN,
+    "arka_plan": "#FFFFFF",
+    "sinir": _GRI_CIZGI,
+    "yazi_tipi": ["Source Sans 3", "Source Sans 3 Semibold", "DejaVu Sans"],
+}
+
+
+def _load_svg_file(path: Path, fallback_title: str = "Emin Sigorta") -> str:
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        idx = text.find("<svg")
+        if idx != -1:
+            return text[idx:]
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="{html.escape(fallback_title)}">'
+        '<path fill="#0E3A53" d="M6 6H45L42.6 16H17V27H39.96L37.56 37H17V48H34.92L32.52 58H6Z"/>'
+        '<path fill="#BF4F26" d="M47.6 2H58V12H45.2ZM42.56 23H52V33H40.16ZM37.52 44H58V54H35.12Z"/>'
+        "</svg>"
+    )
+
+
+def _register_marka_matplotlib_fonts() -> None:
+    """`assets/marka/fonts/*.ttf` yazı tiplerini matplotlib font yöneticisine ekler."""
+    if not _MARKA_FONTS_DIR.exists():
+        return
+    try:
+        from matplotlib import font_manager
+
+        for font_file in sorted(_MARKA_FONTS_DIR.glob("*.ttf")):
+            font_manager.fontManager.addfont(str(font_file))
+    except Exception:
+        pass
 
 
 def read_policy_csv_rows(
@@ -557,21 +598,31 @@ def _fmt_opt(val: Any, fmt: str) -> str:
     if val is None or val == "":
         return "—"
     try:
-        return format(val, fmt)
+        return format(val, fmt).replace(".", ",")
     except (ValueError, TypeError):
         return str(val)
 
 
 def _coeff_color(yon: str) -> str:
     if yon == "altinda":
-        return "#0f766e"
+        return _MARKA_ANA
     if yon == "ustunde":
-        return "#b91c1c"
-    return "#475569"
+        return _MARKA_VURGU
+    return _GRI_ORTA
 
 
 def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]]) -> str:
     """İlçelerin risk katsayısı sıralamasını gösteren vektörel SVG çubuk grafik üretir."""
+    _register_marka_matplotlib_fonts()
+    try:
+        try:
+            from .tr61_grafik import katsayi_cubuk_grafigi_svg  # type: ignore
+        except ImportError:
+            from tr61_grafik import katsayi_cubuk_grafigi_svg  # type: ignore
+        return katsayi_cubuk_grafigi_svg(rows, palet=_MARKA_GRAFIK_PALETI)
+    except ImportError:
+        pass
+
     ordered = sorted(rows, key=lambda r: float(r.get("prim_katsayisi", 1.0)), reverse=False)
     labels = [f"{r.get('il_anahtari', '')[:3]} / {r.get('ilce', '')}" for r in ordered]
     values = [float(r.get("prim_katsayisi", 1.0)) for r in ordered]
@@ -579,30 +630,30 @@ def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]]) -> str:
 
     height_in = max(2.2, min(5.0, 0.112 * len(ordered) + 0.85))
     buf = io.StringIO()
-    with rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "path"}):
+    with rc_context({"font.family": "Source Sans 3", "svg.fonttype": "path"}):
         fig = Figure(figsize=(7.2, height_in), dpi=150)
         ax = fig.add_subplot(111)
         y_pos = list(range(len(ordered)))
         bars = ax.barh(y_pos, values, color=colors, height=0.68, edgecolor="none")
-        ax.axvline(1.0, color="#0f2942", linestyle="--", linewidth=1.1, label="Referans (1,00)")
+        ax.axvline(1.0, color=_MARKA_KOYU, linestyle="--", linewidth=1.1, label="Referans (1,00)")
         ax.set_yticks(y_pos)
-        ax.set_yticklabels(labels, fontsize=6.4 if len(ordered) > 20 else 8.2, color="#1e293b")
+        ax.set_yticklabels(labels, fontsize=6.4 if len(ordered) > 20 else 8.2, color=_GRI_METIN)
         max_val = max(values) if values else 1.5
         ax.set_xlim(0, max(1.35, max_val * 1.14))
-        ax.set_xlabel("Katsayı (1,00 = Referans Ortalama)", fontsize=8.2, color="#334155")
-        ax.set_title("İlçelere Göre Risk Katsayısı Dağılımı", fontsize=10, fontweight="bold", color="#0f2942", pad=8)
+        ax.set_xlabel("Katsayı (1,00 = Referans Ortalama)", fontsize=8.2, color=_GRI_IKINCIL)
+        ax.set_title("İlçelere Göre Risk Katsayısı Dağılımı", fontsize=10, fontweight="bold", color=_MARKA_KOYU, pad=8)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.grid(axis="x", linestyle=":", alpha=0.5, color="#cbd5e1")
+        ax.grid(axis="x", linestyle=":", alpha=0.6, color=_GRI_CIZGI)
         for bar, val in zip(bars, values):
             ax.text(
                 val + 0.015,
                 bar.get_y() + bar.get_height() / 2.0,
-                f"{val:.2f}",
+                f"{val:.2f}".replace(".", ","),
                 va="center",
                 ha="left",
                 fontsize=6.8 if len(ordered) > 20 else 8.0,
-                color="#0f172a",
+                color=_GRI_METIN,
             )
         fig.tight_layout()
         fig.savefig(buf, format="svg")
@@ -611,25 +662,34 @@ def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]]) -> str:
 
 def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
     """İlçe koordinatları üzerinden 1'in altı/üstü renk ayrımıyla vektörel SVG nokta haritası üretir."""
+    _register_marka_matplotlib_fonts()
+    try:
+        try:
+            from .tr61_grafik import tr61_ilce_haritasi_svg  # type: ignore
+        except ImportError:
+            from tr61_grafik import tr61_ilce_haritasi_svg  # type: ignore
+        return tr61_ilce_haritasi_svg(rows, palet=_MARKA_GRAFIK_PALETI)
+    except ImportError:
+        pass
+
     pts = [
         r for r in rows
         if r.get("enlem") is not None and r.get("boylam") is not None
     ]
     buf = io.StringIO()
-    with rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "path"}):
+    with rc_context({"font.family": "Source Sans 3", "svg.fonttype": "path"}):
         fig = Figure(figsize=(7.2, 3.05), dpi=150)
         ax = fig.add_subplot(111)
         if not pts:
-            ax.text(0.5, 0.5, "İlçe koordinat verisi bulunamadı.", ha="center", va="center", fontsize=9, color="#475569")
+            ax.text(0.5, 0.5, "İlçe koordinat verisi bulunamadı.", ha="center", va="center", fontsize=9, color=_GRI_IKINCIL)
             ax.set_axis_off()
         else:
             lons = [float(r["boylam"]) for r in pts]
             lats = [float(r["enlem"]) for r in pts]
-            vals = [float(r.get("prim_katsayisi", 1.0)) for r in pts]
             colors = [_coeff_color(str(r.get("katsayi_yonu") or describe_coefficient(float(r.get("prim_katsayisi", 1.0)))[0])) for r in pts]
             sizes = [max(45, min(210, 40 + float(r.get("risk_skoru", 40.0)) * 2.2)) for r in pts]
 
-            ax.scatter(lons, lats, c=colors, s=sizes, alpha=0.86, edgecolors="#ffffff", linewidths=0.9, zorder=3)
+            ax.scatter(lons, lats, c=colors, s=sizes, alpha=0.88, edgecolors="#ffffff", linewidths=0.9, zorder=3)
             # Okunabilirliği korumak için en yüksek 2 ve en düşük 2 ilçeyi (az sayılı kapsamda tümünü) etiketle
             if len(pts) <= 6:
                 to_label = pts
@@ -644,13 +704,13 @@ def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
                 seen_lbl.add(lbl_key)
                 dy = 6 if idx_lbl % 2 == 0 else -10
                 ax.annotate(
-                    f"{r.get('ilce', '')} ({float(r.get('prim_katsayisi', 1.0)):.2f})",
+                    f"{r.get('ilce', '')} ({float(r.get('prim_katsayisi', 1.0)):.2f})".replace(".", ","),
                     (float(r["boylam"]), float(r["enlem"])),
                     textcoords="offset points",
                     xytext=(6, dy),
                     fontsize=7.2,
-                    color="#0f172a",
-                    bbox={"boxstyle": "round,pad=0.15", "fc": "#ffffff", "ec": "#cbd5e1", "alpha": 0.85},
+                    color=_GRI_METIN,
+                    bbox={"boxstyle": "round,pad=0.15", "fc": "#ffffff", "ec": _GRI_CIZGI, "alpha": 0.9},
                     zorder=4,
                 )
 
@@ -660,10 +720,10 @@ def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
             lat_pad = max(0.25, (max_lat - min_lat) * 0.18)
             ax.set_xlim(min_lon - lon_pad, max_lon + lon_pad)
             ax.set_ylim(min_lat - lat_pad, max_lat + lat_pad)
-            ax.set_xlabel("Boylam (°D)", fontsize=8.0, color="#334155")
-            ax.set_ylabel("Enlem (°K)", fontsize=8.0, color="#334155")
-            ax.set_title("TR61 İlçe Koordinat Haritası (Teal: <1,00 · Gri: 1,00 · Kırmızı: >1,00)", fontsize=9.6, fontweight="bold", color="#0f2942", pad=8)
-            ax.grid(True, linestyle=":", alpha=0.45, color="#cbd5e1", zorder=1)
+            ax.set_xlabel("Boylam (°D)", fontsize=8.0, color=_GRI_IKINCIL)
+            ax.set_ylabel("Enlem (°K)", fontsize=8.0, color=_GRI_IKINCIL)
+            ax.set_title("TR61 İlçe Koordinat Haritası (Mavi: <1,00 · Gri: 1,00 · Kiremit: >1,00)", fontsize=9.6, fontweight="bold", color=_MARKA_KOYU, pad=8)
+            ax.grid(True, linestyle=":", alpha=0.55, color=_GRI_CIZGI, zorder=1)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
         fig.tight_layout()
@@ -672,21 +732,22 @@ def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
 
 
 def _font_face_css() -> str:
-    """Depoda gömülü SIL OFL yazı tiplerini @font-face veri URI olarak döndürür."""
+    """`assets/marka/fonts/` içindeki SIL OFL yazı tiplerini veri URI olarak gömer."""
     rules: List[str] = []
     font_specs = [
-        ("IBM Plex Sans", _HEADING_FONT_FILE),
-        ("Source Sans 3", _BODY_FONT_FILE),
+        ("Source Sans 3", 400, _MARKA_FONTS_DIR / "SourceSans3-Regular.ttf"),
+        ("Source Sans 3", 600, _MARKA_FONTS_DIR / "SourceSans3-Semibold.ttf"),
+        ("Source Serif 4", 600, _MARKA_FONTS_DIR / "SourceSerif4-Semibold.ttf"),
     ]
-    for family_name, font_path in font_specs:
+    for family_name, weight, font_path in font_specs:
         if font_path.exists():
             b64 = base64.b64encode(font_path.read_bytes()).decode("ascii")
             rules.append(
                 f"""@font-face {{
-  font-family: '{family_name}';
-  src: url('data:font/ttf;base64,{b64}') format('truetype');
-  font-weight: 100 900;
+  font-family: "{family_name}";
+  font-weight: {weight};
   font-style: normal;
+  src: url("data:font/ttf;base64,{b64}") format("truetype");
 }}"""
             )
     return "\n".join(rules)
@@ -694,17 +755,18 @@ def _font_face_css() -> str:
 
 def _badge_html(text: str, kind: str) -> str:
     styles = {
-        "altinda": ("#ecfdf5", "#0f766e", "#99f6e4"),
-        "ustunde": ("#fef2f2", "#b91c1c", "#fecaca"),
-        "esit": ("#f1f5f9", "#475569", "#cbd5e1"),
-        "artır": ("#fef2f2", "#b91c1c", "#fecaca"),
-        "koru": ("#eff6ff", "#1d4ed8", "#bfdbfe"),
-        "azalt": ("#ecfdf5", "#0f766e", "#99f6e4"),
+        "altinda": (_MARKA_ANA_ACIK, _MARKA_ANA, _MARKA_ANA),
+        "ustunde": (_MARKA_VURGU_ACIK, _MARKA_VURGU, _MARKA_VURGU),
+        "esit": (_GRI_ZEMIN, _GRI_IKINCIL, _GRI_ORTA),
+        "artır": (_MARKA_VURGU_ACIK, _MARKA_VURGU, _MARKA_VURGU),
+        "koru": (_GRI_ZEMIN, _GRI_IKINCIL, _GRI_ORTA),
+        "azalt": (_MARKA_ANA_ACIK, _MARKA_ANA, _MARKA_ANA),
     }
-    bg, fg, border = styles.get(kind, ("#f8fafc", "#334155", "#cbd5e1"))
+    bg, dot_color, border = styles.get(kind, (_GRI_ZEMIN, _GRI_IKINCIL, _GRI_CIZGI))
     return (
-        f'<span style="display:inline-block;padding:1.5px 6px;border-radius:4px;'
-        f'background:{bg};color:{fg};border:1px solid {border};font-weight:600;font-size:8.2pt;white-space:nowrap;">'
+        f'<span style="display:inline-flex;align-items:center;gap:4px;padding:1.5px 6px;border-radius:4px;'
+        f'background:{bg};color:{_GRI_METIN};border:1px solid {border};font-weight:600;font-size:8.6pt;white-space:nowrap;">'
+        f'<span style="width:6px;height:6px;border-radius:50%;background:{dot_color};display:inline-block;"></span>'
         f"{html.escape(text)}</span>"
     )
 
@@ -740,14 +802,14 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
         table_rows_html.append(
             "<tr>"
             f"<td><strong>{html.escape(str(row.get('il_anahtari', '')))}</strong><br/>{html.escape(str(row.get('ilce', '')))}</td>"
-            f'<td class="num">{int(row.get("police_sayisi", 0))}</td>'
-            f'<td class="num">{_fmt_opt(row.get("risk_skoru"), ".1f")}</td>'
-            f'<td class="num">{_badge_html(f"{k_val:.2f}", k_yon)}<div class="sub-note">{html.escape(k_aciklama)}</div></td>'
+            f'<td class="sayi">{int(row.get("police_sayisi", 0))}</td>'
+            f'<td class="sayi">{_fmt_opt(row.get("risk_skoru"), ".1f")}</td>'
+            f'<td class="sayi">{_badge_html(_fmt_opt(k_val, ".2f"), k_yon)}<div class="sub-note">{html.escape(k_aciklama)}</div></td>'
             f"{karar_cell}"
-            f'<td class="num">{_fmt_opt(row.get("pga_475_g"), ".3f")}</td>'
-            f'<td class="num">{_fmt_opt(row.get("en_yakin_fay_km"), ".2f")}</td>'
-            f'<td class="num">{_fmt_opt(row.get("deprem_sayisi"), "d")}</td>'
-            f'<td class="num">{_fmt_opt(row.get("maks_buyukluk"), ".1f")}</td>'
+            f'<td class="sayi">{_fmt_opt(row.get("pga_475_g"), ".3f")}</td>'
+            f'<td class="sayi">{_fmt_opt(row.get("en_yakin_fay_km"), ".2f")}</td>'
+            f'<td class="sayi">{_fmt_opt(row.get("deprem_sayisi"), "d")}</td>'
+            f'<td class="sayi">{_fmt_opt(row.get("maks_buyukluk"), ".1f")}</td>'
             f'<td class="rec-cell">{html.escape(str(row.get("police_onerisi") or "—"))}</td>'
             "</tr>"
         )
@@ -803,7 +865,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
                 '<div class="detail-head">'
                 f'<span><strong>{html.escape(str(row["il_anahtari"]))} / {html.escape(str(row["ilce"]))}</strong> '
                 f'(Risk: {_fmt_opt(row.get("risk_skoru"), ".1f")}/100)</span>'
-                f'<span>{_badge_html(f"Katsayı {k_val:.2f}", k_yon)}</span>'
+                f'<span>{_badge_html("Katsayı " + _fmt_opt(k_val, ".2f"), k_yon)}</span>'
                 "</div>"
                 f'<div class="detail-body">{"<br/>".join(parts)}</div>'
                 "</div>"
@@ -824,65 +886,84 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
 <title>EMİN SİGORTA — Kurumsal Risk ve Katsayı Raporu</title>
 <style>
   {_font_face_css()}
+  :root {{
+    --marka-koyu: {_MARKA_KOYU};
+    --marka-ana: {_MARKA_ANA};
+    --marka-vurgu: {_MARKA_VURGU};
+    --marka-ana-acik: {_MARKA_ANA_ACIK};
+    --marka-vurgu-acik: {_MARKA_VURGU_ACIK};
+    --gri-metin: {_GRI_METIN};
+    --gri-ikincil: {_GRI_IKINCIL};
+    --gri-orta: {_GRI_ORTA};
+    --gri-cizgi: {_GRI_CIZGI};
+    --gri-zemin: {_GRI_ZEMIN};
+    --font-baslik: "Source Serif 4", serif;
+    --font-metin: "Source Sans 3", sans-serif;
+    --boy-rapor-basligi: 25pt;
+    --boy-bolum: 15pt;
+    --boy-one-cikan: 22pt;
+    --boy-metin: 10pt;
+    --boy-antet: 9.5pt;
+    --boy-tablo: 9pt;
+  }}
   @page {{
     size: A4 portrait;
-    margin: 22mm 13mm 18mm 13mm;
+    margin: 22mm 18mm 18mm 18mm;
   }}
   * {{ box-sizing: border-box; }}
   body {{
-    font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
-    font-size: 9.8pt;
+    font-family: var(--font-metin);
+    font-size: var(--boy-metin);
     line-height: 1.45;
-    color: #1e293b;
+    color: var(--gri-metin);
     margin: 0;
     padding: 0;
   }}
-  h1, h2, h3, th, .kpi-value {{
-    font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+  h1, h2, h3, .kpi-value {{
+    font-family: var(--font-baslik);
+  }}
+  th {{
+    font-family: var(--font-metin);
   }}
   .cover-banner {{
-    background: linear-gradient(135deg, #0f2942 0%, #1e3a5f 100%);
-    color: #ffffff;
-    border-radius: 8px;
-    padding: 18px 20px;
+    border-top: 4px solid var(--marka-koyu);
+    border-bottom: 1.5px solid var(--gri-cizgi);
+    padding: 14px 0 12px 0;
     margin-bottom: 14px;
-    border-bottom: 4px solid #0f766e;
   }}
   .cover-eyebrow {{
-    font-size: 8.5pt;
+    font-size: 9pt;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #99f6e4;
-    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--marka-ana);
+    font-weight: 600;
     margin-bottom: 4px;
   }}
   .cover-banner h1 {{
     margin: 0 0 8px 0;
-    font-size: 17pt;
-    line-height: 1.2;
-    color: #ffffff;
+    font-size: var(--boy-rapor-basligi);
+    line-height: 1.18;
+    color: var(--marka-koyu);
   }}
   .cover-meta {{
     font-size: 9.5pt;
-    color: #e2e8f0;
+    color: var(--gri-ikincil);
   }}
   h2 {{
-    font-size: 12.2pt;
-    color: #0f2942;
-    border-bottom: 2px solid #0f2942;
+    font-size: var(--boy-bolum);
+    color: var(--marka-koyu);
+    border-bottom: 1.5px solid var(--marka-koyu);
     padding-bottom: 4px;
     margin: 14px 0 8px 0;
     page-break-after: avoid;
   }}
   .exec-box {{
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-left: 4px solid #0f766e;
-    border-radius: 6px;
-    padding: 12px 14px;
+    background: var(--gri-zemin);
+    border-left: 3.5px solid var(--marka-koyu);
+    padding: 11px 14px;
     margin-bottom: 14px;
     font-size: 10pt;
-    color: #0f172a;
+    color: var(--gri-metin);
   }}
   .kpi-grid {{
     display: grid;
@@ -891,32 +972,32 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     margin-bottom: 14px;
   }}
   .kpi-card {{
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border: 1px solid var(--gri-cizgi);
+    border-radius: 4px;
     padding: 10px 12px;
     background: #ffffff;
     break-inside: avoid;
   }}
   .kpi-label {{
-    font-size: 8.8pt;
-    color: #475569;
+    font-size: 9.5pt;
+    color: var(--gri-ikincil);
     font-weight: 600;
     margin-bottom: 3px;
   }}
   .kpi-value {{
-    font-size: 12.5pt;
-    font-weight: 700;
-    color: #0f2942;
+    font-size: var(--boy-one-cikan);
+    font-weight: 600;
+    color: var(--marka-koyu);
   }}
   .kpi-sub {{
-    font-size: 8.8pt;
-    color: #475569;
+    font-size: 9.5pt;
+    color: var(--gri-ikincil);
     margin-top: 2px;
   }}
   .chart-card {{
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 10px;
+    border: 1px solid var(--gri-cizgi);
+    border-radius: 4px;
+    padding: 8px;
     margin-bottom: 12px;
     background: #ffffff;
     break-inside: avoid;
@@ -929,7 +1010,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 8.5pt;
+    font-size: var(--boy-tablo);
     margin-top: 6px;
   }}
   thead {{
@@ -940,69 +1021,68 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     page-break-inside: avoid;
   }}
   th {{
-    background: #0f2942;
+    background: var(--marka-koyu);
     color: #ffffff;
     padding: 6px 5px;
     text-align: left;
     font-weight: 600;
-    border: 1px solid #0f2942;
+    border: 1px solid var(--marka-koyu);
   }}
-  th.num, td.num {{
+  th.sayi, td.sayi, .sayi {{
     text-align: right;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
     white-space: nowrap;
   }}
   td {{
     padding: 5px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--gri-cizgi);
     vertical-align: top;
-    color: #0f172a;
+    color: var(--gri-metin);
   }}
   tbody tr:nth-child(even) td {{
-    background: #f8fafc;
+    background: var(--gri-zemin);
   }}
   .sub-note {{
-    font-size: 7.8pt;
-    color: #475569;
+    font-size: 8.5pt;
+    color: var(--gri-ikincil);
     margin-top: 2px;
     white-space: normal;
   }}
   .rec-cell {{
-    min-width: 125px;
+    min-width: 120px;
     white-space: normal;
     word-break: break-word;
     line-height: 1.35;
   }}
   .detail-card {{
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border-top: 1px solid var(--gri-cizgi);
+    border-bottom: 1px solid var(--gri-cizgi);
     margin-bottom: 8px;
     break-inside: avoid;
     background: #ffffff;
   }}
   .detail-head {{
-    background: #f1f5f9;
-    padding: 6px 10px;
+    background: var(--gri-zemin);
+    padding: 6px 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #cbd5e1;
-    font-size: 9.5pt;
+    border-bottom: 1px solid var(--gri-cizgi);
+    font-size: 9.8pt;
   }}
   .detail-body {{
-    padding: 7px 10px;
-    font-size: 9.5pt;
-    line-height: 1.4;
+    padding: 7px 8px;
+    font-size: 9.8pt;
+    line-height: 1.42;
   }}
   .policy-list {{
     margin: 4px 0 0 0;
     padding-left: 16px;
   }}
   .method-box {{
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 12px 14px;
+    border-top: 1px solid var(--gri-cizgi);
+    border-bottom: 1px solid var(--gri-cizgi);
+    padding: 10px 4px;
     font-size: 9.5pt;
     break-inside: avoid;
     overflow-wrap: anywhere;
@@ -1012,13 +1092,12 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     word-break: break-all;
   }}
   .disclaimer-box {{
-    background: #fffbeb;
-    border: 1px solid #f59e0b;
-    border-radius: 6px;
-    padding: 9px 12px;
+    background: var(--gri-zemin);
+    border-left: 3.5px solid var(--marka-vurgu);
+    padding: 8px 12px;
     margin-top: 10px;
     font-size: 9.5pt;
-    color: #78350f;
+    color: var(--gri-metin);
   }}
   .page-break {{
     page-break-before: always;
@@ -1046,12 +1125,12 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
 <div class="kpi-grid">
   <div class="kpi-card">
     <div class="kpi-label">Kapsam ve Poliçe Hacmi</div>
-    <div class="kpi-value">{stats.get("district_count", len(rows))} İlçe · {stats.get("policy_count", 0)} Poliçe</div>
+    <div class="kpi-value" style="font-size:17pt;">{stats.get("district_count", len(rows))} İlçe · {stats.get("policy_count", 0)} Poliçe</div>
     <div class="kpi-sub">{html.escape(str(bundle.get("kapsam_etiketi") or ""))}</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-label">1,00 Referansına Göre İlçe Dağılımı</div>
-    <div class="kpi-value">
+    <div class="kpi-value" style="font-size:11pt;font-family:var(--font-metin);">
       {_badge_html("Altında: " + str(stats.get("below_one_count", 0)), "altinda")}
       {_badge_html("Eşit: " + str(stats.get("equal_one_count", 0)), "esit")}
       {_badge_html("Üstünde: " + str(stats.get("above_one_count", 0)), "ustunde")}
@@ -1060,12 +1139,12 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   </div>
   <div class="kpi-card">
     <div class="kpi-label">En Yüksek Katsayı</div>
-    <div class="kpi-value" style="color:#b91c1c;">{float(stats.get("max_coeff", 1.0)):.2f}</div>
+    <div class="kpi-value" style="color:{_MARKA_VURGU};">{_fmt_opt(stats.get("max_coeff", 1.0), ".2f")}</div>
     <div class="kpi-sub">{html.escape(str(stats.get("max_coeff_label", "—")))}</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-label">En Düşük Katsayı</div>
-    <div class="kpi-value" style="color:#0f766e;">{float(stats.get("min_coeff", 1.0)):.2f}</div>
+    <div class="kpi-value" style="color:{_MARKA_ANA};">{_fmt_opt(stats.get("min_coeff", 1.0), ".2f")}</div>
     <div class="kpi-sub">{html.escape(str(stats.get("min_coeff_label", "—")))}</div>
   </div>
   {decision_kpi}
@@ -1088,14 +1167,14 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   <thead>
     <tr>
       <th>İl / İlçe</th>
-      <th class="num">Pol.</th>
-      <th class="num">Risk</th>
-      <th class="num">Katsayı</th>
+      <th class="sayi">Pol.</th>
+      <th class="sayi">Risk</th>
+      <th class="sayi">Katsayı</th>
       {decision_th}
-      <th class="num">PGA (g)</th>
-      <th class="num">Fay (km)</th>
-      <th class="num">Deprem</th>
-      <th class="num">Maks. M</th>
+      <th class="sayi">PGA (g)</th>
+      <th class="sayi">Fay (km)</th>
+      <th class="sayi">Deprem</th>
+      <th class="sayi">Maks. M</th>
       <th>Teminat Önerisi</th>
     </tr>
   </thead>
@@ -1129,16 +1208,15 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
 def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
     """HTML içeriğini Playwright Chromium kullanarak dikey A4 PDF baytlarına dönüştürür."""
     report_no = html.escape(str(bundle.get("session_slug") or bundle.get("run_id", "")[:12] or "TR61"))
-    header_tpl = f"""<div style="width:100%;padding:0 13mm 4px 13mm;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;color:#0f2942;border-bottom:1.5px solid #0f766e;display:flex;align-items:center;justify-content:space-between;">
-  <div style="display:flex;align-items:center;gap:6px;">
-    {EMIN_SIGORTA_LOGO_SVG.replace('width="34" height="34"', 'width="20" height="20"')}
-    <span style="font-weight:700;font-size:9px;letter-spacing:0.03em;">EMİN SİGORTA</span>
-    <span style="color:#64748b;">· Afet Riski ve Katsayı Değerlendirme Raporu</span>
-  </div>
-  <span style="color:#475569;">Kurumsal Özet</span>
+    logo_yatay_svg = _load_svg_file(_LOGO_YATAY_FILE, "Emin Sigorta")
+    # Antette logo-yatay.svg ~10mm yüksekliğinde
+    logo_yatay_sized = logo_yatay_svg.replace("<svg ", '<svg style="height:10mm;width:auto;display:block;" ', 1)
+    header_tpl = f"""<div style="width:100%;padding:0 18mm 4px 18mm;font-family:'Segoe UI',Arial,sans-serif;font-size:9.5pt;color:{_MARKA_KOYU};border-bottom:1.5px solid {_MARKA_KOYU};display:flex;align-items:center;justify-content:space-between;">
+  <div>{logo_yatay_sized}</div>
+  <span style="color:{_GRI_IKINCIL};font-size:9pt;">TR61 Afet Riski ve Katsayı Raporu</span>
 </div>"""
-    footer_tpl = f"""<div style="width:100%;padding:4px 13mm 0 13mm;font-family:'Segoe UI',Arial,sans-serif;font-size:7.5px;color:#475569;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;">
-  <span>EMİN SİGORTA · Eğitim ve Araştırma Simülasyonu (Grup D) · egitim.eminsigorta.ornek</span>
+    footer_tpl = f"""<div style="width:100%;padding:4px 18mm 0 18mm;font-family:'Segoe UI',Arial,sans-serif;font-size:9.5pt;color:{_GRI_IKINCIL};border-top:1px solid {_GRI_CIZGI};display:flex;justify-content:space-between;">
+  <span>MAKÜ VBA II · Grup D · Eğitim amaçlıdır</span>
   <span>Rapor No: {report_no} &nbsp;|&nbsp; Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span>
 </div>"""
 
@@ -1159,7 +1237,7 @@ def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
                         display_header_footer=True,
                         header_template=header_tpl,
                         footer_template=footer_tpl,
-                        margin={"top": "22mm", "right": "13mm", "bottom": "18mm", "left": "13mm"},
+                        margin={"top": "22mm", "right": "18mm", "bottom": "18mm", "left": "18mm"},
                     )
                 finally:
                     browser.close()
