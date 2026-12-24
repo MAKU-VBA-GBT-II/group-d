@@ -15,7 +15,8 @@ Bu skill, `ajan1-isleme` aşamasından geçen TR61 deprem kayıtlarını ve 43 i
   - `output`:
     - `kayit_sayisi` (= `len(kayitlar)`), `records` (= `len(kayitlar)`), göreceli POSIX `data_ref`, `summary`, `kayitlar[]` (her kayıtta zorunlu 11 alan + `ilce_anahtari` ve `resmi_ilce_eslesti`).
     - `bolge`: TR61 il dağılımı, resmi ilçe eşleşme sayıları ve UTC tarih aralığı.
-    - `ilce_tehlike_ozeti[]`: 43 resmi TR61 ilçesi için PGA (475y/2475y/72y), Ss/S1, tehlike sınıfı, en yakın diri fay mesafesi/kayma hızı, 10/25/50 km fay segment sayıları ve tarihsel deprem istatistikleri.
+    - `ilce_tehlike_ozeti[]`: 43 resmi TR61 ilçesi için PGA (475y/2475y/72y, `g`), Ss/S1 (`g`), tehlike sınıfı, en yakın diri fay mesafesi (`km`) / kayma hızı (`mm/yıl`), 10/25/50 km fay segment sayıları (`adet`), tarihsel ve son 10 yıl deprem sayıları (`adet`) ile en büyük deprem (`maks_buyukluk`, `maks_buyukluk_turu`, `maks_buyukluk_tarihi`) istatistikleri.
+    - `ilce_tehlike_birimleri`: Teminat önerisi cümlelerinde (#111) kullanılacak ilçe metriklerinin açık birim sözlüğü (`km`, `adet`, `g`, `mm/yıl`, `M`, `log10(J)`, `derece (WGS84)`).
     - `tehlike_kaynaklari[]`, `ilce_tehlike_data_ref` (`data/ajan1/tr61/tr61-ilce-tehlike.json`), `diri_fay_geojson_ref` (`data/ajan1/tr61/tr61-diri-faylar.geojson`).
   - `tool_trace[]`: `robots-check`, arşiv/canlı toplama ve tehlike/fay izlerini içerir.
   - `source_ref`: Birincil kaynak `url` ve taze UTC `fetched_at`.

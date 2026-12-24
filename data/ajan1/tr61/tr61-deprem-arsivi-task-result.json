@@ -177392,7 +177392,9 @@
           "toplam_sismik_enerji_log10": 12.25,
           "son_10_yil_deprem_sayisi": 128,
           "en_son_deprem_zamani": "2026-12-15T18:34:06Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "2018-04-13T17:14:00Z"
         },
         {
           "il": "Antalya",
@@ -177425,7 +177427,9 @@
           "toplam_sismik_enerji_log10": 12.927,
           "son_10_yil_deprem_sayisi": 28,
           "en_son_deprem_zamani": "2026-08-03T08:08:53Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1965-03-26T20:29:22Z"
         },
         {
           "il": "Antalya",
@@ -177458,7 +177462,9 @@
           "toplam_sismik_enerji_log10": 11.686,
           "son_10_yil_deprem_sayisi": 79,
           "en_son_deprem_zamani": "2026-09-01T06:02:25Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1972-06-23T06:50:13Z"
         },
         {
           "il": "Antalya",
@@ -177491,7 +177497,9 @@
           "toplam_sismik_enerji_log10": 12.905,
           "son_10_yil_deprem_sayisi": 38,
           "en_son_deprem_zamani": "2026-09-19T07:34:02Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "2015-10-06T21:27:33Z"
         },
         {
           "il": "Antalya",
@@ -177524,7 +177532,9 @@
           "toplam_sismik_enerji_log10": 12.504,
           "son_10_yil_deprem_sayisi": 217,
           "en_son_deprem_zamani": "2026-09-16T10:32:11Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "2018-09-10T23:02:55Z"
         },
         {
           "il": "Antalya",
@@ -177557,7 +177567,9 @@
           "toplam_sismik_enerji_log10": 12.609,
           "son_10_yil_deprem_sayisi": 82,
           "en_son_deprem_zamani": "2026-09-24T08:19:07Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1988-12-08T13:33:51Z"
         },
         {
           "il": "Antalya",
@@ -177590,7 +177602,9 @@
           "toplam_sismik_enerji_log10": 11.368,
           "son_10_yil_deprem_sayisi": 35,
           "en_son_deprem_zamani": "2026-06-28T10:18:11Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "2019-02-05T15:11:51Z"
         },
         {
           "il": "Antalya",
@@ -177623,7 +177637,9 @@
           "toplam_sismik_enerji_log10": 10.746,
           "son_10_yil_deprem_sayisi": 26,
           "en_son_deprem_zamani": "2026-09-05T02:08:40Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "2001-03-17T07:04:47Z"
         },
         {
           "il": "Antalya",
@@ -177656,7 +177672,9 @@
           "toplam_sismik_enerji_log10": 10.984,
           "son_10_yil_deprem_sayisi": 32,
           "en_son_deprem_zamani": "2026-09-16T16:40:35Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1993-12-13T22:20:58Z"
         },
         {
           "il": "Antalya",
@@ -177689,7 +177707,9 @@
           "toplam_sismik_enerji_log10": 10.757,
           "son_10_yil_deprem_sayisi": 10,
           "en_son_deprem_zamani": "2024-11-05T01:35:19Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "2002-11-03T01:46:38Z"
         },
         {
           "il": "Antalya",
@@ -177722,7 +177742,9 @@
           "toplam_sismik_enerji_log10": 12.119,
           "son_10_yil_deprem_sayisi": 345,
           "en_son_deprem_zamani": "2026-12-15T05:56:33Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "2022-08-07T08:02:01Z"
         },
         {
           "il": "Antalya",
@@ -177755,7 +177777,9 @@
           "toplam_sismik_enerji_log10": 12.886,
           "son_10_yil_deprem_sayisi": 31,
           "en_son_deprem_zamani": "2026-07-31T18:26:15Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1981-04-26T14:13:28Z"
         },
         {
           "il": "Antalya",
@@ -177788,7 +177812,9 @@
           "toplam_sismik_enerji_log10": 11.785,
           "son_10_yil_deprem_sayisi": 23,
           "en_son_deprem_zamani": "2026-08-21T13:42:05Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "2017-09-29T16:08:39Z"
         },
         {
           "il": "Antalya",
@@ -177821,7 +177847,9 @@
           "toplam_sismik_enerji_log10": 12.965,
           "son_10_yil_deprem_sayisi": 59,
           "en_son_deprem_zamani": "2026-12-09T00:03:45Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "1951-02-02T23:59:22Z"
         },
         {
           "il": "Antalya",
@@ -177854,7 +177882,9 @@
           "toplam_sismik_enerji_log10": 13.381,
           "son_10_yil_deprem_sayisi": 476,
           "en_son_deprem_zamani": "2026-12-17T07:03:00Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1971-02-22T14:27:44Z"
         },
         {
           "il": "Antalya",
@@ -177887,7 +177917,9 @@
           "toplam_sismik_enerji_log10": 12.354,
           "son_10_yil_deprem_sayisi": 75,
           "en_son_deprem_zamani": "2026-12-10T03:25:16Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1984-02-11T08:12:30Z"
         },
         {
           "il": "Antalya",
@@ -177920,7 +177952,9 @@
           "toplam_sismik_enerji_log10": 13.808,
           "son_10_yil_deprem_sayisi": 199,
           "en_son_deprem_zamani": "2026-09-20T02:04:11Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1930-09-11T12:36:51Z"
         },
         {
           "il": "Antalya",
@@ -177953,7 +177987,9 @@
           "toplam_sismik_enerji_log10": 12.307,
           "son_10_yil_deprem_sayisi": 1,
           "en_son_deprem_zamani": "2021-06-22T16:52:02Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "1977-04-11T16:23:01Z"
         },
         {
           "il": "Antalya",
@@ -177986,7 +178022,9 @@
           "toplam_sismik_enerji_log10": 13.152,
           "son_10_yil_deprem_sayisi": 179,
           "en_son_deprem_zamani": "2026-12-14T16:18:05Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Ms",
+          "maks_buyukluk_tarihi": "1969-03-04T01:47:25Z"
         },
         {
           "il": "Burdur",
@@ -178019,7 +178057,9 @@
           "toplam_sismik_enerji_log10": 12.463,
           "son_10_yil_deprem_sayisi": 25,
           "en_son_deprem_zamani": "2026-01-30T10:05:41Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "ML",
+          "maks_buyukluk_tarihi": "2014-08-24T19:43:30Z"
         },
         {
           "il": "Burdur",
@@ -178052,7 +178092,9 @@
           "toplam_sismik_enerji_log10": 12.929,
           "son_10_yil_deprem_sayisi": 51,
           "en_son_deprem_zamani": "2026-05-06T23:30:33Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1990-07-18T11:29:26Z"
         },
         {
           "il": "Burdur",
@@ -178085,7 +178127,9 @@
           "toplam_sismik_enerji_log10": 13.176,
           "son_10_yil_deprem_sayisi": 252,
           "en_son_deprem_zamani": "2026-08-25T23:10:57Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1925-12-18T02:28:42Z"
         },
         {
           "il": "Burdur",
@@ -178118,7 +178162,9 @@
           "toplam_sismik_enerji_log10": 12.644,
           "son_10_yil_deprem_sayisi": 59,
           "en_son_deprem_zamani": "2026-07-22T05:14:11Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1971-06-19T00:27:16Z"
         },
         {
           "il": "Burdur",
@@ -178151,7 +178197,9 @@
           "toplam_sismik_enerji_log10": 10.655,
           "son_10_yil_deprem_sayisi": 11,
           "en_son_deprem_zamani": "2024-04-06T07:09:24Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "2009-04-19T00:28:58Z"
         },
         {
           "il": "Burdur",
@@ -178184,7 +178232,9 @@
           "toplam_sismik_enerji_log10": 13.21,
           "son_10_yil_deprem_sayisi": 127,
           "en_son_deprem_zamani": "2026-09-29T14:53:38Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1926-03-03T06:58:40Z"
         },
         {
           "il": "Burdur",
@@ -178217,7 +178267,9 @@
           "toplam_sismik_enerji_log10": 13.479,
           "son_10_yil_deprem_sayisi": 168,
           "en_son_deprem_zamani": "2026-07-11T10:55:53Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Ms",
+          "maks_buyukluk_tarihi": "1964-01-30T17:45:57Z"
         },
         {
           "il": "Burdur",
@@ -178250,7 +178302,9 @@
           "toplam_sismik_enerji_log10": 13.066,
           "son_10_yil_deprem_sayisi": 17,
           "en_son_deprem_zamani": "2026-07-19T08:25:59Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1971-09-09T15:10:06Z"
         },
         {
           "il": "Burdur",
@@ -178283,7 +178337,9 @@
           "toplam_sismik_enerji_log10": 15.156,
           "son_10_yil_deprem_sayisi": 171,
           "en_son_deprem_zamani": "2026-12-17T01:46:10Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Ms",
+          "maks_buyukluk_tarihi": "1914-10-03T22:07:02Z"
         },
         {
           "il": "Burdur",
@@ -178316,7 +178372,9 @@
           "toplam_sismik_enerji_log10": 12.602,
           "son_10_yil_deprem_sayisi": 72,
           "en_son_deprem_zamani": "2026-08-22T22:29:45Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1973-12-08T19:40:06Z"
         },
         {
           "il": "Burdur",
@@ -178349,7 +178407,9 @@
           "toplam_sismik_enerji_log10": 14.092,
           "son_10_yil_deprem_sayisi": 200,
           "en_son_deprem_zamani": "2026-12-08T23:39:58Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Ms",
+          "maks_buyukluk_tarihi": "1971-05-12T06:25:15Z"
         },
         {
           "il": "Isparta",
@@ -178382,7 +178442,9 @@
           "toplam_sismik_enerji_log10": 13.065,
           "son_10_yil_deprem_sayisi": 13,
           "en_son_deprem_zamani": "2026-08-14T07:38:04Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1934-06-19T18:43:15Z"
         },
         {
           "il": "Isparta",
@@ -178415,7 +178477,9 @@
           "toplam_sismik_enerji_log10": 11.509,
           "son_10_yil_deprem_sayisi": 15,
           "en_son_deprem_zamani": "2025-04-27T14:40:49Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "2007-01-18T13:06:36Z"
         },
         {
           "il": "Isparta",
@@ -178448,7 +178512,9 @@
           "toplam_sismik_enerji_log10": 12.292,
           "son_10_yil_deprem_sayisi": 115,
           "en_son_deprem_zamani": "2026-09-02T10:11:40Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1973-11-10T18:26:11Z"
         },
         {
           "il": "Isparta",
@@ -178481,7 +178547,9 @@
           "toplam_sismik_enerji_log10": 13.063,
           "son_10_yil_deprem_sayisi": 167,
           "en_son_deprem_zamani": "2026-12-13T02:22:27Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1968-03-28T00:57:54Z"
         },
         {
           "il": "Isparta",
@@ -178514,7 +178582,9 @@
           "toplam_sismik_enerji_log10": 10.858,
           "son_10_yil_deprem_sayisi": 18,
           "en_son_deprem_zamani": "2026-12-13T15:42:17Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "1990-05-10T12:15:13Z"
         },
         {
           "il": "Isparta",
@@ -178547,7 +178617,9 @@
           "toplam_sismik_enerji_log10": 12.011,
           "son_10_yil_deprem_sayisi": 30,
           "en_son_deprem_zamani": "2026-09-08T03:29:41Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1971-10-21T07:11:36Z"
         },
         {
           "il": "Isparta",
@@ -178580,7 +178652,9 @@
           "toplam_sismik_enerji_log10": 11.917,
           "son_10_yil_deprem_sayisi": 94,
           "en_son_deprem_zamani": "2026-09-01T00:40:02Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mw",
+          "maks_buyukluk_tarihi": "1967-06-30T04:24:02Z"
         },
         {
           "il": "Isparta",
@@ -178613,7 +178687,9 @@
           "toplam_sismik_enerji_log10": 11.601,
           "son_10_yil_deprem_sayisi": 69,
           "en_son_deprem_zamani": "2026-07-30T10:30:00Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1980-10-02T23:08:11Z"
         },
         {
           "il": "Isparta",
@@ -178646,7 +178722,9 @@
           "toplam_sismik_enerji_log10": 11.025,
           "son_10_yil_deprem_sayisi": 52,
           "en_son_deprem_zamani": "2026-12-13T11:52:05Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "2002-01-23T16:38:25Z"
         },
         {
           "il": "Isparta",
@@ -178679,7 +178757,9 @@
           "toplam_sismik_enerji_log10": 11.15,
           "son_10_yil_deprem_sayisi": 17,
           "en_son_deprem_zamani": "2026-09-10T20:04:16Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1976-07-23T06:44:46Z"
         },
         {
           "il": "Isparta",
@@ -178712,7 +178792,9 @@
           "toplam_sismik_enerji_log10": 10.272,
           "son_10_yil_deprem_sayisi": 9,
           "en_son_deprem_zamani": "2026-07-20T08:55:40Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "2003-03-06T01:22:29Z"
         },
         {
           "il": "Isparta",
@@ -178745,7 +178827,9 @@
           "toplam_sismik_enerji_log10": 12.141,
           "son_10_yil_deprem_sayisi": 181,
           "en_son_deprem_zamani": "2026-12-16T20:59:09Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "Mb",
+          "maks_buyukluk_tarihi": "1988-01-13T07:58:45Z"
         },
         {
           "il": "Isparta",
@@ -178778,7 +178862,9 @@
           "toplam_sismik_enerji_log10": 9.532,
           "son_10_yil_deprem_sayisi": 0,
           "en_son_deprem_zamani": "2007-03-18T21:57:27Z",
-          "uretim_zamani": "2026-12-18T19:29:47Z"
+          "uretim_zamani": "2026-12-18T19:29:47Z",
+          "maks_buyukluk_turu": "MD",
+          "maks_buyukluk_tarihi": "2007-03-18T21:57:27Z"
         }
       ],
       "tehlike_kaynaklari": [
@@ -178794,7 +178880,31 @@
         }
       ],
       "ilce_tehlike_data_ref": "data/ajan1/tr61/tr61-ilce-tehlike.json",
-      "diri_fay_geojson_ref": "data/ajan1/tr61/tr61-diri-faylar.geojson"
+      "diri_fay_geojson_ref": "data/ajan1/tr61/tr61-diri-faylar.geojson",
+      "ilce_tehlike_birimleri": {
+        "enlem": "derece (WGS84)",
+        "boylam": "derece (WGS84)",
+        "pga_475_g": "g",
+        "pga_2475_g": "g",
+        "pga_72_g": "g",
+        "ss_475_g": "g",
+        "s1_475_g": "g",
+        "en_yakin_fay_km": "km",
+        "en_yakin_fay_kayma_hizi_mm_yil": "mm/yıl",
+        "fay_sayisi_10km": "adet",
+        "fay_sayisi_25km": "adet",
+        "fay_sayisi_50km": "adet",
+        "azami_kayma_hizi_25km_mm_yil": "mm/yıl",
+        "deprem_sayisi": "adet",
+        "m3_ustu_sayisi": "adet",
+        "m4_ustu_sayisi": "adet",
+        "m5_ustu_sayisi": "adet",
+        "maks_buyukluk": "M (ölçek: maks_buyukluk_turu)",
+        "ort_buyukluk": "M",
+        "ort_derinlik_km": "km",
+        "toplam_sismik_enerji_log10": "log10(J)",
+        "son_10_yil_deprem_sayisi": "adet"
+      }
     },
     "tool_trace": [
       {
