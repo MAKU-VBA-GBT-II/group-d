@@ -1,0 +1,92 @@
+"""TR61 v3: TL fiyatı olmayan, 43 ilçe ortalaması 1 olan göreli katsayı (#112)."""
+import csv
+import math
+from pathlib import Path
+if __package__:
+    from .ajan2_tr61 import (WEIGHTS, PolicyValidationError, expected_districts,
+                             hazards_by_district, risk_components, validate_policies)
+    from .ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population, recommendations
+else:
+    from ajan2_tr61 import (WEIGHTS, PolicyValidationError, expected_districts,
+                            hazards_by_district, risk_components, validate_policies)
+    from ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population, recommendations
+
+MODEL = "tr61-v3-taslak"
+METHOD = "ilce-riski / 43-ilce-ortalama-riski"
+DEFAULT_PORTFOLIO = Path(__file__).resolve().parents[1] / "data/policeler-tr61.csv"
+REQUIRED_COLUMNS = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi"}
+
+
+def read_policies(path):
+    """Poliçe CSV'sini oku. prim_tutari zorunlu değildir, varsa atılır."""
+    try:
+        with Path(path).open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f, strict=True)
+            headers = reader.fieldnames or []
+            if not REQUIRED_COLUMNS.issubset(headers) or len(set(headers)) != len(headers):
+                raise PolicyValidationError("CSV başlıkları eksik veya mükerrer")
+            rows = list(reader)
+    except (OSError, UnicodeError, csv.Error) as exc:
+        raise PolicyValidationError("Poliçe CSV okunamadı") from exc
+    if any(None in row or None in row.values() for row in rows):
+        raise PolicyValidationError("CSV satır uzunluğu geçersiz")
+    for row in rows:
+        row.pop("prim_tutari", None)
+    return rows
+
+
+def district_scores_v3(hazards, policies, *, allow_subset=False, reference_policies=None,
+                       default_policies=None, population_path=DEFAULT_POPULATION):
+    """(ilçe satırları, katsayı referansı) döndür.
+
+    Referans her zaman 43 ilçedir. Her ilçenin poliçeleri sırasıyla seçili portföyden,
+    yüklenen portföyün süzülmemiş halinden, yoksa varsayılan portföyden alınır.
+    """
+    expected = expected_districts()
+    by_key = hazards_by_district(hazards)
+    population = load_population(population_path)
+    denominator = math.log1p(max(population.values()))
+    if default_policies is None:
+        default_policies = read_policies(DEFAULT_PORTFOLIO)
+
+    selected = validate_policies(policies, expected, allow_subset, require_premium=False)
+    uploaded = (validate_policies(reference_policies, expected, True, require_premium=False)
+                if reference_policies else {})
+    for key, rows in selected.items():
+        if uploaded and sorted(p["police_id"] for p in uploaded.get(key, [])) != sorted(p["police_id"] for p in rows):
+            raise PolicyValidationError(f"Seçili portföy referans portföyle uyuşmuyor: {key}")
+    defaults = validate_policies(default_policies, expected, require_premium=False)
+    layers = (("secili", selected), ("yuklenen", uploaded), ("varsayilan", defaults))
+
+    computed = {}
+    for key in sorted(expected):
+        origin, groups = next((name, g) for name, g in layers if key in g)
+        components = risk_components(by_key[key], groups[key])
+        n = math.log1p(population[key]) / denominator
+        raw = sum(WEIGHTS[k] * v for k, v in components.items())
+        computed[key] = (origin, components, n, round(max(20, min(95, 0.9 * raw + 10 * n)), 1))
+
+    # fsum: toplama sırasından ve Python sürümünden bağımsız.
+    mean = math.fsum(c[3] for c in computed.values()) / len(computed)
+    results = []
+    for key in sorted(selected):
+        _, components, n, risk = computed[key]
+        rows = selected[key]
+        advice, branch_advice = recommendations(risk)
+        counts = {b: sum(p["police_turu"] == b for p in rows) for b in branch_advice}
+        results.append({
+            "il_anahtari": key[0], "ilce_anahtari": key[1], "ilce": by_key[key]["ilce"],
+            "model": MODEL, "risk_skoru": risk, "prim_katsayisi": round(risk / mean, 2),
+            "police_sayisi": len(rows), "police_onerisi": advice, "bilesenler": components,
+            "police_idleri": sorted(p["police_id"] for p in rows),
+            "nufus": dict(deger=population[key], referans_yili=2025, kaynak_url=SOURCE,
+                          normalize_deger=n, agirlik=10, risk_katkisi=10 * n),
+            "branslar": {b.lower(): dict(police_sayisi=c, police_onerisi=branch_advice[b] if c else None)
+                         for b, c in counts.items()},
+        })
+    reference = {
+        "yontem": METHOD, "ilce_sayisi": len(computed), "ortalama_risk": mean,
+        "ilce_riskleri": [{"il_anahtari": k[0], "ilce_anahtari": k[1], "risk_skoru": c[3], "portfoy": c[0]}
+                          for k, c in computed.items()],
+    }
+    return results, reference
