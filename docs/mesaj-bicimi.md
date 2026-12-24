@@ -198,7 +198,7 @@ Her ajan (Ajan 1, Ajan 2, Ajan 3), giriş ve çıkışlarını bu biçimde forma
 | `kaynak` | string | Evet | Hesapta kullanılan Ajan 1 `kayit_id`'leri (virgülle ayrılmış) |
 | `uretim_zamani` | string (ISO 8601 UTC) | Evet | Hesabın yapıldığı zaman |
 
-> **TR61 V3 (#112):** `payload.output.model` değeri `tr61-v3-taslak` ise `prim_katsayisi`, ilçe riskinin 43 ilçenin ortalama riskine oranıdır. Mesajda TL cinsinden prim alanı bulunmaz, `katsayi_referansi` zorunludur. Ayrıntılar: [TR61 V3 katsayı ve çıktı sözleşmesi](tr61-katsayi-sozlesmesi.md).
+> **TR61 V3 (#112):** `payload.output.model` değeri `tr61-v3-taslak` ise `prim_katsayisi`, ilçe riskinin 43 ilçenin ortalama riskine oranıdır. Mesajda TL cinsinden prim alanı bulunmaz, `katsayi_referansi`, `teminat_kararlari` ve `teminat_ozeti` zorunludur. Ayrıntılar: [katsayı ve çıktı sözleşmesi](tr61-katsayi-sozlesmesi.md), [teminat kararı kuralı](tr61-teminat-karari.md).
 
 ### 3.3 Red Zarfı (Ajan 2 veya Ajan 3 döner)
 

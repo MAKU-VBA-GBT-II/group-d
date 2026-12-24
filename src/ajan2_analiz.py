@@ -26,12 +26,12 @@ import math
 if __package__:
     from .ajan2_tr61 import district_scores, PolicyValidationError
     from .ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION, PREMIUM_RULE
-    from .ajan2_tr61_v3 import DEFAULT_PORTFOLIO, district_scores_v3, read_policies
+    from .ajan2_tr61_v3 import DEFAULT_PORTFOLIO, analyze_v3, read_policies
     from .simulasyon import police_uret, csv_yaz
 else:
     from ajan2_tr61 import district_scores, PolicyValidationError
     from ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION, PREMIUM_RULE
-    from ajan2_tr61_v3 import DEFAULT_PORTFOLIO, district_scores_v3, read_policies
+    from ajan2_tr61_v3 import DEFAULT_PORTFOLIO, analyze_v3, read_policies
     from simulasyon import police_uret, csv_yaz
 
 
@@ -458,10 +458,12 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
                 raise PolicyValidationError("Poliçe CSV okunamadı") from exc
         hazards = output["ilce_tehlike_ozeti"]
         if tr61_v3:
-            command = "district_scores_v3"
+            command = "analyze_v3"
             uploaded = read_policies(reference_path) if reference_path else None
-            scores, reference = district_scores_v3(hazards, policies, allow_subset=allow_subset, reference_policies=uploaded)
+            scores, reference, decisions, summary = analyze_v3(
+                hazards, policies, allow_subset=allow_subset, reference_policies=uploaded)
             extra = {"nufus_data_ref": portable_path(DEFAULT_POPULATION),
+                     "teminat_kararlari": decisions, "teminat_ozeti": summary,
                      "katsayi_referansi": {**reference,
                                            "yuklenen_data_ref": portable_path(reference_path) if reference_path else None,
                                            "varsayilan_data_ref": portable_path(DEFAULT_PORTFOLIO)}}
