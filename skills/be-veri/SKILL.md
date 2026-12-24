@@ -17,15 +17,18 @@ Bu beceri, sigorta talepleri ve ödeme kayıtları ile AFAD/MGM açık veri ente
 
 ## Kullanım
 
-### 1. Portföy Poliçe Simülasyonu (Sürüm 2 — Çok Ajanlı Şirket Programı)
+### 1. Portföy Poliçe Simülasyonu (Sürüm 2 — Çok Ajanlı Şirket Programı, #112 Güncel)
 ```bash
-# Varsayılan üretim (250 satır, data/policeler.csv)
+# Varsayılan üretim (250 satır, data/policeler.csv — prim_tutari içermez)
 python src/simulasyon.py
 
-# Dış parametrelerle üretim (belirli iller ve prim aralığı)
-python src/simulasyon.py --iller "Kahramanmaraş,Hatay,Kocaeli,İzmir" --prim-min 3000 --prim-max 15000 --adet 500
+# 43 TR61 ilçesini kapsayan portföy üretimi (data/policeler-tr61.csv)
+python src/simulasyon.py --tr61 --cikti data/policeler-tr61.csv
+
+# Dış parametrelerle üretim (belirli iller ve satır sayısı)
+python src/simulasyon.py --iller "Kahramanmaraş,Hatay,Kocaeli,İzmir" --adet 500
 ```
-Çıktı: `data/policeler.csv` (Şema: [`docs/veri-sozlugu.md`](../../docs/veri-sozlugu.md))
+Çıktı: `data/policeler.csv` ve `data/policeler-tr61.csv` (Şema: [`docs/veri-sozlugu.md`](../../docs/veri-sozlugu.md); #112 gereği sentetik `prim_tutari` sütunu kaldırılmıştır).
 
 ### 2. Talep ve Ödeme Verisi (Sürüm 1)
 ```bash

@@ -3,21 +3,23 @@
 Emin Sigorta (Grup D) — Sentetik Portföy Poliçe ve Bölgesel Simülasyon Motoru
 Sürüm: 2.0 (Çok Ajanlı Şirket Programı - Senaryo Genişletme)
 
-AFAD, Kandilli Rasathanesi ve MGM açık veri kaynaklarıyla entegrasyona uygun;
+AFAD, Kandilli Rasathanesi ve TR61 sismik tehlike kaynaklarıyla entegrasyona uygun;
 il/ilçe bazlı, ortak il anahtarı (il_anahtari) üreten, dış parametre desteğine
-(il listesi ve prim aralığı) ve sabit tohuma (SEED=42) sahip simülasyon betiği.
+(il listesi ve satır sayısı) ve sabit tohuma (SEED=42) sahip simülasyon betiği.
+
+Not (#112): Sentetik poliçe fiyatı (`prim_tutari`) kaldırılmıştır; program
+yalnız ortalaması 1 olan göreli katsayı hesaplar.
 
 Varsayılan çıktı: data/policeler.csv
 """
 
 import argparse
 import csv
-import os
 import random
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Optional, Tuple, List, Dict
+from typing import Optional, List, Dict
 
 # ── Sabit Tohum ──────────────────────────────────────────────────────────────
 DEFAULT_SEED = 42
@@ -119,13 +121,13 @@ POLICE_TURLERI = [
     "Trafik",
 ]
 
-# Branş bazlı varsayılan teminat ve prim sınırları (TL)
+# Branş bazlı varsayılan teminat sınırları (TL) — Issue #112 gereği prim_tutari üretilmez
 BRANS_LIMITLERI = {
-    "Konut":   {"teminat": (500_000, 5_000_000),   "prim_orani": (0.0020, 0.0050)},
-    "İş Yeri": {"teminat": (1_000_000, 15_000_000), "prim_orani": (0.0025, 0.0060)},
-    "DASK":    {"teminat": (300_000, 1_500_000),    "prim_orani": (0.0010, 0.0035)},
-    "Kasko":   {"teminat": (250_000, 2_500_000),    "prim_orani": (0.0150, 0.0350)},
-    "Trafik":  {"teminat": (100_000, 500_000),      "prim_orani": (0.0100, 0.0250)},
+    "Konut":   {"teminat": (500_000, 5_000_000)},
+    "İş Yeri": {"teminat": (1_000_000, 15_000_000)},
+    "DASK":    {"teminat": (300_000, 1_500_000)},
+    "Kasko":   {"teminat": (250_000, 2_500_000)},
+    "Trafik":  {"teminat": (100_000, 500_000)},
 }
 
 
@@ -176,18 +178,17 @@ def rastgele_tarih(baslangic: datetime, bitis: datetime) -> str:
 def police_uret(
     satir_sayisi: int = DEFAULT_SATIR_SAYISI,
     secili_iller: Optional[List[str]] = None,
-    prim_araligi: Optional[Tuple[float, float]] = None,
     seed: int = DEFAULT_SEED,
     tr61: bool = False,
 ) -> List[Dict]:
     """
-    Senaryoya uygun sentetik sigorta poliçeleri üretir.
+    Senaryoya uygun sentetik sigorta poliçeleri üretir (#112: prim_tutari içermez).
 
     Parametreler:
       satir_sayisi: Üretilecek toplam satır sayısı (varsayılan: 250).
       secili_iller: Filtreleme yapılacak il listesi. Verilmezse tüm referans iller kullanılır.
-      prim_araligi: (min_prim, max_prim) çifti. Verilirse primler bu aralıkta üretilir.
       seed: Tekrarlanabilirliği sağlayan rastgele tohum (varsayılan: 42).
+      tr61: True ise 43 TR61 ilçesinin tamamını kapsayan portföy üretilir.
     """
     random.seed(seed)
     if tr61 and secili_iller:
@@ -234,18 +235,9 @@ def police_uret(
         il_anahtari = il_anahtari_uret(il)
         police_turu = random.choice(POLICE_TURLERI)
 
-        # Teminat tutarı belirleme
+        # Teminat tutarı belirleme (#112 gereği sentetik prim_tutari üretilmez)
         t_alt, t_ust = BRANS_LIMITLERI[police_turu]["teminat"]
         teminat_tutari = round(random.uniform(t_alt, t_ust), 2)
-
-        # Prim tutarı belirleme (dışarıdan prim_araligi verilmişse öncelikli kullan)
-        if prim_araligi is not None:
-            p_min, p_max = prim_araligi
-            prim_tutari = round(random.uniform(p_min, p_max), 2)
-        else:
-            oran_alt, oran_ust = BRANS_LIMITLERI[police_turu]["prim_orani"]
-            prim_orani = random.uniform(oran_alt, oran_ust)
-            prim_tutari = round(teminat_tutari * prim_orani, 2)
 
         # Tarihler
         baslangic_tarihi = rastgele_tarih(baslangic_donemi, bitis_donemi)
@@ -270,7 +262,6 @@ def police_uret(
             "il_anahtari": il_anahtari,
             "police_turu": police_turu,
             "teminat_tutari": teminat_tutari,
-            "prim_tutari": prim_tutari,
             "baslangic_tarihi": baslangic_tarihi,
             "bitis_tarihi": bitis_tarihi,
             "bina_yasi": bina_yasi,
@@ -294,7 +285,6 @@ def csv_yaz(satirlar: List[Dict], dosya_yolu: str = "data/policeler.csv") -> str
         "il_anahtari",
         "police_turu",
         "teminat_tutari",
-        "prim_tutari",
         "baslangic_tarihi",
         "bitis_tarihi",
         "bina_yasi",
@@ -324,11 +314,11 @@ def main():
   # 2. Belirli illere göre simülasyon:
   python src/simulasyon.py --iller "Kocaeli,Kahramanmaraş,İzmir"
 
-  # 3. Dış prim aralığı ve satır sayısı belirleme:
-  python src/simulasyon.py --prim-min 2500 --prim-max 12000 --adet 500
+  # 3. 43 TR61 ilçesini kapsayan portföy üretimi:
+  python src/simulasyon.py --tr61 --cikti data/policeler-tr61.csv
 
-  # 4. Özel çıktı yolu ve özel tohum:
-  python src/simulasyon.py --cikti data/ozel-policeler.csv --tohum 99
+  # 4. Özel çıktı yolu, satır sayısı ve özel tohum:
+  python src/simulasyon.py --adet 500 --cikti data/ozel-policeler.csv --tohum 99
         """,
     )
     parser.add_argument(
@@ -343,18 +333,6 @@ def main():
         type=str,
         default=None,
         help="Simülasyona dahil edilecek virgülle ayrılmış il listesi (Örn: 'İstanbul,İzmir,Kahramanmaraş')",
-    )
-    parser.add_argument(
-        "--prim-min",
-        type=float,
-        default=None,
-        help="Dışarıdan belirlenen minimum prim tutarı (TL)",
-    )
-    parser.add_argument(
-        "--prim-max",
-        type=float,
-        default=None,
-        help="Dışarıdan belirlenen maksimum prim tutarı (TL)",
     )
     parser.add_argument(
         "--tohum", "--seed",
@@ -379,19 +357,9 @@ def main():
     if args.iller:
         secili_iller = [il.strip() for il in args.iller.split(",") if il.strip()]
 
-    # Prim aralığını doğrula
-    prim_araligi = None
-    if args.prim_min is not None or args.prim_max is not None:
-        p_min = args.prim_min if args.prim_min is not None else 500.0
-        p_max = args.prim_max if args.prim_max is not None else 50_000.0
-        if p_min > p_max:
-            parser.error("--prim-min, --prim-max değerinden büyük olamaz!")
-        prim_araligi = (p_min, p_max)
-
     veriler = police_uret(
         satir_sayisi=args.adet,
         secili_iller=secili_iller,
-        prim_araligi=prim_araligi,
         seed=args.tohum,
         tr61=args.tr61,
     )
