@@ -3,10 +3,12 @@ import csv
 import math
 from pathlib import Path
 if __package__:
+    from .ajan2_teminat import COVERAGE_COLUMNS, coverage_decisions
     from .ajan2_tr61 import (WEIGHTS, PolicyValidationError, expected_districts,
                              hazards_by_district, risk_components, validate_policies)
     from .ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population, recommendations
 else:
+    from ajan2_teminat import COVERAGE_COLUMNS, coverage_decisions
     from ajan2_tr61 import (WEIGHTS, PolicyValidationError, expected_districts,
                             hazards_by_district, risk_components, validate_policies)
     from ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population, recommendations
@@ -14,7 +16,7 @@ else:
 MODEL = "tr61-v3-taslak"
 METHOD = "ilce-riski / 43-ilce-ortalama-riski"
 DEFAULT_PORTFOLIO = Path(__file__).resolve().parents[1] / "data/policeler-tr61.csv"
-REQUIRED_COLUMNS = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi"}
+REQUIRED_COLUMNS = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi"} | COVERAGE_COLUMNS
 
 
 def read_policies(path):
@@ -39,17 +41,13 @@ def by_id(rows):
     return {p["police_id"].strip(): p for p in rows}
 
 
-def district_scores_v3(hazards, policies, *, allow_subset=False, reference_policies=None,
-                       default_policies=None, population_path=DEFAULT_POPULATION):
-    """(ilçe satırları, katsayı referansı) döndür.
+def reference_portfolio(policies, *, allow_subset=False, reference_policies=None, default_policies=None):
+    """(seçili gruplar, 43 ilçenin grupları, her grubun kaynağı) döndür.
 
-    Referans her zaman 43 ilçedir. Her ilçenin poliçeleri sırasıyla seçili portföyden,
-    yüklenen portföyün süzülmemiş halinden, yoksa varsayılan portföyden alınır.
+    Her ilçenin poliçeleri sırasıyla seçili portföyden, yüklenen portföyün süzülmemiş
+    halinden, yoksa varsayılan portföyden alınır.
     """
     expected = expected_districts()
-    by_key = hazards_by_district(hazards)
-    population = load_population(population_path)
-    denominator = math.log1p(max(population.values()))
     if default_policies is None:
         default_policies = read_policies(DEFAULT_PORTFOLIO)
 
@@ -60,15 +58,32 @@ def district_scores_v3(hazards, policies, *, allow_subset=False, reference_polic
         if uploaded and by_id(uploaded.get(key, [])) != by_id(rows):
             raise PolicyValidationError(f"Seçili portföy referans portföyle uyuşmuyor: {key}")
     defaults = validate_policies(default_policies, expected, require_premium=False)
-    layers = (("secili", selected), ("yuklenen", uploaded), ("varsayilan", defaults))
+    groups, origins = {}, {}
+    for name, layer in (("varsayilan", defaults), ("yuklenen", uploaded), ("secili", selected)):
+        groups.update(layer)
+        origins.update(dict.fromkeys(layer, name))
+    return selected, groups, origins
+
+
+def district_scores_v3(hazards, policies, *, population_path=DEFAULT_POPULATION, **portfolio):
+    """(ilçe satırları, katsayı referansı) döndür. Referans her zaman 43 ilçedir."""
+    results, reference, _, _ = analyze_v3(hazards, policies, population_path=population_path, **portfolio)
+    return results, reference
+
+
+def analyze_v3(hazards, policies, *, population_path=DEFAULT_POPULATION, **portfolio):
+    """(ilçe satırları, katsayı referansı, teminat kararları, teminat özeti) döndür."""
+    by_key = hazards_by_district(hazards)
+    population = load_population(population_path)
+    denominator = math.log1p(max(population.values()))
+    selected, groups, origins = reference_portfolio(policies, **portfolio)
 
     computed = {}
-    for key in sorted(expected):
-        origin, groups = next((name, g) for name, g in layers if key in g)
+    for key in sorted(groups):
         components = risk_components(by_key[key], groups[key])
         n = math.log1p(population[key]) / denominator
         raw = sum(WEIGHTS[k] * v for k, v in components.items())
-        computed[key] = (origin, components, n, round(max(20, min(95, 0.9 * raw + 10 * n)), 1))
+        computed[key] = (origins[key], components, n, round(max(20, min(95, 0.9 * raw + 10 * n)), 1))
 
     # fsum: toplama sırasından ve Python sürümünden bağımsız.
     mean = math.fsum(c[3] for c in computed.values()) / len(computed)
@@ -93,4 +108,5 @@ def district_scores_v3(hazards, policies, *, allow_subset=False, reference_polic
         "ilce_riskleri": [{"il_anahtari": k[0], "ilce_anahtari": k[1], "risk_skoru": c[3], "portfoy": c[0]}
                           for k, c in computed.items()],
     }
-    return results, reference
+    coefficients = {(r["il_anahtari"], r["ilce_anahtari"]): r["prim_katsayisi"] for r in results}
+    return results, reference, *coverage_decisions(selected, coefficients, groups)

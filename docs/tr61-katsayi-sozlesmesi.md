@@ -46,7 +46,9 @@ Alan | İçerik
 `yuklenen_data_ref` | `--referans-policeler` yolu veya `null`
 `varsayilan_data_ref` | `data/policeler-tr61.csv`
 
-Poliçe CSV'sinde zorunlu sütunlar: `police_id`, `il`, `ilce`, `il_anahtari`, `police_turu`, `bina_yasi`. `prim_tutari` zorunlu değildir. Varsa okunmadan atılır, geçersiz bir değer de red nedeni olmaz.
+Poliçe bazındaki `teminat_kararlari` ve `teminat_ozeti` alanları [teminat kararı kuralında](tr61-teminat-karari.md) tanımlıdır.
+
+Poliçe CSV'sinde zorunlu sütunlar: `police_id`, `il`, `ilce`, `il_anahtari`, `police_turu`, `bina_yasi`, `teminat_tutari`, `deprem_teminati`. `prim_tutari` zorunlu değildir. Varsa okunmadan atılır, geçersiz bir değer de red nedeni olmaz.
 
 ```sh
 python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler data/policeler-tr61.csv --output analiz-v3.json --tr61-v3
