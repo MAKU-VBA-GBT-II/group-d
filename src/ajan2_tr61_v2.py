@@ -44,6 +44,25 @@ def premium_mean(values):
     return total / len(values)
 
 
+BRANCH_ADVICE = {
+    "DASK": ("DASK poliçesinin geçerliliği ve beyan bilgileri kontrol edilsin.",
+             "DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin.",
+             "DASK geçerliliği ve bina dayanımı öncelikli incelensin."),
+    "Konut": ("Konut poliçesinin mevcut teminatları düzenli gözden geçirilsin.",
+              "Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin.",
+              "Konut deprem ek teminatı, limitler ve bina dayanımı öncelikli incelensin.")
+}
+GENERAL_ADVICE = ("Mevcut teminatlar düzenli olarak gözden geçirilsin",
+                  "Deprem teminatı ve mevcut limitler gözden geçirilsin",
+                  "Deprem teminatı ve bina dayanımı öncelikli incelensin")
+
+
+def recommendations(risk):
+    """İlçe riskine göre (karma öneri, branş önerileri)."""
+    level = 2 if risk >= 65 else 1 if risk >= 40 else 0
+    return GENERAL_ADVICE[level], {b: texts[level] for b, texts in BRANCH_ADVICE.items()}
+
+
 def branch_summary(rows, branch, risk, coefficient):
     values = [number(p, "prim_tutari") for p in rows if p["police_turu"] == branch]
     if not values:
@@ -52,17 +71,9 @@ def branch_summary(rows, branch, risk, coefficient):
     mean = premium_mean(values)
     if not math.isfinite(mean * coefficient):
         raise ValueError("Prim sonlu olmalı")
-    rules = {
-        "DASK": ("DASK poliçesinin geçerliliği ve beyan bilgileri kontrol edilsin.",
-                 "DASK beyan bilgileri ve güncel teminat limiti gözden geçirilsin.",
-                 "DASK geçerliliği ve bina dayanımı öncelikli incelensin."),
-        "Konut": ("Konut poliçesinin mevcut teminatları düzenli gözden geçirilsin.",
-                  "Konut poliçesinde deprem ek teminatı ve limitler gözden geçirilsin.",
-                  "Konut deprem ek teminatı, limitler ve bina dayanımı öncelikli incelensin.")
-    }
     return dict(police_sayisi=len(values), ortalama_mevcut_prim_tl=round(mean,2),
                 ortalama_onerilen_prim_tl=round(mean*coefficient,2),
-                police_onerisi=rules[branch][2 if risk>=65 else 1 if risk>=40 else 0])
+                police_onerisi=recommendations(risk)[1][branch])
 
 def district_scores_v2(hazards, policies, *, allow_subset=False, population_path=DEFAULT_POPULATION):
     population = load_population(population_path)
@@ -81,9 +92,7 @@ def district_scores_v2(hazards, policies, *, allow_subset=False, population_path
         row.update(model=MODEL, risk_skoru=risk, prim_katsayisi=coefficient,
                    ortalama_mevcut_prim_tl=round(mean, 2),
                    ortalama_onerilen_prim_tl=round(mean*coefficient,2),
-                   police_onerisi=("Deprem teminatı ve bina dayanımı öncelikli incelensin" if risk>=65 else
-                                   "Deprem teminatı ve mevcut limitler gözden geçirilsin" if risk>=40 else
-                                   "Mevcut teminatlar düzenli olarak gözden geçirilsin"),
+                   police_onerisi=recommendations(risk)[0],
                    nufus=dict(deger=population[key], referans_yili=2025, kaynak_url=SOURCE,
                               normalize_deger=n, agirlik=10, risk_katkisi=10*n),
                    branslar={b.lower():branch_summary(rows,b,risk,coefficient) for b in ("DASK","Konut")})

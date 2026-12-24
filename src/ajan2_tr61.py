@@ -29,7 +29,7 @@ class PolicyValidationError(ValueError):
     """Kullanıcı portföyü hatası."""
 
 
-def validate_policies(policies, expected, allow_subset=False):
+def validate_policies(policies, expected, allow_subset=False, *, require_premium=True):
     groups = defaultdict(list)
     seen = set()
     for p in policies:
@@ -52,19 +52,24 @@ def validate_policies(policies, expected, allow_subset=False):
                 number(p, "bina_yasi")
             except (ValueError, TypeError) as exc:
                 raise PolicyValidationError("Geçersiz bina yaşı") from exc
-        try:
-            number(p, "prim_tutari")
-        except (ValueError, TypeError) as exc:
-            raise PolicyValidationError("Geçersiz veya eksik TL prim tutarı") from exc
+        if require_premium:
+            try:
+                number(p, "prim_tutari")
+            except (ValueError, TypeError) as exc:
+                raise PolicyValidationError("Geçersiz veya eksik TL prim tutarı") from exc
         groups[key].append(p)
     if not groups or (not allow_subset and set(groups) != expected):
         raise PolicyValidationError("Poliçe ilçe kapsamı eksik")
     return groups
 
 
-def district_scores(hazards, policies, *, allow_subset=False):
-    expected = {(il_anahtari_uret(il), il_anahtari_uret(d))
-                for il, districts in TR61_IL_ILCE_REHBERI.items() for d in districts}
+def expected_districts():
+    return {(il_anahtari_uret(il), il_anahtari_uret(d))
+            for il, districts in TR61_IL_ILCE_REHBERI.items() for d in districts}
+
+
+def hazards_by_district(hazards):
+    expected = expected_districts()
     by_key = {}
     for h in hazards:
         key = (h["il_anahtari"], h["ilce_anahtari"])
@@ -73,35 +78,46 @@ def district_scores(hazards, policies, *, allow_subset=False):
         by_key[key] = h
     if set(by_key) != expected:
         raise ValueError("43 ilçe tehlike kapsamı eksik")
-    groups = validate_policies(policies, expected, allow_subset)
+    return by_key
+
+
+def risk_components(h, rows):
+    """Bir ilçenin on normalize risk bileşeni."""
+    count = number(h, "son_10_yil_deprem_sayisi")
+    total = number(h, "deprem_sayisi")
+    if count > total:
+        raise ValueError("Deprem sayıları tutarsız")
+    # Olay olmayan ilçede olay istatistiği uygulanmaz; tehlike katmanı korunur.
+    components = {
+        "pga": bounded(number(h, "pga_475_g") / 0.8),
+        "fault": 1 - bounded(number(h, "en_yakin_fay_km") / 50),
+        "density": bounded(number(h, "fay_sayisi_25km") / 20),
+        "frequency": bounded(math.log1p(count) / math.log1p(1000)),
+        "maximum": bounded(number(h, "maks_buyukluk", -2) / 8) if total else 0,
+        "mean": bounded(number(h, "ort_buyukluk", -2) / 8) if total else 0,
+        "depth": 1 - bounded(number(h, "ort_derinlik_km") / 70) if total else 0,
+        "energy": bounded((number(h, "toplam_sismik_enerji_log10", -10) - 8) / 10) if total else 0,
+    }
+    ages, branches = [], []
+    for p in rows:
+        branch = p["police_turu"]
+        if branch not in BRANCH:
+            raise ValueError("Bilinmeyen poliçe türü")
+        branches.append(BRANCH[branch])
+        if branch in ("Konut", "İş Yeri", "DASK"):
+            ages.append(bounded(number(p, "bina_yasi") / 60))
+    components["age"] = sum(ages) / len(ages) if ages else 0
+    components["branch"] = sum(branches) / len(branches)
+    return components
+
+
+def district_scores(hazards, policies, *, allow_subset=False):
+    by_key = hazards_by_district(hazards)
+    groups = validate_policies(policies, expected_districts(), allow_subset)
     result = []
     for key in sorted(groups):
         h, rows = by_key[key], groups[key]
-        count = number(h, "son_10_yil_deprem_sayisi")
-        total = number(h, "deprem_sayisi")
-        if count > total:
-            raise ValueError("Deprem sayıları tutarsız")
-        # Olay olmayan ilçede olay istatistiği uygulanmaz; tehlike katmanı korunur.
-        components = {
-            "pga": bounded(number(h, "pga_475_g") / 0.8),
-            "fault": 1 - bounded(number(h, "en_yakin_fay_km") / 50),
-            "density": bounded(number(h, "fay_sayisi_25km") / 20),
-            "frequency": bounded(math.log1p(count) / math.log1p(1000)),
-            "maximum": bounded(number(h, "maks_buyukluk", -2) / 8) if total else 0,
-            "mean": bounded(number(h, "ort_buyukluk", -2) / 8) if total else 0,
-            "depth": 1 - bounded(number(h, "ort_derinlik_km") / 70) if total else 0,
-            "energy": bounded((number(h, "toplam_sismik_enerji_log10", -10) - 8) / 10) if total else 0,
-        }
-        ages, branches = [], []
-        for p in rows:
-            branch = p["police_turu"]
-            if branch not in BRANCH:
-                raise ValueError("Bilinmeyen poliçe türü")
-            branches.append(BRANCH[branch])
-            if branch in ("Konut", "İş Yeri", "DASK"):
-                ages.append(bounded(number(p, "bina_yasi") / 60))
-        components["age"] = sum(ages) / len(ages) if ages else 0
-        components["branch"] = sum(branches) / len(branches)
+        components = risk_components(h, rows)
         risk = round(max(20, min(95, sum(WEIGHTS[k] * v for k, v in components.items()))), 1)
         coefficient = round(1 + risk * 0.0085, 2)
         base_mean = sum(number(p, "prim_tutari") for p in rows) / len(rows)

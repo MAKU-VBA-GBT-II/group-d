@@ -48,3 +48,6 @@ Doğrulama kurallarından herhangi biri ihlal edilirse işlem durdurulur ve Ajan
 
 ## TR61 — entegrasyon taslağı
 TR61 tarihsel olay tarihlerini güncel olay filtresiyle eleme. Kaynak ve üretim zamanlarının güncelliğini kontrol et; 43 ilçe tehlike katmanını ve gerçek kaynak referanslarını iste.
+
+## TR61 V3 — Fiyatsız portföy (#112)
+`--tr61-v3` verildiğinde poliçe CSV'sinde `prim_tutari` isteme. Sütun varsa kullanma. Zorunlu sütunlar için [TR61 V3 katsayı ve çıktı sözleşmesi](../../docs/tr61-katsayi-sozlesmesi.md) belgesine uy.
