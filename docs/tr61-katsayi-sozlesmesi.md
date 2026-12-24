@@ -29,7 +29,7 @@ Durum | `--referans-policeler` | Sonuç
 Kullanıcı CSV'si, filtre yok | Gerekmez | CSV'de olmayan ilçeler `varsayilan`
 Kullanıcı CSV'si, ilçe filtresi | **Zorunlu** | Seçilen ilçenin katsayısı, filtresiz kullanıcı CSV'siyle aynı
 
-Seçili ilçenin poliçeleri `--referans-policeler` içindeki aynı ilçeyle birebir aynı kimlikleri taşımalıdır. Taşımazsa Ajan 2 red verir.
+Seçili ilçenin poliçeleri `--referans-policeler` içindeki aynı ilçenin poliçeleriyle birebir aynı olmalıdır: kimlikler ve satırdaki bütün alanlar (`prim_tutari` hariç). Satır sırası fark etmez. Bir alan bile farklıysa Ajan 2 red verir. Filtre bu yüzden satırları süzmeli, değerleri yeniden biçimlendirmemelidir.
 
 ## Ajan 2 çıktısı
 
@@ -60,6 +60,7 @@ Ajan 3 bu hesabı Ajan 2'nin kodunu çağırmadan tekrarlar. Girdileri Ajan 1 za
 - `ortalama_risk` bağımsız hesaptan `1e-8`'den fazla farklı.
 - 43 katsayının yuvarlama öncesi ortalaması 1'den `1e-8`'den fazla farklı.
 - Bir ilçenin katsayısı bağımsız hesaptan farklı.
+- `--referans-policeler` verilmiş ve seçili bir ilçenin poliçe satırları oradakinden farklı.
 - Çıktıda adı `_tl` ile biten bir alan veya `prim_tutari` var.
 
 ## Geçiş
