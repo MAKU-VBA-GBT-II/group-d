@@ -189,6 +189,95 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             with self.assertRaises(ValueError):
                 generate_tr61_district_pdf(dict(bundle, status="cancelled"))
 
+    def test_02b_kurumsal_pdf_tek_ilce_karar_ve_uzun_oneri_duzeni(self):
+        """Kurumsal HTML/CSS/SVG PDF şablonu (#110, #111, #112, #113) ve gömülü fontları doğrular."""
+        from tr61_rapor import build_tr61_pdf_html
+
+        fonts_dir = BASE_DIR / "assets" / "fonts"
+        self.assertTrue((fonts_dir / "IBMPlexSans-Variable.ttf").exists())
+        self.assertTrue((fonts_dir / "SourceSans3-Variable.ttf").exists())
+        self.assertTrue((fonts_dir / "OFL-IBMPlexSans.txt").exists())
+        self.assertTrue((fonts_dir / "OFL-SourceSans3.txt").exists())
+
+        long_rec = (
+            "En yakın diri fay hattı 3.2 km mesafededir ve son 10 yılda 145 deprem kaydedilmiştir; "
+            "26 yıllık binada deprem teminatı eksik olup poliçe süresi dolduğu için öncelikle yenilenmesi "
+            "ve teminat yapısının artırılması önerilmektedir."
+        )
+        single_bundle = {
+            "status": "approved",
+            "run_id": "test-run-kurumsal-1",
+            "session_slug": "oturum_kurumsal_tek_ilce",
+            "nufus_kaynagi": "https://veriportali.tuik.gov.tr/",
+            "model": "tr61-v2-taslak",
+            "kapsam": "csv-ilceleri",
+            "kapsam_etiketi": "Seçilen ilçeler (1 ilçe)",
+            "is_custom_csv": False,
+            "disclaimer": "Eğitim amaçlıdır; gerçek fiyat teklifi değildir.",
+            "archive_fetched_at": "2026-12-24T10:00:00Z",
+            "hazard_sources": ["GEM Active Faults", "ESHM20"],
+            "audit_time": "2026-12-24T10:05:00Z",
+            "decision_reason": "Tüm kontrollerden geçti.",
+            "executive_summary": "Tek ilçe kapsamındaki örnek değerlendirmede Burdur Merkez için katsayı 1.26 çıkmıştır.",
+            "summary_stats": {
+                "district_count": 1,
+                "policy_count": 6,
+                "below_one_count": 0,
+                "equal_one_count": 0,
+                "above_one_count": 1,
+                "max_coeff": 1.26,
+                "max_coeff_label": "BURDUR / Merkez",
+                "min_coeff": 1.26,
+                "min_coeff_label": "BURDUR / Merkez",
+                "decision_counts": {"artır": 2, "koru": 1, "azalt": 0},
+            },
+            "rows": [
+                {
+                    "il_anahtari": "BURDUR",
+                    "ilce_anahtari": "MERKEZ",
+                    "ilce": "Merkez",
+                    "police_sayisi": 6,
+                    "risk_skoru": 61.2,
+                    "prim_katsayisi": 1.26,
+                    "katsayi_yonu": "ustunde",
+                    "katsayi_aciklama": "ortalamanın %26 üstünde",
+                    "teminat_karari": "artır",
+                    "police_onerisi": long_rec,
+                    "police_onerileri": [
+                        {
+                            "sira": "1",
+                            "police_turu": "Konut",
+                            "bina_yasi": "26",
+                            "karar": "artır",
+                            "oneri": long_rec,
+                        }
+                    ],
+                    "enlem": 37.72,
+                    "boylam": 30.29,
+                    "pga_475_g": 0.306,
+                    "en_yakin_fay_km": 1.07,
+                    "deprem_sayisi": 421,
+                    "maks_buyukluk": 6.9,
+                }
+            ],
+        }
+
+        html_out = build_tr61_pdf_html(single_bundle)
+        self.assertIn("IBM Plex Sans", html_out)
+        self.assertIn("Source Sans 3", html_out)
+        self.assertIn("<svg", html_out)
+        self.assertIn("ortalamanın %26 üstünde", html_out)
+        self.assertIn("Artır: 2", html_out)
+        self.assertIn(long_rec, html_out)
+        self.assertNotIn("Mevcut Ort. TL", html_out)
+        self.assertNotIn("Önerilen Ort. TL", html_out)
+        self.assertNotIn("POL-00001", html_out)
+
+        pdf_bytes = generate_tr61_district_pdf(single_bundle)
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+        self.assertGreater(len(pdf_bytes), 5000)
+        self.assertNotIn(b"POL-00001", pdf_bytes)
+
     def test_03_uibridge_dinamik_izin_ve_iptal(self):
         bridge = UiBridge()
         with bridge.lock:

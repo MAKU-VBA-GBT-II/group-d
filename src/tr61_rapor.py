@@ -1,28 +1,34 @@
 #!/usr/bin/env python3
 """
-EMİN SİGORTA (Grup D) — TR61 Portföy Kapsamı, Ekran Özeti ve Çok Sayfalı PDF Rapor Üreticisi.
+EMİN SİGORTA (Grup D) — TR61 Portföy Kapsamı, Ekran Özeti ve Kurumsal PDF Rapor Üreticisi.
 
-`docs/tr61-raporlama-sozlesmesi.md` kurallarına uygun olarak:
+Kurallar (#89, #90, #110, #111, #112, #113):
 - Örnek portföy veya yüklenen kullanıcı CSV'sini doğrular ve il/ilçe filtresi uygular,
-- Ajan 2 ilçe risk/prim sonuçlarını Ajan 1 `ilce_tehlike_ozeti` katmanıyla birleştirir,
-- Yalnızca Ajan 3 `onay` kararlı koşular için çok sayfalı, tekrarlayan başlıklı Türkçe UTF-8 PDF üretir,
-- Red veya iptal durumlarında nihai PDF üretmez; genel PDF'de poliçe kimlikleri veya kişisel veri yayımlamaz.
+- Ajan 2 ilçe katsayı/karar/öneri sonuçlarını Ajan 1 `ilce_tehlike_ozeti` katmanıyla birleştirir,
+- Yalnızca Ajan 3 `onay` kararlı koşular için antetli, logolu, SVG grafikli ve gömülü SIL OFL
+  Türkçe yazı tipli dikey A4 kurumsal PDF üretir (Playwright HTML/CSS),
+- Red veya iptal durumlarında nihai PDF üretmez; genel PDF'de poliçe kimlikleri yayımlamaz.
 """
 
 from __future__ import annotations
 
+import asyncio
+import base64
 import csv
 import hashlib
+import html
 import io
 import json
-import textwrap
+import os
+import tempfile
+import threading
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from matplotlib import rc_context
-from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
-from matplotlib.patches import Rectangle
+from playwright.sync_api import sync_playwright
 
 try:
     from .ajan2_tr61 import PolicyValidationError, validate_policies
@@ -48,20 +54,23 @@ TR61_EXPECTED_KEYS = {
     for ilce in ilceler
 }
 
-_PDF_HEADER_COLS = [
-    ("İl", 0.085, "left"),
-    ("İlçe", 0.115, "left"),
-    ("Pol.", 0.045, "right"),
-    ("Risk", 0.050, "right"),
-    ("Katsayı", 0.060, "right"),
-    ("Mevcut Ort. TL", 0.105, "right"),
-    ("Önerilen Ort. TL", 0.115, "right"),
-    ("PGA (g)", 0.060, "right"),
-    ("Fay (km)", 0.065, "right"),
-    ("Deprem", 0.060, "right"),
-    ("Maks. M", 0.060, "right"),
-    ("Teminat Önerisi", 0.180, "left"),
-]
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_FONTS_DIR = _REPO_ROOT / "assets" / "fonts"
+_HEADING_FONT_FILE = _FONTS_DIR / "IBMPlexSans-Variable.ttf"
+_BODY_FONT_FILE = _FONTS_DIR / "SourceSans3-Variable.ttf"
+
+# Özgün kurumsal amblem (gerçek bir sigorta şirketine ait olmayan geometrik logo)
+EMIN_SIGORTA_LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="34" height="34" role="img" aria-label="Emin Sigorta Logosu">
+  <defs>
+    <linearGradient id="esShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2942"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 3L6 9.5V21c0 10.1 6.8 18.2 16 20.5C31.2 39.2 38 31.1 38 21V9.5L22 3z" fill="url(#esShieldGrad)"/>
+  <path d="M22 6.8L9.6 11.8v9.1c0 8.1 5.2 14.7 12.4 16.8 7.2-2.1 12.4-8.7 12.4-16.8v-9.1L22 6.8z" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.7"/>
+  <polyline points="11,23 16,23 18.5,16 22,29 25.5,19 28,23 33,23" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>"""
 
 
 def read_policy_csv_rows(
@@ -225,6 +234,42 @@ def prepare_policy_csv_for_chain(
     }
 
 
+def describe_coefficient(katsayi: float) -> Tuple[str, str]:
+    """
+    Katsayının 1.00 referansına göre yönünü ve okunabilir açıklamasını döndürür (#112).
+
+    Dönüş: (yon: 'altinda' | 'esit' | 'ustunde', aciklama: str)
+    """
+    rounded = round(float(katsayi), 2)
+    diff_pct = round((float(katsayi) - 1.0) * 100)
+    if rounded == 1.0 or diff_pct == 0:
+        return "esit", "ortalama düzeyde"
+    if rounded > 1.0:
+        return "ustunde", f"ortalamanın %{abs(diff_pct)} üstünde"
+    return "altinda", f"ortalamanın %{abs(diff_pct)} altında"
+
+
+def normalize_decision_label(raw: Any) -> str:
+    """Teminat karar yönünü ('artır', 'koru', 'azalt' veya '') olarak normalize eder (#110)."""
+    text = str(raw or "").strip().lower()
+    mapping = {
+        "artir": "artır",
+        "artır": "artır",
+        "artirma": "artır",
+        "artırma": "artır",
+        "increase": "artır",
+        "koru": "koru",
+        "koruma": "koru",
+        "keep": "koru",
+        "maintain": "koru",
+        "azalt": "azalt",
+        "azaltma": "azalt",
+        "decrease": "azalt",
+        "reduce": "azalt",
+    }
+    return mapping.get(text, "")
+
+
 def _find_latest_step_artifact(record: Dict[str, Any], agent_name: str, repo_root: Path) -> Optional[Path]:
     steps = record.get("steps") or []
     for step in reversed(steps):
@@ -242,51 +287,120 @@ def _find_latest_step_artifact(record: Dict[str, Any], agent_name: str, repo_roo
     return None
 
 
-def v2_ozet(row):
-    n = row["nufus"]
-    fields = {"2025 nüfusu": n["deger"], "Nüfus katkısı (puan)": round(n["risk_katkisi"], 3)}
-    for name in ("DASK", "Konut"):
-        group = row["branslar"][name.lower()]
-        fields[name + " adet"] = group["police_sayisi"]
-        for label, key in ((" mevcut TL", "ortalama_mevcut_prim_tl"),
-                           (" önerilen TL", "ortalama_onerilen_prim_tl"),
-                           (" öneri", "police_onerisi")):
-            fields[name + label] = group[key] if group[key] is not None else "Veri yok"
+def v2_ozet(row: Dict[str, Any]) -> Dict[str, Any]:
+    """İlçe satırındaki 2025 nüfus ve branş bilgilerini özetler; mevcut TL alanları varsa korur."""
+    n = row.get("nufus") or {}
+    fields: Dict[str, Any] = {
+        "2025 nüfusu": n.get("deger", 0),
+        "Nüfus katkısı (puan)": round(float(n.get("risk_katkisi", 0.0)), 3),
+    }
+    branslar = row.get("branslar") or {}
+    branch_names = ["DASK", "Konut"]
+    if "iş yeri" in branslar or "is_yeri" in branslar:
+        branch_names.append("İş Yeri")
+    for name in branch_names:
+        key_l = name.lower()
+        group = branslar.get(key_l) or branslar.get("is_yeri" if name == "İş Yeri" else key_l) or {}
+        fields[name + " adet"] = group.get("police_sayisi", 0)
+        if "ortalama_mevcut_prim_tl" in group:
+            v_cur = group.get("ortalama_mevcut_prim_tl")
+            fields[name + " mevcut TL"] = v_cur if v_cur is not None else "Veri yok"
+        if "ortalama_onerilen_prim_tl" in group:
+            v_rec = group.get("ortalama_onerilen_prim_tl")
+            fields[name + " önerilen TL"] = v_rec if v_rec is not None else "Veri yok"
+        oneri = group.get("police_onerisi")
+        fields[name + " öneri"] = oneri if oneri not in (None, "") else "Veri yok"
+        karar = normalize_decision_label(group.get("teminat_karari") or group.get("karar"))
+        if karar:
+            fields[name + " karar"] = karar
     return fields
 
 
-def brans_sayfasi(pdf, rows, page, total, bundle):
-    fig = Figure(figsize=(11.69, 8.27))
-    fig.text(.04, .92, "DASK ve Konut  /  İlçe bazında ortalama primler", fontsize=17, color="#123558")
-    fig.text(.04, .875, "TÜİK ADNKS 2025   ·   Nüfus katkısı en fazla 10 puandır.   ·   Tutarlar TL cinsindendir.", fontsize=10)
-    fig.text(.04, .847, bundle["nufus_kaynagi"], fontsize=7, color="#425569")
-    columns = (.04, .205, .285, .355, .433, .455)
-    for x, label in zip(columns, ("İl / İlçe", "Branş", "Adet", "Mevcut", "Önerilen", "Teminat önerisi")):
-        fig.text(x, .815, label, ha="right" if x in columns[2:5] else "left", fontsize=9, weight="bold")
-    for i, row in enumerate(rows):
-        y = .765 - i * .096
-        fields = row["v2_ozet"]
-        fig.text(.04, y, row["il_anahtari"] + " / " + row["ilce"], fontsize=8, weight="bold")
-        fig.text(.04, y-.032, f'{fields["2025 nüfusu"]} kişi · {fields["Nüfus katkısı (puan)"]:.3f} puan', fontsize=8)
-        for j, name in enumerate(("DASK", "Konut")):
-            line = y - j * .032
-            fig.text(.205, line, name, fontsize=8)
-            for x, suffix in zip(columns[2:5], (" adet", " mevcut TL", " önerilen TL")):
-                v = fields[name + suffix]
-                fig.text(x, line, f"{v:.2f}" if isinstance(v, float) else str(v), ha="right", fontsize=8)
-            fig.text(.455, line, fields[name + " öneri"], fontsize=8)
-    fig.text(.04, .055, f'{bundle["kapsam_etiketi"]}   ·   Eğitim amaçlı tahminlerdir. Gerçek fiyat teklifi değildir.', fontsize=9)
-    fig.text(.96, .055, f"Sayfa {page} / {total}", ha="right", fontsize=9)
-    pdf.savefig(fig)
+def _sanitize_policy_recommendations(raw_items: Any) -> List[Dict[str, str]]:
+    """Poliçe düzeyindeki önerilerden kimlikleri gizleyerek güvenli liste üretir."""
+    if not isinstance(raw_items, list):
+        return []
+    cleaned: List[Dict[str, str]] = []
+    for idx, item in enumerate(raw_items, start=1):
+        if not isinstance(item, dict):
+            continue
+        turu = str(item.get("police_turu") or item.get("brans") or "Poliçe").strip()
+        karar = normalize_decision_label(item.get("teminat_karari") or item.get("karar"))
+        oneri = str(item.get("oneri") or item.get("police_onerisi") or item.get("gerekce") or "").strip()
+        yas = item.get("bina_yasi")
+        if not oneri and not karar:
+            continue
+        cleaned.append(
+            {
+                "sira": str(idx),
+                "police_turu": turu,
+                "bina_yasi": str(yas) if yas is not None else "—",
+                "karar": karar,
+                "oneri": oneri,
+            }
+        )
+    return cleaned
+
+
+def _compute_decision_counts(rows: List[Dict[str, Any]], a2_out: Dict[str, Any]) -> Dict[str, int]:
+    """Özet alanı için artır / koru / azalt sayılarını hesaplar (#110)."""
+    explicit = a2_out.get("karar_sayilari")
+    if isinstance(explicit, dict):
+        return {
+            "artır": int(explicit.get("artır", explicit.get("artir", 0)) or 0),
+            "koru": int(explicit.get("koru", 0) or 0),
+            "azalt": int(explicit.get("azalt", 0) or 0),
+        }
+    counts = {"artır": 0, "koru": 0, "azalt": 0}
+    for row in rows:
+        policy_recs = row.get("police_onerileri") or []
+        if policy_recs:
+            for item in policy_recs:
+                k = normalize_decision_label(item.get("karar"))
+                if k in counts:
+                    counts[k] += 1
+        else:
+            k = normalize_decision_label(row.get("teminat_karari"))
+            if k in counts:
+                counts[k] += 1
+    return counts
+
+
+def _build_default_executive_summary(
+    rows: List[Dict[str, Any]],
+    kapsam_etiketi: str,
+    below_one: int,
+    equal_one: int,
+    above_one: int,
+    max_row: Dict[str, Any],
+    min_row: Dict[str, Any],
+    decision_counts: Dict[str, int],
+) -> str:
+    """Ajan 3 ayrıca özet sağlamadığında onaylı veriden 3-4 cümlelik yönetici özeti üretir."""
+    mean_risk = sum(float(r.get("risk_skoru", 0.0)) for r in rows) / len(rows)
+    total_policies = sum(int(r.get("police_sayisi", 0)) for r in rows)
+    max_name = f"{max_row['il_anahtari']} / {max_row['ilce']}"
+    min_name = f"{min_row['il_anahtari']} / {min_row['ilce']}"
+    sentences = [
+        f"Bağımsız denetimden onay alarak tamamlanan bu koşuda {kapsam_etiketi} kapsamında toplam {total_policies} poliçe değerlendirilmiş, ortalama bölge risk skoru {mean_risk:.2f}/100 olarak hesaplanmıştır.",
+        f"En yüksek katsayı {float(max_row['prim_katsayisi']):.2f} ({max_row['katsayi_aciklama']}) ile {max_name} ilçesinde, en düşük katsayı ise {float(min_row['prim_katsayisi']):.2f} ({min_row['katsayi_aciklama']}) ile {min_name} ilçesinde gözlenmiştir.",
+        f"Değerlendirilen {len(rows)} ilçenin {below_one} adedi 1,00 referansının altında, {equal_one} adedi 1,00 düzeyinde ve {above_one} adedi 1,00 referansının üstünde yer almaktadır.",
+    ]
+    total_decisions = sum(decision_counts.values())
+    if total_decisions > 0:
+        sentences.append(
+            f"Teminat önerilerinde {decision_counts['artır']} artır, {decision_counts['koru']} koru ve {decision_counts['azalt']} azalt kararı üretilmiştir."
+        )
+    return " ".join(sentences)
 
 
 def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Optional[Dict[str, Any]]:
     """
-    Onaylı bir TR61 koşusundan arayüz tablosu ve PDF üretimi için güvenli özet paket çıkarır.
+    Onaylı bir TR61 koşusundan arayüz tablosu ve kurumsal PDF üretimi için güvenli özet paket çıkarır.
 
     - Red veya iptal edilmiş koşularda `None` döndürür.
-    - Tehlike/fay/deprem metriklerini Ajan 1 `ilce_tehlike_ozeti` katmanından birleştirir.
-    - Poliçe kimliklerini (`police_idleri`) ve kişisel alanları dışarıda bırakır.
+    - Tehlike/fay/deprem ve koordinat metriklerini Ajan 1 `ilce_tehlike_ozeti` katmanından birleştirir.
+    - Poliçe kimliklerini (`police_idleri`) dışarıda bırakır.
     """
     if not isinstance(record, dict) or record.get("status") != "approved":
         return None
@@ -296,11 +410,12 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         return None
     a2_msg = json.loads(a2_path.read_text(encoding="utf-8"))
     a2_out = (a2_msg.get("payload") or {}).get("output") or {}
-    if a2_out.get("model") == "tr61-v2-taslak" and (
+    model_name = str(a2_out.get("model") or "")
+    if model_name.startswith("tr61-v2") and (
         not record.get("run_id") or record["run_id"] != a2_msg.get("envelope", {}).get("run_id")
     ):
         return None
-    if a2_out.get("model") not in ("tr61-v1-taslak", "tr61-v2-taslak"):
+    if model_name not in ("tr61-v1-taslak", "tr61-v2-taslak", "tr61-v2", "tr61-v3-taslak"):
         return None
 
     hazard_by_key: Dict[Tuple[str, str], Dict[str, Any]] = {}
@@ -308,7 +423,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
     a1_path = _find_latest_step_artifact(record, "ajan1", repo_root)
     if a1_path is not None:
         a1_msg = json.loads(a1_path.read_text(encoding="utf-8"))
-        if a2_out["model"] == "tr61-v2-taslak" and a1_msg.get("envelope", {}).get("run_id") != record["run_id"]:
+        if model_name.startswith("tr61-v2") and a1_msg.get("envelope", {}).get("run_id") != record["run_id"]:
             return None
         a1_payload = a1_msg.get("payload") or {}
         archive_fetched_at = str((a1_payload.get("source_ref") or {}).get("fetched_at") or "")
@@ -322,26 +437,36 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
     for row in sorted(raw_rows, key=lambda r: float(r.get("risk_skoru", 0)), reverse=True):
         key = (str(row.get("il_anahtari", "")), str(row.get("ilce_anahtari", "")))
         h = hazard_by_key.get(key, {})
-        joined_rows.append({
-            **({"v2_ozet": v2_ozet(row)} if a2_out["model"] == "tr61-v2-taslak" else {}),
-            "il_anahtari": key[0],
-            "ilce_anahtari": key[1],
-            "ilce": str(row.get("ilce") or h.get("ilce") or key[1]),
-            "police_sayisi": int(row.get("police_sayisi", 0)),
-            "risk_skoru": float(row.get("risk_skoru", 0.0)),
-            "prim_katsayisi": float(row.get("prim_katsayisi", 1.0)),
-            "ortalama_mevcut_prim_tl": float(row.get("ortalama_mevcut_prim_tl", 0.0)),
-            "ortalama_onerilen_prim_tl": float(row.get("ortalama_onerilen_prim_tl", 0.0)),
-            "police_onerisi": str(row.get("police_onerisi") or ""),
-            "pga_475_g": h.get("pga_475_g"),
-            "en_yakin_fay_km": h.get("en_yakin_fay_km"),
-            "fay_sayisi_25km": h.get("fay_sayisi_25km"),
-            "deprem_sayisi": h.get("deprem_sayisi"),
-            "son_10_yil_deprem_sayisi": h.get("son_10_yil_deprem_sayisi"),
-            "maks_buyukluk": h.get("maks_buyukluk"),
-            "ort_buyukluk": h.get("ort_buyukluk"),
-            "uretim_zamani": str(row.get("uretim_zamani") or ""),
-        })
+        katsayi = float(row.get("prim_katsayisi") if row.get("prim_katsayisi") is not None else row.get("katsayi", 1.0))
+        k_yon, k_aciklama = describe_coefficient(katsayi)
+        karar_yonu = normalize_decision_label(row.get("teminat_karari") or row.get("karar"))
+        police_onerileri = _sanitize_policy_recommendations(row.get("police_onerileri"))
+        joined_rows.append(
+            {
+                **({"v2_ozet": v2_ozet(row)} if "nufus" in row and "branslar" in row else {}),
+                "il_anahtari": key[0],
+                "ilce_anahtari": key[1],
+                "ilce": str(row.get("ilce") or h.get("ilce") or key[1]),
+                "police_sayisi": int(row.get("police_sayisi", 0)),
+                "risk_skoru": float(row.get("risk_skoru", 0.0)),
+                "prim_katsayisi": katsayi,
+                "katsayi_yonu": k_yon,
+                "katsayi_aciklama": k_aciklama,
+                "teminat_karari": karar_yonu,
+                "police_onerisi": str(row.get("police_onerisi") or ""),
+                "police_onerileri": police_onerileri,
+                "enlem": h.get("enlem") if h.get("enlem") is not None else row.get("enlem"),
+                "boylam": h.get("boylam") if h.get("boylam") is not None else row.get("boylam"),
+                "pga_475_g": h.get("pga_475_g"),
+                "en_yakin_fay_km": h.get("en_yakin_fay_km"),
+                "fay_sayisi_25km": h.get("fay_sayisi_25km"),
+                "deprem_sayisi": h.get("deprem_sayisi"),
+                "son_10_yil_deprem_sayisi": h.get("son_10_yil_deprem_sayisi"),
+                "maks_buyukluk": h.get("maks_buyukluk"),
+                "ort_buyukluk": h.get("ort_buyukluk"),
+                "uretim_zamani": str(row.get("uretim_zamani") or ""),
+            }
+        )
 
     kapsam = str(a2_out.get("kapsam") or ("tam-tr61" if len(joined_rows) == 43 else "csv-ilceleri"))
     kapsam_etiketi = (
@@ -357,7 +482,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         portfolio_note = "Sentetik örnek TR61 portföyü (data/policeler-tr61.csv) kullanılmıştır."
     disclaimer = (
         f"{portfolio_note} Sonuçlar kalibre edilmemiş eğitim amaçlı göreli risk endeksi ve "
-        "TL tahminidir; gerçek sigorta fiyat teklifi yerine geçmez."
+        "katsayı değerlendirmesidir; gerçek sigorta fiyat teklifi yerine geçmez."
     )
 
     hazards_sources = [
@@ -366,12 +491,41 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         if isinstance(s, dict)
     ]
 
+    decision_counts = _compute_decision_counts(joined_rows, a2_out)
+    below_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "altinda")
+    equal_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "esit")
+    above_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "ustunde")
+    max_coeff_row = max(joined_rows, key=lambda r: float(r["prim_katsayisi"])) if joined_rows else None
+    min_coeff_row = min(joined_rows, key=lambda r: float(r["prim_katsayisi"])) if joined_rows else None
+
+    explicit_exec_summary = (
+        record.get("executive_summary")
+        or (record.get("final_decision") or {}).get("yonetici_ozeti")
+        or a2_out.get("yonetici_ozeti")
+        or ""
+    )
+    if not str(explicit_exec_summary).strip() and joined_rows and max_coeff_row and min_coeff_row:
+        explicit_exec_summary = _build_default_executive_summary(
+            joined_rows,
+            kapsam_etiketi,
+            below_one,
+            equal_one,
+            above_one,
+            max_coeff_row,
+            min_coeff_row,
+            decision_counts,
+        )
+
     return {
         "status": record["status"],
         "run_id": str(record.get("run_id") or ""),
         "session_slug": str(record.get("session_slug") or ""),
-        "nufus_kaynagi": raw_rows[0]["nufus"]["kaynak_url"] if raw_rows and a2_out["model"] == "tr61-v2-taslak" else "",
-        "model": str(a2_out.get("model") or "tr61-v1-taslak"),
+        "nufus_kaynagi": (
+            raw_rows[0]["nufus"]["kaynak_url"]
+            if raw_rows and isinstance(raw_rows[0].get("nufus"), dict)
+            else ""
+        ),
+        "model": model_name or "tr61-v1-taslak",
         "kapsam": kapsam,
         "kapsam_etiketi": kapsam_etiketi,
         "is_custom_csv": is_custom_csv,
@@ -380,6 +534,21 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         "hazard_sources": hazards_sources,
         "audit_time": str(record.get("finished_at") or ""),
         "decision_reason": str((record.get("final_decision") or {}).get("gerekce") or record.get("status_reason") or ""),
+        "executive_summary": str(explicit_exec_summary).strip(),
+        "summary_stats": {
+            "district_count": len(joined_rows),
+            "policy_count": sum(int(r["police_sayisi"]) for r in joined_rows),
+            "below_one_count": below_one,
+            "equal_one_count": equal_one,
+            "above_one_count": above_one,
+            "max_coeff": float(max_coeff_row["prim_katsayisi"]) if max_coeff_row else 1.0,
+            "max_coeff_label": f"{max_coeff_row['il_anahtari']} / {max_coeff_row['ilce']}" if max_coeff_row else "—",
+            "min_coeff": float(min_coeff_row["prim_katsayisi"]) if min_coeff_row else 1.0,
+            "min_coeff_label": f"{min_coeff_row['il_anahtari']} / {min_coeff_row['ilce']}" if min_coeff_row else "—",
+            "decision_counts": decision_counts,
+        },
+        "bar_chart_svg": str(record.get("bar_chart_svg") or a2_out.get("bar_chart_svg") or ""),
+        "map_chart_svg": str(record.get("map_chart_svg") or a2_out.get("map_chart_svg") or ""),
         "rows": joined_rows,
     }
 
@@ -393,9 +562,642 @@ def _fmt_opt(val: Any, fmt: str) -> str:
         return str(val)
 
 
+def _coeff_color(yon: str) -> str:
+    if yon == "altinda":
+        return "#0f766e"
+    if yon == "ustunde":
+        return "#b91c1c"
+    return "#475569"
+
+
+def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]]) -> str:
+    """İlçelerin risk katsayısı sıralamasını gösteren vektörel SVG çubuk grafik üretir."""
+    ordered = sorted(rows, key=lambda r: float(r.get("prim_katsayisi", 1.0)), reverse=False)
+    labels = [f"{r.get('il_anahtari', '')[:3]} / {r.get('ilce', '')}" for r in ordered]
+    values = [float(r.get("prim_katsayisi", 1.0)) for r in ordered]
+    colors = [_coeff_color(str(r.get("katsayi_yonu") or describe_coefficient(float(r.get("prim_katsayisi", 1.0)))[0])) for r in ordered]
+
+    height_in = max(2.2, min(5.0, 0.112 * len(ordered) + 0.85))
+    buf = io.StringIO()
+    with rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "path"}):
+        fig = Figure(figsize=(7.2, height_in), dpi=150)
+        ax = fig.add_subplot(111)
+        y_pos = list(range(len(ordered)))
+        bars = ax.barh(y_pos, values, color=colors, height=0.68, edgecolor="none")
+        ax.axvline(1.0, color="#0f2942", linestyle="--", linewidth=1.1, label="Referans (1,00)")
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(labels, fontsize=6.4 if len(ordered) > 20 else 8.2, color="#1e293b")
+        max_val = max(values) if values else 1.5
+        ax.set_xlim(0, max(1.35, max_val * 1.14))
+        ax.set_xlabel("Katsayı (1,00 = Referans Ortalama)", fontsize=8.2, color="#334155")
+        ax.set_title("İlçelere Göre Risk Katsayısı Dağılımı", fontsize=10, fontweight="bold", color="#0f2942", pad=8)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.grid(axis="x", linestyle=":", alpha=0.5, color="#cbd5e1")
+        for bar, val in zip(bars, values):
+            ax.text(
+                val + 0.015,
+                bar.get_y() + bar.get_height() / 2.0,
+                f"{val:.2f}",
+                va="center",
+                ha="left",
+                fontsize=6.8 if len(ordered) > 20 else 8.0,
+                color="#0f172a",
+            )
+        fig.tight_layout()
+        fig.savefig(buf, format="svg")
+    return buf.getvalue()
+
+
+def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
+    """İlçe koordinatları üzerinden 1'in altı/üstü renk ayrımıyla vektörel SVG nokta haritası üretir."""
+    pts = [
+        r for r in rows
+        if r.get("enlem") is not None and r.get("boylam") is not None
+    ]
+    buf = io.StringIO()
+    with rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "path"}):
+        fig = Figure(figsize=(7.2, 3.05), dpi=150)
+        ax = fig.add_subplot(111)
+        if not pts:
+            ax.text(0.5, 0.5, "İlçe koordinat verisi bulunamadı.", ha="center", va="center", fontsize=9, color="#475569")
+            ax.set_axis_off()
+        else:
+            lons = [float(r["boylam"]) for r in pts]
+            lats = [float(r["enlem"]) for r in pts]
+            vals = [float(r.get("prim_katsayisi", 1.0)) for r in pts]
+            colors = [_coeff_color(str(r.get("katsayi_yonu") or describe_coefficient(float(r.get("prim_katsayisi", 1.0)))[0])) for r in pts]
+            sizes = [max(45, min(210, 40 + float(r.get("risk_skoru", 40.0)) * 2.2)) for r in pts]
+
+            ax.scatter(lons, lats, c=colors, s=sizes, alpha=0.86, edgecolors="#ffffff", linewidths=0.9, zorder=3)
+            # Okunabilirliği korumak için en yüksek 2 ve en düşük 2 ilçeyi (az sayılı kapsamda tümünü) etiketle
+            if len(pts) <= 6:
+                to_label = pts
+            else:
+                ordered_pts = sorted(pts, key=lambda r: float(r.get("prim_katsayisi", 1.0)))
+                to_label = ordered_pts[:2] + ordered_pts[-2:]
+            seen_lbl = set()
+            for idx_lbl, r in enumerate(to_label):
+                lbl_key = (r.get("il_anahtari"), r.get("ilce"))
+                if lbl_key in seen_lbl:
+                    continue
+                seen_lbl.add(lbl_key)
+                dy = 6 if idx_lbl % 2 == 0 else -10
+                ax.annotate(
+                    f"{r.get('ilce', '')} ({float(r.get('prim_katsayisi', 1.0)):.2f})",
+                    (float(r["boylam"]), float(r["enlem"])),
+                    textcoords="offset points",
+                    xytext=(6, dy),
+                    fontsize=7.2,
+                    color="#0f172a",
+                    bbox={"boxstyle": "round,pad=0.15", "fc": "#ffffff", "ec": "#cbd5e1", "alpha": 0.85},
+                    zorder=4,
+                )
+
+            min_lon, max_lon = min(lons), max(lons)
+            min_lat, max_lat = min(lats), max(lats)
+            lon_pad = max(0.35, (max_lon - min_lon) * 0.14)
+            lat_pad = max(0.25, (max_lat - min_lat) * 0.18)
+            ax.set_xlim(min_lon - lon_pad, max_lon + lon_pad)
+            ax.set_ylim(min_lat - lat_pad, max_lat + lat_pad)
+            ax.set_xlabel("Boylam (°D)", fontsize=8.0, color="#334155")
+            ax.set_ylabel("Enlem (°K)", fontsize=8.0, color="#334155")
+            ax.set_title("TR61 İlçe Koordinat Haritası (Teal: <1,00 · Gri: 1,00 · Kırmızı: >1,00)", fontsize=9.6, fontweight="bold", color="#0f2942", pad=8)
+            ax.grid(True, linestyle=":", alpha=0.45, color="#cbd5e1", zorder=1)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+        fig.tight_layout()
+        fig.savefig(buf, format="svg")
+    return buf.getvalue()
+
+
+def _font_face_css() -> str:
+    """Depoda gömülü SIL OFL yazı tiplerini @font-face veri URI olarak döndürür."""
+    rules: List[str] = []
+    font_specs = [
+        ("IBM Plex Sans", _HEADING_FONT_FILE),
+        ("Source Sans 3", _BODY_FONT_FILE),
+    ]
+    for family_name, font_path in font_specs:
+        if font_path.exists():
+            b64 = base64.b64encode(font_path.read_bytes()).decode("ascii")
+            rules.append(
+                f"""@font-face {{
+  font-family: '{family_name}';
+  src: url('data:font/ttf;base64,{b64}') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+}}"""
+            )
+    return "\n".join(rules)
+
+
+def _badge_html(text: str, kind: str) -> str:
+    styles = {
+        "altinda": ("#ecfdf5", "#0f766e", "#99f6e4"),
+        "ustunde": ("#fef2f2", "#b91c1c", "#fecaca"),
+        "esit": ("#f1f5f9", "#475569", "#cbd5e1"),
+        "artır": ("#fef2f2", "#b91c1c", "#fecaca"),
+        "koru": ("#eff6ff", "#1d4ed8", "#bfdbfe"),
+        "azalt": ("#ecfdf5", "#0f766e", "#99f6e4"),
+    }
+    bg, fg, border = styles.get(kind, ("#f8fafc", "#334155", "#cbd5e1"))
+    return (
+        f'<span style="display:inline-block;padding:1.5px 6px;border-radius:4px;'
+        f'background:{bg};color:{fg};border:1px solid {border};font-weight:600;font-size:8.2pt;white-space:nowrap;">'
+        f"{html.escape(text)}</span>"
+    )
+
+
+def _extract_svg_fragment(svg_text: str) -> str:
+    """SVG XML başlığını temizleyip HTML içine güvenle gömülecek <svg> parçasını döndürür."""
+    idx = svg_text.find("<svg")
+    if idx != -1:
+        svg_text = svg_text[idx:]
+    return svg_text
+
+
+def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
+    """Kurumsal dikey A4 HTML rapor içeriğini (gömülü fontlar ve SVG grafiklerle) üretir."""
+    rows: List[Dict[str, Any]] = list(bundle.get("rows") or [])
+    stats = bundle.get("summary_stats") or {}
+    decision_counts = stats.get("decision_counts") or {"artır": 0, "koru": 0, "azalt": 0}
+    has_decisions = any(decision_counts.values()) or any(r.get("teminat_karari") for r in rows)
+
+    report_no = str(bundle.get("session_slug") or bundle.get("run_id") or "TR61-RAPOR")
+    audit_date = str(bundle.get("audit_time") or "")[:10] or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    bar_svg = bundle.get("bar_chart_svg") or generate_coefficient_bar_svg(rows)
+    map_svg = bundle.get("map_chart_svg") or generate_tr61_map_svg(rows)
+
+    table_rows_html: List[str] = []
+    for row in rows:
+        k_val = float(row.get("prim_katsayisi", 1.0))
+        k_yon = str(row.get("katsayi_yonu") or describe_coefficient(k_val)[0])
+        k_aciklama = str(row.get("katsayi_aciklama") or describe_coefficient(k_val)[1])
+        karar = normalize_decision_label(row.get("teminat_karari"))
+        karar_cell = f"<td>{_badge_html(karar.capitalize(), karar)}</td>" if (has_decisions and karar) else ("<td>—</td>" if has_decisions else "")
+        table_rows_html.append(
+            "<tr>"
+            f"<td><strong>{html.escape(str(row.get('il_anahtari', '')))}</strong><br/>{html.escape(str(row.get('ilce', '')))}</td>"
+            f'<td class="num">{int(row.get("police_sayisi", 0))}</td>'
+            f'<td class="num">{_fmt_opt(row.get("risk_skoru"), ".1f")}</td>'
+            f'<td class="num">{_badge_html(f"{k_val:.2f}", k_yon)}<div class="sub-note">{html.escape(k_aciklama)}</div></td>'
+            f"{karar_cell}"
+            f'<td class="num">{_fmt_opt(row.get("pga_475_g"), ".3f")}</td>'
+            f'<td class="num">{_fmt_opt(row.get("en_yakin_fay_km"), ".2f")}</td>'
+            f'<td class="num">{_fmt_opt(row.get("deprem_sayisi"), "d")}</td>'
+            f'<td class="num">{_fmt_opt(row.get("maks_buyukluk"), ".1f")}</td>'
+            f'<td class="rec-cell">{html.escape(str(row.get("police_onerisi") or "—"))}</td>'
+            "</tr>"
+        )
+
+    decision_th = "<th>Karar</th>" if has_decisions else ""
+    decision_kpi = ""
+    if has_decisions:
+        decision_kpi = (
+            '<div class="kpi-card">'
+            '<div class="kpi-label">Teminat Karar Dağılımı</div>'
+            f'<div class="kpi-value" style="font-size:10.5pt;">'
+            f'{_badge_html("Artır: " + str(decision_counts.get("artır", 0)), "artır")} '
+            f'{_badge_html("Koru: " + str(decision_counts.get("koru", 0)), "koru")} '
+            f'{_badge_html("Azalt: " + str(decision_counts.get("azalt", 0)), "azalt")}'
+            "</div>"
+            "</div>"
+        )
+
+    branch_cards: List[str] = []
+    for row in rows:
+        v2 = row.get("v2_ozet") or {}
+        policy_recs = row.get("police_onerileri") or []
+        parts: List[str] = []
+        if v2:
+            parts.append(
+                f"<strong>2025 Nüfusu:</strong> {v2.get('2025 nüfusu', '—')} "
+                f"(Katkı: {v2.get('Nüfus katkısı (puan)', '—')} puan) &nbsp;·&nbsp; "
+                f"<strong>DASK:</strong> {v2.get('DASK adet', 0)} poliçe &nbsp;·&nbsp; "
+                f"<strong>Konut:</strong> {v2.get('Konut adet', 0)} poliçe"
+            )
+            for bname in ("DASK", "Konut", "İş Yeri"):
+                oneri_txt = v2.get(bname + " öneri")
+                if oneri_txt and oneri_txt != "Veri yok":
+                    parts.append(f"<strong>{bname}:</strong> {html.escape(str(oneri_txt))}")
+        elif row.get("police_onerisi"):
+            parts.append(html.escape(str(row["police_onerisi"])))
+
+        if policy_recs:
+            rec_items = "".join(
+                f"<li><strong>{html.escape(pr['police_turu'])}</strong> "
+                f"(Bina yaşı: {html.escape(pr['bina_yasi'])})"
+                + (f" {_badge_html(pr['karar'].capitalize(), pr['karar'])}" if pr.get("karar") else "")
+                + f": {html.escape(pr['oneri'])}</li>"
+                for pr in policy_recs
+            )
+            parts.append(f'<ul class="policy-list">{rec_items}</ul>')
+
+        if parts:
+            k_val = float(row.get("prim_katsayisi", 1.0))
+            k_yon = str(row.get("katsayi_yonu") or "esit")
+            branch_cards.append(
+                '<div class="detail-card">'
+                '<div class="detail-head">'
+                f'<span><strong>{html.escape(str(row["il_anahtari"]))} / {html.escape(str(row["ilce"]))}</strong> '
+                f'(Risk: {_fmt_opt(row.get("risk_skoru"), ".1f")}/100)</span>'
+                f'<span>{_badge_html(f"Katsayı {k_val:.2f}", k_yon)}</span>'
+                "</div>"
+                f'<div class="detail-body">{"<br/>".join(parts)}</div>'
+                "</div>"
+            )
+
+    sources_html = "".join(
+        f"<li>{html.escape(s)}</li>" for s in (bundle.get("hazard_sources") or [])
+    )
+    if bundle.get("nufus_kaynagi"):
+        sources_html += f'<li>TÜİK ADNKS 2025: <code>{html.escape(str(bundle["nufus_kaynagi"]))}</code></li>'
+    if not sources_html:
+        sources_html = "<li>TR61 Tarihsel Deprem Arşivi ve Diri Fay / ESHM20 Tehlike Katmanı</li>"
+
+    return f"""<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>EMİN SİGORTA — Kurumsal Risk ve Katsayı Raporu</title>
+<style>
+  {_font_face_css()}
+  @page {{
+    size: A4 portrait;
+    margin: 22mm 13mm 18mm 13mm;
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{
+    font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+    font-size: 9.8pt;
+    line-height: 1.45;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+  }}
+  h1, h2, h3, th, .kpi-value {{
+    font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+  }}
+  .cover-banner {{
+    background: linear-gradient(135deg, #0f2942 0%, #1e3a5f 100%);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    border-bottom: 4px solid #0f766e;
+  }}
+  .cover-eyebrow {{
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #99f6e4;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }}
+  .cover-banner h1 {{
+    margin: 0 0 8px 0;
+    font-size: 17pt;
+    line-height: 1.2;
+    color: #ffffff;
+  }}
+  .cover-meta {{
+    font-size: 9.5pt;
+    color: #e2e8f0;
+  }}
+  h2 {{
+    font-size: 12.2pt;
+    color: #0f2942;
+    border-bottom: 2px solid #0f2942;
+    padding-bottom: 4px;
+    margin: 14px 0 8px 0;
+    page-break-after: avoid;
+  }}
+  .exec-box {{
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0f766e;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 10pt;
+    color: #0f172a;
+  }}
+  .kpi-grid {{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }}
+  .kpi-card {{
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #ffffff;
+    break-inside: avoid;
+  }}
+  .kpi-label {{
+    font-size: 8.8pt;
+    color: #475569;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }}
+  .kpi-value {{
+    font-size: 12.5pt;
+    font-weight: 700;
+    color: #0f2942;
+  }}
+  .kpi-sub {{
+    font-size: 8.8pt;
+    color: #475569;
+    margin-top: 2px;
+  }}
+  .chart-card {{
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 12px;
+    background: #ffffff;
+    break-inside: avoid;
+  }}
+  .chart-card svg {{
+    width: 100%;
+    height: auto;
+    display: block;
+  }}
+  table {{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin-top: 6px;
+  }}
+  thead {{
+    display: table-header-group;
+  }}
+  tr {{
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }}
+  th {{
+    background: #0f2942;
+    color: #ffffff;
+    padding: 6px 5px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid #0f2942;
+  }}
+  th.num, td.num {{
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }}
+  td {{
+    padding: 5px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+    color: #0f172a;
+  }}
+  tbody tr:nth-child(even) td {{
+    background: #f8fafc;
+  }}
+  .sub-note {{
+    font-size: 7.8pt;
+    color: #475569;
+    margin-top: 2px;
+    white-space: normal;
+  }}
+  .rec-cell {{
+    min-width: 125px;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.35;
+  }}
+  .detail-card {{
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    break-inside: avoid;
+    background: #ffffff;
+  }}
+  .detail-head {{
+    background: #f1f5f9;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #cbd5e1;
+    font-size: 9.5pt;
+  }}
+  .detail-body {{
+    padding: 7px 10px;
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }}
+  .policy-list {{
+    margin: 4px 0 0 0;
+    padding-left: 16px;
+  }}
+  .method-box {{
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 9.5pt;
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }}
+  .method-box code {{
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }}
+  .disclaimer-box {{
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-top: 10px;
+    font-size: 9.5pt;
+    color: #78350f;
+  }}
+  .page-break {{
+    page-break-before: always;
+  }}
+</style>
+</head>
+<body>
+
+<div class="cover-banner">
+  <div class="cover-eyebrow">EMİN SİGORTA · KURUMSAL AFET RİSKİ RAPORU</div>
+  <h1>TR61 İlçe Risk ve Katsayı Değerlendirme Raporu</h1>
+  <div class="cover-meta">
+    <strong>Tarih:</strong> {html.escape(audit_date)} &nbsp;·&nbsp;
+    <strong>Kapsam:</strong> {html.escape(str(bundle.get("kapsam_etiketi") or ""))} &nbsp;·&nbsp;
+    <strong>Denetim:</strong> ONAYLANDI &nbsp;·&nbsp;
+    <strong>Rapor No:</strong> {html.escape(report_no)}
+  </div>
+</div>
+
+<h2>Yönetici Özeti</h2>
+<div class="exec-box">
+  {html.escape(str(bundle.get("executive_summary") or ""))}
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Kapsam ve Poliçe Hacmi</div>
+    <div class="kpi-value">{stats.get("district_count", len(rows))} İlçe · {stats.get("policy_count", 0)} Poliçe</div>
+    <div class="kpi-sub">{html.escape(str(bundle.get("kapsam_etiketi") or ""))}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">1,00 Referansına Göre İlçe Dağılımı</div>
+    <div class="kpi-value">
+      {_badge_html("Altında: " + str(stats.get("below_one_count", 0)), "altinda")}
+      {_badge_html("Eşit: " + str(stats.get("equal_one_count", 0)), "esit")}
+      {_badge_html("Üstünde: " + str(stats.get("above_one_count", 0)), "ustunde")}
+    </div>
+    <div class="kpi-sub">Referans = 43 ilçenin ortalama riski (1,00)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">En Yüksek Katsayı</div>
+    <div class="kpi-value" style="color:#b91c1c;">{float(stats.get("max_coeff", 1.0)):.2f}</div>
+    <div class="kpi-sub">{html.escape(str(stats.get("max_coeff_label", "—")))}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">En Düşük Katsayı</div>
+    <div class="kpi-value" style="color:#0f766e;">{float(stats.get("min_coeff", 1.0)):.2f}</div>
+    <div class="kpi-sub">{html.escape(str(stats.get("min_coeff_label", "—")))}</div>
+  </div>
+  {decision_kpi}
+</div>
+
+<div class="page-break"></div>
+
+<h2>Bölgesel Katsayı Grafikleri</h2>
+<div class="chart-card">
+  {_extract_svg_fragment(bar_svg)}
+</div>
+<div class="chart-card">
+  {_extract_svg_fragment(map_svg)}
+</div>
+
+<div class="page-break"></div>
+
+<h2>İlçe Risk, Katsayı ve Tehlike Tablosu</h2>
+<table>
+  <thead>
+    <tr>
+      <th>İl / İlçe</th>
+      <th class="num">Pol.</th>
+      <th class="num">Risk</th>
+      <th class="num">Katsayı</th>
+      {decision_th}
+      <th class="num">PGA (g)</th>
+      <th class="num">Fay (km)</th>
+      <th class="num">Deprem</th>
+      <th class="num">Maks. M</th>
+      <th>Teminat Önerisi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {"".join(table_rows_html)}
+  </tbody>
+</table>
+
+<h2>İlçe Bazlı Nüfus, Branş ve Tam Teminat Önerileri</h2>
+{"".join(branch_cards) if branch_cards else '<p>Detay öneri kaydı bulunmamaktadır.</p>'}
+
+<h2>Yöntem, Veri Kaynakları ve Bilgilendirme</h2>
+<div class="method-box">
+  <p><strong>Model Sürümü:</strong> <code>{html.escape(str(bundle.get("model") or ""))}</code> &nbsp;·&nbsp;
+     <strong>Oturum / Run ID:</strong> <code>{html.escape(str(bundle.get("run_id") or ""))}</code> &nbsp;·&nbsp;
+     <strong>Denetim Zamanı (UTC):</strong> <code>{html.escape(str(bundle.get("audit_time") or ""))}</code></p>
+  <p><strong>Veri Kaynakları:</strong></p>
+  <ul>
+    {sources_html}
+  </ul>
+  <div class="disclaimer-box">
+    <strong>Bilgilendirme:</strong> {html.escape(str(bundle.get("disclaimer") or ""))}
+  </div>
+</div>
+
+</body>
+</html>
+"""
+
+
+def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
+    """HTML içeriğini Playwright Chromium kullanarak dikey A4 PDF baytlarına dönüştürür."""
+    report_no = html.escape(str(bundle.get("session_slug") or bundle.get("run_id", "")[:12] or "TR61"))
+    header_tpl = f"""<div style="width:100%;padding:0 13mm 4px 13mm;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;color:#0f2942;border-bottom:1.5px solid #0f766e;display:flex;align-items:center;justify-content:space-between;">
+  <div style="display:flex;align-items:center;gap:6px;">
+    {EMIN_SIGORTA_LOGO_SVG.replace('width="34" height="34"', 'width="20" height="20"')}
+    <span style="font-weight:700;font-size:9px;letter-spacing:0.03em;">EMİN SİGORTA</span>
+    <span style="color:#64748b;">· Afet Riski ve Katsayı Değerlendirme Raporu</span>
+  </div>
+  <span style="color:#475569;">Kurumsal Özet</span>
+</div>"""
+    footer_tpl = f"""<div style="width:100%;padding:4px 13mm 0 13mm;font-family:'Segoe UI',Arial,sans-serif;font-size:7.5px;color:#475569;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;">
+  <span>EMİN SİGORTA · Eğitim ve Araştırma Simülasyonu (Grup D) · egitim.eminsigorta.ornek</span>
+  <span>Rapor No: {report_no} &nbsp;|&nbsp; Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span>
+</div>"""
+
+    def _run_playwright() -> bytes:
+        with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as tf:
+            tf.write(html_text)
+            html_file = Path(tf.name)
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                try:
+                    page = browser.new_page()
+                    page.goto(html_file.as_uri(), wait_until="load")
+                    return page.pdf(
+                        format="A4",
+                        landscape=False,
+                        print_background=True,
+                        display_header_footer=True,
+                        header_template=header_tpl,
+                        footer_template=footer_tpl,
+                        margin={"top": "22mm", "right": "13mm", "bottom": "18mm", "left": "13mm"},
+                    )
+                finally:
+                    browser.close()
+        finally:
+            try:
+                os.unlink(html_file)
+            except OSError:
+                pass
+
+    # Streamlit gibi çalışan asyncio döngüsü içindeysek Sync API çakışmasını önlemek için ayrı iş parçacığında çalıştır
+    try:
+        asyncio.get_running_loop()
+        in_running_loop = True
+    except RuntimeError:
+        in_running_loop = False
+
+    if not in_running_loop:
+        return _run_playwright()
+
+    box: Dict[str, Any] = {}
+
+    def _worker() -> None:
+        try:
+            box["pdf"] = _run_playwright()
+        except BaseException as exc:  # pragma: no cover
+            box["error"] = exc
+
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
+    t.join()
+    if "error" in box:
+        raise box["error"]
+    return box["pdf"]
+
+
 def generate_tr61_district_pdf(bundle: Dict[str, Any]) -> bytes:
     """
-    Onaylı TR61 ilçe özet paketinden çok sayfalı, tekrarlayan başlıklı Türkçe UTF-8 PDF üretir.
+    Onaylı TR61 ilçe özet paketinden antetli, logolu ve SVG grafikli dikey A4 Türkçe PDF üretir.
     """
     if not isinstance(bundle, dict) or bundle.get("status") != "approved":
         raise ValueError("Nihai PDF yalnızca Ajan 3 onaylı koşular için oluşturulabilir.")
@@ -403,179 +1205,5 @@ def generate_tr61_district_pdf(bundle: Dict[str, Any]) -> bytes:
     if not rows:
         raise ValueError("PDF oluşturmak için onaylı ilçe satırı bulunamadı.")
 
-    buf = io.BytesIO()
-    rows_per_first_page = 12
-    rows_per_next_page = 18
-
-    chunks: List[List[Dict[str, Any]]] = []
-    chunks.append(rows[:rows_per_first_page])
-    idx = rows_per_first_page
-    while idx < len(rows):
-        chunks.append(rows[idx : idx + rows_per_next_page])
-        idx += rows_per_next_page
-
-    details = [rows[i:i+7] for i in range(0, len(rows), 7)] if bundle.get("model") == "tr61-v2-taslak" else []
-    total_pages = len(chunks) + len(details)
-    left_margin = 0.035
-    right_margin = 0.965
-    usable_width = right_margin - left_margin
-
-    with rc_context({"pdf.fonttype": 42}), PdfPages(buf) as pdf:
-        for page_no, page_rows in enumerate(chunks, start=1):
-            fig = Figure(figsize=(11.69, 8.27), dpi=150)
-            ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
-            ax.set_axis_off()
-            ax.set_xlim(0.0, 1.0)
-            ax.set_ylim(0.0, 1.0)
-
-            y = 0.945
-            if page_no == 1:
-                ax.text(
-                    left_margin,
-                    y,
-                    "EMİN SİGORTA — TR61 İlçe Risk ve Dinamik Prim Raporu",
-                    fontsize=14,
-                    fontweight="bold",
-                    fontfamily="DejaVu Sans",
-                    color="#0f172a",
-                    va="top",
-                )
-                y -= 0.036
-                sources_line = ", ".join(bundle.get("hazard_sources") or []) or "TR61 Tarihsel Arşiv ve Tehlike Katmanı"
-                meta_lines = [
-                    f"Denetim Durumu: ONAYLANDI   |   Model: {bundle.get('model')}   |   Kapsam: {bundle.get('kapsam_etiketi')}",
-                    f"Oturum / Run ID: {bundle.get('run_id')}   |   Denetim Zamanı (UTC): {bundle.get('audit_time')}",
-                    f"Veri Kaynakları: {sources_line}" + (f"   |   Arşiv Çekimi: {bundle.get('archive_fetched_at')}" if bundle.get("archive_fetched_at") else ""),
-                ]
-                for ml in meta_lines:
-                    for wrapped in textwrap.wrap(ml, width=130):
-                        ax.text(left_margin, y, wrapped, fontsize=8.2, fontfamily="DejaVu Sans", color="#334155", va="top")
-                        y -= 0.022
-
-                y -= 0.006
-                disclaimer_lines = textwrap.wrap("Uyarı: " + str(bundle.get("disclaimer") or ""), width=132)
-                box_h = 0.016 + len(disclaimer_lines) * 0.021
-                ax.add_patch(
-                    Rectangle(
-                        (left_margin, y - box_h),
-                        usable_width,
-                        box_h,
-                        facecolor="#fef3c7",
-                        edgecolor="#f59e0b",
-                        linewidth=0.8,
-                    )
-                )
-                dy = y - 0.008
-                for dl in disclaimer_lines:
-                    ax.text(left_margin + 0.008, dy, dl, fontsize=8.0, fontfamily="DejaVu Sans", color="#78350f", va="top")
-                    dy -= 0.021
-                y -= box_h + 0.020
-            else:
-                ax.text(
-                    left_margin,
-                    y,
-                    f"EMİN SİGORTA — TR61 İlçe Risk ve Dinamik Prim Raporu ({bundle.get('kapsam_etiketi')})",
-                    fontsize=11,
-                    fontweight="bold",
-                    fontfamily="DejaVu Sans",
-                    color="#0f172a",
-                    va="top",
-                )
-                y -= 0.036
-
-            # Repeating table header on every page
-            header_h = 0.034
-            ax.add_patch(
-                Rectangle(
-                    (left_margin, y - header_h),
-                    usable_width,
-                    header_h,
-                    facecolor="#1e293b",
-                    edgecolor="#1e293b",
-                )
-            )
-            cx = left_margin
-            for col_title, col_w, align in _PDF_HEADER_COLS:
-                w_abs = col_w * usable_width
-                tx = (cx + 0.004) if align == "left" else (cx + w_abs - 0.004)
-                ax.text(
-                    tx,
-                    y - header_h / 2.0,
-                    col_title,
-                    fontsize=7.6,
-                    fontweight="bold",
-                    fontfamily="DejaVu Sans",
-                    color="#ffffff",
-                    va="center",
-                    ha=align,
-                )
-                cx += w_abs
-            y -= header_h
-
-            row_h = 0.041
-            for r_idx, row in enumerate(page_rows):
-                bg = "#f8fafc" if r_idx % 2 == 0 else "#ffffff"
-                ax.add_patch(
-                    Rectangle(
-                        (left_margin, y - row_h),
-                        usable_width,
-                        row_h,
-                        facecolor=bg,
-                        edgecolor="#e2e8f0",
-                        linewidth=0.5,
-                    )
-                )
-                oneri_text = "\n".join(textwrap.wrap(str(row.get("police_onerisi") or ""), width=26)[:2])
-                vals = [
-                    str(row.get("il_anahtari", "")),
-                    str(row.get("ilce", "")),
-                    str(row.get("police_sayisi", "")),
-                    _fmt_opt(row.get("risk_skoru"), ".1f"),
-                    _fmt_opt(row.get("prim_katsayisi"), ".2f"),
-                    _fmt_opt(row.get("ortalama_mevcut_prim_tl"), ",.2f"),
-                    _fmt_opt(row.get("ortalama_onerilen_prim_tl"), ",.2f"),
-                    _fmt_opt(row.get("pga_475_g"), ".3f"),
-                    _fmt_opt(row.get("en_yakin_fay_km"), ".2f"),
-                    _fmt_opt(row.get("deprem_sayisi"), "d"),
-                    _fmt_opt(row.get("maks_buyukluk"), ".1f"),
-                    oneri_text,
-                ]
-                cx = left_margin
-                for (_, col_w, align), val in zip(_PDF_HEADER_COLS, vals):
-                    w_abs = col_w * usable_width
-                    tx = (cx + 0.004) if align == "left" else (cx + w_abs - 0.004)
-                    ax.text(
-                        tx,
-                        y - row_h / 2.0,
-                        val,
-                        fontsize=7.3,
-                        fontfamily="DejaVu Sans",
-                        color="#0f172a",
-                        va="center",
-                        ha=align,
-                    )
-                    cx += w_abs
-                y -= row_h
-
-            ax.text(
-                left_margin,
-                0.032,
-                f"EMİN SİGORTA (Grup D) · Run: {bundle.get('run_id', '')[:8]} · Kapsam: {bundle.get('kapsam_etiketi')}",
-                fontsize=7.5,
-                fontfamily="DejaVu Sans",
-                color="#64748b",
-            )
-            ax.text(
-                right_margin,
-                0.032,
-                f"Sayfa {page_no} / {total_pages}",
-                fontsize=7.5,
-                fontfamily="DejaVu Sans",
-                color="#64748b",
-                ha="right",
-            )
-            pdf.savefig(fig)
-        for page, group in enumerate(details, len(chunks) + 1):
-            brans_sayfasi(pdf, group, page, total_pages, bundle)
-
-    return buf.getvalue()
+    html_text = build_tr61_pdf_html(bundle)
+    return _render_html_to_pdf_bytes(html_text, bundle)

@@ -451,7 +451,10 @@ def main() -> None:
         if status == "approved":
             tr61_bundle = extract_tr61_display_bundle(active_record, _REPO_ROOT)
             if tr61_bundle is not None:
+                import pandas as pd
+
                 rows = tr61_bundle["rows"]
+                stats = tr61_bundle.get("summary_stats") or {}
                 total_policies = sum(r["police_sayisi"] for r in rows)
                 mean_risk = (sum(r["risk_skoru"] for r in rows) / len(rows)) if rows else 0.0
                 m1, m2, m3, m4 = st.columns(4)
@@ -460,21 +463,46 @@ def main() -> None:
                 m3.metric("Kapsamdaki Poliçe", total_policies)
                 m4.metric("Ortalama İlçe Riski", f"{mean_risk:.1f} / 100")
 
+                c_alt = int(stats.get("below_one_count", 0))
+                c_esit = int(stats.get("equal_one_count", 0))
+                c_ust = int(stats.get("above_one_count", 0))
+                d_counts = stats.get("decision_counts") or {"artır": 0, "koru": 0, "azalt": 0}
+                has_decisions = any(d_counts.values()) or any(r.get("teminat_karari") for r in rows)
+
+                k1, k2, k3, k4 = st.columns(4)
+                k1.metric("1,00 Altı / Eşit / Üstü", f"{c_alt} / {c_esit} / {c_ust}")
+                if has_decisions:
+                    k2.metric("Artır Kararı", int(d_counts.get("artır", 0)))
+                    k3.metric("Koru Kararı", int(d_counts.get("koru", 0)))
+                    k4.metric("Azalt Kararı", int(d_counts.get("azalt", 0)))
+                else:
+                    k2.metric("En Yüksek Katsayı", f"{float(stats.get('max_coeff', 1.0)):.2f}", str(stats.get("max_coeff_label", "")))
+                    k3.metric("En Düşük Katsayı", f"{float(stats.get('min_coeff', 1.0)):.2f}", str(stats.get("min_coeff_label", "")))
+                    k4.metric("Referans Katsayı", "1.00")
+
+                if tr61_bundle.get("executive_summary"):
+                    st.success(f"**Yönetici Özeti:** {tr61_bundle['executive_summary']}")
                 st.info(tr61_bundle["disclaimer"])
                 if tr61_bundle.get("nufus_kaynagi"):
                     st.caption(f'Nüfus kaynağı · [TÜİK ADNKS 2025]({tr61_bundle["nufus_kaynagi"]})')
 
-                display_rows = [
-                    {
+                display_rows = []
+                for r in rows:
+                    v2_clean = {
+                        k: v
+                        for k, v in r.get("v2_ozet", {}).items()
+                        if not k.endswith(" TL")
+                    }
+                    karar_val = str(r.get("teminat_karari") or "").strip()
+                    row_dict = {
                         "İl": r["il_anahtari"],
                         "İlçe": r["ilce"],
-                        **{k: f"{v:.2f}" if k.endswith(" TL") and isinstance(v, float) else v
-                           for k, v in r.get("v2_ozet", {}).items()},
+                        **v2_clean,
                         "Poliçe Sayısı": r["police_sayisi"],
-                        "Risk Skoru": r["risk_skoru"],
-                        "Prim Katsayısı": r["prim_katsayisi"],
-                        "Mevcut Ort. Prim (TL)": r["ortalama_mevcut_prim_tl"],
-                        "Önerilen Ort. Prim (TL)": r["ortalama_onerilen_prim_tl"],
+                        "Risk Skoru": round(float(r["risk_skoru"]), 1),
+                        "Katsayı": round(float(r["prim_katsayisi"]), 2),
+                        "Katsayı Açıklaması": r.get("katsayi_aciklama", ""),
+                        **({"Karar": karar_val.capitalize() if karar_val else "—"} if has_decisions else {}),
                         "Teminat Önerisi": r["police_onerisi"],
                         "PGA 475y (g)": r["pga_475_g"],
                         "En Yakın Fay (km)": r["en_yakin_fay_km"],
@@ -483,10 +511,80 @@ def main() -> None:
                         "Son 10 Yıl": r["son_10_yil_deprem_sayisi"],
                         "Maks. Büyüklük": r["maks_buyukluk"],
                     }
-                    for r in rows
-                ]
-                st.markdown("### TR61 İlçe Risk, Prim ve Deprem/Fay Özeti")
-                st.dataframe(display_rows, use_container_width=True, hide_index=True)
+                    display_rows.append(row_dict)
+
+                def _style_coeff_and_decision(df: pd.DataFrame):
+                    def _coeff_css(val: Any) -> str:
+                        try:
+                            num = round(float(val), 2)
+                        except (TypeError, ValueError):
+                            return ""
+                        if num < 1.0:
+                            return "background-color: #ecfdf5; color: #0f766e; font-weight: 600;"
+                        if num > 1.0:
+                            return "background-color: #fef2f2; color: #b91c1c; font-weight: 600;"
+                        return "background-color: #f1f5f9; color: #475569; font-weight: 600;"
+
+                    def _decision_css(val: Any) -> str:
+                        s = str(val or "").strip().lower()
+                        if s == "artır":
+                            return "background-color: #fef2f2; color: #b91c1c; font-weight: 600;"
+                        if s == "koru":
+                            return "background-color: #eff6ff; color: #1d4ed8; font-weight: 600;"
+                        if s == "azalt":
+                            return "background-color: #ecfdf5; color: #0f766e; font-weight: 600;"
+                        return ""
+
+                    styler = df.style.map(_coeff_css, subset=["Katsayı"])
+                    if "Karar" in df.columns:
+                        styler = styler.map(_decision_css, subset=["Karar"])
+                    return styler
+
+                df_display = pd.DataFrame(display_rows)
+                st.markdown("### TR61 İlçe Risk, Katsayı ve Deprem/Fay Özeti")
+                st.dataframe(
+                    _style_coeff_and_decision(df_display),
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "Teminat Önerisi": st.column_config.TextColumn("Teminat Önerisi", width="large"),
+                        "Katsayı Açıklaması": st.column_config.TextColumn("Katsayı Açıklaması", width="medium"),
+                    },
+                )
+
+                # #111: Seçilen ilçeye tıklanınca/seçilince tam öneri ve poliçe bazlı öneriler kesilmeden açılır
+                district_labels = [f"{r['il_anahtari']} / {r['ilce']}" for r in rows]
+                if district_labels:
+                    selected_district_label = st.selectbox(
+                        "İlçe bazında tam teminat ve poliçe önerilerini görüntüle",
+                        district_labels,
+                        index=0,
+                        key="district_detail_select",
+                    )
+                    sel_idx = district_labels.index(selected_district_label)
+                    sel_row = rows[sel_idx]
+                    with st.expander(f"{selected_district_label} — Tam Öneri ve Poliçe Detayı", expanded=False):
+                        st.write(
+                            f"**Katsayı:** `{float(sel_row['prim_katsayisi']):.2f}` "
+                            f"({sel_row.get('katsayi_aciklama', '')}) · "
+                            f"**Risk Skoru:** `{float(sel_row['risk_skoru']):.1f}/100`"
+                        )
+                        if sel_row.get("teminat_karari"):
+                            st.write(f"**İlçe Teminat Kararı:** `{sel_row['teminat_karari'].capitalize()}`")
+                        st.write(f"**İlçe Önerisi:** {sel_row.get('police_onerisi') or '—'}")
+                        if sel_row.get("v2_ozet"):
+                            v2o = sel_row["v2_ozet"]
+                            for bname in ("DASK", "Konut", "İş Yeri"):
+                                rec_txt = v2o.get(bname + " öneri")
+                                if rec_txt and rec_txt != "Veri yok":
+                                    st.write(f"- **{bname} ({v2o.get(bname + ' adet', 0)} poliçe):** {rec_txt}")
+                        if sel_row.get("police_onerileri"):
+                            st.markdown("**Poliçe Bazındaki Öneriler:**")
+                            for pr in sel_row["police_onerileri"]:
+                                k_tag = f" `[{pr['karar'].capitalize()}]`" if pr.get("karar") else ""
+                                st.write(
+                                    f"- **{pr['police_turu']}** (Bina yaşı: {pr['bina_yasi']}){k_tag}: {pr['oneri']}"
+                                )
 
                 pdf_bytes = generate_tr61_district_pdf(tr61_bundle)
                 st.download_button(
