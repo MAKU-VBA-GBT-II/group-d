@@ -68,7 +68,7 @@ class TR61V3Tests(unittest.TestCase):
             rows = [dict(p, prim_tutari=p.get("prim_tutari") or "1") for p in csv.DictReader(f)]
         v2 = by_district(district_scores_v2(self.hazards, rows))
         for key, row in by_district(self.full).items():
-            for field in ("risk_skoru", "bilesenler", "nufus", "police_onerisi", "police_idleri"):
+            for field in ("risk_skoru", "bilesenler", "nufus", "police_idleri"):
                 self.assertEqual(row[field], v2[key][field])
 
     def test_every_single_district_keeps_its_coefficient(self):

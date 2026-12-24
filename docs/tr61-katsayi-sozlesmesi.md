@@ -75,4 +75,4 @@ V3 şu an yalnızca `--tr61-v3` ile çalışır. Varsayılan akış V2'dir ve Aj
 4. Çekirdek `--tr61-v3` bayrağını, filtreli kullanıcı CSV'sinde ayrıca `--referans-policeler` yolunu Ajan 2 ve Ajan 3'e geçirir. Varsayılan akış V3 olur, arayüzden V1 ve V2 seçenekleri kalkar.
 5. `prim_tutari` sütunu portföy dosyalarından **en son** kaldırılır. V1 ve V2 hesabı ile eski `runs/` kayıtlarının yeniden denetimi bu sütunu kullanır. Bu yüzden dosyanın şimdiki hali önce `tests/fixtures/` altına kopyalanır ve eski kayıt testleri o kopyayı okur.
 
-V1 ve V2 kodu eski kayıtların denetimi için kalır. `police_onerisi` metinleri #110 ve #111 ile değişecektir.
+V1 ve V2 kodu eski kayıtların denetimi için kalır. V3'te `police_onerisi` metnini Ajan 2 yazar: [öneri sözleşmesi](tr61-oneri-sozlesmesi.md).

@@ -23,3 +23,24 @@ EMİN SİGORTA (Grup D) Çekirdek ve Arayüz katmanı (`src/acp_cekirdek.py`, `s
 
 - **`codex` (`codex-acp`):** ChatGPT Codex oturumuyla çalışır; `session/set_mode` (`agent-full-access`) destekler ve skill okuma + betik çalıştırma adımlarını kararlı yürütür (~1 dk 14 sn – 3 dk).
 - **`opencode` (`opencode acp`):** Harici API anahtarı veya ücretli abonelik olmadan yerleşik ücretsiz modellerle ACP sunucusu açar; `session/set_mode` gerektirmediği için `ZedAcpClient` mevcut modlarla sorunsuz devam eder (~2 dk 32 sn). Her iki araç da Çekirdek ve `docs/mesaj-bicimi.md` sözleşmesini değiştirmeden tek yapılandırma seçimiyle aynı 3 ajanlı zinciri uçtan uca tamamlamıştır.
+
+## Teminat Önerisi Skill'i İki Araçla Denendi (#111, 24 Aralık 2026)
+
+`skills/ajan2-teminat-onerisi/SKILL.md`, `ZedAcpClient` üzerinden iki araca aynı istemle verildi. Veri, portföyün Burdur bölümüdür: 11 ilçe ve 41 DASK, Konut, İş Yeri poliçesi, toplam 52 öneri. Bu deneme yalnızca Ajan 2'nin öneri adımını kapsar, üç ajanlı onaylı koşu değildir.
+
+| Araç | Süre | Sonuç |
+| --- | --- | --- |
+| `codex` (`codex-acp` 2.13.0) | 2 dk 2 sn | 52 / 52 öneri denetimden geçti ve çıktıya eklendi |
+| `claude-code` (`claude-agent-acp` 0.119.2) | 1 dk 19 sn | 52 / 52 öneri denetimden geçti ve çıktıya eklendi. İlk denetimde dönen 6 cümleyi kendisi düzeltti |
+
+Aynı bilgiden iki aracın yazdığı cümleler:
+
+| Konu | `codex` | `claude-code` |
+| --- | --- | --- |
+| Gölhisar, ilçe | Gölhisar’da beklenen yer ivmesi 0,35 g ile riski yükselten etkenlerden biri. Risk katsayısı 1,17. Önce süresi dolan 3 poliçe yenilenmeli, ardından değerlendirilen 3 poliçenin teminatı korunmalı. | Gölhisar'da beklenen yer ivmesi 0,35 g ve son 10 yılda 127 deprem var; katsayı bu nedenle 1,17. Süresi dolan 3 poliçe bekletilmeden yenilenmeli, incelenen 3 poliçede teminat korunmalı. |
+| Çeltikçi, ilçe | Çeltikçi’de en yakın fayın 28 km uzakta olması riski düşürüyor. Katsayı 0,82 düzeyinde. Önce süresi dolan 5 poliçe yenilenmeli, sonra 1 poliçenin teminatı azaltılabilir. | Çeltikçi'de risk ortalamanın %18 altında; en yakın fay 28 km uzakta ve son 10 yılda yalnızca 11 deprem kaydedilmiş. Önce süresi dolmuş 5 poliçe yenilenmeli. Sonrasında 3 poliçenin teminatı korunmalı, 1 poliçeninki azaltılabilir. |
+| Gölhisar, DASK, koru | 23 yaşındaki binanın bulunduğu ilçede risk katsayısı 1,17. DASK bedeli medyanın %19 altında. Süresi 22 Mart 2025’te dolan poliçe önce yenilenmeli, ardından orta düzeydeki bedel korunmalı. | Gölhisar'ın katsayısı 1,17 ve en yakın fay 6,2 km uzakta, yani DASK burada önem taşıyor. 23 yaşındaki binanın poliçe süresi 22 Mart 2025'te dolmuş; önce yenilenmeli, bedel güncel beyanla korunmalı. |
+| Ağlasun, Konut, azalt | 3 yaşındaki konutun teminatı medyanın %51 üstünde, ilçe riski ise ortalamanın %7 altında. Süresi 26 Temmuz 2026’da dolan poliçe önce yenilenmeli, sonra teminat azaltılabilir. | Henüz 3 yaşındaki bu konutun teminatı medyanın %51 üstünde, Ağlasun'un riski ise ortalamanın %7 altında. Süresi 26 Temmuz 2026'da dolan poliçe önce yenilenmeli, bu sırada teminat azaltılabilir. |
+| Karamanlı, İş Yeri, artır | İş yerinin teminatı medyanın %64 altında ve bina 23 yaşında. Poliçenin süresi 9 Ağustos 2025’te dolmuş. Önce poliçe yenilenmeli, ardından ilçe riski ortalamanın üstünde olduğu için düşük teminat artırılmalı. | Bu iş yerinin teminatı medyanın %64 altında, üstelik poliçenin süresi 9 Ağustos 2025'te dolmuş. Önce yenilenmeli; katsayısı 1,06 olan Karamanlı'daki 23 yaşındaki bina için teminat da artırılmalı. |
+
+**Denemede bulunan sorun:** Parçalar 8 ilçelikken `codex`, cümle dosyasını yazarken altı dakikadan uzun süre olay göndermedi. `config.json` içindeki 300 saniyelik sessizlik sınırında bu koşu düşerdi. Parçalar 4 ilçeye indirildi, son koşuda en uzun sessizlik 27 saniye oldu.

@@ -76,4 +76,4 @@ Akseki, İş Yeri | 0,91 | 5 | 1,69 | `azalt`
 
 Ajan 3 medyanları, puanları ve kararları ham CSV'den bağımsız hesaplar. Bir karar, neden, girdi, puan veya özet sayısı uyuşmazsa hangi poliçede neyin farklı olduğunu yazarak red verir. Trafik poliçesine karar verilmişse veya DASK'ta `azalt` varsa da red verir. Bütün kararlar aynı yöndeyse raporda uyarı gösterir.
 
-Süresi dolmuş poliçede önce yenileme önerilmesi ve öneri cümleleri #111 kapsamındadır.
+Öneri cümleleri ve süresi dolmuş poliçeler: [öneri sözleşmesi](tr61-oneri-sozlesmesi.md).
