@@ -286,6 +286,142 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertGreater(len(pdf_bytes), 5000)
         self.assertNotIn(b"POL-00001", pdf_bytes)
 
+    def test_02c_tr61_v3_katsayi_ve_teminat_kararlari_pdf(self):
+        """Ajan 2 tr61-v3-taslak çıktısının (#110, #112) ekran özeti ve kurumsal PDF bağlamasını doğrular."""
+        from tr61_rapor import build_tr61_pdf_html
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            a1_path = tmp_dir / "tur_0_ajan1.json"
+            a2_path = tmp_dir / "tur_0_ajan2.json"
+            a2_red = tmp_dir / "tur_0_ajan2_red.json"
+            _make_fresh_tr61_ajan1(a1_path)
+
+            # 1) Tam 43 ilçe V3 koşusu (fiyat alanı olmadan)
+            no_price_csv = tmp_dir / "policeler_fiyatsiz.csv"
+            with (BASE_DIR / "data" / "policeler-tr61.csv").open(encoding="utf-8-sig", newline="") as f:
+                reader = csv.DictReader(f)
+                fields = [h for h in (reader.fieldnames or []) if h != "prim_tutari"]
+                rows = list(reader)
+            with no_price_csv.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+
+            prep_full = prepare_policy_csv_for_chain(
+                BASE_DIR,
+                source="tr61-arsiv",
+                uploaded_bytes=no_price_csv.read_bytes(),
+            )
+            self.assertEqual(prep_full["policy_count"], 250)
+            self.assertIsNone(prep_full["reference_csv_path"])
+
+            # Tek ilçe filtresi seçildiğinde referans CSV üretilmeli ve katsayı değişmemeli
+            prep_single = prepare_policy_csv_for_chain(
+                BASE_DIR,
+                source="tr61-arsiv",
+                uploaded_bytes=no_price_csv.read_bytes(),
+                selected_ilce_keys=[("ANTALYA", "GAZIPASA")],
+            )
+            self.assertTrue(prep_single["allow_subset"])
+            self.assertIsNotNone(prep_single["reference_csv_path"])
+            try:
+                r2 = subprocess.run(
+                    [
+                        sys.executable,
+                        str(BASE_DIR / "src" / "ajan2_analiz.py"),
+                        "--input",
+                        str(a1_path),
+                        "--policeler",
+                        str(prep_full["csv_path"]),
+                        "--output",
+                        str(a2_path),
+                        "--red-output",
+                        str(a2_red),
+                        "--tr61-v3",
+                    ],
+                    cwd=BASE_DIR,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+
+                a1_data = json.loads(a1_path.read_text(encoding="utf-8"))
+                record = {
+                    "status": "approved",
+                    "status_reason": "V3 denetimi simülasyon onayı.",
+                    "run_id": a1_data["envelope"]["run_id"],
+                    "session_slug": "test_tr61_v3_43",
+                    "finished_at": "2026-12-24T12:00:00Z",
+                    "is_custom_csv": True,
+                    "steps": [
+                        {"agent": "ajan1", "tur": 0, "artifact_path": str(a1_path)},
+                        {"agent": "ajan2", "tur": 0, "artifact_path": str(a2_path)},
+                    ],
+                }
+                bundle = extract_tr61_display_bundle(record, BASE_DIR)
+                self.assertIsNotNone(bundle)
+                assert bundle is not None
+                stats = bundle["summary_stats"]
+                self.assertEqual(stats["below_one_count"], 19)
+                self.assertEqual(stats["equal_one_count"], 2)
+                self.assertEqual(stats["above_one_count"], 22)
+                self.assertEqual(stats["decision_counts"], {"artır": 42, "koru": 92, "azalt": 13})
+
+                html_out = build_tr61_pdf_html(bundle)
+                self.assertIn("Artır: 42", html_out)
+                self.assertIn("Koru: 92", html_out)
+                self.assertIn("Azalt: 13", html_out)
+                self.assertIn("0,69", html_out)
+                self.assertIn("1,26", html_out)
+                self.assertNotIn("Mevcut Ort. TL", html_out)
+                self.assertNotIn("Önerilen Ort. TL", html_out)
+                self.assertNotIn("POL-00001", html_out)
+
+                pdf_bytes = generate_tr61_district_pdf(bundle)
+                self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+                self.assertNotIn(b"POL-00001", pdf_bytes)
+
+                # Tek ilçe Gazipaşa'nın katsayısı tam kapsamla aynı (0.69) kalmalı
+                a2_single = tmp_dir / "tur_0_ajan2_single.json"
+                r2s = subprocess.run(
+                    [
+                        sys.executable,
+                        str(BASE_DIR / "src" / "ajan2_analiz.py"),
+                        "--input",
+                        str(a1_path),
+                        "--policeler",
+                        str(prep_single["csv_path"]),
+                        "--referans-policeler",
+                        str(prep_single["reference_csv_path"]),
+                        "--output",
+                        str(a2_single),
+                        "--red-output",
+                        str(a2_red),
+                        "--allow-subset",
+                        "--tr61-v3",
+                    ],
+                    cwd=BASE_DIR,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(r2s.returncode, 0, r2s.stdout + r2s.stderr)
+                rec_s = dict(
+                    record,
+                    steps=[
+                        {"agent": "ajan1", "tur": 0, "artifact_path": str(a1_path)},
+                        {"agent": "ajan2", "tur": 0, "artifact_path": str(a2_single)},
+                    ],
+                )
+                b_single = extract_tr61_display_bundle(rec_s, BASE_DIR)
+                assert b_single is not None
+                self.assertEqual(len(b_single["rows"]), 1)
+                self.assertEqual(round(b_single["rows"][0]["prim_katsayisi"], 2), 0.69)
+            finally:
+                for p in (prep_full["csv_path"], prep_single["csv_path"], prep_single["reference_csv_path"]):
+                    if p is not None and p.exists() and "_secili_portfoy" in str(p):
+                        p.unlink(missing_ok=True)
+
     def test_03_uibridge_dinamik_izin_ve_iptal(self):
         bridge = UiBridge()
         with bridge.lock:

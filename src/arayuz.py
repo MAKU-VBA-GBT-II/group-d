@@ -482,6 +482,13 @@ def main() -> None:
 
                 if tr61_bundle.get("executive_summary"):
                     st.success(f"**Yönetici Özeti:** {tr61_bundle['executive_summary']}")
+                t_ozet = stats.get("teminat_ozeti") or {}
+                if t_ozet:
+                    st.caption(
+                        f"Teminat Kapsam Özeti — Kasko deprem teminatı (Var/Yok): "
+                        f"**{t_ozet.get('kasko_deprem_teminati_var', 0)} / {t_ozet.get('kasko_deprem_teminati_yok', 0)}** · "
+                        f"Trafik kapsam dışı: **{t_ozet.get('trafik_kapsam_disi', 0)}** poliçe"
+                    )
                 st.info(tr61_bundle["disclaimer"])
                 if tr61_bundle.get("nufus_kaynagi"):
                     st.caption(f'Nüfus kaynağı · [TÜİK ADNKS 2025]({tr61_bundle["nufus_kaynagi"]})')
@@ -493,7 +500,9 @@ def main() -> None:
                         for k, v in r.get("v2_ozet", {}).items()
                         if not k.endswith(" TL")
                     }
-                    karar_val = str(r.get("teminat_karari") or "").strip()
+                    karar_ozeti = r.get("karar_ozeti") or {}
+                    non_zero_k = [f"{k.capitalize()}: {int(karar_ozeti.get(k, 0))}" for k in ("artır", "koru", "azalt") if int(karar_ozeti.get(k, 0)) > 0]
+                    karar_val = " · ".join(non_zero_k) if non_zero_k else str(r.get("teminat_karari") or "").strip().capitalize()
                     row_dict = {
                         "İl": r["il_anahtari"],
                         "İlçe": r["ilce"],
@@ -502,7 +511,7 @@ def main() -> None:
                         "Risk Skoru": round(float(r["risk_skoru"]), 1),
                         "Katsayı": round(float(r["prim_katsayisi"]), 2),
                         "Katsayı Açıklaması": r.get("katsayi_aciklama", ""),
-                        **({"Karar": karar_val.capitalize() if karar_val else "—"} if has_decisions else {}),
+                        **({"Karar": karar_val or "—"} if has_decisions else {}),
                         "Teminat Önerisi": r["police_onerisi"],
                         "PGA 475y (g)": r["pga_475_g"],
                         "En Yakın Fay (km)": r["en_yakin_fay_km"],
@@ -527,12 +536,18 @@ def main() -> None:
 
                     def _decision_css(val: Any) -> str:
                         s = str(val or "").strip().lower()
-                        if s == "artır":
+                        if s.startswith("artır") and "koru" not in s and "azalt" not in s:
                             return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
-                        if s == "koru":
+                        if s.startswith("koru") and "artır" not in s and "azalt" not in s:
                             return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
-                        if s == "azalt":
+                        if s.startswith("azalt") and "artır" not in s and "koru" not in s:
                             return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
+                        if "artır" in s:
+                            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
+                        if "azalt" in s:
+                            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
+                        if "koru" in s:
+                            return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
                         return ""
 
                     styler = df.style.map(_coeff_css, subset=["Katsayı"])

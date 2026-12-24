@@ -45,7 +45,6 @@ REQUIRED_POLICY_COLUMNS = {
     "il_anahtari",
     "police_turu",
     "bina_yasi",
-    "prim_tutari",
 }
 
 TR61_EXPECTED_KEYS = {
@@ -159,7 +158,7 @@ def inspect_policy_catalog(
     """CSV satırlarını doğrular ve il/ilçe filtre seçeneklerini döndürür."""
     headers, rows = read_policy_csv_rows(csv_path=csv_path, csv_bytes=csv_bytes)
     if is_tr61:
-        groups = validate_policies(rows, TR61_EXPECTED_KEYS, allow_subset=True)
+        groups = validate_policies(rows, TR61_EXPECTED_KEYS, allow_subset=True, require_premium=False)
         district_keys = sorted(groups.keys())
     else:
         district_keys = sorted(
@@ -235,7 +234,7 @@ def prepare_policy_csv_for_chain(
             raise PolicyValidationError("Seçilen il/ilçe filtresiyle eşleşen poliçe bulunamadı.")
 
     if is_tr61:
-        groups = validate_policies(rows, TR61_EXPECTED_KEYS, allow_subset=True)
+        groups = validate_policies(rows, TR61_EXPECTED_KEYS, allow_subset=True, require_premium=False)
         district_keys = sorted(groups.keys())
         allow_subset = len(district_keys) < len(TR61_EXPECTED_KEYS)
         scope_label = (
@@ -250,6 +249,7 @@ def prepare_policy_csv_for_chain(
         allow_subset = has_filter or is_custom_csv
         scope_label = f"Seçilen kapsam ({len(district_keys)} ilçe)" if has_filter else "Genel portföy"
 
+    reference_csv_path: Optional[Path] = None
     if not is_custom_csv and not has_filter:
         target_csv = default_csv
     else:
@@ -264,9 +264,15 @@ def prepare_policy_csv_for_chain(
         prefix = "kullanici" if is_custom_csv else "filtreli"
         target_csv = out_dir / f"{prefix}_policeler_{digest}.csv"
         target_csv.write_text(csv_text, encoding="utf-8", newline="")
+        if is_custom_csv and has_filter and uploaded_bytes is not None:
+            raw_text = uploaded_bytes.decode("utf-8-sig")
+            ref_digest = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()[:12]
+            reference_csv_path = out_dir / f"kullanici_referans_{ref_digest}.csv"
+            reference_csv_path.write_text(raw_text, encoding="utf-8", newline="")
 
     return {
         "csv_path": target_csv,
+        "reference_csv_path": reference_csv_path,
         "allow_subset": allow_subset,
         "district_keys": district_keys,
         "policy_count": len(rows),
@@ -368,7 +374,10 @@ def _sanitize_policy_recommendations(raw_items: Any) -> List[Dict[str, str]]:
         turu = str(item.get("police_turu") or item.get("brans") or "Poliçe").strip()
         karar = normalize_decision_label(item.get("teminat_karari") or item.get("karar"))
         oneri = str(item.get("oneri") or item.get("police_onerisi") or item.get("gerekce") or "").strip()
-        yas = item.get("bina_yasi")
+        girdiler = item.get("girdiler") if isinstance(item.get("girdiler"), dict) else {}
+        yas = item.get("bina_yasi") if item.get("bina_yasi") is not None else girdiler.get("bina_yasi")
+        deprem_var = item.get("deprem_teminati")
+        deprem_txt = "Var" if deprem_var is True else ("Yok" if deprem_var is False else "—")
         if not oneri and not karar:
             continue
         cleaned.append(
@@ -376,7 +385,9 @@ def _sanitize_policy_recommendations(raw_items: Any) -> List[Dict[str, str]]:
                 "sira": str(idx),
                 "police_turu": turu,
                 "bina_yasi": str(yas) if yas is not None else "—",
+                "deprem_teminati": deprem_txt,
                 "karar": karar,
+                "neden": str(item.get("neden") or ""),
                 "oneri": oneri,
             }
         )
@@ -385,6 +396,13 @@ def _sanitize_policy_recommendations(raw_items: Any) -> List[Dict[str, str]]:
 
 def _compute_decision_counts(rows: List[Dict[str, Any]], a2_out: Dict[str, Any]) -> Dict[str, int]:
     """Özet alanı için artır / koru / azalt sayılarını hesaplar (#110)."""
+    teminat_ozeti = a2_out.get("teminat_ozeti")
+    if isinstance(teminat_ozeti, dict):
+        return {
+            "artır": int(teminat_ozeti.get("artir", teminat_ozeti.get("artır", 0)) or 0),
+            "koru": int(teminat_ozeti.get("koru", 0) or 0),
+            "azalt": int(teminat_ozeti.get("azalt", 0) or 0),
+        }
     explicit = a2_out.get("karar_sayilari")
     if isinstance(explicit, dict):
         return {
@@ -416,15 +434,22 @@ def _build_default_executive_summary(
     max_row: Dict[str, Any],
     min_row: Dict[str, Any],
     decision_counts: Dict[str, int],
+    referans_ort: Optional[float] = None,
 ) -> str:
     """Ajan 3 ayrıca özet sağlamadığında onaylı veriden 3-4 cümlelik yönetici özeti üretir."""
     mean_risk = sum(float(r.get("risk_skoru", 0.0)) for r in rows) / len(rows)
     total_policies = sum(int(r.get("police_sayisi", 0)) for r in rows)
     max_name = f"{max_row['il_anahtari']} / {max_row['ilce']}"
     min_name = f"{min_row['il_anahtari']} / {min_row['ilce']}"
+    mean_txt = _fmt_opt(mean_risk, ".2f")
+    ref_note = (
+        f" (43 ilçelik referans ortalama risk: {_fmt_opt(referans_ort, '.2f')})"
+        if referans_ort is not None
+        else ""
+    )
     sentences = [
-        f"Bağımsız denetimden onay alarak tamamlanan bu koşuda {kapsam_etiketi} kapsamında toplam {total_policies} poliçe değerlendirilmiş, ortalama bölge risk skoru {mean_risk:.2f}/100 olarak hesaplanmıştır.",
-        f"En yüksek katsayı {float(max_row['prim_katsayisi']):.2f} ({max_row['katsayi_aciklama']}) ile {max_name} ilçesinde, en düşük katsayı ise {float(min_row['prim_katsayisi']):.2f} ({min_row['katsayi_aciklama']}) ile {min_name} ilçesinde gözlenmiştir.",
+        f"Bağımsız denetimden onay alarak tamamlanan bu koşuda {kapsam_etiketi} kapsamında toplam {total_policies} poliçe değerlendirilmiş, ortalama bölge risk skoru {mean_txt}/100{ref_note} olarak hesaplanmıştır.",
+        f"En yüksek katsayı {_fmt_opt(float(max_row['prim_katsayisi']), '.2f')} ({max_row['katsayi_aciklama']}) ile {max_name} ilçesinde, en düşük katsayı ise {_fmt_opt(float(min_row['prim_katsayisi']), '.2f')} ({min_row['katsayi_aciklama']}) ile {min_name} ilçesinde gözlenmiştir.",
         f"Değerlendirilen {len(rows)} ilçenin {below_one} adedi 1,00 referansının altında, {equal_one} adedi 1,00 düzeyinde ve {above_one} adedi 1,00 referansının üstünde yer almaktadır.",
     ]
     total_decisions = sum(decision_counts.values())
@@ -441,6 +466,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
 
     - Red veya iptal edilmiş koşularda `None` döndürür.
     - Tehlike/fay/deprem ve koordinat metriklerini Ajan 1 `ilce_tehlike_ozeti` katmanından birleştirir.
+    - V3 çıktılarını (`teminat_kararlari`, `teminat_ozeti`, `katsayi_referansi`) bağlar.
     - Poliçe kimliklerini (`police_idleri`) dışarıda bırakır.
     """
     if not isinstance(record, dict) or record.get("status") != "approved":
@@ -452,7 +478,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
     a2_msg = json.loads(a2_path.read_text(encoding="utf-8"))
     a2_out = (a2_msg.get("payload") or {}).get("output") or {}
     model_name = str(a2_out.get("model") or "")
-    if model_name.startswith("tr61-v2") and (
+    if (model_name.startswith("tr61-v2") or model_name.startswith("tr61-v3")) and (
         not record.get("run_id") or record["run_id"] != a2_msg.get("envelope", {}).get("run_id")
     ):
         return None
@@ -464,7 +490,9 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
     a1_path = _find_latest_step_artifact(record, "ajan1", repo_root)
     if a1_path is not None:
         a1_msg = json.loads(a1_path.read_text(encoding="utf-8"))
-        if model_name.startswith("tr61-v2") and a1_msg.get("envelope", {}).get("run_id") != record["run_id"]:
+        if (model_name.startswith("tr61-v2") or model_name.startswith("tr61-v3")) and (
+            a1_msg.get("envelope", {}).get("run_id") != record["run_id"]
+        ):
             return None
         a1_payload = a1_msg.get("payload") or {}
         archive_fetched_at = str((a1_payload.get("source_ref") or {}).get("fetched_at") or "")
@@ -473,6 +501,12 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
             if isinstance(h, dict):
                 hazard_by_key[(str(h.get("il_anahtari", "")), str(h.get("ilce_anahtari", "")))] = h
 
+    decisions_by_key: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+    for d in a2_out.get("teminat_kararlari") or []:
+        if isinstance(d, dict):
+            d_key = (str(d.get("il_anahtari", "")), str(d.get("ilce_anahtari", "")))
+            decisions_by_key.setdefault(d_key, []).append(d)
+
     raw_rows = list(a2_out.get("bolge_riskleri") or [])
     joined_rows: List[Dict[str, Any]] = []
     for row in sorted(raw_rows, key=lambda r: float(r.get("risk_skoru", 0)), reverse=True):
@@ -480,8 +514,22 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         h = hazard_by_key.get(key, {})
         katsayi = float(row.get("prim_katsayisi") if row.get("prim_katsayisi") is not None else row.get("katsayi", 1.0))
         k_yon, k_aciklama = describe_coefficient(katsayi)
+
+        raw_policy_recs = row.get("police_onerileri")
+        if raw_policy_recs is None and key in decisions_by_key:
+            raw_policy_recs = decisions_by_key[key]
+        police_onerileri = _sanitize_policy_recommendations(raw_policy_recs)
+
+        karar_ozeti = {"artır": 0, "koru": 0, "azalt": 0}
+        for pr in police_onerileri:
+            pk = normalize_decision_label(pr.get("karar"))
+            if pk in karar_ozeti:
+                karar_ozeti[pk] += 1
+
         karar_yonu = normalize_decision_label(row.get("teminat_karari") or row.get("karar"))
-        police_onerileri = _sanitize_policy_recommendations(row.get("police_onerileri"))
+        if not karar_yonu and sum(karar_ozeti.values()) > 0:
+            karar_yonu = max(karar_ozeti, key=lambda k: karar_ozeti[k])
+
         joined_rows.append(
             {
                 **({"v2_ozet": v2_ozet(row)} if "nufus" in row and "branslar" in row else {}),
@@ -494,6 +542,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
                 "katsayi_yonu": k_yon,
                 "katsayi_aciklama": k_aciklama,
                 "teminat_karari": karar_yonu,
+                "karar_ozeti": karar_ozeti,
                 "police_onerisi": str(row.get("police_onerisi") or ""),
                 "police_onerileri": police_onerileri,
                 "enlem": h.get("enlem") if h.get("enlem") is not None else row.get("enlem"),
@@ -533,6 +582,10 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
     ]
 
     decision_counts = _compute_decision_counts(joined_rows, a2_out)
+    teminat_ozeti = a2_out.get("teminat_ozeti") if isinstance(a2_out.get("teminat_ozeti"), dict) else {}
+    katsayi_ref = a2_out.get("katsayi_referansi") if isinstance(a2_out.get("katsayi_referansi"), dict) else {}
+    referans_ort = katsayi_ref.get("ortalama_risk")
+
     below_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "altinda")
     equal_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "esit")
     above_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "ustunde")
@@ -555,6 +608,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
             max_coeff_row,
             min_coeff_row,
             decision_counts,
+            referans_ort=float(referans_ort) if referans_ort is not None else None,
         )
 
     return {
@@ -586,7 +640,9 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
             "max_coeff_label": f"{max_coeff_row['il_anahtari']} / {max_coeff_row['ilce']}" if max_coeff_row else "—",
             "min_coeff": float(min_coeff_row["prim_katsayisi"]) if min_coeff_row else 1.0,
             "min_coeff_label": f"{min_coeff_row['il_anahtari']} / {min_coeff_row['ilce']}" if min_coeff_row else "—",
+            "referans_ortalama_risk": float(referans_ort) if referans_ort is not None else None,
             "decision_counts": decision_counts,
+            "teminat_ozeti": teminat_ozeti,
         },
         "bar_chart_svg": str(record.get("bar_chart_svg") or a2_out.get("bar_chart_svg") or ""),
         "map_chart_svg": str(record.get("map_chart_svg") or a2_out.get("map_chart_svg") or ""),
@@ -797,8 +853,26 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
         k_val = float(row.get("prim_katsayisi", 1.0))
         k_yon = str(row.get("katsayi_yonu") or describe_coefficient(k_val)[0])
         k_aciklama = str(row.get("katsayi_aciklama") or describe_coefficient(k_val)[1])
+        karar_ozeti = row.get("karar_ozeti") or {}
         karar = normalize_decision_label(row.get("teminat_karari"))
-        karar_cell = f"<td>{_badge_html(karar.capitalize(), karar)}</td>" if (has_decisions and karar) else ("<td>—</td>" if has_decisions else "")
+        if has_decisions:
+            non_zero = [(k, int(karar_ozeti.get(k, 0))) for k in ("artır", "koru", "azalt") if int(karar_ozeti.get(k, 0)) > 0]
+            if len(non_zero) > 1:
+                karar_cell = (
+                    "<td>"
+                    + "<div style='display:flex;flex-wrap:wrap;gap:3px;'>"
+                    + "".join(_badge_html(f"{k.capitalize()}: {cnt}", k) for k, cnt in non_zero)
+                    + "</div></td>"
+                )
+            elif len(non_zero) == 1:
+                k, cnt = non_zero[0]
+                karar_cell = f"<td>{_badge_html(f'{k.capitalize()} ({cnt})', k)}</td>"
+            elif karar:
+                karar_cell = f"<td>{_badge_html(karar.capitalize(), karar)}</td>"
+            else:
+                karar_cell = "<td>—</td>"
+        else:
+            karar_cell = ""
         table_rows_html.append(
             "<tr>"
             f"<td><strong>{html.escape(str(row.get('il_anahtari', '')))}</strong><br/>{html.escape(str(row.get('ilce', '')))}</td>"
@@ -817,14 +891,22 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     decision_th = "<th>Karar</th>" if has_decisions else ""
     decision_kpi = ""
     if has_decisions:
+        t_ozet = stats.get("teminat_ozeti") or {}
+        extra_sub = ""
+        if t_ozet:
+            k_var = int(t_ozet.get("kasko_deprem_teminati_var", 0))
+            k_yok = int(t_ozet.get("kasko_deprem_teminati_yok", 0))
+            t_dis = int(t_ozet.get("trafik_kapsam_disi", 0))
+            extra_sub = f'<div class="kpi-sub">Kasko (var/yok): {k_var}/{k_yok} · Trafik kapsam dışı: {t_dis}</div>'
         decision_kpi = (
             '<div class="kpi-card">'
             '<div class="kpi-label">Teminat Karar Dağılımı</div>'
-            f'<div class="kpi-value" style="font-size:10.5pt;">'
+            f'<div class="kpi-value" style="font-size:10.5pt;font-family:var(--font-metin);">'
             f'{_badge_html("Artır: " + str(decision_counts.get("artır", 0)), "artır")} '
             f'{_badge_html("Koru: " + str(decision_counts.get("koru", 0)), "koru")} '
             f'{_badge_html("Azalt: " + str(decision_counts.get("azalt", 0)), "azalt")}'
             "</div>"
+            f"{extra_sub}"
             "</div>"
         )
 
@@ -850,7 +932,9 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
         if policy_recs:
             rec_items = "".join(
                 f"<li><strong>{html.escape(pr['police_turu'])}</strong> "
-                f"(Bina yaşı: {html.escape(pr['bina_yasi'])})"
+                f"(Bina yaşı: {html.escape(pr['bina_yasi'])}"
+                + (f", Deprem teminatı: {html.escape(pr['deprem_teminati'])}" if pr.get("deprem_teminati") and pr["deprem_teminati"] != "—" else "")
+                + ")"
                 + (f" {_badge_html(pr['karar'].capitalize(), pr['karar'])}" if pr.get("karar") else "")
                 + f": {html.escape(pr['oneri'])}</li>"
                 for pr in policy_recs
