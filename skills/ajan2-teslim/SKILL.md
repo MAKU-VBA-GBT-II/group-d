@@ -42,3 +42,6 @@ Red çıktısı Bölüm 3.3 uyarınca üst seviyede yalnızca durum, hedef_ajan,
 
 ## TR61 — entegrasyon taslağı
 TR61 çıktısında 43 ilçenin tamamını, model sürümünü, bileşenleri, poliçe kimliklerini ve kaynak referanslarını Ajan 3'e ilet. Bağımsız denetim tamamlanmadan onay iddia etme.
+
+## TR61 V3 — Fiyatsız teslim (#112)
+V3 çıktısında `katsayi_referansi` alanını 43 ilçe riskiyle birlikte teslim et. `ortalama_mevcut_prim_tl`, `ortalama_onerilen_prim_tl` ve `prim_toplama_kurali` alanlarını ekleme. Özetinde poliçe fiyatı yazma. Alanlar: [TR61 V3 katsayı ve çıktı sözleşmesi](../../docs/tr61-katsayi-sozlesmesi.md).
