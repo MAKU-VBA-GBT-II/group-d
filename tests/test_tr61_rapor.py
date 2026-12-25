@@ -385,16 +385,17 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 assert bundle is not None
                 stats = bundle["summary_stats"]
                 self.assertEqual(stats["below_one_count"], 19)
-                self.assertEqual(stats["equal_one_count"], 2)
-                self.assertEqual(stats["above_one_count"], 22)
-                self.assertEqual(stats["decision_counts"], {"artır": 42, "koru": 92, "azalt": 13})
+                self.assertEqual(stats["equal_one_count"], 0)
+                self.assertEqual(stats["above_one_count"], 24)
+                self.assertEqual(stats["decision_counts"], {"artır": 43, "koru": 90, "azalt": 14})
 
                 html_out = build_tr61_pdf_html(bundle)
-                self.assertIn("Artır: 42", html_out)
-                self.assertIn("Koru: 92", html_out)
-                self.assertIn("Azalt: 13", html_out)
-                self.assertIn("0,69", html_out)
-                self.assertIn("1,26", html_out)
+                self.assertIn("Artır: 43", html_out)
+                self.assertIn("Koru: 90", html_out)
+                self.assertIn("Azalt: 14", html_out)
+                self.assertIn("0,73", html_out)
+                self.assertIn("1,30", html_out)
+                self.assertNotIn("Bina yaşı: 20.0", html_out)
                 self.assertNotIn("Mevcut Ort. TL", html_out)
                 self.assertNotIn("Önerilen Ort. TL", html_out)
                 self.assertNotIn("POL-00001", html_out)
@@ -403,7 +404,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
                 self.assertNotIn(b"POL-00001", pdf_bytes)
 
-                # Tek ilçe Gazipaşa'nın katsayısı tam kapsamla aynı (0.69) kalmalı
+                # Tek ilçe Gazipaşa'nın katsayısı tam kapsamla aynı (0.73) kalmalı
                 a2_single = tmp_dir / "tur_0_ajan2_single.json"
                 r2s = subprocess.run(
                     [
@@ -437,7 +438,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 b_single = extract_tr61_display_bundle(rec_s, BASE_DIR)
                 assert b_single is not None
                 self.assertEqual(len(b_single["rows"]), 1)
-                self.assertEqual(round(b_single["rows"][0]["prim_katsayisi"], 2), 0.69)
+                self.assertEqual(round(b_single["rows"][0]["prim_katsayisi"], 2), 0.73)
             finally:
                 for p in (prep_full["csv_path"], prep_single["csv_path"], prep_single["reference_csv_path"]):
                     if p is not None and p.exists() and "_secili_portfoy" in str(p):

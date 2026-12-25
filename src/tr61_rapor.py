@@ -376,6 +376,14 @@ def _sanitize_policy_recommendations(raw_items: Any) -> List[Dict[str, str]]:
         oneri = str(item.get("oneri") or item.get("police_onerisi") or item.get("gerekce") or "").strip()
         girdiler = item.get("girdiler") if isinstance(item.get("girdiler"), dict) else {}
         yas = item.get("bina_yasi") if item.get("bina_yasi") is not None else girdiler.get("bina_yasi")
+        if yas is None or str(yas).strip() == "":
+            yas_txt = "—"
+        else:
+            try:
+                f_yas = float(yas)
+                yas_txt = str(int(round(f_yas))) if f_yas.is_integer() else str(yas).replace(".", ",")
+            except (TypeError, ValueError):
+                yas_txt = str(yas).strip()
         deprem_var = item.get("deprem_teminati")
         deprem_txt = "Var" if deprem_var is True else ("Yok" if deprem_var is False else "—")
         if not oneri and not karar:
@@ -384,7 +392,7 @@ def _sanitize_policy_recommendations(raw_items: Any) -> List[Dict[str, str]]:
             {
                 "sira": str(idx),
                 "police_turu": turu,
-                "bina_yasi": str(yas) if yas is not None else "—",
+                "bina_yasi": yas_txt,
                 "deprem_teminati": deprem_txt,
                 "karar": karar,
                 "neden": str(item.get("neden") or ""),
