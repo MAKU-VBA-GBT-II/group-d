@@ -44,6 +44,7 @@ if str(_SRC_DIR) not in sys.path:
 
 from ajan1_sources.base import AccessDecision, AccessStatus, evaluate_robots  # noqa: E402
 from ajan1_tehlike import (  # noqa: E402
+    HAZARD_FIELD_UNITS,
     TR61_DISTRICT_CATALOG,
     bounded_efehr_fetcher,
     collect_tr61_hazard_and_faults,
@@ -1065,6 +1066,9 @@ def collect_region_archive(
     }
     if hazard_paket is not None:
         task_result["payload"]["output"]["ilce_tehlike_ozeti"] = hazard_paket.get("ilceler", [])
+        task_result["payload"]["output"]["ilce_tehlike_birimleri"] = (
+            hazard_paket.get("birimler") or dict(HAZARD_FIELD_UNITS)
+        )
         task_result["payload"]["output"]["tehlike_kaynaklari"] = hazard_paket.get("kaynaklar", [])
         task_result["payload"]["output"]["ilce_tehlike_data_ref"] = relative_data_ref(resolved_h_json)
         task_result["payload"]["output"]["diri_fay_geojson_ref"] = relative_data_ref(resolved_f_geojson)
