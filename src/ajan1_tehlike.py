@@ -154,6 +154,8 @@ HAZARD_CSV_COLUMNS: list[str] = [
     "m4_ustu_sayisi",
     "m5_ustu_sayisi",
     "maks_buyukluk",
+    "maks_buyukluk_turu",
+    "maks_buyukluk_tarihi",
     "ort_buyukluk",
     "ort_derinlik_km",
     "toplam_sismik_enerji_log10",
@@ -161,6 +163,41 @@ HAZARD_CSV_COLUMNS: list[str] = [
     "en_son_deprem_zamani",
     "uretim_zamani",
 ]
+
+# Issue #111: Ajan 1 -> Ajan 2 ilçe tehlike ve deprem özeti alan birimleri
+HAZARD_FIELD_UNITS: dict[str, str] = {
+    "enlem": "derece (WGS84)",
+    "boylam": "derece (WGS84)",
+    "pga_475_g": "g",
+    "pga_2475_g": "g",
+    "pga_72_g": "g",
+    "ss_475_g": "g",
+    "s1_475_g": "g",
+    "en_yakin_fay_km": "km",
+    "en_yakin_fay_kayma_hizi_mm_yil": "mm/yıl",
+    "fay_sayisi_10km": "adet",
+    "fay_sayisi_25km": "adet",
+    "fay_sayisi_50km": "adet",
+    "azami_kayma_hizi_25km_mm_yil": "mm/yıl",
+    "deprem_sayisi": "adet",
+    "m3_ustu_sayisi": "adet",
+    "m4_ustu_sayisi": "adet",
+    "m5_ustu_sayisi": "adet",
+    "maks_buyukluk": "M (ölçek: maks_buyukluk_turu)",
+    "ort_buyukluk": "M",
+    "ort_derinlik_km": "km",
+    "toplam_sismik_enerji_log10": "log10(J)",
+    "son_10_yil_deprem_sayisi": "adet",
+}
+
+_MAG_SCALE_PRIORITY: dict[str, int] = {
+    "Mw": 6,
+    "Ms": 5,
+    "ML": 4,
+    "MD": 3,
+    "Mb": 2,
+    "xM": 1,
+}
 
 
 def normalize_ilce_anahtari(ilce: str) -> str:
@@ -509,12 +546,39 @@ def aggregate_district_earthquakes(
         total_energy_j = sum(10.0 ** (1.5 * m + 4.8) for m in mags) if mags else 0.0
         energy_log10 = round(math.log10(total_energy_j), 3) if total_energy_j > 0 else 0.0
 
+        max_rec: dict[str, Any] | None = None
+        max_rank: tuple[float, int, str] | None = None
+        for r in grp:
+            raw_m = r.get("buyukluk")
+            if not isinstance(raw_m, (int, float)) or isinstance(raw_m, bool) or not math.isfinite(float(raw_m)):
+                continue
+            m_val = float(raw_m)
+            m_type = str(r.get("buyukluk_turu") or "").strip()
+            m_date = str(r.get("olay_zamani") or "")
+            rank = (m_val, _MAG_SCALE_PRIORITY.get(m_type, 0), m_date)
+            if max_rank is None or rank > max_rank:
+                max_rank = rank
+                max_rec = r
+
+        maks_turu = (
+            (str(max_rec.get("buyukluk_turu") or "").strip() or "M")
+            if max_rec is not None
+            else None
+        )
+        maks_tarihi = (
+            (str(max_rec.get("olay_zamani") or "").strip() or None)
+            if max_rec is not None
+            else None
+        )
+
         stats[key] = {
             "deprem_sayisi": len(grp),
             "m3_ustu_sayisi": sum(1 for m in mags if m >= 3.0),
             "m4_ustu_sayisi": sum(1 for m in mags if m >= 4.0),
             "m5_ustu_sayisi": sum(1 for m in mags if m >= 5.0),
             "maks_buyukluk": round(max(mags), 2) if mags else 0.0,
+            "maks_buyukluk_turu": maks_turu,
+            "maks_buyukluk_tarihi": maks_tarihi,
             "ort_buyukluk": round(sum(mags) / len(mags), 2) if mags else 0.0,
             "ort_derinlik_km": round(sum(depths) / len(depths), 2) if depths else 0.0,
             "toplam_sismik_enerji_log10": energy_log10,
@@ -531,12 +595,103 @@ def _empty_eq_stats() -> dict[str, Any]:
         "m4_ustu_sayisi": 0,
         "m5_ustu_sayisi": 0,
         "maks_buyukluk": 0.0,
+        "maks_buyukluk_turu": None,
+        "maks_buyukluk_tarihi": None,
         "ort_buyukluk": 0.0,
         "ort_derinlik_km": 0.0,
         "toplam_sismik_enerji_log10": 0.0,
         "son_10_yil_deprem_sayisi": 0,
         "en_son_deprem_zamani": None,
     }
+
+
+def validate_tr61_district_hazard_completeness(
+    ilceler: list[dict[str, Any]],
+    birimler: dict[str, str] | None = None,
+) -> list[str]:
+    """
+    Issue #111: Teminat önerisi cümlelerinde kullanılacak ilçe verilerinin
+    (fay uzaklığı, deprem sayısı, son 10 yıl deprem sayısı, en büyük deprem + ölçeği,
+    PGA ve koordinatlar) 43 TR61 ilçesinin tamamında eksiksiz ve birimiyle bulunduğunu doğrular.
+    """
+    errors: list[str] = []
+    if not isinstance(ilceler, list):
+        return ["ilce_tehlike_ozeti liste olmalıdır."]
+
+    expected_keys = set(TR61_DISTRICTS_BY_KEY.keys())
+    seen_keys: set[tuple[str, str]] = set()
+
+    for idx, row in enumerate(ilceler):
+        if not isinstance(row, dict):
+            errors.append(f"ilceler[{idx}] sözlük olmalıdır.")
+            continue
+        key = (str(row.get("il_anahtari") or ""), str(row.get("ilce_anahtari") or ""))
+        if key not in expected_keys:
+            errors.append(f"ilceler[{idx}] geçersiz TR61 ilçe anahtarı: {key}")
+            continue
+        if key in seen_keys:
+            errors.append(f"ilceler[{idx}] mükerrer ilçe: {key}")
+            continue
+        seen_keys.add(key)
+
+        label = f"{key[0]}/{key[1]}"
+        for num_field, min_val in (
+            ("en_yakin_fay_km", 0.0),
+            ("pga_475_g", 0.0001),
+            ("enlem", 35.0),
+            ("boylam", 28.0),
+        ):
+            val = row.get(num_field)
+            if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)) or float(val) < min_val:
+                errors.append(f"{label}.{num_field} eksik veya geçersiz: {val!r}")
+
+        deprem_sayisi = row.get("deprem_sayisi")
+        son_10 = row.get("son_10_yil_deprem_sayisi")
+        if isinstance(deprem_sayisi, bool) or not isinstance(deprem_sayisi, int) or deprem_sayisi < 0:
+            errors.append(f"{label}.deprem_sayisi negatif olmayan tam sayı olmalı: {deprem_sayisi!r}")
+        if isinstance(son_10, bool) or not isinstance(son_10, int) or son_10 < 0:
+            errors.append(f"{label}.son_10_yil_deprem_sayisi negatif olmayan tam sayı olmalı: {son_10!r}")
+        if (
+            isinstance(deprem_sayisi, int)
+            and not isinstance(deprem_sayisi, bool)
+            and isinstance(son_10, int)
+            and not isinstance(son_10, bool)
+            and son_10 > deprem_sayisi
+        ):
+            errors.append(f"{label}.son_10_yil_deprem_sayisi ({son_10}) deprem_sayisi ({deprem_sayisi}) değerinden büyük.")
+
+        maks_m = row.get("maks_buyukluk")
+        if isinstance(maks_m, bool) or not isinstance(maks_m, (int, float)) or not math.isfinite(float(maks_m)):
+            errors.append(f"{label}.maks_buyukluk eksik veya geçersiz: {maks_m!r}")
+        elif isinstance(deprem_sayisi, int) and deprem_sayisi > 0:
+            if float(maks_m) <= 0:
+                errors.append(f"{label}.maks_buyukluk pozitif olmalı (deprem_sayisi={deprem_sayisi}).")
+            m_turu = row.get("maks_buyukluk_turu")
+            if not isinstance(m_turu, str) or not m_turu.strip():
+                errors.append(f"{label}.maks_buyukluk_turu eksik (deprem ölçeği birimi zorunlu).")
+
+    missing = sorted(expected_keys - seen_keys)
+    if missing:
+        errors.append(f"Eksik TR61 ilçeleri ({len(missing)}): {missing[:5]}")
+
+    if birimler is not None:
+        if not isinstance(birimler, dict):
+            errors.append("birimler sözlük olmalıdır.")
+        else:
+            required_unit_fields = (
+                "en_yakin_fay_km",
+                "deprem_sayisi",
+                "son_10_yil_deprem_sayisi",
+                "maks_buyukluk",
+                "pga_475_g",
+                "ort_derinlik_km",
+            )
+            for field in required_unit_fields:
+                unit_val = birimler.get(field)
+                if not isinstance(unit_val, str) or not unit_val.strip():
+                    errors.append(f"birimler.{field} eksik veya boş.")
+
+    return errors
 
 
 def _is_public_404_robots_ok(decision: AccessDecision) -> bool:
@@ -809,6 +964,7 @@ def collect_tr61_hazard_and_faults(
             "maks": max(pga_vals) if pga_vals else None,
             "ort": round(sum(pga_vals) / len(pga_vals), 4) if pga_vals else None,
         },
+        "birimler": dict(HAZARD_FIELD_UNITS),
         "kaynaklar": source_refs,
         "tool_trace": traces,
         "ilceler": districts_out,
@@ -835,6 +991,7 @@ def merge_earthquake_stats_into_hazard(
 
     merged = dict(hazard_paket)
     merged["uretim_zamani"] = ts
+    merged["birimler"] = dict(HAZARD_FIELD_UNITS)
     merged["ilceler"] = updated_ilceler
     return merged
 

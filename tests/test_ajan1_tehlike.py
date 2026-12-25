@@ -188,6 +188,42 @@ class Ajan1Tr61HazardTests(unittest.TestCase):
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 43)
             self.assertEqual(rows[0]["tehlike_sinifi"], "Yüksek")
+        self.assertIn("birimler", paket)
+        self.assertEqual(paket["birimler"]["en_yakin_fay_km"], "km")
+        self.assertEqual(paket["birimler"]["deprem_sayisi"], "adet")
+
+    def test_committed_tr61_hazard_and_task_result_completeness_issue_111(self):
+        """Issue #111: 43 ilçede fay uzaklığı, deprem sayısı, en büyük deprem ve birimler eksiksiz ulaşır."""
+        import json
+
+        hz_data = json.loads((ROOT / "data/ajan1/tr61/tr61-ilce-tehlike.json").read_text(encoding="utf-8"))
+        tr_data = json.loads((ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json").read_text(encoding="utf-8"))
+        tr_out = tr_data["payload"]["output"]
+
+        hz_errors = ajan1_tehlike.validate_tr61_district_hazard_completeness(
+            hz_data["ilceler"], hz_data.get("birimler")
+        )
+        tr_errors = ajan1_tehlike.validate_tr61_district_hazard_completeness(
+            tr_out["ilce_tehlike_ozeti"], tr_out.get("ilce_tehlike_birimleri")
+        )
+        self.assertEqual(hz_errors, [])
+        self.assertEqual(tr_errors, [])
+
+        # Örnek olarak Burdur Merkez (1914 6.9 Ms) ve Gazipaşa doğrulaması
+        by_key = {(r["il_anahtari"], r["ilce_anahtari"]): r for r in tr_out["ilce_tehlike_ozeti"]}
+        self.assertEqual(by_key[("BURDUR", "MERKEZ")]["maks_buyukluk"], 6.9)
+        self.assertEqual(by_key[("BURDUR", "MERKEZ")]["maks_buyukluk_turu"], "Ms")
+        self.assertIsNotNone(by_key[("ANTALYA", "GAZIPASA")]["en_yakin_fay_km"])
+        self.assertGreater(by_key[("ANTALYA", "GAZIPASA")]["deprem_sayisi"], 0)
+
+        # Eksik alan/birim yakalama testi
+        broken = [dict(r) for r in hz_data["ilceler"]]
+        broken[0]["en_yakin_fay_km"] = None
+        broken[1]["maks_buyukluk_turu"] = ""
+        errs = ajan1_tehlike.validate_tr61_district_hazard_completeness(broken, {"en_yakin_fay_km": ""})
+        self.assertTrue(any("en_yakin_fay_km" in e for e in errs))
+        self.assertTrue(any("maks_buyukluk_turu" in e for e in errs))
+        self.assertTrue(any("birimler.en_yakin_fay_km" in e for e in errs))
 
 
 if __name__ == "__main__":
