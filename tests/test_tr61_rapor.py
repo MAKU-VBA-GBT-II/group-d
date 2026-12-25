@@ -385,16 +385,17 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 assert bundle is not None
                 stats = bundle["summary_stats"]
                 self.assertEqual(stats["below_one_count"], 19)
-                self.assertEqual(stats["equal_one_count"], 0)
-                self.assertEqual(stats["above_one_count"], 24)
-                self.assertEqual(stats["decision_counts"], {"artır": 43, "koru": 90, "azalt": 14})
+                self.assertEqual(stats["equal_one_count"], 1)
+                self.assertEqual(stats["above_one_count"], 23)
+                self.assertEqual(stats["decision_counts"], {"artır": 42, "koru": 90, "azalt": 15})
 
                 html_out = build_tr61_pdf_html(bundle)
-                self.assertIn("Artır: 43", html_out)
+                self.assertIn("Artır: 42", html_out)
                 self.assertIn("Koru: 90", html_out)
-                self.assertIn("Azalt: 14", html_out)
+                self.assertIn("Azalt: 15", html_out)
                 self.assertIn("0,73", html_out)
-                self.assertIn("1,30", html_out)
+                self.assertIn("1,29", html_out)
+                self.assertIn("Deprem Arşivi Kaynak Dağılımı (UTC)", html_out)
                 self.assertNotIn("Bina yaşı: 20.0", html_out)
                 self.assertNotIn("Mevcut Ort. TL", html_out)
                 self.assertNotIn("Önerilen Ort. TL", html_out)

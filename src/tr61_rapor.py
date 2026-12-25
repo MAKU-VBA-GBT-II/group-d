@@ -502,6 +502,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
 
     hazard_by_key: Dict[Tuple[str, str], Dict[str, Any]] = {}
     archive_fetched_at = ""
+    earthquake_source_summary: Dict[str, Any] = {}
     a1_path = _find_latest_step_artifact(record, "ajan1", repo_root)
     if a1_path is not None:
         a1_msg = json.loads(a1_path.read_text(encoding="utf-8"))
@@ -512,6 +513,8 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         a1_payload = a1_msg.get("payload") or {}
         archive_fetched_at = str((a1_payload.get("source_ref") or {}).get("fetched_at") or "")
         a1_out = a1_payload.get("output") or {}
+        if isinstance(a1_out.get("kaynak_ozeti"), dict):
+            earthquake_source_summary = a1_out["kaynak_ozeti"]
         for h in a1_out.get("ilce_tehlike_ozeti") or []:
             if isinstance(h, dict):
                 hazard_by_key[(str(h.get("il_anahtari", "")), str(h.get("ilce_anahtari", "")))] = h
@@ -646,6 +649,8 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         "disclaimer": disclaimer,
         "archive_fetched_at": archive_fetched_at,
         "hazard_sources": hazards_sources,
+        "earthquake_source_summary": earthquake_source_summary,
+        "earthquake_source_lines": format_earthquake_source_lines(earthquake_source_summary),
         "audit_time": str(record.get("finished_at") or ""),
         "decision_reason": str((record.get("final_decision") or {}).get("gerekce") or record.get("status_reason") or ""),
         "executive_summary": str(explicit_exec_summary).strip(),
@@ -668,6 +673,112 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         "map_chart_svg": str(record.get("map_chart_svg") or a2_out.get("map_chart_svg") or ""),
         "rows": joined_rows,
     }
+
+
+def format_earthquake_source_lines(kaynak_ozeti: Optional[Dict[str, Any]]) -> List[str]:
+    """Ajan 1 `kaynak_ozeti` sözlüğünden rapor kaynak bölümü için özet satırları üretir (#121)."""
+    if not isinstance(kaynak_ozeti, dict) or not kaynak_ozeti:
+        return []
+    k = kaynak_ozeti.get("kandilli") or {}
+    a = kaynak_ozeti.get("afad") or {}
+    ortak = kaynak_ozeti.get("iki_kaynakta_ortak")
+    toplam = kaynak_ozeti.get("toplam_tekil_kayit")
+
+    def _rng(item: Dict[str, Any]) -> str:
+        r = item.get("tarih_araligi_utc") or {}
+        lo, hi = r.get("en_eski"), r.get("en_yeni")
+        if lo and hi:
+            return f"{str(lo)[:10]} – {str(hi)[:10]} UTC"
+        return "kayıt yok"
+
+    lines: List[str] = []
+    if k or a:
+        k_cnt = k.get("ham_tekil_kayit", k.get("arsivdeki_kayit", 0))
+        a_cnt = a.get("ham_tekil_kayit", a.get("arsivdeki_kayit", 0))
+        parts = [
+            f"Kandilli: {k_cnt} kayıt ({_rng(k)})",
+            f"AFAD: {a_cnt} kayıt ({_rng(a)})",
+        ]
+        if ortak is not None:
+            parts.append(f"İki kaynakta ortak: {ortak} kayıt")
+        if toplam is not None:
+            parts.append(f"Tekil toplam: {toplam} kayıt")
+        lines.append("Deprem Arşivi Kaynakları: " + " | ".join(parts))
+
+    durum = str(a.get("katalog_durumu") or "")
+    if durum in ("failed", "partial", "skipped_robots"):
+        hata = str(a.get("katalog_hata") or "").strip()
+        if durum == "partial":
+            msg = "Uyarı: AFAD Deprem Kataloğu kısmi alındı; eksik yıllar Kandilli verisiyle tamamlandı."
+        else:
+            msg = "Uyarı: AFAD Deprem Kataloğundan veri alınamadı; Kandilli arşivi ile devam edildi."
+        if hata:
+            msg += f" ({hata[:140]})"
+        lines.append(msg)
+    return lines
+
+
+def _build_earthquake_source_html(kaynak_ozeti: Optional[Dict[str, Any]]) -> str:
+    """Kurumsal PDF 'Yöntem, Veri Kaynakları ve Bilgilendirme' bölümü için deprem kaynak tablosu (#121)."""
+    if not isinstance(kaynak_ozeti, dict) or not kaynak_ozeti:
+        return ""
+    k = kaynak_ozeti.get("kandilli") or {}
+    a = kaynak_ozeti.get("afad") or {}
+    ortak = kaynak_ozeti.get("iki_kaynakta_ortak", 0)
+    toplam = kaynak_ozeti.get("toplam_tekil_kayit", 0)
+    kural = str(kaynak_ozeti.get("eslestirme_kurali") or "±15 sn ve ±0.25°")
+
+    def _rng(item: Dict[str, Any]) -> str:
+        r = item.get("tarih_araligi_utc") or {}
+        lo, hi = r.get("en_eski"), r.get("en_yeni")
+        return f"{str(lo)[:10]} – {str(hi)[:10]}" if lo and hi else "—"
+
+    k_cnt = int(k.get("ham_tekil_kayit", k.get("arsivdeki_kayit", 0)))
+    a_cnt = int(a.get("ham_tekil_kayit", a.get("arsivdeki_kayit", 0)))
+    a_deniz = int(a.get("deniz_elendi") or 0)
+    afad_note = (
+        f"Karasal TR61 (deniz dışı; {a_deniz} açık deniz kaydı hariç)"
+        if a_deniz > 0
+        else "Karasal TR61 (açık deniz kayıtları hariç)"
+    )
+
+    warn_html = ""
+    durum = str(a.get("katalog_durumu") or "")
+    if durum in ("failed", "partial", "skipped_robots"):
+        hata = str(a.get("katalog_hata") or "").strip()
+        if durum == "partial":
+            w_msg = "AFAD Deprem Kataloğu kısmi çekilebildi; eksik yıllar Kandilli verisiyle sürdürüldü."
+        else:
+            w_msg = "AFAD Deprem Kataloğundan veri alınamadı; program Kandilli arşivi ile devam etti."
+        if hata:
+            w_msg += f" ({hata[:140]})"
+        warn_html = (
+            '<div class="disclaimer-box" style="margin-top:8px; border-left-color:#BF4F26; background:#FDF3EE;">'
+            f"<strong>AFAD Katalog Uyarısı:</strong> {html.escape(w_msg)}"
+            "</div>"
+        )
+
+    return (
+        "<p><strong>Deprem Arşivi Kaynak Dağılımı (UTC):</strong></p>"
+        '<table style="margin-top:4px; margin-bottom:8px;">'
+        "<thead><tr>"
+        "<th>Kaynak</th>"
+        '<th class="sayi">Kayıt Sayısı</th>'
+        "<th>Tarih Aralığı (UTC)</th>"
+        "<th>Açıklama</th>"
+        "</tr></thead>"
+        "<tbody>"
+        f"<tr><td>Kandilli (B.Ü. KRDAE-BDTİM)</td><td class='sayi'>{k_cnt:,}</td>"
+        f"<td>{html.escape(_rng(k))}</td><td>Tarihsel arşiv (zeqdb) + canlı bülten</td></tr>"
+        f"<tr><td>AFAD (Deprem Kataloğu + APIv2)</td><td class='sayi'>{a_cnt:,}</td>"
+        f"<td>{html.escape(_rng(a))}</td><td>{html.escape(afad_note)}</td></tr>"
+        f"<tr><td>İki kaynakta ortak (tek sayılan)</td><td class='sayi'>{int(ortak):,}</td>"
+        f"<td>—</td><td>Tekilleştirme: {html.escape(kural)} (UTC)</td></tr>"
+        f"<tr><td><strong>Birleşik tekil toplam</strong></td><td class='sayi'><strong>{int(toplam):,}</strong></td>"
+        f"<td>—</td><td><strong>Aynı deprem bir kez sayılmıştır</strong></td></tr>"
+        "</tbody></table>"
+        + warn_html
+    )
 
 
 def _fmt_opt(val: Any, fmt: str) -> str:
@@ -1032,6 +1143,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
         sources_html += f'<li>TÜİK ADNKS 2025: <code>{html.escape(str(bundle["nufus_kaynagi"]))}</code></li>'
     if not sources_html:
         sources_html = "<li>TR61 Tarihsel Deprem Arşivi ve Diri Fay / ESHM20 Tehlike Katmanı</li>"
+    eq_source_html = _build_earthquake_source_html(bundle.get("earthquake_source_summary"))
 
     return f"""<!DOCTYPE html>
 <html lang="tr">
@@ -1361,6 +1473,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   <ul>
     {sources_html}
   </ul>
+  {eq_source_html}
   <div class="disclaimer-box">
     <strong>Bilgilendirme:</strong> {html.escape(str(bundle.get("disclaimer") or ""))}
   </div>
