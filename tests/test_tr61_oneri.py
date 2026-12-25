@@ -155,6 +155,26 @@ class OneriTests(unittest.TestCase):
         risk = dask.replace("en yakın fay 6,2 km uzakta", "en yakın fay 6,2 km uzakta, bu riski artırıyor")
         self.assertEqual(self.problems(DASK, risk), "")
 
+    def test_negated_actions_are_rejected(self):
+        dask, home, shop, city = self.good
+        raise_it = home.replace("eklenmeli", "eklenmeli ve teminat artırılmalı")
+        self.assertEqual(self.problems(KONUT, raise_it), "")
+        for wrong in ("artırılmamalı", "artırılmasın", "artırmayın", "artırılamaz", "artırılmadan bırakılmalı",
+                      "artırılması gerekmez", "artırmaya gerek yok", "artırılması önerilmez", "artırılması doğru değil"):
+            with self.subTest(ifade=wrong):
+                self.assertIn("olumsuz öneri", self.problems(KONUT, raise_it.replace("artırılmalı", wrong)))
+        for key, text in ((KONUT, home.replace("eklenmeli", "eklenmemeli")),
+                          (KONUT, home.replace("önce yenilenmeli", "önce yenilenmemeli")),
+                          (DASK, dask.replace("korunmalı", "korunmamalı")),
+                          (IS_YERI, shop.replace("azaltılabilir", "azaltılmamalı")),
+                          ("BURDUR/MERKEZ", city.replace("artırılmalı", "artırılmamalı"))):
+            with self.subTest(metin=text):
+                self.assertIn("olumsuz öneri", self.problems(key, text))
+        for right in ("artırılması gerekmektedir", "artırılması önerilmektedir", "artırılmasını öneriyoruz"):
+            self.assertEqual(self.problems(KONUT, raise_it.replace("artırılmalı", right)), "")
+        risk = dask.replace("bedel güncel", "risk nedeniyle bedel azaltılmalı, bedel güncel")
+        self.assertIn("karar yönü yanlış", self.problems(DASK, risk))
+
     def test_active_policy_is_not_called_expired(self):
         key = next(k for k, v in self.own.items() if not v["suresi_dolmus"] and v["karar"] == "koru")
         age = self.own[key]["bina_yasi"]

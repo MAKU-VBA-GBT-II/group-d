@@ -44,6 +44,7 @@ Bir parça beş denemede uygun çıkmazsa dur ve kalan sorunları olduğu gibi b
 - Bitiş tarihi gelmemişse süresi dolmuş gibi yazma.
 - Poliçe numarası, TL, prim, fiyat veya ücret yazma. Ödeme garantisi verme ("karşılanır", "kesinlikle", "garanti" gibi).
 - Aynı cümleyi ilçe adını değiştirerek kullanma. Yalnızca sayıları değişen aynı kalıp en fazla üç kez kabul edilir. Her poliçede en ayırt edici bilgiyle başla.
+- Kararı olumlu cümleyle söyle: "korunmalı" yaz, "azaltılmamalı" veya "artırmaya gerek yok" yazma.
 - Sade Türkçe yaz. Poliçe sahibi ilk okuyuşta anlamalı.
 
 `karar` | Cümlede kullan | Kullanma

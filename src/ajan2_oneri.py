@@ -175,6 +175,11 @@ ACTIONS = {INCREASE: r"\b(?:artır|yükselt|ekle[nmyr])", KEEP: r"\b(?:korun|kor
            DECREASE: r"\b(?:azalt|düşür|indir(?!im))"}
 RENEW = r"\byenile"
 OTHER_ACTION = r"\b(?:güncelle|gözden geçir|kontrol e|incele)"
+# "artırılmamalı", "eklenmesin", "artırılması gerekmez" kararın tersini söyler.
+NEGATIVE = (r"\b(?:artır|yükselt|ekle|koru|sürdür|azalt|düşür|indir|yenile)\w*?"
+            r"(?:m[ae]m[ae]|m[ae]z|m[ae]d|m[iıuü]yor|m[ae]s[iı]n(?:l[ae]r)?\b|m[ae]y(?![iıae]\b)"
+            r"|\w*[^.;,]{0,40}?\b(?:gerek (?:yok|değil|kalma)|gerekli değil|gereksiz|gerekm(?:ez|iyor|em[ei])"
+            r"|öner(?:il)?m(?:ez|iyor|em[ei])|değil|yanlış|(?:doğru|uygun) olma[zy]))")
 PRICE = r"₺|\b(?:tl|lira\w*|prim\w*|fiyat\w*|ücret\w*|indirim\w*|ucuz\w*|pahalı\w*)\b"
 GUARANTEE = r"\b(?:garanti\w*|kesinlikle|ödene(?:cek|ceği)\w*|ödenir|karşılan(?:ır|acak)\w*|tazminat\w*)\b"
 DATE = rf"\b(\d{{1,2}}) ({'|'.join(MONTHS)}) (\d{{4}})"
@@ -263,7 +268,9 @@ def check_sentence(text, check):
     if check["tur"] is None:
         problems += check_counts(low, check["sayac"])
     # "Yakın fay riski artırıyor" bir teminat kararı değildir.
-    acts = re.sub(r"\brisk\w* (?:\w+ ){0,3}?(?:artır|yükselt|azalt|düşür)\w*", " ", low)
+    acts = re.sub(r"\brisk\w* (?:(?!teminat|bedel|poliçe)\w+ ){0,3}?(?:artır|yükselt|azalt|düşür)\w*", " ", low)
+    if negative := re.search(NEGATIVE, acts):
+        problems.append(f"olumsuz öneri yazılamaz, kararı doğrudan söyle: {negative.group(0)}")
 
     count = len(re.findall(r"[.!?](?=\s|$)", text.strip()))
     if not 1 <= count <= MAX_SENTENCES or len(text) > MAX_LENGTH:
