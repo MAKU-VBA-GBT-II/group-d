@@ -230,6 +230,13 @@ Bir ajan gelen veriyi geçersiz bulursa aşağıdaki zarfı döndürür. Çekird
 }
 ```
 
+**TR61 V3 onayı (#113):** Ajan 3 onay zarfına iki alan daha ekler. İkisi de denetlenen veriden hesaplanır, red zarfında bulunmaz.
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `yonetici_ozeti` | string | Raporun ilk sayfası için en fazla dört cümle. TL fiyat ve poliçe kimliği içermez |
+| `one_cikan_sayilar` | object | `ilce_sayisi`, `police_sayisi`, `ortalama_risk`, `en_yuksek_katsayi`, `en_dusuk_katsayi` (`ilce`, `katsayi`), `birin_altinda`, `bire_esit`, `birin_ustunde`, `artir`, `koru`, `azalt` |
+
 ---
 
 ## 4. Doğrulama Kuralları
