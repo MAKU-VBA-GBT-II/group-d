@@ -11,10 +11,10 @@ import re
 if __package__:
     from .acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
     from .ajan3_tr61 import MODEL, MODEL_V2, denetle_tr61
-    from .ajan3_tr61_v3 import MODEL_V3, SUTUNLAR, denetle_tr61_v3, policeleri_oku, rapor_v3
+    from .ajan3_tr61_v3 import MODEL_V3, SUTUNLAR, denetle_tr61_v3, policeleri_oku, rapor_v3, yonetici_ozeti
 else:
     from ajan3_tr61 import MODEL, MODEL_V2, denetle_tr61
-    from ajan3_tr61_v3 import MODEL_V3, SUTUNLAR, denetle_tr61_v3, policeleri_oku, rapor_v3
+    from ajan3_tr61_v3 import MODEL_V3, SUTUNLAR, denetle_tr61_v3, policeleri_oku, rapor_v3, yonetici_ozeti
     from acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
 
 
@@ -157,7 +157,10 @@ def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None, referans_policeler=
     if cikti.get("model") == MODEL_V3:
         hatalar.update(denetle_tr61_v3(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi, referans_policeler,
                                        zarf.get("created_at")))
-        return karar(hatalar)
+        sonuc = karar(hatalar)
+        if not hatalar:
+            sonuc.update(yonetici_ozeti(cikti))
+        return sonuc
     if tr61 or cikti.get("model") in (MODEL, MODEL_V2) or cikti.get("kapsam") in ("tam-tr61", "csv-ilceleri"):
         hatalar.update(denetle_tr61(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi))
         return karar(hatalar)

@@ -263,7 +263,8 @@ class V3DenetimTests(unittest.TestCase):
     def test_rapor_ve_tek_yon_uyarisi(self):
         rapor = raporla(self.analiz, "a2.json", self.simdi)
         ozet = self.analiz["payload"]["output"]["teminat_ozeti"]
-        self.assertIn(f"**{ozet['artir']}** artır, **{ozet['koru']}** koru, **{ozet['azalt']}** azalt", rapor)
+        self.assertIn(self.denet(self.analiz)["yonetici_ozeti"], rapor)
+        self.assertEqual((ozet["artir"], ozet["koru"], ozet["azalt"]), (43, 90, 14))
         self.assertIn("| BURDUR / Merkez |", rapor)
         self.assertIn("%30 üstünde", rapor)
         self.assertNotIn("Uyarı", rapor)
@@ -280,6 +281,33 @@ class V3DenetimTests(unittest.TestCase):
         self.assertEqual(sonuc["durum"], "onay", sonuc["gerekce"][:600])
         self.assertIn(f"Uyarı: {len(secili)} teminat kararının tamamı aynı yönde (artır)",
                       raporla(mesaj, "a2.json", self.simdi))
+
+    def test_yonetici_ozeti_onaylanan_veriden_gelir(self):
+        sonuc = self.denet(self.analiz)
+        self.assertEqual(sonuc["one_cikan_sayilar"], {
+            "ilce_sayisi": 43, "police_sayisi": 250, "ortalama_risk": 48.77,
+            "en_yuksek_katsayi": {"ilce": "Burdur Merkez", "katsayi": 1.30},
+            "en_dusuk_katsayi": {"ilce": "Gazipaşa", "katsayi": 0.73},
+            "birin_altinda": 19, "bire_esit": 0, "birin_ustunde": 24, "artir": 43, "koru": 90, "azalt": 14})
+        ozet = sonuc["yonetici_ozeti"]
+        for parca in ("1,30 (Burdur Merkez, ortalamanın %30 üstünde)", "0,73 (Gazipaşa, ortalamanın %27 altında)",
+                      "19 ilçe ortalamanın altında, 24 ilçe üstünde", "147 poliçenin 43 tanesinde artırma"):
+            self.assertIn(parca, ozet)
+        self.assertEqual(len(ozet.split(". ")), 4)
+        self.assertNotRegex(ozet, r"\bTL\b|₺|POL-")
+
+    def test_red_kararinda_ozet_yok(self):
+        self.assertNotIn("yonetici_ozeti", self.boz(lambda c: c["bolge_riskleri"][0].update(risk_skoru=1)))
+
+    def test_alt_kapsam_ozeti(self):
+        secili = [p for p in self.policeler if ilce(p) == "KEMER"]  # Antalya ve Burdur'da birer Kemer var.
+        ozet = self.denet(self.ajan2(secili), secili)["one_cikan_sayilar"]
+        self.assertEqual({ozet["en_yuksek_katsayi"]["ilce"], ozet["en_dusuk_katsayi"]["ilce"]},
+                         {"Antalya Kemer", "Burdur Kemer"})
+        secili = [p for p in self.policeler if ilce(p) == "GAZIPASA"]
+        ozet = self.denet(self.ajan2(secili), secili)["yonetici_ozeti"]
+        self.assertIn("İlçenin katsayısı 0,73 (Gazipaşa, ortalamanın %27 altında).", ozet)
+        self.assertNotIn("En yüksek", ozet)
 
     def test_komut_satiri(self):
         with TemporaryDirectory() as tmp:
@@ -298,6 +326,7 @@ class V3DenetimTests(unittest.TestCase):
                     saat.now.return_value = self.simdi
                     self.assertEqual(ajan3_denetim.main(), int(bozuk))
                 self.assertEqual(json.loads((tmp / f"{ad}-karar.json").read_text(encoding="utf-8"))["durum"], ad)
+                self.assertEqual("yonetici_ozeti" in (tmp / f"{ad}-karar.json").read_text(encoding="utf-8"), not bozuk)
                 self.assertEqual((tmp / f"{ad}.md").exists(), not bozuk)
 
 

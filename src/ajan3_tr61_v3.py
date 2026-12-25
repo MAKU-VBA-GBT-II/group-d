@@ -14,11 +14,13 @@ if __package__:
                              nufus_katkisi, nufus_oku, portfoy_grupla, satirlari_denetle, sayisal,
                              taze, tehlike_bilesenleri, utc)
     from .ajan3_oneri import onerileri_denetle
+    from .simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 else:
     from ajan3_tr61 import (BRANSLAR, ILCELER, NUFUS_REF, ajan1_girdileri, kapsam_dogrula,
                             nufus_katkisi, nufus_oku, portfoy_grupla, satirlari_denetle, sayisal,
                             taze, tehlike_bilesenleri, utc)
     from ajan3_oneri import onerileri_denetle
+    from simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 
 
 MODEL_V3 = "tr61-v3-taslak"
@@ -326,19 +328,61 @@ def yon_uyarisi(ozet):
     return None
 
 
+def tr(deger, basamak=2):
+    return f"{deger:.{basamak}f}".replace(".", ",")
+
+
+def yuzde_farki(katsayi):
+    fark = round((katsayi - 1) * 100)
+    return f"%{abs(fark)} {'üstünde' if fark > 0 else 'altında'}" if fark else ""
+
+
+def ilce_adi(satir):
+    """Okunabilir ilçe adı. Merkez, Kemer ve Aksu gibi birden çok ilde geçen adlara il eklenir."""
+    iller = [il for il, ilceler in TR61_IL_ILCE_REHBERI.items() if satir["ilce"] in ilceler]
+    if len(iller) == 1:
+        return satir["ilce"]
+    return f"{next(il for il in iller if il_anahtari_uret(il) == satir['il_anahtari'])} {satir['ilce']}"
+
+
+def yonetici_ozeti(cikti):
+    """Denetlenmiş V3 çıktısından öne çıkan sayılar ve en fazla dört cümlelik özet (#113)."""
+    sirali = sorted(cikti["bolge_riskleri"], key=lambda s: (-s["risk_skoru"], s["il_anahtari"], s["ilce_anahtari"]))
+    ozet, ortalama = cikti["teminat_ozeti"], cikti["katsayi_referansi"]["ortalama_risk"]
+    ilk, son = ({"ilce": ilce_adi(s), "katsayi": s["prim_katsayisi"]} for s in (sirali[0], sirali[-1]))
+    alt = sum(s["prim_katsayisi"] < 1 for s in sirali)
+    ust = sum(s["prim_katsayisi"] > 1 for s in sirali)
+    sayilar = {"ilce_sayisi": len(sirali), "police_sayisi": sum(s["police_sayisi"] for s in sirali),
+               "ortalama_risk": round(ortalama, 2), "en_yuksek_katsayi": ilk, "en_dusuk_katsayi": son,
+               "birin_altinda": alt, "bire_esit": len(sirali) - alt - ust, "birin_ustunde": ust,
+               "artir": ozet["artir"], "koru": ozet["koru"], "azalt": ozet["azalt"]}
+
+    def acikla(s):
+        fark = yuzde_farki(s["katsayi"])
+        return f"{tr(s['katsayi'])} ({s['ilce']}, {'ortalamanın ' + fark if fark else 'ortalama düzeyde'})"
+
+    cumleler = [f"{len(sirali)} ilçe ve {sayilar['police_sayisi']} poliçe denetimden geçti; "
+                f"katsayıda 1,00, 43 ilçenin ortalama riskini ({tr(ortalama)}) gösterir."]
+    if len(sirali) == 1:
+        cumleler.append(f"İlçenin katsayısı {acikla(ilk)}.")
+    else:
+        cumleler += [f"En yüksek katsayı {acikla(ilk)}, en düşük katsayı {acikla(son)}.",
+                     f"{alt} ilçe ortalamanın altında, {ust} ilçe üstünde"
+                     + (f", {sayilar['bire_esit']} ilçe ortalama düzeyde." if sayilar["bire_esit"] else ".")]
+    toplam = ozet["artir"] + ozet["koru"] + ozet["azalt"]
+    if toplam:
+        cumleler.append(f"Teminat kararı verilen {toplam} poliçenin {ozet['artir']} tanesinde artırma, "
+                        f"{ozet['koru']} tanesinde koruma, {ozet['azalt']} tanesinde azaltma öneriliyor.")
+    return {"yonetici_ozeti": " ".join(cumleler), "one_cikan_sayilar": sayilar}
+
+
 def rapor_v3(cikti):
     """Denetlenmiş V3 çıktısından rapor satırları. TL fiyat ve poliçe kimliği yazılmaz."""
-    def tr(deger, basamak=2):
-        return f"{deger:.{basamak}f}".replace(".", ",")
-
     def konum(satir):
         return f"{satir['il_anahtari']} / {satir['ilce']}"
 
     sirali = sorted(cikti["bolge_riskleri"], key=lambda s: s["risk_skoru"], reverse=True)
     ozet = cikti["teminat_ozeti"]
-    ortalama = cikti["katsayi_referansi"]["ortalama_risk"]
-    alt = sum(s["prim_katsayisi"] < 1 for s in sirali)
-    ust = sum(s["prim_katsayisi"] > 1 for s in sirali)
     sayim = {}
     for satir in cikti["teminat_kararlari"]:
         if satir["karar"]:
@@ -347,20 +391,14 @@ def rapor_v3(cikti):
     uyari = yon_uyarisi(ozet)
     satirlar = [
         "", "## Yönetici özeti", "",
-        f"**{len(sirali)}** ilçe denetimden geçti. 43 ilçenin ortalama risk puanı **{tr(ortalama)}**, "
-        "bu ortalamanın katsayısı **1,00**.",
-        f"En yüksek katsayı **{tr(sirali[0]['prim_katsayisi'])}** ({konum(sirali[0])}), "
-        f"en düşük **{tr(sirali[-1]['prim_katsayisi'])}** ({konum(sirali[-1])}).",
-        f"Katsayısı 1'in altında **{alt}**, 1,00 olan **{len(sirali) - alt - ust}**, 1'in üstünde **{ust}** ilçe var.",
-        f"Teminat kararları: **{ozet['artir']}** artır, **{ozet['koru']}** koru, **{ozet['azalt']}** azalt.",
+        yonetici_ozeti(cikti)["yonetici_ozeti"],
         *(["", f"> **{uyari}**"] if uyari else []),
         "", "## Denetlenen ilçeler", "",
         "| İl / İlçe | Poliçe sayısı | Risk | Katsayı | Ortalamaya göre | Artır | Koru | Azalt |",
         "| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |",
     ]
     for s in sirali:
-        fark = round((s["prim_katsayisi"] - 1) * 100)
-        yon = f"%{abs(fark)} {'üstünde' if fark > 0 else 'altında'}" if fark else "ortalama düzeyde"
+        yon = yuzde_farki(s["prim_katsayisi"]) or "ortalama düzeyde"
         k = sayim.get((s["il_anahtari"], s["ilce_anahtari"]), {})
         satirlar.append(f"| {konum(s)} | {s['police_sayisi']} | {tr(s['risk_skoru'], 1)} | {tr(s['prim_katsayisi'])} "
                         f"| {yon} | {k.get('artır', 0)} | {k.get('koru', 0)} | {k.get('azalt', 0)} |")
