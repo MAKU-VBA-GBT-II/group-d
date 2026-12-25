@@ -1,0 +1,29 @@
+/* Emin Sigorta rapor kimliği (#113). Kurallar: docs/tasarim-notu.md */
+@font-face { font-family: "Source Sans 3"; font-weight: 400; src: url("fonts/SourceSans3-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 600; src: url("fonts/SourceSans3-Semibold.ttf") format("truetype"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 600; src: url("fonts/SourceSerif4-Semibold.ttf") format("truetype"); }
+
+:root {
+  --marka-koyu: #0E3A53;      /* başlık, antet, tablo başlığı */
+  --marka-ana: #0B6699;       /* katsayı 1'in altı, azalt */
+  --marka-vurgu: #BF4F26;     /* katsayı 1'in üstü, artır */
+  --marka-ana-acik: #E5F0F6;
+  --marka-vurgu-acik: #FAEBE4;
+  --gri-metin: #1F2A30;
+  --gri-ikincil: #5B6870;
+  --gri-orta: #7A878E;        /* katsayı 1,00, koru */
+  --gri-cizgi: #D5DBDE;
+  --gri-zemin: #F3F5F6;
+
+  --font-baslik: "Source Serif 4", serif;
+  --font-metin: "Source Sans 3", sans-serif;
+
+  --boy-rapor-basligi: 25pt;
+  --boy-bolum: 15pt;
+  --boy-one-cikan: 22pt;
+  --boy-metin: 10pt;          /* en az 9.5pt */
+  --boy-antet: 9.5pt;
+  --boy-tablo: 9pt;           /* en az 8.5pt */
+}
+
+.sayi { text-align: right; font-variant-numeric: tabular-nums lining-nums; }

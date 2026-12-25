@@ -26,10 +26,12 @@ import math
 if __package__:
     from .ajan2_tr61 import district_scores, PolicyValidationError
     from .ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION, PREMIUM_RULE
+    from .ajan2_tr61_v3 import DEFAULT_PORTFOLIO, analyze_v3, read_policies
     from .simulasyon import police_uret, csv_yaz
 else:
     from ajan2_tr61 import district_scores, PolicyValidationError
     from ajan2_tr61_v2 import district_scores_v2, DEFAULT_POPULATION, PREMIUM_RULE
+    from ajan2_tr61_v3 import DEFAULT_PORTFOLIO, analyze_v3, read_policies
     from simulasyon import police_uret, csv_yaz
 
 
@@ -40,8 +42,15 @@ def parse_arguments():
     parser.add_argument("--output", default="data/ornek-ajan2.json", help="Üretilecek Ajan 2 çıktı JSON dosya yolu")
     parser.add_argument("--red-output", default=None, help="Doğrulama hatasında üretilecek red zarfı dosya yolu")
     parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri analiz et")
-    parser.add_argument('--tr61-v2', action='store_true', help='Opt-in TR61 v2 model')
-    return parser.parse_args()
+    model = parser.add_mutually_exclusive_group()
+    model.add_argument('--tr61-v2', action='store_true', help='Opt-in TR61 v2 model')
+    model.add_argument('--tr61-v3', action='store_true', help='TR61 v3: TL fiyatı yok, 43 ilçe ortalaması 1 olan katsayı')
+    parser.add_argument('--referans-policeler', default=None,
+                        help='TR61 v3: ilçe filtresi uygulanmış kullanıcı CSV\'sinin süzülmemiş hali')
+    args = parser.parse_args()
+    if args.referans_policeler and not args.tr61_v3:
+        parser.error('--referans-policeler yalnızca --tr61-v3 ile kullanılır')
+    return args
 
 
 def extract_records(payload):
@@ -253,7 +262,8 @@ def portable_path(value):
         return "<external-path>/" + path.name
 
 
-def run_analysis(input_path, policeler_path, output_path, red_output_path=None, *, allow_subset=False, tr61_v2=False):
+def run_analysis(input_path, policeler_path, output_path, red_output_path=None, *, allow_subset=False, tr61_v2=False,
+                 tr61_v3=False, reference_path=None):
     start_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"[*] Ajan 2 Analiz Başlıyor: {start_time}")
     
@@ -288,7 +298,8 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None, 
         if policeler_path is None:
             policeler_path = str(Path(output_path).parent / "policeler-tr61.csv")
             csv_yaz(police_uret(tr61=True), policeler_path)
-        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time, allow_subset=allow_subset, tr61_v2=tr61_v2)
+        return run_tr61(input_json, input_path, policeler_path, output_path, red_output_path, start_time, allow_subset=allow_subset,
+                        tr61_v2=tr61_v2, tr61_v3=tr61_v3, reference_path=reference_path)
 
     policeler_path = policeler_path or "data/policeler.csv"
     # Veri geçerli: Hesaplama adımları
@@ -427,22 +438,42 @@ def run_analysis(input_path, policeler_path, output_path, red_output_path=None, 
     return True
 
 
-def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time, *, allow_subset=False, tr61_v2=False):
+def run_tr61(data, input_path, policeler_path, output_path, red_output_path, start_time, *, allow_subset=False, tr61_v2=False,
+             tr61_v3=False, reference_path=None):
     output = data["payload"]["output"]
     try:
-        try:
-            with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
-                reader = csv.DictReader(f, strict=True)
-                required = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi", "prim_tutari"}
-                if not required.issubset(reader.fieldnames or []) or len(set(reader.fieldnames or [])) != len(reader.fieldnames or []):
-                    raise PolicyValidationError("CSV başlıkları eksik veya mükerrer")
-                policies = list(reader)
-                if any(None in row or any(v is None for v in row.values()) for row in policies):
-                    raise PolicyValidationError("CSV satır uzunluğu geçersiz")
-        except (OSError, UnicodeError, csv.Error) as exc:
-            raise PolicyValidationError("Poliçe CSV okunamadı") from exc
+        if tr61_v3:
+            policies = read_policies(policeler_path)
+        else:
+            try:
+                with Path(policeler_path).open(encoding="utf-8-sig", newline="") as f:
+                    reader = csv.DictReader(f, strict=True)
+                    required = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi", "prim_tutari"}
+                    if not required.issubset(reader.fieldnames or []) or len(set(reader.fieldnames or [])) != len(reader.fieldnames or []):
+                        raise PolicyValidationError("CSV başlıkları eksik veya mükerrer")
+                    policies = list(reader)
+                    if any(None in row or any(v is None for v in row.values()) for row in policies):
+                        raise PolicyValidationError("CSV satır uzunluğu geçersiz")
+            except (OSError, UnicodeError, csv.Error) as exc:
+                raise PolicyValidationError("Poliçe CSV okunamadı") from exc
         hazards = output["ilce_tehlike_ozeti"]
-        scores = (district_scores_v2 if tr61_v2 else district_scores)(hazards, policies, allow_subset=allow_subset)
+        if tr61_v3:
+            command = "analyze_v3"
+            uploaded = read_policies(reference_path) if reference_path else None
+            scores, reference, decisions, summary = analyze_v3(
+                hazards, policies, allow_subset=allow_subset, reference_policies=uploaded)
+            extra = {"nufus_data_ref": portable_path(DEFAULT_POPULATION),
+                     "teminat_kararlari": decisions, "teminat_ozeti": summary,
+                     "katsayi_referansi": {**reference,
+                                           "yuklenen_data_ref": portable_path(reference_path) if reference_path else None,
+                                           "varsayilan_data_ref": portable_path(DEFAULT_PORTFOLIO)}}
+        elif tr61_v2:
+            command = "district_scores_v2"
+            scores = district_scores_v2(hazards, policies, allow_subset=allow_subset)
+            extra = {"nufus_data_ref": portable_path(DEFAULT_POPULATION), "prim_toplama_kurali": PREMIUM_RULE}
+        else:
+            command, extra = "district_scores", {}
+            scores = district_scores(hazards, policies, allow_subset=allow_subset)
         ids = {}
         raw_groups = {}
         for row in output["kayitlar"]:
@@ -491,12 +522,11 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
                                    "summary": f"TR61: {len(scores)} ilçe, eğitim amaçlı risk endeksi",
                                    "kapsam": "csv-ilceleri" if allow_subset else "tam-tr61",
                                    "bolge_riskleri": scores, "model": scores[0]["model"],
-                                   **({"nufus_data_ref": portable_path(DEFAULT_POPULATION),
-                                       "prim_toplama_kurali": PREMIUM_RULE} if tr61_v2 else {}),
+                                   **extra,
                                    "police_data_ref": portable_path(policeler_path),
                                    "tehlike_kaynaklari": output["tehlike_kaynaklari"]},
                         "source_ref": {"url": portable_path(input_path), "fetched_at": start_time},
-                        "tool_trace": [{"tool": "python", "command": "district_scores_v2" if tr61_v2 else "district_scores",
+                        "tool_trace": [{"tool": "python", "command": command,
                                         "started_at": start_time, "finished_at": now, "exit_code": 0}]}}
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_text(json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -514,4 +544,5 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
 
 if __name__ == "__main__":
     args = parse_arguments()
-    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output, allow_subset=args.allow_subset, tr61_v2=args.tr61_v2) else 1)
+    sys.exit(0 if run_analysis(args.input, args.policeler, args.output, args.red_output, allow_subset=args.allow_subset, tr61_v2=args.tr61_v2,
+                                tr61_v3=args.tr61_v3, reference_path=args.referans_policeler) else 1)

@@ -53,3 +53,9 @@ Her risk ve prim çifti için gerçek Ajan 1 kayıt kimliklerini ve UTC üretim 
 
 ## TR61 — entegrasyon taslağı
 TR61 bölge kodunda eski il bazlı ilk beş grup hesabını kullanma. `python src/simulasyon.py --tr61 --cikti data/policeler-tr61.csv` ile ayrı sentetik portföy oluştur; analiz komutunda `--policeler data/policeler-tr61.csv` kullan. Kullanıcı CSV sağladıysa onu kullan. 43 ilçe için docs/tr61-risk-modeli.md formülünü uygula; eksik veri uydurma.
+
+## TR61 V3 — Ortalaması 1 olan katsayı (#112)
+`--tr61-v3` verildiğinde yukarıdaki prim katsayısı formülünü kullanma. Katsayı, ilçe riskinin 43 ilçenin ortalama riskine oranıdır. Hesabı Python yapar, sen sayı hesaplama veya değiştirme. Tek il ya da ilçe seçildiğinde de ortalama 43 ilçeden alınır. Kullanıcı CSV'sine ilçe filtresi uygulandıysa süzülmemiş dosyayı `--referans-policeler` ile ver. TL cinsinden mevcut veya önerilen prim üretme. Ayrıntılar: [TR61 V3 katsayı ve çıktı sözleşmesi](../../docs/tr61-katsayi-sozlesmesi.md).
+
+## TR61 V3 — Teminat kararı (#110)
+DASK, Konut ve İş Yeri poliçelerinin `artır`, `koru`, `azalt` kararını Python verir. Kararı veya puanları değiştirme. DASK için azaltma ya da iptal önerme. Trafik poliçesine deprem kararı verme, Kasko'da yalnızca deprem teminatı olup olmadığını bildir. Kurallar: [TR61 V3 teminat kararı](../../docs/tr61-teminat-karari.md).
