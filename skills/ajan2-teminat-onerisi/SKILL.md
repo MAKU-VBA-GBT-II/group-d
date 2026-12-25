@@ -67,7 +67,7 @@ Zorunlu sigortadır. Azaltma, iptal veya bekletme önerme. Bina yaşını ve dep
 ### Konut
 Deprem ek teminatının olup olmadığına bak, yoksa en önemli bilgi budur. Sonra bina yaşını ve teminat düzeyini değerlendir.
 
-> Gazipaşa'da risk ortalamanın %31 altında ve en yakın fay 32 km uzakta, ancak bu konut poliçesinde deprem teminatı yok. Süresi 18 Kasım 2025'te dolduğu için önce yenilenmeli, yenilenirken deprem teminatı eklenmeli.
+> Gazipaşa'da risk ortalamanın %27 altında ve en yakın fay 32 km uzakta, ancak bu konut poliçesinde deprem teminatı yok. Süresi 18 Kasım 2025'te dolduğu için önce yenilenmeli, yenilenirken deprem teminatı eklenmeli.
 
 ### İş Yeri
 Teminat düzeyini ve bina yaşını öne çıkar, işin durmasıyla ilgili veri olmadığı için bu konuda tahmin yazma. `azalt` kararında düşük riski ve yüksek teminatı birlikte söyle.
@@ -78,6 +78,6 @@ Teminat düzeyini ve bina yaşını öne çıkar, işin durmasıyla ilgili veri 
 
 İlçe adını yaz. `nedenler` listesinden riski en çok etkileyen bir iki nedeni seç, sonra `policeler` sayılarına bakarak o ilçede önce ne yapılacağını söyle. `suresi_dolmus` sıfırdan büyükse yenileme ilk sırada olsun. `artir` veya `azalt` sıfırsa o yönde öneri yazma. Etkisi `düşürüyor` olan bir nedeni riski yükselten neden gibi anlatma.
 
-> Burdur Merkez'de katsayı 1,26 ve kayıtlı en büyük deprem 6,9. 6 poliçeden 5'inin süresi dolmuş; önce bunlar yenilenmeli, ardından 2 poliçenin teminatı artırılmalı.
+> Burdur Merkez'de katsayı 1,30 ve kayıtlı en büyük deprem 6,9. 6 poliçeden 5'inin süresi dolmuş; önce bunlar yenilenmeli, ardından 2 poliçenin teminatı artırılmalı.
 
 Alanlar ve Ajan 3 denetimi: [TR61 V3 öneri sözleşmesi](../../docs/tr61-oneri-sozlesmesi.md).

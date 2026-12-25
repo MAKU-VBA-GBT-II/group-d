@@ -46,7 +46,7 @@ class OneriTests(unittest.TestCase):
         self.assertEqual(sum(f["policeler"]["suresi_dolmus"] for f in self.facts.values()), 162)
         gazipasa = self.facts["ANTALYA/GAZIPASA"]
         self.assertEqual([gazipasa[k] for k in ("katsayi", "risk", "ortalama_risk", "en_yakin_fay")],
-                         ["0,69", "33,3", "48,5", "32 km"])
+                         ["0,73", "35,8", "48,8", "32 km"])
         home = self.own[KONUT]
         self.assertEqual([home[k] for k in ("karar", "bina_yasi", "deprem_teminati", "bitis_tarihi", "suresi_dolmus")],
                          ["artır", "4", "yok", "18 Kasım 2025", True])
@@ -90,7 +90,7 @@ class OneriTests(unittest.TestCase):
 
     def test_counts_must_match_what_they_count(self):
         key = "ANTALYA/KONYAALTI"  # 6 poliçe: 5 süresi dolmuş, 4 artır, 2 koru, 2 deprem teminatsız
-        text = ("Konyaaltı'nda katsayı 1,08. 6 poliçenin 5'inin süresi dolmuş; önce bunlar yenilenmeli, "
+        text = ("Konyaaltı'nda katsayı 1,06. 6 poliçenin 5'inin süresi dolmuş; önce bunlar yenilenmeli, "
                 "4 poliçenin teminatı artırılmalı, 2 poliçenin teminatı korunmalı.")
         self.assertEqual(self.problems(key, text), "")
         for old, new in (("6 poliçenin", "5 poliçenin"), ("5'inin", "4'ünün"), ("4 poliçenin", "2 poliçenin"),
@@ -117,11 +117,12 @@ class OneriTests(unittest.TestCase):
         self.assertIn("19 km", self.problems("ANTALYA/AKSU", text.replace("60 km", "19 km")))
 
     def test_direction_in_other_wordings(self):
-        # Gazipaşa ortalamanın %31 altında, POL-00042 medyanın %74 altında.
-        for text in ("ortalamadan %31 düşük", "ortalamanın yalnızca %31 altında", "medyanından %74 daha düşük",
+        # Gazipaşa ortalamanın %27 altında, POL-00042 medyanın %74 altında.
+        for text in ("ortalamadan %27 düşük", "ortalamanın yalnızca %27 altında", "medyanından %74 daha düşük",
                      "medyana göre %74 düşük", "ortalamadan düşük", "medyana uzak (%74 altında)",
-                     "medyanının %74 altındaki", "medyanının %74 altındayken", "medyana uzak, %74 altında"):
-            for old, new in (("düşük", "yüksek"), ("altında", "üzerinde"), ("%31", "%74"), ("%74", "%31")):
+                     "medyanının %74 altındaki", "medyanının %74 altındayken", "medyana uzak, %74 altında",
+                     "medyana uzak, yalnızca %74 altında"):
+            for old, new in (("düşük", "yüksek"), ("altında", "üzerinde"), ("%27", "%74"), ("%74", "%27")):
                 if old in text:
                     with self.subTest(metin=text.replace(old, new)):
                         self.assertNotIn("karşılaştırma", self.problems(KONUT, text))
@@ -130,7 +131,7 @@ class OneriTests(unittest.TestCase):
     def test_rules(self):
         dask, home, shop, _ = self.good
         cases = [
-            (KONUT, home.replace("%31 altında", "%31 üstünde"), "karşılaştırma yanlış"),
+            (KONUT, home.replace("%27 altında", "%27 üstünde"), "karşılaştırma yanlış"),
             (KONUT, home.replace("deprem teminatı eklenmeli", "teminat azaltılmalı"), "karar yönü yanlış"),
             (KONUT, home.replace("teminatı yok", "teminatı var"), ""),
             (IS_YERI, shop.replace("azaltılabilir", "artırılmalı"), "karar yönü yanlış"),
@@ -221,7 +222,7 @@ class OneriTests(unittest.TestCase):
             self.assertEqual(run("hazirla")[0], 0)
             before = a2.read_bytes()
             self.assertEqual(run("ekle")[0], 1)
-            texts = {"ilceler": {"ANTALYA/GAZIPASA": "Gazipaşa'da en yakın fay 32 km uzakta ve katsayı 0,69. 5 poliçeden "
+            texts = {"ilceler": {"ANTALYA/GAZIPASA": "Gazipaşa'da en yakın fay 32 km uzakta ve katsayı 0,73. 5 poliçeden "
                                  "4'ünün süresi dolmuş, önce bunlar yenilenmeli."}, "policeler": {KONUT: self.good[1]}}
             wrong = copy.deepcopy(texts)
             wrong["policeler"][KONUT] = self.good[1].replace("32 km", "12 km")

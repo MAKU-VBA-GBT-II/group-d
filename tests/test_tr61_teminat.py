@@ -34,8 +34,8 @@ class CoverageDecisionTests(unittest.TestCase):
         for kind in ("Konut", "İş Yeri"):
             old_low = policy(kind, age=30, amount=1000)
             new_high = policy(kind, age=20, amount=1500)
-            self.assertEqual([decide(old_low, k, MEDIANS)["karar"] for k in (0.69, 1.0, 1.26)], ["koru", "koru", "artır"])
-            self.assertEqual([decide(new_high, k, MEDIANS)["karar"] for k in (0.69, 1.0, 1.26)], ["azalt", "koru", "koru"])
+            self.assertEqual([decide(old_low, k, MEDIANS)["karar"] for k in (0.73, 1.0, 1.3)], ["koru", "koru", "artır"])
+            self.assertEqual([decide(new_high, k, MEDIANS)["karar"] for k in (0.73, 1.0, 1.3)], ["azalt", "koru", "koru"])
 
     def test_boundaries(self):
         cases = ((0.94, "risk", -1), (0.95, "risk", 0), (1.05, "risk", 0), (1.06, "risk", 1))
@@ -49,12 +49,12 @@ class CoverageDecisionTests(unittest.TestCase):
 
     def test_missing_cover_wins_even_in_low_risk(self):
         for kind in ("Konut", "İş Yeri"):
-            row = decide(policy(kind, age=4, amount=2000, cover="Hayır"), 0.69, MEDIANS)
+            row = decide(policy(kind, age=4, amount=2000, cover="Hayır"), 0.73, MEDIANS)
             self.assertEqual((row["karar"], row["neden"]), ("artır", "deprem-teminati-yok"))
             self.assertIn("deprem teminatı yok", row["gerekce"])
 
     def test_dask_is_never_reduced(self):
-        row = decide(policy("DASK", age=1, amount=5000), 0.69, MEDIANS)
+        row = decide(policy("DASK", age=1, amount=5000), 0.73, MEDIANS)
         self.assertEqual((row["karar"], row["neden"], row["puanlar"]["toplam"]), ("koru", "dask-azaltilmaz", -3))
         self.assertNotIn("azalt", {d["karar"] for d in self.decisions if d["police_turu"] == "DASK"})
 
@@ -71,9 +71,9 @@ class CoverageDecisionTests(unittest.TestCase):
                         self.assertNotEqual(expected, "artır")
 
     def test_vehicle_policies_get_no_earthquake_decision(self):
-        self.assertIsNone(decide(policy("Trafik", age="", cover="Hayır"), 1.26, MEDIANS))
+        self.assertIsNone(decide(policy("Trafik", age="", cover="Hayır"), 1.3, MEDIANS))
         for cover, word in (("Evet", "var"), ("Hayır", "yok")):
-            row = decide(policy("Kasko", age="", cover=cover), 1.26, MEDIANS)
+            row = decide(policy("Kasko", age="", cover=cover), 1.3, MEDIANS)
             self.assertIsNone(row["karar"])
             self.assertIn(f"deprem teminatı {word}", row["gerekce"])
         kinds = Counter(p["police_turu"] for p in self.policies)
@@ -84,11 +84,11 @@ class CoverageDecisionTests(unittest.TestCase):
 
     def test_example_portfolio_has_all_three_with_reasons(self):
         counts = Counter(d["karar"] for d in self.decisions)
-        self.assertEqual((self.summary["artir"], self.summary["koru"], self.summary["azalt"]), (42, 92, 13))
-        self.assertEqual((counts["artır"], counts["koru"], counts["azalt"]), (42, 92, 13))
+        self.assertEqual((self.summary["artir"], self.summary["koru"], self.summary["azalt"]), (43, 90, 14))
+        self.assertEqual((counts["artır"], counts["koru"], counts["azalt"]), (43, 90, 14))
         self.assertTrue(all(d["gerekce"] and d["neden"] for d in self.decisions))
         gazipasa = next(d for d in self.decisions if d["police_id"] == "POL-00042")
-        self.assertEqual((gazipasa["girdiler"]["prim_katsayisi"], gazipasa["karar"]), (0.69, "artır"))
+        self.assertEqual((gazipasa["girdiler"]["prim_katsayisi"], gazipasa["karar"]), (0.73, "artır"))
 
     def test_single_district_keeps_its_decisions(self):
         for key in sorted({(d["il_anahtari"], d["ilce_anahtari"]) for d in self.decisions}):

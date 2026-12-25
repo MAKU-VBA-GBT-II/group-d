@@ -63,14 +63,14 @@ Poliçe CSV'sinde `teminat_tutari` ve `deprem_teminati` sütunları zorunludur. 
 
 ## Örnek portföy sonucu
 
-250 poliçenin 147'si karar kapsamındadır: 42 `artır`, 92 `koru`, 13 `azalt`. 52 Kasko poliçesinin 28'inde deprem teminatı var, 24'ünde yok. 51 Trafik poliçesi kapsam dışıdır.
+250 poliçenin 147'si karar kapsamındadır: 43 `artır`, 90 `koru`, 14 `azalt`. 52 Kasko poliçesinin 28'inde deprem teminatı var, 24'ünde yok. 51 Trafik poliçesi kapsam dışıdır.
 
 Poliçe | Katsayı | Bina | Teminat oranı | Karar
 ---|---:|---:|---:|---
-Gazipaşa, Konut | 0,69 | 4 | 0,26 | `artır` (deprem teminatı yok)
-Döşemealtı, DASK | 1,08 | 26 | 0,90 | `artır`
+Gazipaşa, Konut | 0,73 | 4 | 0,26 | `artır` (deprem teminatı yok)
+Döşemealtı, DASK | 1,10 | 26 | 0,90 | `artır`
 Akseki, İş Yeri | 0,91 | 5 | 1,69 | `azalt`
-İbradı, DASK | 0,85 | 18 | 1,34 | `koru` (DASK azaltılmaz)
+İbradı, DASK | 0,84 | 18 | 1,34 | `koru` (DASK azaltılmaz)
 
 ## Ajan 3 denetimi
 

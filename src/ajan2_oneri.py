@@ -73,8 +73,6 @@ def reason_text(name, h):
             "density": f"25 km içinde {h['fay_sayisi_25km']} fay",
             "frequency": f"son 10 yılda {h['son_10_yil_deprem_sayisi']} deprem",
             "energy": "kayıtlı depremlerin toplam enerjisi",
-            "age": "sigortalı binaların yaşı",
-            "branch": "poliçe türlerinin dağılımı",
             "nufus": "ilçe nüfusu"}[name]
 
 
@@ -230,7 +228,7 @@ def check_numbers(text, check):
 def check_direction(low, check):
     problems = []
     for word, ratio in (("ortalama", check["katsayi"]), ("medyan", check["oran"])):
-        for m in re.finditer(rf"\b{word}\w*(?: (?!%)\w+){{0,2}}?(,? \(?%\s?(\d+))?(?: kadar| daha)*"
+        for m in re.finditer(rf"\b{word}\w*(?:,? (?!%|ortalama|medyan|risk|katsayı|teminat|bedel)\w+){{0,3}}?(,? \(?%\s?(\d+))?(?: kadar| daha)*"
                              r" \(?(altında|üstünde|üzerinde|yüksek|düşük)\w*", low):
             p = None if ratio is None else percent(ratio)
             if p is None or p == 0 or (p > 0) != (m.group(3) in ("üstünde", "üzerinde", "yüksek")) or (m.group(2) and int(m.group(2)) != abs(p)):
