@@ -466,11 +466,21 @@ def main() -> None:
                 c_alt = int(stats.get("below_one_count", 0))
                 c_esit = int(stats.get("equal_one_count", 0))
                 c_ust = int(stats.get("above_one_count", 0))
+                is_relative_coeff = bool(
+                    stats.get(
+                        "is_relative_coeff",
+                        any(r.get("katsayi_yonu") in ("altinda", "esit", "ustunde") for r in rows),
+                    )
+                )
                 d_counts = stats.get("decision_counts") or {"artır": 0, "koru": 0, "azalt": 0}
                 has_decisions = any(d_counts.values()) or any(r.get("teminat_karari") for r in rows)
 
                 k1, k2, k3, k4 = st.columns(4)
-                k1.metric("1,00 Altı / Eşit / Üstü", f"{c_alt} / {c_esit} / {c_ust}")
+                if is_relative_coeff:
+                    k1.metric("1,00 Altı / Eşit / Üstü", f"{c_alt} / {c_esit} / {c_ust}")
+                else:
+                    mean_k = (sum(float(r["prim_katsayisi"]) for r in rows) / len(rows)) if rows else 1.0
+                    k1.metric("Ortalama Risk Katsayısı", f"{mean_k:.2f}")
                 if has_decisions:
                     k2.metric("Artır Kararı", int(d_counts.get("artır", 0)))
                     k3.metric("Koru Kararı", int(d_counts.get("koru", 0)))
@@ -478,7 +488,7 @@ def main() -> None:
                 else:
                     k2.metric("En Yüksek Katsayı", f"{float(stats.get('max_coeff', 1.0)):.2f}", str(stats.get("max_coeff_label", "")))
                     k3.metric("En Düşük Katsayı", f"{float(stats.get('min_coeff', 1.0)):.2f}", str(stats.get("min_coeff_label", "")))
-                    k4.metric("Referans Katsayı", "1.00")
+                    k4.metric("Referans Katsayı" if is_relative_coeff else "Model", "1.00" if is_relative_coeff else str(tr61_bundle.get("model") or "tr61"))
 
                 if tr61_bundle.get("executive_summary"):
                     st.success(f"**Yönetici Özeti:** {tr61_bundle['executive_summary']}")
@@ -510,7 +520,7 @@ def main() -> None:
                         "Poliçe Sayısı": r["police_sayisi"],
                         "Risk Skoru": round(float(r["risk_skoru"]), 1),
                         "Katsayı": round(float(r["prim_katsayisi"]), 2),
-                        "Katsayı Açıklaması": r.get("katsayi_aciklama", ""),
+                        **({"Katsayı Açıklaması": r.get("katsayi_aciklama", "")} if is_relative_coeff else {}),
                         **({"Karar": karar_val or "—"} if has_decisions else {}),
                         "Teminat Önerisi": r["police_onerisi"],
                         "PGA 475y (g)": r["pga_475_g"],
@@ -550,21 +560,23 @@ def main() -> None:
                             return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
                         return ""
 
-                    styler = df.style.map(_coeff_css, subset=["Katsayı"])
+                    styler = df.style
+                    if is_relative_coeff:
+                        styler = styler.map(_coeff_css, subset=["Katsayı"])
                     if "Karar" in df.columns:
                         styler = styler.map(_decision_css, subset=["Karar"])
                     return styler
 
                 df_display = pd.DataFrame(display_rows)
                 st.markdown("### TR61 İlçe Risk, Katsayı ve Deprem/Fay Özeti")
+                col_cfg = {"Teminat Önerisi": st.column_config.TextColumn("Teminat Önerisi", width="large")}
+                if "Katsayı Açıklaması" in df_display.columns:
+                    col_cfg["Katsayı Açıklaması"] = st.column_config.TextColumn("Katsayı Açıklaması", width="medium")
                 st.dataframe(
                     _style_coeff_and_decision(df_display),
                     use_container_width=True,
                     hide_index=True,
-                    column_config={
-                        "Teminat Önerisi": st.column_config.TextColumn("Teminat Önerisi", width="large"),
-                        "Katsayı Açıklaması": st.column_config.TextColumn("Katsayı Açıklaması", width="medium"),
-                    },
+                    column_config=col_cfg,
                 )
 
                 # #111: Seçilen ilçeye tıklanınca/seçilince tam öneri ve poliçe bazlı öneriler kesilmeden açılır
@@ -579,9 +591,10 @@ def main() -> None:
                     sel_idx = district_labels.index(selected_district_label)
                     sel_row = rows[sel_idx]
                     with st.expander(f"{selected_district_label} — Tam Öneri ve Poliçe Detayı", expanded=False):
+                        k_desc = f"({sel_row['katsayi_aciklama']}) " if sel_row.get("katsayi_aciklama") else ""
                         st.write(
                             f"**Katsayı:** `{float(sel_row['prim_katsayisi']):.2f}` "
-                            f"({sel_row.get('katsayi_aciklama', '')}) · "
+                            f"{k_desc}· "
                             f"**Risk Skoru:** `{float(sel_row['risk_skoru']):.1f}/100`"
                         )
                         if sel_row.get("teminat_karari"):

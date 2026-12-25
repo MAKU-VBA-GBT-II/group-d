@@ -435,6 +435,7 @@ def _build_default_executive_summary(
     min_row: Dict[str, Any],
     decision_counts: Dict[str, int],
     referans_ort: Optional[float] = None,
+    is_relative_coeff: bool = True,
 ) -> str:
     """Ajan 3 ayrıca özet sağlamadığında onaylı veriden 3-4 cümlelik yönetici özeti üretir."""
     mean_risk = sum(float(r.get("risk_skoru", 0.0)) for r in rows) / len(rows)
@@ -444,14 +445,20 @@ def _build_default_executive_summary(
     mean_txt = _fmt_opt(mean_risk, ".2f")
     ref_note = (
         f" (43 ilçelik referans ortalama risk: {_fmt_opt(referans_ort, '.2f')})"
-        if referans_ort is not None
+        if is_relative_coeff and referans_ort is not None
         else ""
     )
-    sentences = [
-        f"Bağımsız denetimden onay alarak tamamlanan bu koşuda {kapsam_etiketi} kapsamında toplam {total_policies} poliçe değerlendirilmiş, ortalama bölge risk skoru {mean_txt}/100{ref_note} olarak hesaplanmıştır.",
-        f"En yüksek katsayı {_fmt_opt(float(max_row['prim_katsayisi']), '.2f')} ({max_row['katsayi_aciklama']}) ile {max_name} ilçesinde, en düşük katsayı ise {_fmt_opt(float(min_row['prim_katsayisi']), '.2f')} ({min_row['katsayi_aciklama']}) ile {min_name} ilçesinde gözlenmiştir.",
-        f"Değerlendirilen {len(rows)} ilçenin {below_one} adedi 1,00 referansının altında, {equal_one} adedi 1,00 düzeyinde ve {above_one} adedi 1,00 referansının üstünde yer almaktadır.",
-    ]
+    if is_relative_coeff:
+        sentences = [
+            f"Bağımsız denetimden onay alarak tamamlanan bu koşuda {kapsam_etiketi} kapsamında toplam {total_policies} poliçe değerlendirilmiş, ortalama bölge risk skoru {mean_txt}/100{ref_note} olarak hesaplanmıştır.",
+            f"En yüksek katsayı {_fmt_opt(float(max_row['prim_katsayisi']), '.2f')} ({max_row['katsayi_aciklama']}) ile {max_name} ilçesinde, en düşük katsayı ise {_fmt_opt(float(min_row['prim_katsayisi']), '.2f')} ({min_row['katsayi_aciklama']}) ile {min_name} ilçesinde gözlenmiştir.",
+            f"Değerlendirilen {len(rows)} ilçenin {below_one} adedi 1,00 referansının altında, {equal_one} adedi 1,00 düzeyinde ve {above_one} adedi 1,00 referansının üstünde yer almaktadır.",
+        ]
+    else:
+        sentences = [
+            f"Bağımsız denetimden onay alarak tamamlanan bu koşuda {kapsam_etiketi} kapsamında toplam {total_policies} poliçe değerlendirilmiş, ortalama bölge risk skoru {mean_txt}/100 olarak hesaplanmıştır.",
+            f"En yüksek risk katsayısı {_fmt_opt(float(max_row['prim_katsayisi']), '.2f')} ile {max_name} ilçesinde, en düşük risk katsayısı ise {_fmt_opt(float(min_row['prim_katsayisi']), '.2f')} ile {min_name} ilçesinde gözlenmiştir.",
+        ]
     total_decisions = sum(decision_counts.values())
     if total_decisions > 0:
         sentences.append(
@@ -507,13 +514,17 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
             d_key = (str(d.get("il_anahtari", "")), str(d.get("ilce_anahtari", "")))
             decisions_by_key.setdefault(d_key, []).append(d)
 
+    katsayi_ref = a2_out.get("katsayi_referansi") if isinstance(a2_out.get("katsayi_referansi"), dict) else {}
+    referans_ort = katsayi_ref.get("ortalama_risk")
+    is_relative_coeff = bool(model_name.startswith("tr61-v3") or referans_ort is not None)
+
     raw_rows = list(a2_out.get("bolge_riskleri") or [])
     joined_rows: List[Dict[str, Any]] = []
     for row in sorted(raw_rows, key=lambda r: float(r.get("risk_skoru", 0)), reverse=True):
         key = (str(row.get("il_anahtari", "")), str(row.get("ilce_anahtari", "")))
         h = hazard_by_key.get(key, {})
         katsayi = float(row.get("prim_katsayisi") if row.get("prim_katsayisi") is not None else row.get("katsayi", 1.0))
-        k_yon, k_aciklama = describe_coefficient(katsayi)
+        k_yon, k_aciklama = describe_coefficient(katsayi) if is_relative_coeff else ("", "")
 
         raw_policy_recs = row.get("police_onerileri")
         if raw_policy_recs is None and key in decisions_by_key:
@@ -583,8 +594,6 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
 
     decision_counts = _compute_decision_counts(joined_rows, a2_out)
     teminat_ozeti = a2_out.get("teminat_ozeti") if isinstance(a2_out.get("teminat_ozeti"), dict) else {}
-    katsayi_ref = a2_out.get("katsayi_referansi") if isinstance(a2_out.get("katsayi_referansi"), dict) else {}
-    referans_ort = katsayi_ref.get("ortalama_risk")
 
     below_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "altinda")
     equal_one = sum(1 for r in joined_rows if r["katsayi_yonu"] == "esit")
@@ -609,6 +618,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
             min_coeff_row,
             decision_counts,
             referans_ort=float(referans_ort) if referans_ort is not None else None,
+            is_relative_coeff=is_relative_coeff,
         )
 
     return {
@@ -621,6 +631,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
             else ""
         ),
         "model": model_name or "tr61-v1-taslak",
+        "is_relative_coeff": is_relative_coeff,
         "kapsam": kapsam,
         "kapsam_etiketi": kapsam_etiketi,
         "is_custom_csv": is_custom_csv,
@@ -633,6 +644,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         "summary_stats": {
             "district_count": len(joined_rows),
             "policy_count": sum(int(r["police_sayisi"]) for r in joined_rows),
+            "is_relative_coeff": is_relative_coeff,
             "below_one_count": below_one,
             "equal_one_count": equal_one,
             "above_one_count": above_one,
@@ -667,22 +679,36 @@ def _coeff_color(yon: str) -> str:
     return _GRI_ORTA
 
 
-def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]]) -> str:
+def _infer_relative_coeff(rows: Sequence[Dict[str, Any]], is_relative_coeff: Optional[bool]) -> bool:
+    if is_relative_coeff is not None:
+        return bool(is_relative_coeff)
+    has_dir_key = any("katsayi_yonu" in r for r in rows)
+    if has_dir_key:
+        return any(r.get("katsayi_yonu") in ("altinda", "esit", "ustunde") for r in rows)
+    return True
+
+
+def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]], *, is_relative_coeff: Optional[bool] = None) -> str:
     """İlçelerin risk katsayısı sıralamasını gösteren vektörel SVG çubuk grafik üretir."""
+    rel = _infer_relative_coeff(rows, is_relative_coeff)
     _register_marka_matplotlib_fonts()
-    try:
+    if rel:
         try:
-            from .tr61_grafik import katsayi_cubuk_grafigi_svg  # type: ignore
+            try:
+                from .tr61_grafik import katsayi_cubuk_grafigi_svg  # type: ignore
+            except ImportError:
+                from tr61_grafik import katsayi_cubuk_grafigi_svg  # type: ignore
+            return katsayi_cubuk_grafigi_svg(rows, palet=_MARKA_GRAFIK_PALETI)
         except ImportError:
-            from tr61_grafik import katsayi_cubuk_grafigi_svg  # type: ignore
-        return katsayi_cubuk_grafigi_svg(rows, palet=_MARKA_GRAFIK_PALETI)
-    except ImportError:
-        pass
+            pass
 
     ordered = sorted(rows, key=lambda r: float(r.get("prim_katsayisi", 1.0)), reverse=False)
     labels = [f"{r.get('il_anahtari', '')[:3]} / {r.get('ilce', '')}" for r in ordered]
     values = [float(r.get("prim_katsayisi", 1.0)) for r in ordered]
-    colors = [_coeff_color(str(r.get("katsayi_yonu") or describe_coefficient(float(r.get("prim_katsayisi", 1.0)))[0])) for r in ordered]
+    if rel:
+        colors = [_coeff_color(str(r.get("katsayi_yonu") or describe_coefficient(float(r.get("prim_katsayisi", 1.0)))[0])) for r in ordered]
+    else:
+        colors = [_MARKA_ANA for _ in ordered]
 
     height_in = max(2.2, min(5.0, 0.112 * len(ordered) + 0.85))
     buf = io.StringIO()
@@ -691,12 +717,17 @@ def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]]) -> str:
         ax = fig.add_subplot(111)
         y_pos = list(range(len(ordered)))
         bars = ax.barh(y_pos, values, color=colors, height=0.68, edgecolor="none")
-        ax.axvline(1.0, color=_MARKA_KOYU, linestyle="--", linewidth=1.1, label="Referans (1,00)")
+        if rel:
+            ax.axvline(1.0, color=_MARKA_KOYU, linestyle="--", linewidth=1.1, label="Referans (1,00)")
         ax.set_yticks(y_pos)
         ax.set_yticklabels(labels, fontsize=6.4 if len(ordered) > 20 else 8.2, color=_GRI_METIN)
         max_val = max(values) if values else 1.5
         ax.set_xlim(0, max(1.35, max_val * 1.14))
-        ax.set_xlabel("Katsayı (1,00 = Referans Ortalama)", fontsize=8.2, color=_GRI_IKINCIL)
+        ax.set_xlabel(
+            "Katsayı (1,00 = Referans Ortalama)" if rel else "Risk Katsayısı",
+            fontsize=8.2,
+            color=_GRI_IKINCIL,
+        )
         ax.set_title("İlçelere Göre Risk Katsayısı Dağılımı", fontsize=10, fontweight="bold", color=_MARKA_KOYU, pad=8)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
@@ -716,17 +747,19 @@ def generate_coefficient_bar_svg(rows: Sequence[Dict[str, Any]]) -> str:
     return buf.getvalue()
 
 
-def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
-    """İlçe koordinatları üzerinden 1'in altı/üstü renk ayrımıyla vektörel SVG nokta haritası üretir."""
+def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]], *, is_relative_coeff: Optional[bool] = None) -> str:
+    """İlçe koordinatları üzerinden vektörel SVG nokta haritası üretir."""
+    rel = _infer_relative_coeff(rows, is_relative_coeff)
     _register_marka_matplotlib_fonts()
-    try:
+    if rel:
         try:
-            from .tr61_grafik import tr61_ilce_haritasi_svg  # type: ignore
+            try:
+                from .tr61_grafik import tr61_ilce_haritasi_svg  # type: ignore
+            except ImportError:
+                from tr61_grafik import tr61_ilce_haritasi_svg  # type: ignore
+            return tr61_ilce_haritasi_svg(rows, palet=_MARKA_GRAFIK_PALETI)
         except ImportError:
-            from tr61_grafik import tr61_ilce_haritasi_svg  # type: ignore
-        return tr61_ilce_haritasi_svg(rows, palet=_MARKA_GRAFIK_PALETI)
-    except ImportError:
-        pass
+            pass
 
     pts = [
         r for r in rows
@@ -742,7 +775,10 @@ def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
         else:
             lons = [float(r["boylam"]) for r in pts]
             lats = [float(r["enlem"]) for r in pts]
-            colors = [_coeff_color(str(r.get("katsayi_yonu") or describe_coefficient(float(r.get("prim_katsayisi", 1.0)))[0])) for r in pts]
+            if rel:
+                colors = [_coeff_color(str(r.get("katsayi_yonu") or describe_coefficient(float(r.get("prim_katsayisi", 1.0)))[0])) for r in pts]
+            else:
+                colors = [_MARKA_ANA for _ in pts]
             sizes = [max(45, min(210, 40 + float(r.get("risk_skoru", 40.0)) * 2.2)) for r in pts]
 
             ax.scatter(lons, lats, c=colors, s=sizes, alpha=0.88, edgecolors="#ffffff", linewidths=0.9, zorder=3)
@@ -778,7 +814,15 @@ def generate_tr61_map_svg(rows: Sequence[Dict[str, Any]]) -> str:
             ax.set_ylim(min_lat - lat_pad, max_lat + lat_pad)
             ax.set_xlabel("Boylam (°D)", fontsize=8.0, color=_GRI_IKINCIL)
             ax.set_ylabel("Enlem (°K)", fontsize=8.0, color=_GRI_IKINCIL)
-            ax.set_title("TR61 İlçe Koordinat Haritası (Mavi: <1,00 · Gri: 1,00 · Kiremit: >1,00)", fontsize=9.6, fontweight="bold", color=_MARKA_KOYU, pad=8)
+            ax.set_title(
+                "TR61 İlçe Koordinat Haritası (Mavi: <1,00 · Gri: 1,00 · Kiremit: >1,00)"
+                if rel
+                else "TR61 İlçe Koordinat Haritası",
+                fontsize=9.6,
+                fontweight="bold",
+                color=_MARKA_KOYU,
+                pad=8,
+            )
             ax.grid(True, linestyle=":", alpha=0.55, color=_GRI_CIZGI, zorder=1)
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
@@ -839,20 +883,37 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     """Kurumsal dikey A4 HTML rapor içeriğini (gömülü fontlar ve SVG grafiklerle) üretir."""
     rows: List[Dict[str, Any]] = list(bundle.get("rows") or [])
     stats = bundle.get("summary_stats") or {}
+    model_name = str(bundle.get("model") or "")
+    if "is_relative_coeff" in stats:
+        is_relative_coeff = bool(stats["is_relative_coeff"])
+    elif "is_relative_coeff" in bundle:
+        is_relative_coeff = bool(bundle["is_relative_coeff"])
+    elif model_name:
+        is_relative_coeff = model_name.startswith("tr61-v3") or any(
+            r.get("katsayi_yonu") in ("altinda", "esit", "ustunde") for r in rows
+        )
+    else:
+        is_relative_coeff = any(r.get("katsayi_yonu") in ("altinda", "esit", "ustunde") for r in rows)
+
     decision_counts = stats.get("decision_counts") or {"artır": 0, "koru": 0, "azalt": 0}
     has_decisions = any(decision_counts.values()) or any(r.get("teminat_karari") for r in rows)
 
     report_no = str(bundle.get("session_slug") or bundle.get("run_id") or "TR61-RAPOR")
     audit_date = str(bundle.get("audit_time") or "")[:10] or datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    bar_svg = bundle.get("bar_chart_svg") or generate_coefficient_bar_svg(rows)
-    map_svg = bundle.get("map_chart_svg") or generate_tr61_map_svg(rows)
+    bar_svg = bundle.get("bar_chart_svg") or generate_coefficient_bar_svg(rows, is_relative_coeff=is_relative_coeff)
+    map_svg = bundle.get("map_chart_svg") or generate_tr61_map_svg(rows, is_relative_coeff=is_relative_coeff)
 
     table_rows_html: List[str] = []
     for row in rows:
         k_val = float(row.get("prim_katsayisi", 1.0))
-        k_yon = str(row.get("katsayi_yonu") or describe_coefficient(k_val)[0])
-        k_aciklama = str(row.get("katsayi_aciklama") or describe_coefficient(k_val)[1])
+        if is_relative_coeff:
+            k_yon = str(row.get("katsayi_yonu") or describe_coefficient(k_val)[0])
+            k_aciklama = str(row.get("katsayi_aciklama") or describe_coefficient(k_val)[1])
+            coeff_sub_html = f'<div class="sub-note">{html.escape(k_aciklama)}</div>' if k_aciklama else ""
+        else:
+            k_yon = ""
+            coeff_sub_html = ""
         karar_ozeti = row.get("karar_ozeti") or {}
         karar = normalize_decision_label(row.get("teminat_karari"))
         if has_decisions:
@@ -878,7 +939,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
             f"<td><strong>{html.escape(str(row.get('il_anahtari', '')))}</strong><br/>{html.escape(str(row.get('ilce', '')))}</td>"
             f'<td class="sayi">{int(row.get("police_sayisi", 0))}</td>'
             f'<td class="sayi">{_fmt_opt(row.get("risk_skoru"), ".1f")}</td>'
-            f'<td class="sayi">{_badge_html(_fmt_opt(k_val, ".2f"), k_yon)}<div class="sub-note">{html.escape(k_aciklama)}</div></td>'
+            f'<td class="sayi">{_badge_html(_fmt_opt(k_val, ".2f"), k_yon)}{coeff_sub_html}</td>'
             f"{karar_cell}"
             f'<td class="sayi">{_fmt_opt(row.get("pga_475_g"), ".3f")}</td>'
             f'<td class="sayi">{_fmt_opt(row.get("en_yakin_fay_km"), ".2f")}</td>'
@@ -936,7 +997,8 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
                 + (f", Deprem teminatı: {html.escape(pr['deprem_teminati'])}" if pr.get("deprem_teminati") and pr["deprem_teminati"] != "—" else "")
                 + ")"
                 + (f" {_badge_html(pr['karar'].capitalize(), pr['karar'])}" if pr.get("karar") else "")
-                + f": {html.escape(pr['oneri'])}</li>"
+                + (f": {html.escape(pr['oneri'])}" if pr.get("oneri") else "")
+                + "</li>"
                 for pr in policy_recs
             )
             parts.append(f'<ul class="policy-list">{rec_items}</ul>')
@@ -1212,23 +1274,35 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     <div class="kpi-value" style="font-size:17pt;">{stats.get("district_count", len(rows))} İlçe · {stats.get("policy_count", 0)} Poliçe</div>
     <div class="kpi-sub">{html.escape(str(bundle.get("kapsam_etiketi") or ""))}</div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-label">1,00 Referansına Göre İlçe Dağılımı</div>
-    <div class="kpi-value" style="font-size:11pt;font-family:var(--font-metin);">
-      {_badge_html("Altında: " + str(stats.get("below_one_count", 0)), "altinda")}
-      {_badge_html("Eşit: " + str(stats.get("equal_one_count", 0)), "esit")}
-      {_badge_html("Üstünde: " + str(stats.get("above_one_count", 0)), "ustunde")}
-    </div>
-    <div class="kpi-sub">Referans = 43 ilçenin ortalama riski (1,00)</div>
-  </div>
+  {
+    (
+      '<div class="kpi-card">'
+      '<div class="kpi-label">1,00 Referansına Göre İlçe Dağılımı</div>'
+      '<div class="kpi-value" style="font-size:11pt;font-family:var(--font-metin);">'
+      f'{_badge_html("Altında: " + str(stats.get("below_one_count", 0)), "altinda")} '
+      f'{_badge_html("Eşit: " + str(stats.get("equal_one_count", 0)), "esit")} '
+      f'{_badge_html("Üstünde: " + str(stats.get("above_one_count", 0)), "ustunde")}'
+      '</div>'
+      '<div class="kpi-sub">Referans = 43 ilçenin ortalama riski (1,00)</div>'
+      '</div>'
+    )
+    if is_relative_coeff
+    else (
+      '<div class="kpi-card">'
+      '<div class="kpi-label">Ortalama İlçe Risk Skoru</div>'
+      f'<div class="kpi-value" style="color:{_MARKA_KOYU};">{_fmt_opt((sum(float(r.get("risk_skoru", 0.0)) for r in rows) / len(rows)) if rows else 0.0, ".1f")} / 100</div>'
+      f'<div class="kpi-sub">Model: {html.escape(model_name or "tr61")}</div>'
+      '</div>'
+    )
+  }
   <div class="kpi-card">
     <div class="kpi-label">En Yüksek Katsayı</div>
-    <div class="kpi-value" style="color:{_MARKA_VURGU};">{_fmt_opt(stats.get("max_coeff", 1.0), ".2f")}</div>
+    <div class="kpi-value" style="color:{_coeff_color(describe_coefficient(float(stats.get("max_coeff", 1.0)))[0]) if is_relative_coeff else _MARKA_KOYU};">{_fmt_opt(stats.get("max_coeff", 1.0), ".2f")}</div>
     <div class="kpi-sub">{html.escape(str(stats.get("max_coeff_label", "—")))}</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-label">En Düşük Katsayı</div>
-    <div class="kpi-value" style="color:{_MARKA_ANA};">{_fmt_opt(stats.get("min_coeff", 1.0), ".2f")}</div>
+    <div class="kpi-value" style="color:{_coeff_color(describe_coefficient(float(stats.get("min_coeff", 1.0)))[0]) if is_relative_coeff else _MARKA_KOYU};">{_fmt_opt(stats.get("min_coeff", 1.0), ".2f")}</div>
     <div class="kpi-sub">{html.escape(str(stats.get("min_coeff_label", "—")))}</div>
   </div>
   {decision_kpi}
@@ -1295,11 +1369,11 @@ def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
     logo_yatay_svg = _load_svg_file(_LOGO_YATAY_FILE, "Emin Sigorta")
     # Antette logo-yatay.svg ~10mm yüksekliğinde
     logo_yatay_sized = logo_yatay_svg.replace("<svg ", '<svg style="height:10mm;width:auto;display:block;" ', 1)
-    header_tpl = f"""<div style="width:100%;padding:0 18mm 4px 18mm;font-family:'Segoe UI',Arial,sans-serif;font-size:9.5pt;color:{_MARKA_KOYU};border-bottom:1.5px solid {_MARKA_KOYU};display:flex;align-items:center;justify-content:space-between;">
+    header_tpl = f"""<div style="width:100%;padding:0 18mm 4px 18mm;font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:{_MARKA_KOYU};border-bottom:1.5px solid {_MARKA_KOYU};display:flex;align-items:center;justify-content:space-between;">
   <div>{logo_yatay_sized}</div>
   <span style="color:{_GRI_IKINCIL};font-size:9pt;">TR61 Afet Riski ve Katsayı Raporu</span>
 </div>"""
-    footer_tpl = f"""<div style="width:100%;padding:4px 18mm 0 18mm;font-family:'Segoe UI',Arial,sans-serif;font-size:9.5pt;color:{_GRI_IKINCIL};border-top:1px solid {_GRI_CIZGI};display:flex;justify-content:space-between;">
+    footer_tpl = f"""<div style="width:100%;padding:4px 18mm 0 18mm;font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:{_GRI_IKINCIL};border-top:1px solid {_GRI_CIZGI};display:flex;justify-content:space-between;">
   <span>MAKÜ VBA II · Grup D · Eğitim amaçlıdır</span>
   <span>Rapor No: {report_no} &nbsp;|&nbsp; Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span>
 </div>"""

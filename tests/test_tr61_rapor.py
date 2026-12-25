@@ -172,9 +172,19 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             assert bundle is not None
             self.assertEqual(len(bundle["rows"]), 43)
             self.assertEqual(bundle["kapsam_etiketi"], "Tam TR61 (43 ilçe)")
+            self.assertFalse(bundle["is_relative_coeff"])
+            self.assertEqual(bundle["rows"][0]["katsayi_aciklama"], "")
             self.assertIsNotNone(bundle["rows"][0]["pga_475_g"])
             self.assertIsNotNone(bundle["rows"][0]["en_yakin_fay_km"])
             self.assertNotIn("police_idleri", bundle["rows"][0])
+
+            from tr61_rapor import build_tr61_pdf_html
+            html_v2 = build_tr61_pdf_html(bundle)
+            self.assertNotIn("ortalamanın %", html_v2)
+            self.assertNotIn("1,00 Referansına Göre İlçe Dağılımı", html_v2)
+            self.assertNotIn("Referans = 43 ilçenin ortalama riski", html_v2)
+            self.assertNotIn("Segoe UI", html_v2)
+            self.assertIn("Ortalama İlçe Risk Skoru", html_v2)
 
             pdf_bytes = generate_tr61_district_pdf(bundle)
             self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
@@ -213,7 +223,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             "run_id": "test-run-kurumsal-1",
             "session_slug": "oturum_kurumsal_tek_ilce",
             "nufus_kaynagi": "https://veriportali.tuik.gov.tr/",
-            "model": "tr61-v2-taslak",
+            "model": "tr61-v3-taslak",
             "kapsam": "csv-ilceleri",
             "kapsam_etiketi": "Seçilen ilçeler (1 ilçe)",
             "is_custom_csv": False,
@@ -254,7 +264,15 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                             "bina_yasi": "26",
                             "karar": "artır",
                             "oneri": long_rec,
-                        }
+                        },
+                        {
+                            "sira": "2",
+                            "police_turu": "Kasko",
+                            "bina_yasi": "5",
+                            "deprem_teminati": "Var",
+                            "karar": "",
+                            "oneri": "",
+                        },
                     ],
                     "enlem": 37.72,
                     "boylam": 30.29,
@@ -277,6 +295,9 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertIn("ortalamanın %26 üstünde", html_out)
         self.assertIn("Artır: 2", html_out)
         self.assertIn(long_rec, html_out)
+        self.assertIn("Deprem teminatı: Var", html_out)
+        self.assertNotIn("Deprem teminatı: Var): ", html_out)
+        self.assertNotIn("Segoe UI", html_out)
         self.assertNotIn("Mevcut Ort. TL", html_out)
         self.assertNotIn("Önerilen Ort. TL", html_out)
         self.assertNotIn("POL-00001", html_out)
