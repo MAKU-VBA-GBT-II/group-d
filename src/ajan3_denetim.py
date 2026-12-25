@@ -226,7 +226,45 @@ def brans_tablosu(sirali):
     return satirlar
 
 
-def raporla(mesaj, girdi, simdi):
+def kaynak_dagilimi_bolumu(ajan1_mesaji):
+    """Ajan 1 `kaynak_ozeti` varsa rapora deprem arşivi kaynak dağılımı tablosunu ekler (#121)."""
+    if not isinstance(ajan1_mesaji, dict):
+        return []
+    cikti = (ajan1_mesaji.get("payload") or {}).get("output") or {}
+    ozet = cikti.get("kaynak_ozeti")
+    if not isinstance(ozet, dict) or not ozet:
+        return []
+    k = ozet.get("kandilli") or {}
+    a = ozet.get("afad") or {}
+
+    def _tarih(item):
+        r = item.get("tarih_araligi_utc") or {}
+        lo, hi = r.get("en_eski"), r.get("en_yeni")
+        return f"{str(lo)[:10]} – {str(hi)[:10]}" if lo and hi else "—"
+
+    satirlar = [
+        "", "## Deprem arşivi kaynak dağılımı", "",
+        "| Kaynak | Kayıt sayısı | Tarih aralığı (UTC) | Açıklama |",
+        "| --- | ---: | --- | --- |",
+        f'| Kandilli (B.Ü. KRDAE-BDTİM) | {k.get("ham_tekil_kayit", k.get("arsivdeki_kayit", 0))} | {_tarih(k)} | Tarihsel arşiv (zeqdb) + canlı bülten |',
+        f'| AFAD (Deprem Kataloğu + APIv2) | {a.get("ham_tekil_kayit", a.get("arsivdeki_kayit", 0))} | {_tarih(a)} | Karasal TR61 kayıtları (deniz hariç: {a.get("deniz_elendi", 0)} elendi) |',
+        f'| İki kaynakta ortak (tek sayılan) | {ozet.get("iki_kaynakta_ortak", 0)} | — | Tekilleştirme kuralı: {ozet.get("eslestirme_kurali", "±15 sn ve ±0.25°")} |',
+        f'| **Birleşik tekil toplam** | **{ozet.get("toplam_tekil_kayit", 0)}** | — | **Aynı deprem bir kez sayılmıştır** |',
+    ]
+    durum = str(a.get("katalog_durumu") or "")
+    if durum in ("failed", "partial", "skipped_robots"):
+        hata = str(a.get("katalog_hata") or "").strip()
+        if durum == "partial":
+            uyari = "> **Not:** AFAD Deprem Kataloğu kısmi çekilebildi; eksik yıllar Kandilli kayıtlarıyla sürdürüldü."
+        else:
+            uyari = "> **Not:** AFAD Deprem Kataloğundan veri alınamadı; program Kandilli verisiyle devam etti."
+        if hata:
+            uyari += f" Hata: `{hata}`"
+        satirlar.extend(["", uyari])
+    return satirlar
+
+
+def raporla(mesaj, girdi, simdi, ajan1_mesaji=None):
     cikti = mesaj["payload"]["output"]
     if cikti.get("model") == MODEL_V3:
         return "\n".join([
@@ -235,7 +273,9 @@ def raporla(mesaj, girdi, simdi):
             f"Girdi **{girdi}** · Ajan 2 mesajı `{mesaj['envelope']['msg_id']}`",
             f"Model **{cikti['model']}** · Kapsam **{cikti['kapsam']}**",
             "Eğitim amaçlı göreli risk endeksi. Fiyat teklifi veya ödeme garantisi değildir.",
-            *rapor_v3(cikti)]) + "\n"
+            *rapor_v3(cikti),
+            *kaynak_dagilimi_bolumu(ajan1_mesaji),
+        ]) + "\n"
     riskler = cikti["bolge_riskleri"]
     sirali = sorted(riskler, key=lambda satir: satir["risk_skoru"], reverse=True)
     en_yuksek = sirali[0]
@@ -276,6 +316,7 @@ def raporla(mesaj, girdi, simdi):
         satirlar.append("| " + " | ".join(hucreler) + " |")
     if mesaj["payload"]["output"].get("model") == MODEL_V2:
         satirlar.extend(brans_tablosu(sirali))
+    satirlar.extend(kaynak_dagilimi_bolumu(ajan1_mesaji))
     return "\n".join(satirlar) + "\n"
 
 
@@ -326,7 +367,7 @@ def main():
 
     if sonuc["durum"] == "onay":
         args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(raporla(mesaj, args.input, simdi), encoding="utf-8")
+        args.report.write_text(raporla(mesaj, args.input, simdi, ajan1_mesaji=ajan1_mesaji), encoding="utf-8")
     cikti = json.dumps(sonuc, ensure_ascii=False, indent=2)
     args.decision.parent.mkdir(parents=True, exist_ok=True)
     args.decision.write_text(cikti + "\n", encoding="utf-8")

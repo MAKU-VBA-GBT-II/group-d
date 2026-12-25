@@ -558,5 +558,170 @@ class Ajan1Tr61ArchiveTests(unittest.TestCase):
             self.assertIn(option, arayuz_src)
 
 
+class Ajan1AfadCatalogTests(unittest.TestCase):
+    """Issue #121: AFAD Deprem Kataloğu ayrıştırma, UTC tekilleştirme ve yedek (fallback) testleri."""
+
+    def test_is_afad_sea_location_filters_seas_but_keeps_inland_lakes(self):
+        import ajan1_afad_katalog
+
+        self.assertTrue(ajan1_afad_katalog.is_afad_sea_location("Akdeniz - [25.10 km] Kaş (Antalya)"))
+        self.assertTrue(ajan1_afad_katalog.is_afad_sea_location("Ege Denizi - [12.00 km] Bodrum (Muğla)"))
+        self.assertTrue(ajan1_afad_katalog.is_afad_sea_location("Antalya Körfezi - [8.40 km] Kemer (Antalya)"))
+        self.assertFalse(ajan1_afad_katalog.is_afad_sea_location("Kumluca (Antalya)"))
+        self.assertFalse(ajan1_afad_katalog.is_afad_sea_location("Burdur Gölü - [3.32 km] Merkez (Burdur)"))
+        self.assertFalse(ajan1_afad_katalog.is_afad_sea_location("Salda Gölü - [2.53 km] Yeşilova (Burdur)"))
+
+    def test_parse_afad_catalog_csv_utc_and_trt_conversion_prevent_duplicate(self):
+        import ajan1_afad_katalog
+
+        now = ajan1_toplayici.utc_now_iso()
+        # Aynı deprem: Kandilli UTC 10:20:30Z, AFAD CSV TRT (TSİ) 13:20:32 olarak gelirse UTC'ye dönüp tek sayılmalı
+        csv_trt = (
+            "Date,Longitude,Latitude,Depth,Rms,Type,Magnitude,Location,EventID\n"
+            "15.05.2020 13:20:32,30.2900,37.7200,8.1,0.3,ML,3.4,Merkez (Burdur),470001\n"
+            "15.05.2020 14:00:00,29.6000,36.1000,12.0,0.4,ML,2.8,Akdeniz - [18.50 km] Kaş (Antalya),470002\n"
+            "15.05.2020 15:10:00,30.2500,37.7500,7.0,0.2,ML,2.1,Burdur Gölü - [3.10 km] Merkez (Burdur),470003\n"
+        )
+        afad_recs, st = ajan1_afad_katalog.parse_afad_catalog_csv(
+            csv_trt, now, allowed_provinces=frozenset({"ANTALYA", "BURDUR", "ISPARTA"}), assumed_tz="TRT"
+        )
+        self.assertEqual(st["toplam_satir"], 3)
+        self.assertEqual(st["deniz_elendi"], 1)
+        self.assertEqual(st["kabul_edilen"], 2)
+        self.assertEqual(afad_recs[0]["olay_zamani"], "2020-05-15T10:20:32Z")
+        self.assertEqual(afad_recs[1]["ilce"], "Merkez")
+        self.assertEqual(afad_recs[1]["il_anahtari"], "BURDUR")
+
+        kandilli_rec = {
+            "kayit_id": "KOERI-ZEQDB-20200515102030",
+            "olay_zamani": "2020-05-15T10:20:30Z",
+            "enlem": 37.721,
+            "boylam": 30.292,
+            "derinlik_km": 7.9,
+            "buyukluk": 3.5,
+            "buyukluk_turu": "ML",
+            "il": "Burdur",
+            "ilce": "Merkez",
+            "il_anahtari": "BURDUR",
+            "konum": "MERKEZ (BURDUR)",
+            "kaynak": "kandilli",
+            "uretim_zamani": now,
+        }
+        unique, ozet = ajan1_arsiv.deduplicate_records_with_stats([kandilli_rec, *afad_recs])
+        # İki kaynakta da bulunan deprem (10:20:30 vs 10:20:32) bir kez sayılmalı -> toplam 2 tekil olay
+        self.assertEqual(len(unique), 2)
+        self.assertEqual(ozet["kandilli"]["ham_tekil_kayit"], 1)
+        self.assertEqual(ozet["afad"]["ham_tekil_kayit"], 2)
+        self.assertEqual(ozet["iki_kaynakta_ortak"], 1)
+        self.assertEqual(ozet["toplam_tekil_kayit"], 2)
+
+    def test_two_source_same_earthquake_counted_once_both_directions(self):
+        """AFAD zamanı Kandilli'den 4 sn önce de olsa sonra da olsa aynı deprem bir kez sayılmalı (#121)."""
+        now = ajan1_toplayici.utc_now_iso()
+        base = {
+            "derinlik_km": 9.0,
+            "buyukluk": 3.2,
+            "buyukluk_turu": "ML",
+            "il": "Antalya",
+            "ilce": "Alanya",
+            "il_anahtari": "ANTALYA",
+            "konum": "ALANYA (ANTALYA)",
+            "uretim_zamani": now,
+        }
+        recs = [
+            dict(base, kayit_id="KOERI-ZEQDB-20050101010010", olay_zamani="2005-01-01T01:00:10Z", enlem=36.55, boylam=32.00, kaynak="kandilli"),
+            dict(base, kayit_id="AFAD-1001", olay_zamani="2005-01-01T01:00:06Z", enlem=36.58, boylam=32.04, kaynak="afad"),
+            dict(base, kayit_id="KOERI-ZEQDB-20100601120000", olay_zamani="2010-06-01T12:00:00Z", enlem=36.60, boylam=32.01, kaynak="kandilli"),
+            dict(base, kayit_id="AFAD-2002", olay_zamani="2010-06-01T12:00:04Z", enlem=36.61, boylam=32.02, kaynak="afad"),
+            dict(base, kayit_id="AFAD-3003", olay_zamani="2015-03-10T08:30:00Z", enlem=36.54, boylam=31.99, kaynak="afad"),
+        ]
+        unique, ozet = ajan1_arsiv.deduplicate_records_with_stats(recs)
+        self.assertEqual(len(unique), 3)
+        self.assertEqual(ozet["iki_kaynakta_ortak"], 2)
+        self.assertEqual(ozet["kandilli"]["ham_tekil_kayit"], 2)
+        self.assertEqual(ozet["afad"]["ham_tekil_kayit"], 3)
+        self.assertEqual(ozet["afad"]["yalniz_bu_kaynakta"], 1)
+        self.assertEqual(ozet["toplam_tekil_kayit"], 3)
+
+    def test_afad_catalog_failure_falls_back_to_kandilli_and_reports_warning(self):
+        """AFAD kataloğundan veri alınamazsa program durmamalı; Kandilli ile devam edip raporda bildirmeli (#121)."""
+        import ajan3_denetim
+        import tr61_rapor
+
+        now = ajan1_toplayici.utc_now_iso()
+        checker = mock.Mock(return_value=AccessDecision(AccessStatus.UNKNOWN, "HTTP 404", now))
+        sample_zeqdb = (
+            "000001\t20240501100000\t2024.05.01\t10:00:00.00\t37.72\t30.29\t8.0\t3.6\t0\t3.6\t0\t0\t0\tKe\tMERKEZ (BURDUR)\n"
+        )
+
+        def broken_catalog(*args, **kwargs):
+            return (
+                [],
+                {
+                    "durum": "failed",
+                    "hata": "TimeoutError: AFAD katalog sayfası yanıt vermedi",
+                    "saat_dilimi": "UTC",
+                    "istatistik": {"toplam_satir": 0, "deniz_elendi": 0, "bolge_disi_elendi": 0, "gecersiz_elendi": 0, "kabul_edilen": 0},
+                },
+                [{"tool": "playwright", "command": "AFAD katalog hata", "started_at": now, "finished_at": now, "exit_code": 1}],
+            )
+
+        res, summary = ajan1_arsiv.collect_region_archive(
+            region_code="TR61",
+            start_date=date(2024, 1, 1),
+            end_date=date(2024, 12, 31),
+            include_live=False,
+            include_afad_catalog=True,
+            include_hazard=False,
+            wait_sec=0,
+            robots_checker=checker,
+            zeqdb_fetcher=lambda s, e, b, t: (0, sample_zeqdb, ""),
+            afad_catalog_fetcher=broken_catalog,
+            sleep_fn=lambda _: None,
+        )
+        self.assertEqual(res["payload"]["status"], "success")
+        self.assertEqual(res["payload"]["output"]["kayit_sayisi"], 1)
+        ozet = res["payload"]["output"]["kaynak_ozeti"]
+        self.assertEqual(ozet["afad"]["katalog_durumu"], "failed")
+        self.assertIn("Kandilli", res["payload"]["output"]["summary"])
+        self.assertEqual(summary["kaynak_ozeti"]["afad"]["katalog_durumu"], "failed")
+
+        # Ajan 3 Markdown raporu ve Kurumsal PDF HTML kaynak bölümü uyarıyı göstermeli
+        md_lines = "\n".join(ajan3_denetim.kaynak_dagilimi_bolumu(res))
+        self.assertIn("Deprem arşivi kaynak dağılımı", md_lines)
+        self.assertIn("Kandilli verisiyle devam etti", md_lines)
+
+        pdf_html = tr61_rapor._build_earthquake_source_html(ozet)
+        self.assertIn("Deprem Arşivi Kaynak Dağılımı (UTC)", pdf_html)
+        self.assertIn("AFAD Katalog Uyarısı", pdf_html)
+
+    def test_readme_source_counts_match_tr61_data_files(self):
+        """README'deki deprem kaynak sayıları veri dosyalarıyla birebir tutarlı olmalı (#121)."""
+        import json
+
+        ozet = json.loads((ROOT / "data/ajan1/tr61/tr61-deprem-ozet.json").read_text(encoding="utf-8"))
+        arsiv = json.loads((ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json").read_text(encoding="utf-8"))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+        ko = ozet["kaynak_ozeti"]
+        self.assertEqual(arsiv["payload"]["output"]["kayit_sayisi"], ko["toplam_tekil_kayit"])
+        self.assertEqual(ozet["toplam_kayit"], ko["toplam_tekil_kayit"])
+        self.assertGreater(ko["afad"]["ham_tekil_kayit"], 5000)
+        self.assertGreater(ko["iki_kaynakta_ortak"], 1000)
+        self.assertEqual(
+            ko["kandilli"]["ham_tekil_kayit"] + ko["afad"]["ham_tekil_kayit"] - ko["iki_kaynakta_ortak"],
+            ko["toplam_tekil_kayit"],
+        )
+
+        fmt = lambda n: f"{int(n):,}".replace(",", ".")
+        for val in (
+            ko["kandilli"]["ham_tekil_kayit"],
+            ko["afad"]["ham_tekil_kayit"],
+            ko["iki_kaynakta_ortak"],
+            ko["toplam_tekil_kayit"],
+        ):
+            self.assertIn(fmt(val), readme)
+
+
 if __name__ == "__main__":
     unittest.main()

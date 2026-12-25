@@ -87,12 +87,12 @@ class V3DenetimTests(unittest.TestCase):
         self.assertEqual(sonuc["durum"], "onay", sonuc["gerekce"][:600])
         cikti = self.analiz["payload"]["output"]
         tablo = {(s["il_anahtari"], s["ilce"]): (s["risk_skoru"], s["prim_katsayisi"]) for s in cikti["bolge_riskleri"]}
-        for anahtar, beklenen in {("ANTALYA", "Gazipaşa"): (35.8, 0.73), ("ANTALYA", "Alanya"): (42.0, 0.86),
-                                  ("ISPARTA", "Merkez"): (49.9, 1.02), ("BURDUR", "Gölhisar"): (59.5, 1.22),
-                                  ("BURDUR", "Merkez"): (63.3, 1.30)}.items():
+        for anahtar, beklenen in {("ANTALYA", "Gazipaşa"): (36.2, 0.73), ("ANTALYA", "Alanya"): (42.5, 0.86),
+                                  ("ISPARTA", "Merkez"): (50.5, 1.02), ("BURDUR", "Gölhisar"): (60.1, 1.21),
+                                  ("BURDUR", "Merkez"): (63.8, 1.29)}.items():
             self.assertEqual(tablo[anahtar], beklenen, anahtar)
         katsayilar = [k for _, k in tablo.values()]
-        self.assertEqual((sum(k < 1 for k in katsayilar), sum(k > 1 for k in katsayilar)), (19, 24))
+        self.assertEqual((sum(k < 1 for k in katsayilar), sum(k > 1 for k in katsayilar)), (19, 23))
         self.assertAlmostEqual(math.fsum(katsayilar) / 43, 1, delta=0.01)
 
     def test_eski_formul_reddedilir(self):
@@ -213,7 +213,7 @@ class V3DenetimTests(unittest.TestCase):
         ozet = self.analiz["payload"]["output"]["teminat_ozeti"]
         self.assertIn(f"**{ozet['artir']}** artır, **{ozet['koru']}** koru, **{ozet['azalt']}** azalt", rapor)
         self.assertIn("| BURDUR / Merkez |", rapor)
-        self.assertIn("%30 üstünde", rapor)
+        self.assertIn("%29 üstünde", rapor)
         self.assertNotIn("Uyarı", rapor)
         self.assertNotIn("POL-", rapor)
         self.assertNotRegex(rapor, r"\bTL\b|₺")

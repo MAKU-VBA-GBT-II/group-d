@@ -46,7 +46,7 @@ class OneriTests(unittest.TestCase):
         self.assertEqual(sum(f["policeler"]["suresi_dolmus"] for f in self.facts.values()), 162)
         gazipasa = self.facts["ANTALYA/GAZIPASA"]
         self.assertEqual([gazipasa[k] for k in ("katsayi", "risk", "ortalama_risk", "en_yakin_fay")],
-                         ["0,73", "35,8", "48,8", "32 km"])
+                         ["0,73", "36,2", "49,6", "32 km"])
         home = self.own[KONUT]
         self.assertEqual([home[k] for k in ("karar", "bina_yasi", "deprem_teminati", "bitis_tarihi", "suresi_dolmus")],
                          ["artır", "4", "yok", "18 Kasım 2025", True])
@@ -84,37 +84,37 @@ class OneriTests(unittest.TestCase):
         dask = self.good[0]
         self.assertIn("uyuşmuyor", self.problems(DASK, dask.replace("6,2 km", "23 km")))
         self.assertIn("uyuşmuyor", self.problems(DASK, dask.replace("23 yaşındaki", "6 yaşındaki")))
-        self.assertIn("uyuşmuyor", self.problems("ANTALYA/GAZIPASA", "Gazipaşa'da son 10 yılda 42 deprem olmuş."))
-        self.assertNotIn("uyuşmuyor", self.problems("ANTALYA/GAZIPASA", "Gazipaşa'da son 10 yılda 26 deprem olmuş."))
+        self.assertIn("uyuşmuyor", self.problems("ANTALYA/GAZIPASA", "Gazipaşa'da son 10 yılda 54 deprem olmuş."))
+        self.assertNotIn("uyuşmuyor", self.problems("ANTALYA/GAZIPASA", "Gazipaşa'da son 10 yılda 31 deprem olmuş."))
         self.assertIn("virgül", self.problems(DASK, dask.replace("6,2", "6.2")))
 
     def test_counts_must_match_what_they_count(self):
-        key = "ANTALYA/KONYAALTI"  # 6 poliçe: 5 süresi dolmuş, 4 artır, 2 koru, 2 deprem teminatsız
-        text = ("Konyaaltı'nda katsayı 1,06. 6 poliçenin 5'inin süresi dolmuş; önce bunlar yenilenmeli, "
-                "4 poliçenin teminatı artırılmalı, 2 poliçenin teminatı korunmalı.")
+        key = "ANTALYA/KONYAALTI"  # 6 poliçe: 5 süresi dolmuş, 3 artır, 3 koru, 2 deprem teminatsız
+        text = ("Konyaaltı'nda katsayı 1,05. 6 poliçenin 5'inin süresi dolmuş; önce bunlar yenilenmeli, "
+                "3 poliçenin teminatı artırılmalı, 3 poliçenin teminatı korunmalı.")
         self.assertEqual(self.problems(key, text), "")
-        for old, new in (("6 poliçenin", "5 poliçenin"), ("5'inin", "4'ünün"), ("4 poliçenin", "2 poliçenin"),
-                         ("2 poliçenin", "4 poliçenin")):
+        for old, new in (("6 poliçenin", "5 poliçenin"), ("5'inin", "4'ünün"), ("3 poliçenin teminatı artır", "2 poliçenin teminatı artır"),
+                         ("3 poliçenin teminatı korun", "4 poliçenin teminatı korun")):
             with self.subTest(degisen=new):
                 self.assertIn("uyuşmuyor", self.problems(key, text.replace(old, new)))
-        self.assertIn("uyuşmuyor", self.problems(key, text.replace("4 poliçenin teminatı", "0 poliçeninki")))
+        self.assertIn("uyuşmuyor", self.problems(key, text.replace("3 poliçenin teminatı artır", "0 poliçeninki artır")))
         twice = self.good[3].replace("artırılmalı", "artırılmalı, diğer 2 poliçeninki korunmalı")
         self.assertEqual(self.problems("BURDUR/MERKEZ", twice), "")
         self.assertIn("iki kez", self.problems("BURDUR/MERKEZ", twice.replace("korunmalı", "artırılmalı")))
-        self.assertIn("uyuşmuyor", self.problems(key, text.replace("4 poliçenin teminatı", "2 DASK poliçesinin bedeli")))
+        self.assertIn("uyuşmuyor", self.problems(key, text.replace("3 poliçenin teminatı artır", "2 DASK poliçesinin bedeli artır")))
         text = "Konyaaltı'nda en yakın fay 5,0 km uzakta. Süresi dolmuş 5 poliçe yenilenmeli, sonra deprem teminatı olmayan 2 binaya teminat eklenmeli."
         self.assertEqual(self.problems(key, text), "")
         self.assertIn("uyuşmuyor", self.problems(key, text.replace("olmayan 2", "olmayan 4")))
-        risk = "Kaş'ta son 10 yılda 345 deprem riski yükseltiyor. Süresi dolmuş 1 poliçe önce yenilenmeli."
+        risk = "Kaş'ta son 10 yılda 522 deprem riski yükseltiyor. Süresi dolmuş 1 poliçe önce yenilenmeli."
         self.assertEqual(self.problems("ANTALYA/KAS", risk), "")
         self.assertIn("uyuşmuyor", self.problems(key, text.replace("dolmuş 5", "dolmuş 6")))
 
     def test_depth_is_not_fault_distance(self):
-        # Aksu: en yakın fay 19 km, ortalama derinlik 60 km.
-        text = "Aksu'da en yakın fay 19 km uzakta, depremlerin ortalama derinliği 60 km."
+        # Aksu: en yakın fay 19 km, ortalama derinlik 47 km (#121 AFAD kataloğu sonrası).
+        text = "Aksu'da en yakın fay 19 km uzakta, depremlerin ortalama derinliği 47 km."
         self.assertNotIn("uyuşmuyor", self.problems("ANTALYA/AKSU", text))
-        self.assertIn("60 km", self.problems("ANTALYA/AKSU", text.replace("19 km", "60 km")))
-        self.assertIn("19 km", self.problems("ANTALYA/AKSU", text.replace("60 km", "19 km")))
+        self.assertIn("47 km", self.problems("ANTALYA/AKSU", text.replace("19 km", "47 km")))
+        self.assertIn("19 km", self.problems("ANTALYA/AKSU", text.replace("47 km", "19 km")))
 
     def test_direction_in_other_wordings(self):
         # Gazipaşa ortalamanın %27 altında, POL-00042 medyanın %74 altında.
