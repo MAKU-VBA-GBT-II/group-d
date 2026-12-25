@@ -15,3 +15,5 @@ description: Karar zarfını, onaylanan yönetici raporunu ve gerçek çalışt�
 Ajan 3 red verirse Çekirdek gerekçeyi Ajan 2’ye aktarır. Yeniden analizden sonra Ajan 3 yeni karar ve varsa rapor üretir. Her iki denetimi aynı ACP oturumunda kaydet.
 
 TR61 onay raporunda ilçe kapsamı, risk, katsayı, mevcut ve önerilen ortalama TL primleri ile teminat inceleme önerisi yer alır. Poliçe kimliklerini yönetici raporuna yazma.
+
+TR61 V3 onayında karar zarfına `yonetici_ozeti` ve `one_cikan_sayilar` alanlarını betik yazar. Özeti elle değiştirme veya yeniden yazma. PDF raporu bu alanı ilk sayfada kullanır (#113).
