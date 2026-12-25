@@ -23,3 +23,15 @@ python -m unittest discover -s tests -p test_ajan3.py -v
 ACP koşusunda `--ajan1-input` ile gelen kayıtlarda her kaynak kimliğini ve ilini eşleştir. Prim katsayısını `1 + risk_skoru × 0.0085` ile iki aşamalı yuvarlama toleransı içinde karşılaştır.
 
 TR61 modelinde `--ajan1-input` ve `--policeler` zorunludur. İlçe riskini, katsayıyı ve TL primleri [TR61 risk modeli](../../docs/tr61-risk-modeli.md) uyarınca bağımsız hesapla. Olaylar tarihsel olabilir. Arşiv çekimi, tehlike katmanı ve analiz üretim zamanı güncel olmalıdır.
+
+## TR61 V3 — Katsayı ve teminat kararı denetimi (#110, #112)
+
+```bash
+python src/ajan3_denetim.py --input <ajan2.json> --ajan1-input <ajan1.json> --policeler <policeler.csv> --decision <karar.json> --report <rapor.md>
+```
+
+- Risk puanı yalnızca sekiz deprem ve fay bileşeni ile nüfustan gelir. Bina yaşı ve poliçe türü katsayıya girmez. Kalan 85 puanlık ağırlık 100'e tamamlanır.
+- Katsayı, ilçe riskinin 43 ilçenin ortalama riskine oranıdır. Tek ilçe seçildiğinde de ortalama 43 ilçeden alınır. Ortalama 1 değilse veya çıktıda TL fiyat varsa red ver.
+- `artır`, `koru`, `azalt` kararını [teminat kararı kuralına](../../docs/tr61-teminat-karari.md) göre ham CSV'den yeniden hesapla. Trafik poliçesine karar verilmişse veya DASK'ta `azalt` varsa red ver.
+- Kararların tamamı aynı yöndeyse sonuç onay olabilir, raporda uyarı görünür.
+- Ajanın yazdığı öneri cümleleri, cümle denetimi (#111) eklenene kadar onaylanmaz.

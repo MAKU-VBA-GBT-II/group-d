@@ -5,16 +5,20 @@ from pathlib import Path
 if __package__:
     from .ajan2_teminat import COVERAGE_COLUMNS, coverage_decisions
     from .ajan2_tr61 import (WEIGHTS, PolicyValidationError, expected_districts,
-                             hazards_by_district, risk_components, validate_policies)
-    from .ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population, recommendations
+                             hazard_components, hazards_by_district, validate_policies)
+    from .ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population
 else:
     from ajan2_teminat import COVERAGE_COLUMNS, coverage_decisions
     from ajan2_tr61 import (WEIGHTS, PolicyValidationError, expected_districts,
-                            hazards_by_district, risk_components, validate_policies)
-    from ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population, recommendations
+                            hazard_components, hazards_by_district, validate_policies)
+    from ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population
 
 MODEL = "tr61-v3-taslak"
 METHOD = "ilce-riski / 43-ilce-ortalama-riski"
+# Bina yaşı ve poliçe türü sentetik portföyden gelir, bu yüzden riske girmez.
+# Kalan sekiz bileşenin 85 puanı orantılı olarak 100'e tamamlanır.
+HAZARD_WEIGHTS = {k: v for k, v in WEIGHTS.items() if k not in ("age", "branch")}
+SCALE = 100 / sum(HAZARD_WEIGHTS.values())
 DEFAULT_PORTFOLIO = Path(__file__).resolve().parents[1] / "data/policeler-tr61.csv"
 REQUIRED_COLUMNS = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi"} | COVERAGE_COLUMNS
 
@@ -79,29 +83,36 @@ def analyze_v3(hazards, policies, *, population_path=DEFAULT_POPULATION, **portf
     selected, groups, origins = reference_portfolio(policies, **portfolio)
 
     computed = {}
-    for key in sorted(groups):
-        components = risk_components(by_key[key], groups[key])
+    for key in sorted(by_key):
+        components = hazard_components(by_key[key])
         n = math.log1p(population[key]) / denominator
-        raw = sum(WEIGHTS[k] * v for k, v in components.items())
-        computed[key] = (origins[key], components, n, round(max(20, min(95, 0.9 * raw + 10 * n)), 1))
+        raw = SCALE * math.fsum(HAZARD_WEIGHTS[k] * v for k, v in components.items())
+        # Önce 9 basamak: son bitteki toplama farkı bir ondalıklı riski değiştirmesin.
+        risk = round(round(max(20, min(95, 0.9 * raw + 10 * n)), 9), 1)
+        computed[key] = (origins[key], components, n, risk)
 
     # fsum: toplama sırasından ve Python sürümünden bağımsız.
     mean = math.fsum(c[3] for c in computed.values()) / len(computed)
+    # Riskin her parçadan aldığı puan. Nedenler, 43 ilçe ortalamasından en çok ayrılan parçalardır.
+    points = {key: dict({k: 0.9 * SCALE * HAZARD_WEIGHTS[k] * v for k, v in c[1].items()}, nufus=10 * c[2])
+              for key, c in computed.items()}
+    usual = {k: math.fsum(p[k] for p in points.values()) / len(points) for k in next(iter(points.values()))}
     results = []
     for key in sorted(selected):
         _, components, n, risk = computed[key]
         rows = selected[key]
-        advice, branch_advice = recommendations(risk)
-        counts = {b: sum(p["police_turu"] == b for p in rows) for b in branch_advice}
+        difference = {k: round(v - usual[k], 3) for k, v in points[key].items()}
+        reasons = sorted(difference, key=lambda k: (-abs(difference[k]), k))[:3]
         results.append({
             "il_anahtari": key[0], "ilce_anahtari": key[1], "ilce": by_key[key]["ilce"],
             "model": MODEL, "risk_skoru": risk, "prim_katsayisi": round(risk / mean, 2),
-            "police_sayisi": len(rows), "police_onerisi": advice, "bilesenler": components,
+            "police_sayisi": len(rows), "police_onerisi": None, "bilesenler": components,
+            "risk_nedenleri": [{"bilesen": k, "fark": difference[k]} for k in reasons],
             "police_idleri": sorted(p["police_id"] for p in rows),
             "nufus": dict(deger=population[key], referans_yili=2025, kaynak_url=SOURCE,
                           normalize_deger=n, agirlik=10, risk_katkisi=10 * n),
-            "branslar": {b.lower(): dict(police_sayisi=c, police_onerisi=branch_advice[b] if c else None)
-                         for b, c in counts.items()},
+            "branslar": {b.lower(): dict(police_sayisi=sum(p["police_turu"] == b for p in rows))
+                         for b in ("DASK", "Konut")},
         })
     reference = {
         "yontem": METHOD, "ilce_sayisi": len(computed), "ortalama_risk": mean,

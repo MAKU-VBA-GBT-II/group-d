@@ -45,3 +45,6 @@ TR61 çıktısında 43 ilçenin tamamını, model sürümünü, bileşenleri, po
 
 ## TR61 V3 — Fiyatsız teslim (#112)
 V3 çıktısında `katsayi_referansi` alanını 43 ilçe riskiyle birlikte teslim et. `ortalama_mevcut_prim_tl`, `ortalama_onerilen_prim_tl` ve `prim_toplama_kurali` alanlarını ekleme. Özetinde poliçe fiyatı yazma. Alanlar: [TR61 V3 katsayı ve çıktı sözleşmesi](../../docs/tr61-katsayi-sozlesmesi.md).
+
+## TR61 V3 — Öneri cümleleriyle teslim (#111)
+`oneri_durumu.durum` `tamam` değilse çıktıyı Ajan 3'e teslim etme. Önce ajan2-teminat-onerisi skill'indeki `ekle` adımını bitir. Alanlar: [TR61 V3 öneri sözleşmesi](../../docs/tr61-oneri-sozlesmesi.md).

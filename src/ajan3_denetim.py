@@ -11,8 +11,10 @@ import re
 if __package__:
     from .acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
     from .ajan3_tr61 import MODEL, MODEL_V2, denetle_tr61
+    from .ajan3_tr61_v3 import MODEL_V3, SUTUNLAR, denetle_tr61_v3, policeleri_oku, rapor_v3
 else:
     from ajan3_tr61 import MODEL, MODEL_V2, denetle_tr61
+    from ajan3_tr61_v3 import MODEL_V3, SUTUNLAR, denetle_tr61_v3, policeleri_oku, rapor_v3
     from acp_cekirdek import ISO_UTC_RE, UUID4_RE, validate_rejection_envelope
 
 
@@ -81,7 +83,7 @@ def kaynak_indeksi(mesaj, run_id):
     return indeks
 
 
-def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None):
+def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None, referans_policeler=None):
     hatalar = {}
 
     def nesne(deger, yol):
@@ -152,6 +154,9 @@ def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None):
     ajan1_cikti = ajan1_govde.get("output") if isinstance(ajan1_govde, dict) else None
     bolge = ajan1_cikti.get("bolge") if isinstance(ajan1_cikti, dict) else None
     tr61 = isinstance(bolge, dict) and bolge.get("kod") == "TR61"
+    if cikti.get("model") == MODEL_V3:
+        hatalar.update(denetle_tr61_v3(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi, referans_policeler))
+        return karar(hatalar)
     if tr61 or cikti.get("model") in (MODEL, MODEL_V2) or cikti.get("kapsam") in ("tam-tr61", "csv-ilceleri"):
         hatalar.update(denetle_tr61(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi))
         return karar(hatalar)
@@ -222,7 +227,16 @@ def brans_tablosu(sirali):
 
 
 def raporla(mesaj, girdi, simdi):
-    riskler = mesaj["payload"]["output"]["bolge_riskleri"]
+    cikti = mesaj["payload"]["output"]
+    if cikti.get("model") == MODEL_V3:
+        return "\n".join([
+            "# Emin Sigorta — Nihai Yönetici Raporu", "",
+            f"Denetim zamanı (UTC) **{simdi.isoformat()}**",
+            f"Girdi **{girdi}** · Ajan 2 mesajı `{mesaj['envelope']['msg_id']}`",
+            f"Model **{cikti['model']}** · Kapsam **{cikti['kapsam']}**",
+            "Eğitim amaçlı göreli risk endeksi. Fiyat teklifi veya ödeme garantisi değildir.",
+            *rapor_v3(cikti)]) + "\n"
+    riskler = cikti["bolge_riskleri"]
     sirali = sorted(riskler, key=lambda satir: satir["risk_skoru"], reverse=True)
     en_yuksek = sirali[0]
     ortalama = sum(satir["risk_skoru"] for satir in sirali) / len(sirali)
@@ -270,6 +284,8 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--ajan1-input", type=Path, help="Aynı ACP koşusundaki Ajan 1 JSON çıktısı")
     parser.add_argument("--policeler", type=Path, help="Aynı TR61 analizinde kullanılan poliçe CSV dosyası")
+    parser.add_argument("--referans-policeler", type=Path,
+                        help="TR61 v3: ilçe filtresi uygulanmış kullanıcı CSV'sinin süzülmemiş hali")
     parser.add_argument("--decision", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
@@ -278,6 +294,8 @@ def main():
         yollar.append(args.ajan1_input)
     if args.policeler is not None:
         yollar.append(args.policeler)
+    if args.referans_policeler is not None:
+        yollar.append(args.referans_policeler)
     if len({path.resolve() for path in yollar}) != len(yollar):
         parser.error("Girdi, karar ve rapor farklı dosyalar olmalı.")
     if args.decision.exists() or args.report.exists():
@@ -292,20 +310,19 @@ def main():
             if not isinstance(ajan1_mesaji, dict):
                 raise ValueError("Ajan 1 çıktısı JSON nesnesi olmalı")
         policeler = None
+        payload = mesaj.get("payload") if isinstance(mesaj, dict) else None
+        output = payload.get("output") if isinstance(payload, dict) else None
+        v3 = isinstance(output, dict) and output.get("model") == MODEL_V3
+        if args.referans_policeler is not None and not v3:
+            raise ValueError("--referans-policeler yalnızca TR61 v3 çıktısıyla kullanılır")
+        gerekli = SUTUNLAR if v3 else {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi", "prim_tutari"}
         if args.policeler is not None:
-            with args.policeler.open(encoding="utf-8-sig", newline="") as dosya:
-                okuyucu = csv.DictReader(dosya, strict=True)
-                basliklar = okuyucu.fieldnames or []
-                gerekli = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi", "prim_tutari"}
-                if not gerekli.issubset(basliklar) or len(set(basliklar)) != len(basliklar):
-                    raise ValueError("Poliçe CSV başlıkları eksik veya mükerrer")
-                policeler = list(okuyucu)
-                if any(None in satir or None in satir.values() for satir in policeler):
-                    raise ValueError("Poliçe CSV satır uzunluğu geçersiz")
+            policeler = policeleri_oku(args.policeler, gerekli)
+        referans = policeleri_oku(args.referans_policeler) if args.referans_policeler is not None else None
     except (OSError, ValueError, csv.Error) as exc:
         sonuc = karar({"$": f"Girdi okunamadı veya JSON çözümlenemedi ({exc})."})
     else:
-        sonuc = denetle(mesaj, simdi, ajan1_mesaji, policeler)
+        sonuc = denetle(mesaj, simdi, ajan1_mesaji, policeler, referans)
 
     if sonuc["durum"] == "onay":
         args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -318,4 +335,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main())

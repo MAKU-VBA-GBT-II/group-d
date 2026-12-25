@@ -4,17 +4,20 @@ Model: `tr61-v3-taslak`. Program poliçe fiyatı vermez, yalnızca ilçenin 43 i
 
 ## Formül
 
-1. **Risk puanı** V2 ile aynıdır: on bileşen, nüfus katkısı, 20–95 sınırı, bir ondalık ([V2 hesap sözleşmesi](tr61-v2-hesap-sozlesmesi.md)).
+1. **Risk puanı** yalnızca deprem, fay ve nüfus verisinden hesaplanır:
+   - Sekiz bileşen ve ağırlıkları: `pga` 30, `fault` 10, `density` 5, `frequency` 10, `maximum` 10, `mean` 5, `depth` 5, `energy` 10. Toplam 85'tir, `100 / 85` ile çarpılarak 100'e tamamlanır.
+   - Risk = `0,9 × bileşen puanı + 10 × nüfus değeri`, 20–95 arasında sınırlanır. Önce 9, sonra 1 ondalığa yuvarlanır. İlk yuvarlama, son basamaktaki toplama farkının sonucu değiştirmesini önler.
+   - V2'deki bina yaşı (`age`, 10) ve poliçe türü (`branch`, 5) **kullanılmaz**, çünkü sentetik portföyden gelirler. Bileşenlerin tek tek hesabı [V2 sözleşmesindekiyle](tr61-v2-hesap-sozlesmesi.md) aynıdır.
 2. **Ortalama risk** = 43 ilçenin bir ondalıklı risk puanlarının toplamı ÷ 43. Toplama `math.fsum` ile yapılır, ortalama yuvarlanmaz. Böylece sonuç satır sırasına ve Python sürümüne bağlı olmaz.
 3. **Katsayı** = `round(ilçe riski / ortalama risk, 2)`.
 
 Yuvarlamadan önce 43 katsayının ortalaması 1'dir. İki ondalığa yuvarlanınca sapma en fazla 0,01 olur.
 
-Depodaki verilerle ortalama risk 48,45'tir. 19 ilçe 1'in altında, 2 ilçe 1,00, 22 ilçe 1'in üstündedir. En düşük Gazipaşa (0,69), en yüksek Burdur Merkez'dir (1,26).
+Depodaki verilerle ortalama risk 48,77'dir. 19 ilçe 1'in altında, 24 ilçe 1'in üstündedir. En düşük Gazipaşa (0,73), en yüksek Burdur Merkez'dir (1,30). Poliçe dosyası değişince katsayılar değişmez.
 
-## 43 ilçelik referans
+## 43 ilçelik referans portföy
 
-Risk puanı, ilçedeki poliçelerin bina yaşını ve türünü de kullanır. Bu yüzden kullanıcı tek ilçe seçtiğinde diğer 42 ilçenin poliçelerinin nereden geleceği bellidir. Her ilçe için sırayla ilk bulunan kaynak kullanılır:
+Katsayı poliçelere bağlı değildir. Teminat kararındaki [tür medyanı](tr61-teminat-karari.md) ise 43 ilçenin poliçelerinden hesaplanır. Bu yüzden kullanıcı tek ilçe seçtiğinde diğer 42 ilçenin poliçelerinin nereden geleceği bellidir. Her ilçe için sırayla ilk bulunan kaynak kullanılır:
 
 Sıra | `portfoy` | Kaynak
 ---|---|---
@@ -25,9 +28,9 @@ Sıra | `portfoy` | Kaynak
 Durum | `--referans-policeler` | Sonuç
 ---|---|---
 Örnek portföy, tüm ilçeler | Gerekmez | 43 ilçe `secili`
-Örnek portföy, ilçe filtresi | Gerekmez | Seçilen ilçenin katsayısı tam koşuyla aynı
+Örnek portföy, ilçe filtresi | Gerekmez | Seçilen ilçenin kararları tam koşuyla aynı
 Kullanıcı CSV'si, filtre yok | Gerekmez | CSV'de olmayan ilçeler `varsayilan`
-Kullanıcı CSV'si, ilçe filtresi | **Zorunlu** | Seçilen ilçenin katsayısı, filtresiz kullanıcı CSV'siyle aynı
+Kullanıcı CSV'si, ilçe filtresi | **Zorunlu** | Seçilen ilçenin kararları, filtresiz kullanıcı CSV'siyle aynı
 
 Seçili ilçenin poliçeleri `--referans-policeler` içindeki aynı ilçenin poliçeleriyle birebir aynı olmalıdır: kimlikler ve satırdaki bütün alanlar (`prim_tutari` hariç). Satır sırası fark etmez. Bir alan bile farklıysa Ajan 2 red verir. Filtre bu yüzden satırları süzmeli, değerleri yeniden biçimlendirmemelidir.
 
@@ -75,4 +78,4 @@ V3 şu an yalnızca `--tr61-v3` ile çalışır. Varsayılan akış V2'dir ve Aj
 4. Çekirdek `--tr61-v3` bayrağını, filtreli kullanıcı CSV'sinde ayrıca `--referans-policeler` yolunu Ajan 2 ve Ajan 3'e geçirir. Varsayılan akış V3 olur, arayüzden V1 ve V2 seçenekleri kalkar.
 5. `prim_tutari` sütunu portföy dosyalarından **en son** kaldırılır. V1 ve V2 hesabı ile eski `runs/` kayıtlarının yeniden denetimi bu sütunu kullanır. Bu yüzden dosyanın şimdiki hali önce `tests/fixtures/` altına kopyalanır ve eski kayıt testleri o kopyayı okur.
 
-V1 ve V2 kodu eski kayıtların denetimi için kalır. `police_onerisi` metinleri #110 ve #111 ile değişecektir.
+V1 ve V2 kodu eski kayıtların denetimi için kalır. V3'te `police_onerisi` metnini Ajan 2 yazar: [öneri sözleşmesi](tr61-oneri-sozlesmesi.md).

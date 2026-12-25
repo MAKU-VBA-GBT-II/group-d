@@ -16,3 +16,5 @@ Ajan 2 örneğindeki `task_id` metin referansı desteklenir. Mesaj ve oturum kim
 ACP koşusunda Çekirdek, aynı oturumun Ajan 1 çıktısını `--ajan1-input` ile verir.
 
 TR61 koşusunda aynı Ajan 1 zarfını ve Ajan 2'nin kullandığı poliçe CSV'sini birlikte al. Çekirdek TR61 portföyünü `--policeler` ile verir.
+
+TR61 V3 koşusunda poliçe CSV'sinde `prim_tutari` gerekmez, `teminat_tutari` ve `deprem_teminati` gerekir. Ajan 2 `--referans-policeler` ile çalıştıysa aynı dosyayı Ajan 3'e de ver. Mesajdaki `yuklenen_data_ref` ile verilen dosya uyuşmazsa sonuç red olur.

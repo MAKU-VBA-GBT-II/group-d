@@ -20,7 +20,8 @@ Bu skill, `ajan1-alma` ile toplanan TR61 tarihsel/canlı deprem kayıtlarını v
 3. **Diri fay ve olasılıksal sismik tehlike (43 ilçe):**
    - Her ilçe merkezi için GEM/EMME diri fay segmentlerine en kısa jeodezik mesafe (`en_yakin_fay_km`), 10/25/50 km içindeki fay segment sayıları, en yakın fay türü ve kayma hızı (`mm/yıl`) hesaplanır.
    - EFEHR ESHM20 50 yıllık aşılma olasılığı eğrilerinden log-log enterpolasyonla `pga_475_g` (DD-2, %10/50y), `pga_2475_g` (DD-1, %2/50y), `pga_72_g` (DD-3, %50/50y), `ss_475_g` (`SA[0.20s]`), `s1_475_g` (`SA[1.00s]`) ve `tehlike_sinifi` üretilir.
-   - İlçe bazında tarihsel deprem sayısı, $M \ge 3 / 4 / 5$ sayıları, azami/ortalama büyüklük, ortalama derinlik ve Gutenberg-Richter sismik enerji ($\log_{10} E_{\text{J}}$) hesaplanır.
+   - İlçe bazında tarihsel deprem sayısı (`adet`), son 10 yıl deprem sayısı (`adet`), $M \ge 3 / 4 / 5$ sayıları, azami büyüklük (`maks_buyukluk`, ölçeği `maks_buyukluk_turu` ve zamanı `maks_buyukluk_tarihi`), ortalama büyüklük, ortalama derinlik (`km`) ve Gutenberg-Richter sismik enerji ($\log_{10} E_{\text{J}}$) hesaplanır.
+   - **Eksiksizlik ve birim sözleşmesi (Issue #111):** `validate_tr61_district_hazard_completeness()` ile 43 resmi ilçenin tamamında `en_yakin_fay_km` (`km`), `deprem_sayisi` (`adet`), `son_10_yil_deprem_sayisi` (`adet`), `maks_buyukluk` + `maks_buyukluk_turu` (`Mw`/`Ms`/`ML`/`MD`/`Mb`/`xM`), `pga_475_g` (`g`) ve `enlem`/`boylam` (`derece (WGS84)`) değerlerinin eksiksiz ve sonlu olduğu doğrulanır; birim tablosu `HAZARD_FIELD_UNITS` üzerinden `birimler` / `ilce_tehlike_birimleri` alanıyla aktarılır.
 4. **Sayısal sınırlar ve zorunlu alanlar (Bölüm 3.1 & 6.2):**
    - `enlem` ∈ [-90, 90], `boylam` ∈ [-180, 180], `derinlik_km` ∈ [0, 1000], `buyukluk` ∈ [-10, 10] dışındaki veya sonlu olmayan kayıtlar elenir.
    - Zorunlu 11 alan: `kayit_id`, `olay_zamani`, `enlem`, `boylam`, `derinlik_km`, `buyukluk`, `il`, `ilce`, `il_anahtari`, `kaynak`, `uretim_zamani`.

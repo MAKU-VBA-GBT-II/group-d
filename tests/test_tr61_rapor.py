@@ -172,9 +172,19 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             assert bundle is not None
             self.assertEqual(len(bundle["rows"]), 43)
             self.assertEqual(bundle["kapsam_etiketi"], "Tam TR61 (43 ilçe)")
+            self.assertFalse(bundle["is_relative_coeff"])
+            self.assertEqual(bundle["rows"][0]["katsayi_aciklama"], "")
             self.assertIsNotNone(bundle["rows"][0]["pga_475_g"])
             self.assertIsNotNone(bundle["rows"][0]["en_yakin_fay_km"])
             self.assertNotIn("police_idleri", bundle["rows"][0])
+
+            from tr61_rapor import build_tr61_pdf_html
+            html_v2 = build_tr61_pdf_html(bundle)
+            self.assertNotIn("ortalamanın %", html_v2)
+            self.assertNotIn("1,00 Referansına Göre İlçe Dağılımı", html_v2)
+            self.assertNotIn("Referans = 43 ilçenin ortalama riski", html_v2)
+            self.assertNotIn("Segoe UI", html_v2)
+            self.assertIn("Ortalama İlçe Risk Skoru", html_v2)
 
             pdf_bytes = generate_tr61_district_pdf(bundle)
             self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
@@ -188,6 +198,251 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 self.assertIsNone(extract_tr61_display_bundle(blocked, BASE_DIR))
             with self.assertRaises(ValueError):
                 generate_tr61_district_pdf(dict(bundle, status="cancelled"))
+
+    def test_02b_kurumsal_pdf_tek_ilce_karar_ve_uzun_oneri_duzeni(self):
+        """Kurumsal HTML/CSS/SVG PDF şablonunu (#110-#113) ve `assets/marka/` kimliğini doğrular."""
+        from tr61_rapor import build_tr61_pdf_html
+
+        marka_dir = BASE_DIR / "assets" / "marka"
+        fonts_dir = marka_dir / "fonts"
+        self.assertFalse((BASE_DIR / "assets" / "fonts").exists())
+        self.assertTrue((marka_dir / "logo-yatay.svg").exists())
+        self.assertTrue((fonts_dir / "SourceSans3-Regular.ttf").exists())
+        self.assertTrue((fonts_dir / "SourceSans3-Semibold.ttf").exists())
+        self.assertTrue((fonts_dir / "SourceSerif4-Semibold.ttf").exists())
+        self.assertTrue((fonts_dir / "LICENSE-SourceSans3.md").exists())
+        self.assertTrue((fonts_dir / "LICENSE-SourceSerif4.md").exists())
+
+        long_rec = (
+            "En yakın diri fay hattı 3.2 km mesafededir ve son 10 yılda 145 deprem kaydedilmiştir; "
+            "26 yıllık binada deprem teminatı eksik olup poliçe süresi dolduğu için öncelikle yenilenmesi "
+            "ve teminat yapısının artırılması önerilmektedir."
+        )
+        single_bundle = {
+            "status": "approved",
+            "run_id": "test-run-kurumsal-1",
+            "session_slug": "oturum_kurumsal_tek_ilce",
+            "nufus_kaynagi": "https://veriportali.tuik.gov.tr/",
+            "model": "tr61-v3-taslak",
+            "kapsam": "csv-ilceleri",
+            "kapsam_etiketi": "Seçilen ilçeler (1 ilçe)",
+            "is_custom_csv": False,
+            "disclaimer": "Eğitim amaçlıdır; gerçek fiyat teklifi değildir.",
+            "archive_fetched_at": "2026-12-24T10:00:00Z",
+            "hazard_sources": ["GEM Active Faults", "ESHM20"],
+            "audit_time": "2026-12-24T10:05:00Z",
+            "decision_reason": "Tüm kontrollerden geçti.",
+            "executive_summary": "Tek ilçe kapsamındaki örnek değerlendirmede Burdur Merkez için katsayı 1.26 çıkmıştır.",
+            "summary_stats": {
+                "district_count": 1,
+                "policy_count": 6,
+                "below_one_count": 0,
+                "equal_one_count": 0,
+                "above_one_count": 1,
+                "max_coeff": 1.26,
+                "max_coeff_label": "BURDUR / Merkez",
+                "min_coeff": 1.26,
+                "min_coeff_label": "BURDUR / Merkez",
+                "decision_counts": {"artır": 2, "koru": 1, "azalt": 0},
+            },
+            "rows": [
+                {
+                    "il_anahtari": "BURDUR",
+                    "ilce_anahtari": "MERKEZ",
+                    "ilce": "Merkez",
+                    "police_sayisi": 6,
+                    "risk_skoru": 61.2,
+                    "prim_katsayisi": 1.26,
+                    "katsayi_yonu": "ustunde",
+                    "katsayi_aciklama": "ortalamanın %26 üstünde",
+                    "teminat_karari": "artır",
+                    "police_onerisi": long_rec,
+                    "police_onerileri": [
+                        {
+                            "sira": "1",
+                            "police_turu": "Konut",
+                            "bina_yasi": "26",
+                            "karar": "artır",
+                            "oneri": long_rec,
+                        },
+                        {
+                            "sira": "2",
+                            "police_turu": "Kasko",
+                            "bina_yasi": "5",
+                            "deprem_teminati": "Var",
+                            "karar": "",
+                            "oneri": "",
+                        },
+                    ],
+                    "enlem": 37.72,
+                    "boylam": 30.29,
+                    "pga_475_g": 0.306,
+                    "en_yakin_fay_km": 1.07,
+                    "deprem_sayisi": 421,
+                    "maks_buyukluk": 6.9,
+                }
+            ],
+        }
+
+        html_out = build_tr61_pdf_html(single_bundle)
+        self.assertIn("Source Serif 4", html_out)
+        self.assertIn("Source Sans 3", html_out)
+        self.assertIn("#0E3A53", html_out)
+        self.assertIn("#0B6699", html_out)
+        self.assertIn("#BF4F26", html_out)
+        self.assertIn("1,26", html_out)
+        self.assertIn("<svg", html_out)
+        self.assertIn("ortalamanın %26 üstünde", html_out)
+        self.assertIn("Artır: 2", html_out)
+        self.assertIn(long_rec, html_out)
+        self.assertIn("Deprem teminatı: Var", html_out)
+        self.assertNotIn("Deprem teminatı: Var): ", html_out)
+        self.assertNotIn("Segoe UI", html_out)
+        self.assertNotIn("Mevcut Ort. TL", html_out)
+        self.assertNotIn("Önerilen Ort. TL", html_out)
+        self.assertNotIn("POL-00001", html_out)
+
+        pdf_bytes = generate_tr61_district_pdf(single_bundle)
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+        self.assertGreater(len(pdf_bytes), 5000)
+        self.assertNotIn(b"POL-00001", pdf_bytes)
+
+    def test_02c_tr61_v3_katsayi_ve_teminat_kararlari_pdf(self):
+        """Ajan 2 tr61-v3-taslak çıktısının (#110, #112) ekran özeti ve kurumsal PDF bağlamasını doğrular."""
+        from tr61_rapor import build_tr61_pdf_html
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            a1_path = tmp_dir / "tur_0_ajan1.json"
+            a2_path = tmp_dir / "tur_0_ajan2.json"
+            a2_red = tmp_dir / "tur_0_ajan2_red.json"
+            _make_fresh_tr61_ajan1(a1_path)
+
+            # 1) Tam 43 ilçe V3 koşusu (fiyat alanı olmadan)
+            no_price_csv = tmp_dir / "policeler_fiyatsiz.csv"
+            with (BASE_DIR / "data" / "policeler-tr61.csv").open(encoding="utf-8-sig", newline="") as f:
+                reader = csv.DictReader(f)
+                fields = [h for h in (reader.fieldnames or []) if h != "prim_tutari"]
+                rows = list(reader)
+            with no_price_csv.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+
+            prep_full = prepare_policy_csv_for_chain(
+                BASE_DIR,
+                source="tr61-arsiv",
+                uploaded_bytes=no_price_csv.read_bytes(),
+            )
+            self.assertEqual(prep_full["policy_count"], 250)
+            self.assertIsNone(prep_full["reference_csv_path"])
+
+            # Tek ilçe filtresi seçildiğinde referans CSV üretilmeli ve katsayı değişmemeli
+            prep_single = prepare_policy_csv_for_chain(
+                BASE_DIR,
+                source="tr61-arsiv",
+                uploaded_bytes=no_price_csv.read_bytes(),
+                selected_ilce_keys=[("ANTALYA", "GAZIPASA")],
+            )
+            self.assertTrue(prep_single["allow_subset"])
+            self.assertIsNotNone(prep_single["reference_csv_path"])
+            try:
+                r2 = subprocess.run(
+                    [
+                        sys.executable,
+                        str(BASE_DIR / "src" / "ajan2_analiz.py"),
+                        "--input",
+                        str(a1_path),
+                        "--policeler",
+                        str(prep_full["csv_path"]),
+                        "--output",
+                        str(a2_path),
+                        "--red-output",
+                        str(a2_red),
+                        "--tr61-v3",
+                    ],
+                    cwd=BASE_DIR,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+
+                a1_data = json.loads(a1_path.read_text(encoding="utf-8"))
+                record = {
+                    "status": "approved",
+                    "status_reason": "V3 denetimi simülasyon onayı.",
+                    "run_id": a1_data["envelope"]["run_id"],
+                    "session_slug": "test_tr61_v3_43",
+                    "finished_at": "2026-12-24T12:00:00Z",
+                    "is_custom_csv": True,
+                    "steps": [
+                        {"agent": "ajan1", "tur": 0, "artifact_path": str(a1_path)},
+                        {"agent": "ajan2", "tur": 0, "artifact_path": str(a2_path)},
+                    ],
+                }
+                bundle = extract_tr61_display_bundle(record, BASE_DIR)
+                self.assertIsNotNone(bundle)
+                assert bundle is not None
+                stats = bundle["summary_stats"]
+                self.assertEqual(stats["below_one_count"], 19)
+                self.assertEqual(stats["equal_one_count"], 0)
+                self.assertEqual(stats["above_one_count"], 24)
+                self.assertEqual(stats["decision_counts"], {"artır": 43, "koru": 90, "azalt": 14})
+
+                html_out = build_tr61_pdf_html(bundle)
+                self.assertIn("Artır: 43", html_out)
+                self.assertIn("Koru: 90", html_out)
+                self.assertIn("Azalt: 14", html_out)
+                self.assertIn("0,73", html_out)
+                self.assertIn("1,30", html_out)
+                self.assertNotIn("Bina yaşı: 20.0", html_out)
+                self.assertNotIn("Mevcut Ort. TL", html_out)
+                self.assertNotIn("Önerilen Ort. TL", html_out)
+                self.assertNotIn("POL-00001", html_out)
+
+                pdf_bytes = generate_tr61_district_pdf(bundle)
+                self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+                self.assertNotIn(b"POL-00001", pdf_bytes)
+
+                # Tek ilçe Gazipaşa'nın katsayısı tam kapsamla aynı (0.73) kalmalı
+                a2_single = tmp_dir / "tur_0_ajan2_single.json"
+                r2s = subprocess.run(
+                    [
+                        sys.executable,
+                        str(BASE_DIR / "src" / "ajan2_analiz.py"),
+                        "--input",
+                        str(a1_path),
+                        "--policeler",
+                        str(prep_single["csv_path"]),
+                        "--referans-policeler",
+                        str(prep_single["reference_csv_path"]),
+                        "--output",
+                        str(a2_single),
+                        "--red-output",
+                        str(a2_red),
+                        "--allow-subset",
+                        "--tr61-v3",
+                    ],
+                    cwd=BASE_DIR,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(r2s.returncode, 0, r2s.stdout + r2s.stderr)
+                rec_s = dict(
+                    record,
+                    steps=[
+                        {"agent": "ajan1", "tur": 0, "artifact_path": str(a1_path)},
+                        {"agent": "ajan2", "tur": 0, "artifact_path": str(a2_single)},
+                    ],
+                )
+                b_single = extract_tr61_display_bundle(rec_s, BASE_DIR)
+                assert b_single is not None
+                self.assertEqual(len(b_single["rows"]), 1)
+                self.assertEqual(round(b_single["rows"][0]["prim_katsayisi"], 2), 0.73)
+            finally:
+                for p in (prep_full["csv_path"], prep_single["csv_path"], prep_single["reference_csv_path"]):
+                    if p is not None and p.exists() and "_secili_portfoy" in str(p):
+                        p.unlink(missing_ok=True)
 
     def test_03_uibridge_dinamik_izin_ve_iptal(self):
         bridge = UiBridge()
