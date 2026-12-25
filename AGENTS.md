@@ -15,6 +15,7 @@ Bu repodaki skill'ler ve ne işe yaradıkları. Ajan araçları bu dosyayı otom
 | ajan1-teslim | `skills/ajan1-teslim/SKILL.md` | Doğrulanmış TR61 deprem kayıtlarını ve 43 ilçe tehlike özetini ortak task_result sözleşmesi, tool_trace ve source_ref ile Çekirdeğe teslim eder | "ajan1-teslim ile TR61 task_result hazırla" |
 | ajan2-alma | `skills/ajan2-alma/SKILL.md` | Ajan 1 girdisini doğrular, hatalı veya bayat veriyi gerekçeli red zarfıyla döndürür | "ajan2-alma ile girdiyi doğrula" |
 | ajan2-isleme | `skills/ajan2-isleme/SKILL.md` | Uygun afet kayıtlarını poliçelerle eşler, risk ve prim katsayısı hesaplar | "ajan2-isleme ile risk analizi yap" |
+| ajan2-teminat-onerisi | `skills/ajan2-teminat-onerisi/SKILL.md` | TR61 V3'te her ilçe ve poliçe için veriye dayanan teminat önerisi cümlelerini yazar | "ajan2-teminat-onerisi ile öneri cümlelerini yaz" |
 | ajan2-teslim | `skills/ajan2-teslim/SKILL.md` | Ajan 3 için sözleşmeye uygun JSON ve araç izlerini hazırlar | "ajan2-teslim ile sonucu kaydet" |
 | ajan3-alma | `skills/ajan3-alma/SKILL.md` | Ajan 2 risk mesajını ortak sözleşmeye göre doğrular | "ajan3-alma ile Ajan 2 çıktısını kabul et" |
 | ajan3-isleme | `skills/ajan3-isleme/SKILL.md` | Risk ve prim sınırlarını, kaynak ve güncelliği denetler | "ajan3-isleme ile onay ve red senaryolarını çalıştır" |

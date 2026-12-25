@@ -59,3 +59,6 @@ TR61 bölge kodunda eski il bazlı ilk beş grup hesabını kullanma. `python sr
 
 ## TR61 V3 — Teminat kararı (#110)
 DASK, Konut ve İş Yeri poliçelerinin `artır`, `koru`, `azalt` kararını Python verir. Kararı veya puanları değiştirme. DASK için azaltma ya da iptal önerme. Trafik poliçesine deprem kararı verme, Kasko'da yalnızca deprem teminatı olup olmadığını bildir. Kurallar: [TR61 V3 teminat kararı](../../docs/tr61-teminat-karari.md).
+
+## TR61 V3 — Öneri cümleleri (#111)
+Analiz bitince [ajan2-teminat-onerisi](../ajan2-teminat-onerisi/SKILL.md) skill'ini uygula. Sabit öneri kalıbı kullanma.

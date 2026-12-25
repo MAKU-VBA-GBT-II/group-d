@@ -81,14 +81,14 @@ def hazards_by_district(hazards):
     return by_key
 
 
-def risk_components(h, rows):
-    """Bir ilçenin on normalize risk bileşeni."""
+def hazard_components(h):
+    """Bir ilçenin sekiz normalize deprem ve fay bileşeni. Poliçe verisi kullanmaz."""
     count = number(h, "son_10_yil_deprem_sayisi")
     total = number(h, "deprem_sayisi")
     if count > total:
         raise ValueError("Deprem sayıları tutarsız")
     # Olay olmayan ilçede olay istatistiği uygulanmaz; tehlike katmanı korunur.
-    components = {
+    return {
         "pga": bounded(number(h, "pga_475_g") / 0.8),
         "fault": 1 - bounded(number(h, "en_yakin_fay_km") / 50),
         "density": bounded(number(h, "fay_sayisi_25km") / 20),
@@ -98,6 +98,11 @@ def risk_components(h, rows):
         "depth": 1 - bounded(number(h, "ort_derinlik_km") / 70) if total else 0,
         "energy": bounded((number(h, "toplam_sismik_enerji_log10", -10) - 8) / 10) if total else 0,
     }
+
+
+def risk_components(h, rows):
+    """V1 ve V2'nin on normalize risk bileşeni."""
+    components = hazard_components(h)
     ages, branches = [], []
     for p in rows:
         branch = p["police_turu"]

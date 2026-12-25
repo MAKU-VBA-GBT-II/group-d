@@ -464,6 +464,7 @@ def run_tr61(data, input_path, policeler_path, output_path, red_output_path, sta
                 hazards, policies, allow_subset=allow_subset, reference_policies=uploaded)
             extra = {"nufus_data_ref": portable_path(DEFAULT_POPULATION),
                      "teminat_kararlari": decisions, "teminat_ozeti": summary,
+                     "oneri_durumu": {"durum": "bekliyor"},
                      "katsayi_referansi": {**reference,
                                            "yuklenen_data_ref": portable_path(reference_path) if reference_path else None,
                                            "varsayilan_data_ref": portable_path(DEFAULT_PORTFOLIO)}}
