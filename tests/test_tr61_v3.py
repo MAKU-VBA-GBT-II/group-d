@@ -12,8 +12,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from src import ajan2_analiz
 from src.ajan2_tr61 import PolicyValidationError
-from src.ajan2_tr61_v2 import district_scores_v2
-from src.ajan2_tr61_v3 import MODEL, district_scores_v3, read_policies
+from src.ajan2_tr61_v3 import HAZARD_WEIGHTS, MODEL, SCALE, analyze_v3, district_scores_v3, read_policies
 from src.simulasyon import il_anahtari_uret
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,7 +45,7 @@ class TR61V3Tests(unittest.TestCase):
         cls.hazards = cls.raw["payload"]["output"]["ilce_tehlike_ozeti"]
         cls.policies = read_policies(PORTFOLIO)
         cls.full, cls.reference = district_scores_v3(cls.hazards, cls.policies)
-        # Tüm binaları eskitilmiş, ilçe riskleri örnekten farklı bir kullanıcı portföyü.
+        # Binaları eskitilmiş, teminatları farklı bir kullanıcı portföyü.
         cls.custom = [dict(p, police_id="K-" + p["police_id"],
                            bina_yasi="60" if p["bina_yasi"] and p["il_anahtari"] == "BURDUR" else p["bina_yasi"])
                       for p in cls.policies]
@@ -63,13 +62,33 @@ class TR61V3Tests(unittest.TestCase):
         for row in self.full:
             self.assertEqual(row["prim_katsayisi"], round(row["risk_skoru"] / mean, 2))
 
-    def test_risk_matches_v2(self):
-        with PORTFOLIO.open(encoding="utf-8-sig", newline="") as f:
-            rows = [dict(p, prim_tutari=p.get("prim_tutari") or "1") for p in csv.DictReader(f)]
-        v2 = by_district(district_scores_v2(self.hazards, rows))
-        for key, row in by_district(self.full).items():
-            for field in ("risk_skoru", "bilesenler", "nufus", "police_onerisi", "police_idleri"):
-                self.assertEqual(row[field], v2[key][field])
+    def test_issue_examples(self):
+        self.assertAlmostEqual(self.reference["ortalama_risk"], 48.77, places=2)
+        rows = by_district(self.full)
+        for key, expected in {("ANTALYA", "GAZIPASA"): (35.8, 0.73), ("ANTALYA", "ALANYA"): (42.0, 0.86),
+                              ("ISPARTA", "MERKEZ"): (49.9, 1.02), ("BURDUR", "GOLHISAR"): (59.5, 1.22),
+                              ("BURDUR", "MERKEZ"): (63.3, 1.30)}.items():
+            self.assertEqual((rows[key]["risk_skoru"], rows[key]["prim_katsayisi"]), expected)
+        coefficients = [r["prim_katsayisi"] for r in self.full]
+        self.assertEqual((sum(c < 1 for c in coefficients), sum(c > 1 for c in coefficients)), (19, 24))
+
+    def test_risk_uses_only_hazard_and_population(self):
+        self.assertAlmostEqual(SCALE * sum(HAZARD_WEIGHTS.values()), 100)
+        for row in self.full:
+            self.assertEqual(set(row["bilesenler"]), set(HAZARD_WEIGHTS))
+            self.assertFalse({"age", "branch"} & set(row["bilesenler"]))
+            self.assertFalse({"age", "branch"} & {n["bilesen"] for n in row["risk_nedenleri"]})
+            raw = SCALE * sum(HAZARD_WEIGHTS[k] * v for k, v in row["bilesenler"].items())
+            self.assertAlmostEqual(row["risk_skoru"], 0.9 * raw + row["nufus"]["risk_katkisi"], delta=0.051)
+
+    def test_policy_file_does_not_change_coefficients(self):
+        changed = [dict(p, bina_yasi="1", police_turu="Konut", teminat_tutari="5", deprem_teminati="Evet")
+                   for p in self.policies]
+        for portfolio in (self.custom, changed):
+            result, reference = district_scores_v3(self.hazards, portfolio)
+            self.assertEqual(reference, self.reference)
+            for field in ("risk_skoru", "prim_katsayisi", "risk_nedenleri"):
+                self.assertEqual([r[field] for r in result], [r[field] for r in self.full])
 
     def test_every_single_district_keeps_its_coefficient(self):
         for key, expected in by_district(self.full).items():
@@ -82,16 +101,20 @@ class TR61V3Tests(unittest.TestCase):
                 self.assertEqual([r["portfoy"] for r in reference["ilce_riskleri"]].count("secili"), 1)
 
     def test_filtered_custom_portfolio(self):
-        full, reference = district_scores_v3(self.hazards, self.custom)
-        self.assertNotEqual(reference["ortalama_risk"], self.reference["ortalama_risk"])
+        custom = [dict(p, teminat_tutari=str(float(p["teminat_tutari"]) * 3) if p["il_anahtari"] == "BURDUR"
+                       else p["teminat_tutari"]) for p in self.custom]
+        full, reference, decisions, summary = analyze_v3(self.hazards, custom)
         for key in (("ANTALYA", "ALANYA"), ("BURDUR", "MERKEZ")):
-            rows = [p for p in self.custom if district(p) == key]
-            result, filtered = district_scores_v3(self.hazards, rows, allow_subset=True, reference_policies=self.custom)
+            rows = [p for p in custom if district(p) == key]
+            result, filtered, own, totals = analyze_v3(self.hazards, rows, allow_subset=True, reference_policies=custom)
             self.assertEqual(result, [by_district(full)[key]])
             self.assertEqual(filtered["ortalama_risk"], reference["ortalama_risk"])
-        # Süzülmemiş CSV verilmezse referans kayar. Sözleşme bu yüzden onu zorunlu tutar.
-        _, shifted = district_scores_v3(self.hazards, rows, allow_subset=True)
-        self.assertNotEqual(shifted["ortalama_risk"], reference["ortalama_risk"])
+            self.assertEqual(own, [d for d in decisions if (d["il_anahtari"], d["ilce_anahtari"]) == key])
+            self.assertEqual(totals["tur_medyanlari"], summary["tur_medyanlari"])
+        # Süzülmemiş CSV verilmezse katsayı değişmez, teminat medyanı kayar. Sözleşme bu yüzden onu zorunlu tutar.
+        result, _, _, shifted = analyze_v3(self.hazards, rows, allow_subset=True)
+        self.assertEqual(result, [by_district(full)[key]])
+        self.assertNotEqual(shifted["tur_medyanlari"], summary["tur_medyanlari"])
 
     def test_partial_custom_portfolio_is_completed(self):
         rows = [p for p in self.custom if p["il_anahtari"] == "BURDUR"]
