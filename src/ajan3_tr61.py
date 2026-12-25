@@ -124,7 +124,8 @@ def ortalama(liste):
     return sum(liste) / len(liste) if liste else 0
 
 
-def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None, prim_ortalamasi=ortalama):
+def tehlike_bilesenleri(tehlike, olaylar):
+    """Özeti ham olaylarla doğrula, sekiz deprem ve fay bileşenini 0–1 aralığında döndür."""
     buyuklukler = [sayisal(o["buyukluk"], -2) for o in olaylar]
     derinlikler = [sayisal(o["derinlik_km"]) for o in olaylar if o["derinlik_km"] is not None]
     enerji = sum(10 ** (1.5 * m + 4.8) for m in buyuklukler)
@@ -141,9 +142,7 @@ def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None, prim_ortalamasi=orta
     for alan, deger in ozet.items():
         if not math.isclose(sayisal(tehlike[alan], -10), deger, rel_tol=0, abs_tol=1e-8):
             raise ValueError(f"{alan} ham olaylarla eşleşmiyor")
-    yaslar = [sinirla(sayisal(p["bina_yasi"]) / 60)
-              for p in policeler if p["police_turu"] in ("Konut", "İş Yeri", "DASK")]
-    bilesenler = {
+    return {
         "pga": sinirla(sayisal(tehlike["pga_475_g"]) / 0.8),
         "fault": 1 - sinirla(sayisal(tehlike["en_yakin_fay_km"]) / 50),
         "density": sinirla(sayisal(tehlike["fay_sayisi_25km"]) / 20),
@@ -152,6 +151,21 @@ def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None, prim_ortalamasi=orta
         "mean": sinirla(ozet["ort_buyukluk"] / 8),
         "depth": 1 - sinirla(ozet["ort_derinlik_km"] / 70) if olaylar else 0,
         "energy": sinirla((ozet["toplam_sismik_enerji_log10"] - 8) / 10) if olaylar else 0,
+    }
+
+
+def nufus_katkisi(tehlike, nufuslar):
+    adet = nufuslar[tehlike["il_anahtari"], tehlike["ilce_anahtari"]]
+    oran = math.log1p(adet) / math.log1p(max(nufuslar.values()))
+    return dict(deger=adet, referans_yili=2025, kaynak_url=KAYNAK,
+                normalize_deger=oran, agirlik=10, risk_katkisi=10 * oran)
+
+
+def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None, prim_ortalamasi=ortalama):
+    yaslar = [sinirla(sayisal(p["bina_yasi"]) / 60)
+              for p in policeler if p["police_turu"] in ("Konut", "İş Yeri", "DASK")]
+    bilesenler = {
+        **tehlike_bilesenleri(tehlike, olaylar),
         "age": ortalama(yaslar),
         "branch": ortalama([BRANSLAR[p["police_turu"]] for p in policeler]),
     }
@@ -159,11 +173,8 @@ def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None, prim_ortalamasi=orta
     ham = sum(a * b for a, b in zip(agirliklar, bilesenler.values()))
     ek = {}
     if nufuslar:
-        adet = nufuslar[tehlike["il_anahtari"], tehlike["ilce_anahtari"]]
-        oran = math.log1p(adet) / math.log1p(max(nufuslar.values()))
-        ham = 0.9 * ham + 10 * oran
-        ek["nufus"] = dict(deger=adet, referans_yili=2025, kaynak_url=KAYNAK,
-                           normalize_deger=oran, agirlik=10, risk_katkisi=10 * oran)
+        ek["nufus"] = nufus_katkisi(tehlike, nufuslar)
+        ham = 0.9 * ham + ek["nufus"]["risk_katkisi"]
     risk = round(max(20, min(95, ham)), 1)
     katsayi = round(1 + risk * 0.0085, 2)
     if nufuslar:
@@ -190,12 +201,12 @@ def ilce_hesabi(tehlike, olaylar, policeler, nufuslar=None, prim_ortalamasi=orta
     }
 
 
-def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
-    """Her aday prim kuralı için ilçe sonuçlarını döndür. V1 ve yeni V2 tek adaylıdır."""
+def ajan1_girdileri(cikti, ajan1, run_id, simdi, modeller):
+    """Aynı koşunun Ajan 1 zarfını doğrula, 43 ilçenin tehlike özetini ve ham olaylarını döndür."""
     if ajan1["envelope"]["source_agent"] != "ajan1" or ajan1["envelope"]["run_id"] != run_id:
         raise ValueError("Aynı koşunun Ajan 1 zarfı gerekli")
     ham = ajan1["payload"]["output"]
-    if ham["bolge"]["kod"] != "TR61" or cikti["model"] not in (MODEL, MODEL_V2):
+    if ham["bolge"]["kod"] != "TR61" or cikti["model"] not in modeller:
         raise ValueError("TR61 modeli veya arşiv bölgesi uyumsuz")
     taze(ajan1["payload"]["source_ref"]["fetched_at"], simdi, "Arşiv çekimi")
     kaynaklar = ham["tehlike_kaynaklari"]
@@ -227,7 +238,10 @@ def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
             raise ValueError("Ham olay gelecekte olamaz")
         olay_kimlikleri.add(kimlik)
         arsiv[anahtar].append(olay)
+    return tehlikeler, arsiv
 
+
+def portfoy_grupla(policeler):
     portfoy = defaultdict(list)
     police_kimlikleri = set()
     for police in policeler:
@@ -237,9 +251,19 @@ def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
             raise ValueError("Poliçenin ilçe veya poliçe kimliği geçersiz")
         police_kimlikleri.add(kimlik)
         portfoy[anahtar].append(police)
-    kapsam = cikti["kapsam"]
+    return portfoy
+
+
+def kapsam_dogrula(kapsam, portfoy):
     if not portfoy or kapsam not in ("tam-tr61", "csv-ilceleri") or (kapsam == "tam-tr61" and set(portfoy) != ILCELER):
         raise ValueError("Poliçe kapsamı geçersiz")
+
+
+def beklenen_ilceler(cikti, ajan1, run_id, policeler, simdi):
+    """Her aday prim kuralı için ilçe sonuçlarını döndür. V1 ve yeni V2 tek adaylıdır."""
+    tehlikeler, arsiv = ajan1_girdileri(cikti, ajan1, run_id, simdi, (MODEL, MODEL_V2))
+    portfoy = portfoy_grupla(policeler)
+    kapsam_dogrula(cikti["kapsam"], portfoy)
     nufuslar, kurallar = None, [ortalama]
     if cikti["model"] == MODEL_V2:
         if cikti.get("nufus_data_ref") != NUFUS_REF:
