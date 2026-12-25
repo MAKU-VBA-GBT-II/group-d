@@ -19,11 +19,12 @@ Dosya depoda yer alıyor. Tam 43 benzersiz ilçe, pozitif tam sayı nüfus, 2025
 - `N = log1p(ilçe nüfusu) / log1p(43 ilçenin maksimum nüfusu)`.
 - Eski 10 bileşenin ağırlıkları `0,9` ile çarpılır; nüfus ağırlığı `10` puandır.
 - `Risk = round(max(20, min(95, 0,9 * eski_ağırlıklı_HAM_toplam + 10 * N)), 1)`. Eski yuvarlanmış veya kırpılmış risk kullanılmaz.
-- **Yeni Katsayı Formülü (#112):**
+- **Yeni Katsayı ve Risk Puanı Formülü (#112 — 25 Aralık Güncellemesi):**
+  - **Sentetik portföy alanları risk puanından çıkarıldı:** Bina yaşı (eski ağırlık `10`) ve poliçe türü (eski ağırlık `5`) sentetik portföyden geldiği için V3 risk puanından çıkarılmıştır. Kalan **8 gerçek deprem ve diri fay bileşeninin** ağırlık toplamı (`85`) orantılı olarak `100`'e ölçeklenir; nüfus katkısı (`10` puan) aynı kalır. Böylece ilçe risk puanı ve katsayısı yalnızca gerçek deprem, fay ve TÜİK 2025 nüfus verisine dayanır (poliçe dosyası değişse bile ilçe katsayıları aynı kalır). Bina yaşı poliçenin kendi üç yönlü teminat kararında (`#110`) kullanılmaya devam eder.
   $$\text{Katsayı} = \text{round}\!\left(\frac{\text{ilçenin risk puanı}}{\text{43 ilçenin ortalama risk puanı}},\; 2\right)$$
   - Ortalama her zaman **43 TR61 ilçesinin tamamından** hesaplanır; kullanıcı yalnız bir ili ya da tek bir ilçeyi seçtiğinde o ilçenin katsayısı değişmez (tek ilçe seçilince sonuç yapay olarak `1,00` olmaz).
   - Yuvarlama öncesinde 43 ilçenin katsayı ortalaması tam `1,00` çıkar; iki ondalığa yuvarlandığında sapma en fazla `0,01` olur.
-  - 24 Aralık 2026 koşusu verisiyle (43 ilçe ortalama risk `48,46`): en düşük katsayı **Gazipaşa `0,69`** (ortalamanın %31 altında), orta **Tefenni `1,00`**, en yüksek **Burdur Merkez `1,26`** (ortalamanın %26 üstünde); toplam **19 ilçe 1'in altında**, **2 ilçe 1,00** ve **22 ilçe 1'in üstünde** kalır.
+  - Güncel 8-bileşenli V3 formülü ve depodaki verilerle (43 ilçe ortalama risk `48,77`): en düşük katsayı **Gazipaşa `0,73`** (ortalamanın %27 altında), **Alanya `0,86`**, **Isparta Merkez `1,02`**, **Gölhisar `1,22`**, en yüksek **Burdur Merkez `1,30`** (ortalamanın %30 üstünde); toplam **19 ilçe 1'in altında** ve **24 ilçe 1'in üstünde** kalır. Ayrıntılı V3 sözleşmesi [docs/tr61-katsayi-sozlesmesi.md](tr61-katsayi-sozlesmesi.md) ve [docs/tr61-teminat-karari.md](tr61-teminat-karari.md) dosyalarındadır.
 - `nufus`: `deger`, `referans_yili`, `kaynak_url`, `normalize_deger` (yuvarlanmamış), `agirlik` (`10`), `risk_katkisi` (`10*N`, yuvarlanmamış). Nüfus tehlike değil maruziyet göstergesidir; ağırlık uzman kalibrasyonu değildir.
 
 ## Branşlar ve Üç Yönlü Teminat Kararı (#110, #111, #112)

@@ -238,6 +238,7 @@ def police_uret(
         # Teminat tutarı belirleme (#112 gereği sentetik prim_tutari üretilmez)
         t_alt, t_ust = BRANS_LIMITLERI[police_turu]["teminat"]
         teminat_tutari = round(random.uniform(t_alt, t_ust), 2)
+        random.random()  # eski prim çekiminin yeri, diğer sütunlar değişmesin
 
         # Tarihler
         baslangic_tarihi = rastgele_tarih(baslangic_donemi, bitis_donemi)

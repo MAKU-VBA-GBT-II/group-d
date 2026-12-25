@@ -67,7 +67,7 @@ class TestAcpZincir(unittest.TestCase):
         from src.ajan3_denetim import denetle
 
         archive = BASE_DIR / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
-        portfolio = BASE_DIR / "data/policeler-tr61.csv"
+        portfolio = BASE_DIR / "tests/fixtures/policeler-tr61-v2-legacy.csv"
         raw = json.loads(archive.read_text(encoding="utf-8"))
         with portfolio.open(encoding="utf-8-sig", newline="") as f:
             policies = list(csv.DictReader(f))
