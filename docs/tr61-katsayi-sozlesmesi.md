@@ -13,7 +13,7 @@ Model: `tr61-v3-taslak`. Program poliçe fiyatı vermez, yalnızca ilçenin 43 i
 
 Yuvarlamadan önce 43 katsayının ortalaması 1'dir. İki ondalığa yuvarlanınca sapma en fazla 0,01 olur.
 
-Depodaki verilerle ortalama risk 48,77'dir. 19 ilçe 1'in altında, 24 ilçe 1'in üstündedir. En düşük Gazipaşa (0,73), en yüksek Burdur Merkez'dir (1,30). Poliçe dosyası değişince katsayılar değişmez.
+Depodaki verilerle ortalama risk 49,57'dir. 19 ilçenin katsayısı 1'in altında, 1 ilçenin (Serik) tam 1, 23 ilçenin 1'in üstündedir. En düşük Gazipaşa (0,73), en yüksek Burdur Merkez'dir (1,29). Bu sayılar AFAD'ın 1990–2026 kayıtları eklendikten sonraki arşivle hesaplanmıştır (#121). Poliçe dosyası değişince katsayılar değişmez.
 
 ## 43 ilçelik referans portföy
 
@@ -68,14 +68,10 @@ Ajan 3 bu hesabı Ajan 2'nin kodunu çağırmadan tekrarlar. Girdileri Ajan 1 za
 - `--referans-policeler` verilmiş ve seçili bir ilçenin poliçe satırları oradakinden farklı.
 - Çıktıda adı `_tl` ile biten bir alan veya `prim_tutari` var.
 
-## Geçiş
+## Geçerli sürüm
 
-V3 şu an yalnızca `--tr61-v3` ile çalışır. Varsayılan akış V2'dir ve Ajan 3 V3'ü henüz reddeder. Böylece parçalar ayrı PR'larla girerken `main` çalışır kalır.
+V3 varsayılan akıştır. `config.json` içindeki `tr61_v3: true` ayarıyla çalışır, Ajan 3 V3 çıktısını bağımsız olarak denetler. Çekirdek `--tr61-v3` bayrağını, filtreli kullanıcı CSV'sinde ayrıca `--referans-policeler` yolunu Ajan 2 ve Ajan 3'e geçirir. Arayüz ve PDF poliçe fiyatı (TL prim) göstermez.
 
-1. Ajan 3 V3 denetimi eklenir.
-2. Arayüz ve PDF V3 satırlarını TL sütunları olmadan gösterir.
-3. `src/tr61_rapor.py` içindeki `REQUIRED_POLICY_COLUMNS` ve `validate_policies` çağrıları `prim_tutari` istemez (`require_premium=False`). `src/ajan3_denetim.py` başlık kontrolü de aynı şekilde güncellenir.
-4. Çekirdek `--tr61-v3` bayrağını, filtreli kullanıcı CSV'sinde ayrıca `--referans-policeler` yolunu Ajan 2 ve Ajan 3'e geçirir. Varsayılan akış V3 olur, arayüzden V1 ve V2 seçenekleri kalkar.
-5. `prim_tutari` sütunu portföy dosyalarından **en son** kaldırılır. V1 ve V2 hesabı ile eski `runs/` kayıtlarının yeniden denetimi bu sütunu kullanır. Bu yüzden dosyanın şimdiki hali önce `tests/fixtures/` altına kopyalanır ve eski kayıt testleri o kopyayı okur.
+`prim_tutari` sütunu portföy dosyalarından kaldırılmıştır. Eski kayıtların yeniden denetimi bu sütunu kullandığı için portföyün önceki hali `tests/fixtures/policeler-tr61-v2-legacy.csv` dosyasında saklanır.
 
 V1 ve V2 kodu eski kayıtların denetimi için kalır. V3'te `police_onerisi` metnini Ajan 2 yazar: [öneri sözleşmesi](tr61-oneri-sozlesmesi.md).
