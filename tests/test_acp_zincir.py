@@ -240,13 +240,15 @@ class TestAcpZincir(unittest.TestCase):
             self.assertGreaterEqual(seen_total_timeouts[0][1] or 0, 2400)
 
         # V3 çıktısında TL alanı veya V2 modeli gelirse reddedilmeli
+        legacy_portfolio = BASE_DIR / "tests/fixtures/policeler-tr61-v2-legacy.csv"
+
         def bad_v2_model_session(prompt, session_mode=None):
             args = prompt.split("`python src/", 1)[1].split("`", 1)[0].split()
             if args[0] == "ajan2_analiz.py":
                 out = BASE_DIR / args[args.index("--output") + 1]
                 with mock.patch.object(ajan2_analiz, "datetime", wraps=datetime) as clock:
                     clock.now.return_value = now
-                    ajan2_analiz.run_analysis(archive, portfolio, out, tr61_v2=True)
+                    ajan2_analiz.run_analysis(archive, legacy_portfolio, out, tr61_v2=True)
             return {"stop_reason": "end_turn"}
 
         with (
