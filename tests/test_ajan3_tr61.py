@@ -19,7 +19,7 @@ class Tr61DenetimTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         arsiv = ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
-        portfoy = ROOT / "data/policeler-tr61.csv"
+        portfoy = ROOT / "tests/fixtures/policeler-tr61-v2-legacy.csv"
         cls.ham = json.loads(arsiv.read_text(encoding="utf-8"))
         with portfoy.open(encoding="utf-8-sig", newline="") as dosya:
             cls.policeler = list(csv.DictReader(dosya))

@@ -32,21 +32,24 @@ class TestPolicelerVeSimulasyon(unittest.TestCase):
         cls.sozluk_path = os.path.join(cls.base_dir, "docs", "veri-sozlugu.md")
         cls.beklenen_sutunlar = [
             "police_id", "il", "ilce", "il_anahtari", "police_turu",
-            "teminat_tutari", "prim_tutari", "baslangic_tarihi",
+            "teminat_tutari", "baslangic_tarihi",
             "bitis_tarihi", "bina_yasi", "deprem_teminati"
         ]
 
     def test_tp01_dosya_varligi_ve_kodlama(self):
-        """TP-01: data/policeler.csv dosyasının varlığı ve UTF-8 (BOM) kodlaması."""
+        """TP-01: data/policeler.csv dosyasının varlığı, BOM'suz UTF-8 kodlaması ve prim_tutari olmaması (#112)."""
         self.assertTrue(os.path.exists(self.data_path), "data/policeler.csv dosyası bulunamadı!")
         self.assertGreater(os.path.getsize(self.data_path), 0, "Dosya boş (0 bayt) olamaz!")
+        with open(self.data_path, "rb") as fb:
+            self.assertFalse(fb.read(3) == b"\xef\xbb\xbf", "data/policeler.csv BOM'suz UTF-8 olmalıdır!")
         
         try:
-            with open(self.data_path, "r", encoding="utf-8-sig") as f:
+            with open(self.data_path, "r", encoding="utf-8") as f:
                 baslik = f.readline().strip().split(",")
                 self.assertEqual(baslik, self.beklenen_sutunlar, "Başlık sütunları sözlükle uyuşmuyor!")
+                self.assertNotIn("prim_tutari", baslik, "#112 gereği prim_tutari sütunu bulunmamalıdır!")
         except UnicodeDecodeError as e:
-            self.fail(f"Dosya UTF-8-sig ile okunamadı: {e}")
+            self.fail(f"Dosya UTF-8 ile okunamadı: {e}")
 
     def test_tp02_boyut_ve_satir_sayisi(self):
         """TP-02: Satır sayısı (varsayılan: 250) ve sütun yapısı kontrolü."""
@@ -90,25 +93,23 @@ class TestPolicelerVeSimulasyon(unittest.TestCase):
         self.assertEqual(len(fark_brans), 0, f"Tanımsız poliçe türleri: {fark_brans}")
 
         self.assertTrue((df["teminat_tutari"] > 0).all(), "Teminat tutarı pozitif olmalıdır!")
-        self.assertTrue((df["prim_tutari"] > 0).all(), "Prim tutarı pozitif olmalıdır!")
+        self.assertNotIn("prim_tutari", df.columns, "#112 gereği prim_tutari sütunu kaldırılmış olmalıdır!")
         self.assertTrue(set(df["deprem_teminati"].unique()).issubset({"Evet", "Hayır"}), "Deprem teminatı Evet veya Hayır olmalıdır!")
 
     def test_tp06_parametrik_simulasyon_destegi(self):
-        """TP-06: Fonksiyonun dışarıdan il listesi ve prim aralığı alabilmesi."""
+        """TP-06: Fonksiyonun dışarıdan il listesi, satır sayısı ve tohum alabilmesi (prim_tutari olmadan)."""
         secili_iller = ["Kahramanmaraş", "Kocaeli", "İzmir"]
-        p_min, p_max = 4000.0, 7500.0
 
         ozel_veriler = police_uret(
             satir_sayisi=60,
             secili_iller=secili_iller,
-            prim_araligi=(p_min, p_max),
             seed=123,
         )
         self.assertEqual(len(ozel_veriler), 60)
         for kayit in ozel_veriler:
             self.assertIn(kayit["il"], secili_iller, f"Filtre dışı il üretildi: {kayit['il']}")
-            self.assertGreaterEqual(kayit["prim_tutari"], p_min, f"Prim minimum sınırın altında: {kayit['prim_tutari']}")
-            self.assertLessEqual(kayit["prim_tutari"], p_max, f"Prim maksimum sınırın üstünde: {kayit['prim_tutari']}")
+            self.assertNotIn("prim_tutari", kayit, "#112 gereği prim_tutari üretilmemelidir!")
+            self.assertGreater(kayit["teminat_tutari"], 0)
 
     def test_tp07_idempotentlik(self):
         """TP-07: Sabit tohum (SEED=42) ile tekrarlanabilirlik garantisi."""

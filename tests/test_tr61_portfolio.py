@@ -26,13 +26,20 @@ class TestTR61Portfolio(unittest.TestCase):
         with self.assertRaises(ValueError):
             police_uret(satir_sayisi=42, tr61=True)
 
-    def test_bom_free(self):
+    def test_bom_free_and_no_prim_tutari(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "policeler.csv"
             csv_yaz(police_uret(tr61=True), str(path))
             self.assertFalse(path.read_bytes().startswith(b"\xef\xbb\xbf"))
             with path.open(encoding="utf-8", newline="") as f:
-                self.assertEqual(len(list(csv.DictReader(f))), 250)
+                reader = csv.DictReader(f)
+                self.assertNotIn("prim_tutari", reader.fieldnames or [])
+                self.assertEqual(len(list(reader)), 250)
+        committed = Path(__file__).resolve().parents[1] / "data" / "policeler-tr61.csv"
+        with committed.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            self.assertNotIn("prim_tutari", reader.fieldnames or [])
+            self.assertEqual(len(list(reader)), 250)
 
 
 if __name__ == "__main__":
