@@ -41,7 +41,7 @@
   "chain": {
     "max_red_turu": 2,
     "default_source": "tr61-arsiv",
-    "tr61_v2": true,
+    "tr61_v3": true,
     "max_records": 20
   },
   "default_prompt": "Repodaki data/policeler.csv ve data/ornek-ajan1.json dosyalarını oku; src/simulasyon.py dosyasının varlığını doğrula ve İstanbul ile Kahramanmaraş illeri için özet bilgi ver."

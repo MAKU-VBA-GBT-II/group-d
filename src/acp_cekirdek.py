@@ -623,6 +623,7 @@ class ZedAcpClient:
         timeout_sec: int = 300,
         require_terminal_permission: bool = True,
         cancel_event: Optional[threading.Event] = None,
+        max_total_timeout_sec: Optional[int] = None,
     ) -> None:
         self.command = command
         self.cwd = cwd.resolve()
@@ -633,6 +634,7 @@ class ZedAcpClient:
         self.timeout_sec = timeout_sec
         self.require_terminal_permission = require_terminal_permission
         self.cancel_event = cancel_event
+        self.max_total_timeout_sec = max_total_timeout_sec
 
         self._proc: Optional[subprocess.Popen[str]] = None
         self._msg_queue: queue.Queue[Tuple[str, Any]] = queue.Queue()
@@ -978,7 +980,7 @@ class ZedAcpClient:
         self.logger.log_event("client_request", {"id": req_id, "method": method})
 
         idle_sec = max(1, int(self.timeout_sec))
-        max_total_sec = max(idle_sec * 3, idle_sec)
+        max_total_sec = max(idle_sec * 3, idle_sec, int(self.max_total_timeout_sec or 0))
         start_time = time.monotonic()
         idle_deadline = start_time + idle_sec
         max_deadline = start_time + max_total_sec

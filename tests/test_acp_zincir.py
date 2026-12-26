@@ -138,6 +138,133 @@ class TestAcpZincir(unittest.TestCase):
                 record = json.loads(next(Path(tmp).glob("runs/*/oturum_birlesik.json")).read_text(encoding="utf-8"))
                 self.assertIs(record["tr61_v2"], expected)
 
+    def test_tr61_v3_zincir_skill_referans_ve_zaman_asimi(self):
+        """TR61 V3 zinciri --tr61-v3, --referans-policeler, ajan2-teminat-onerisi skill ve uzun adım süresini bağlar."""
+        import acp_zincir
+        from datetime import datetime, timedelta
+        from src import ajan2_analiz
+        from src.acp_zincir import DEFAULT_TR61_TASK, _build_ajan2_prompt
+
+        self.assertNotIn("TL prim", DEFAULT_TR61_TASK)
+        retry_prompt = _build_ajan2_prompt(
+            "TR61",
+            "runs/s1/tur_0_ajan1.json",
+            "runs/s1/tur_1_ajan2.json",
+            "runs/s1/tur_1_ajan2_red.json",
+            incoming_red_rel="runs/s1/tur_0_ajan3_karar.json",
+            source="tr61-arsiv",
+            policeler_rel="runs/_secili/p.csv",
+            allow_subset=True,
+            tr61_v3=True,
+            referans_policeler_rel="runs/_secili/ref.csv",
+        )
+        self.assertIn("--tr61-v3 --referans-policeler runs/_secili/ref.csv", retry_prompt)
+        self.assertIn("runs/s1/oneri", retry_prompt)
+        self.assertIn("yalnızca sorunlu `cumle_N.json`", retry_prompt)
+
+        archive = BASE_DIR / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
+        portfolio = BASE_DIR / "data/policeler-tr61.csv"
+        raw = json.loads(archive.read_text(encoding="utf-8"))
+        fetched = raw["payload"]["source_ref"]["fetched_at"]
+        now = datetime.fromisoformat(fetched.replace("Z", "+00:00")).replace(microsecond=0) + timedelta(days=1)
+
+        seen_prompts = []
+        seen_total_timeouts = []
+        orig_init = acp_zincir.ZedAcpClient.__init__
+
+        def capture_init(self_client, *args, **kwargs):
+            seen_total_timeouts.append((kwargs.get("timeout_sec"), kwargs.get("max_total_timeout_sec")))
+            return orig_init(self_client, *args, **kwargs)
+
+        def v3_session(prompt, session_mode=None):
+            seen_prompts.append(prompt)
+            args = prompt.split("`python src/", 1)[1].split("`", 1)[0].split()
+            if args[0] == "ajan2_analiz.py":
+                out = BASE_DIR / args[args.index("--output") + 1]
+                pol = BASE_DIR / args[args.index("--policeler") + 1]
+                ref = (BASE_DIR / args[args.index("--referans-policeler") + 1]) if "--referans-policeler" in args else None
+                with mock.patch.object(ajan2_analiz, "datetime", wraps=datetime) as clock:
+                    clock.now.return_value = now
+                    self.assertTrue(
+                        ajan2_analiz.run_analysis(
+                            archive, pol, out, allow_subset=("--allow-subset" in args), tr61_v3=True, reference_path=ref
+                        )
+                    )
+            else:
+                self.assertEqual(args[0], "ajan3_denetim.py")
+                dest = BASE_DIR / args[args.index("--decision") + 1]
+                rep = BASE_DIR / args[args.index("--report") + 1]
+                dest.write_text(
+                    json.dumps(
+                        {
+                            "durum": "onay",
+                            "gerekce": "V3 zincir mock onayı.",
+                            "sorunlu_alanlar": [],
+                            "hedef_ajan": None,
+                        },
+                        ensure_ascii=False,
+                    ),
+                    encoding="utf-8",
+                )
+                rep.write_text("# Rapor\n", encoding="utf-8")
+            return {"stop_reason": "end_turn"}
+
+        with (
+            tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp,
+            mock.patch.object(acp_zincir.ZedAcpClient, "__init__", capture_init),
+            mock.patch("acp_zincir.ZedAcpClient.run_session", side_effect=v3_session),
+        ):
+            cfg_path = self._write_test_config(Path(tmp))
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg["chain"]["default_source"] = "tr61-arsiv"
+            cfg["chain"]["tr61_v3"] = True
+            cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+
+            result = run_chain(
+                config_path=cfg_path,
+                policeler_path=portfolio,
+                referans_policeler_path=portfolio,
+                initial_ajan1_override=archive,
+                max_red_turu_override=0,
+                require_step_permission=False,
+            )
+            self.assertEqual(result["status"], "approved", result["status_reason"])
+            self.assertTrue(result["tr61_v3"])
+            self.assertFalse(result["tr61_v2"])
+            self.assertIn("--referans-policeler", seen_prompts[0])
+            self.assertIn("skills/ajan2-teminat-onerisi/SKILL.md", seen_prompts[0])
+            self.assertIn("ajan2_oneri.py hazirla", seen_prompts[0])
+            self.assertIn("/oneri", seen_prompts[0])
+            self.assertIn("--referans-policeler", seen_prompts[1])
+            # Ajan 2 tam portföy adımında 11 parça için uzatılmış toplam zaman aşımı (>=2400 sn) tanımlı olmalı
+            self.assertGreaterEqual(seen_total_timeouts[0][1] or 0, 2400)
+
+        # V3 çıktısında TL alanı veya V2 modeli gelirse reddedilmeli
+        def bad_v2_model_session(prompt, session_mode=None):
+            args = prompt.split("`python src/", 1)[1].split("`", 1)[0].split()
+            if args[0] == "ajan2_analiz.py":
+                out = BASE_DIR / args[args.index("--output") + 1]
+                with mock.patch.object(ajan2_analiz, "datetime", wraps=datetime) as clock:
+                    clock.now.return_value = now
+                    ajan2_analiz.run_analysis(archive, portfolio, out, tr61_v2=True)
+            return {"stop_reason": "end_turn"}
+
+        with (
+            tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp,
+            mock.patch("acp_zincir.ZedAcpClient.run_session", side_effect=bad_v2_model_session),
+        ):
+            cfg_path = self._write_test_config(Path(tmp))
+            bad_res = run_chain(
+                config_path=cfg_path,
+                source_override="tr61-arsiv",
+                tr61_v3=True,
+                initial_ajan1_override=archive,
+                max_red_turu_override=0,
+                require_step_permission=False,
+            )
+            self.assertEqual(bad_res["status"], "failed")
+            self.assertIn("tr61-v3-taslak", bad_res["status_reason"])
+
     def test_01_basarili_uctan_uca_zincir(self):
         """Ajan 1 -> Ajan 2 -> Ajan 3 onay senaryosu birleşik oturum kaydı üretmeli."""
         with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:

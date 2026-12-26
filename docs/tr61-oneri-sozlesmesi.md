@@ -47,6 +47,11 @@ Ajan 3, Ajan 2'nin denetim kodunu çağırmadan şu durumlarda red verir:
 - Önerinin yönü `karar` alanından farklı.
 - `suresi_dolmus` CSV'deki tarihle uyuşmuyor ya da süresi dolmuş poliçede yenileme önce önerilmemiş.
 - İlçe adı dışında aynı olan iki öneri var.
+- Sayı doğru ama yanlış şeye bağlanmış, örneğin `katsayı 5,3` (5,3 en büyük deprem).
+- Başka bir ilçenin veya ilin adı geçiyor, ya da poliçe ve bina sayısı yazıyla yazılmış ("iki poliçe").
+- Fiyat, prim, ödeme garantisi veya poliçe numarası yazılmış, ya da iki somut veriden azı var.
+
+Kod: `src/ajan3_oneri.py`. "Riski artırıyor" gibi durum anlatan ifadeler karar sayılmaz.
 
 ## Zincire bağlama
 

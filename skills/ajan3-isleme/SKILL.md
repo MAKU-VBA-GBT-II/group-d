@@ -34,4 +34,5 @@ python src/ajan3_denetim.py --input <ajan2.json> --ajan1-input <ajan1.json> --po
 - Katsayı, ilçe riskinin 43 ilçenin ortalama riskine oranıdır. Tek ilçe seçildiğinde de ortalama 43 ilçeden alınır. Ortalama 1 değilse veya çıktıda TL fiyat varsa red ver.
 - `artır`, `koru`, `azalt` kararını [teminat kararı kuralına](../../docs/tr61-teminat-karari.md) göre ham CSV'den yeniden hesapla. Trafik poliçesine karar verilmişse veya DASK'ta `azalt` varsa red ver.
 - Kararların tamamı aynı yöndeyse sonuç onay olabilir, raporda uyarı görünür.
-- Ajanın yazdığı öneri cümleleri, cümle denetimi (#111) eklenene kadar onaylanmaz.
+- Öneri cümlelerindeki sayı, tarih, karşılaştırma ve karar yönünü ham veriyle karşılaştır (#111). Süresi dolmuş poliçede yenileme önce önerilmeli, yalnızca ilçe adı değişen cümle tekrar etmemeli. `oneri_durumu.durum` `tamam` değilse red ver.
+- Cümleleri kendin düzeltme. Red zarfındaki alan yolu ve gerekçeyle Ajan 2'ye geri gönder.

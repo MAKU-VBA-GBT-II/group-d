@@ -51,7 +51,7 @@ DEFAULT_USER_TASK = (
 
 DEFAULT_TR61_TASK = (
     "TR61 (Burdur, Isparta, Antalya) tarihsel deprem arşivi ve diri fay/tehlike verilerini topla, "
-    "seçilen poliçe portföyü ile eşleştirip ilçe bazlı risk skoru, dinamik prim katsayısı ve TL prim önerilerini hesapla, "
+    "seçilen poliçe portföyü ile eşleştirip ilçe bazlı risk skoru, göreli katsayı ve teminat önerilerini hesapla, "
     "ardından bağımsız denetimden geçirerek nihai ilçe yönetici raporunu üret."
 )
 
@@ -222,6 +222,8 @@ def _build_ajan2_prompt(
     policeler_rel: Optional[str] = None,
     allow_subset: bool = False,
     tr61_v2: bool = False,
+    tr61_v3: bool = False,
+    referans_policeler_rel: Optional[str] = None,
 ) -> str:
     py_hint = f" (Kabukta `python` PATH içinde değilse `{sys.executable}` çalıştırıcısını kullan.)"
     red_part = ""
@@ -232,14 +234,54 @@ def _build_ajan2_prompt(
         )
     policy_arg = policeler_rel or _ajan2_policy_path(source)
     subset_arg = " --allow-subset" if allow_subset else ""
-    if tr61_v2 and source == "tr61-arsiv":
+    if tr61_v3 and source == "tr61-arsiv":
+        subset_arg += " --tr61-v3"
+        if referans_policeler_rel:
+            subset_arg += f" --referans-policeler {referans_policeler_rel}"
+    elif tr61_v2 and source == "tr61-arsiv":
         subset_arg += " --tr61-v2"
+
+    analiz_cmd = (
+        f"python src/ajan2_analiz.py --input {in_rel} --policeler {policy_arg} "
+        f"--output {out_rel} --red-output {red_rel}{subset_arg}"
+    )
+
+    if tr61_v3 and source == "tr61-arsiv":
+        oneri_klasoru = f"{Path(out_rel).parent.as_posix()}/oneri"
+        ortak_args = (
+            f"--input {out_rel} --ajan1-input {in_rel} "
+            f"--policeler {policy_arg} --klasor {oneri_klasoru}"
+        )
+        if incoming_red_rel:
+            oneri_adimi = (
+                f"2. Sorun öneri cümlelerindeyse mevcut `{oneri_klasoru}` klasöründe yalnızca sorunlu `cumle_N.json` dosyalarını düzeltip "
+                f"`python src/ajan2_oneri.py denetle {ortak_args}` ve `python src/ajan2_oneri.py ekle {ortak_args}` komutlarını çalıştır "
+                f"(gerekirse önce `hazirla` ile parçaları üret). Öneriler eklenmeden ve `oneri_durumu.durum` = `tamam` olmadan adımı bitirme.\n"
+            )
+        else:
+            oneri_adimi = (
+                f"2. `{out_rel}` başarıyla üretildiyse `skills/ajan2-teminat-onerisi/SKILL.md` adımlarını uygula (`ORTAK`: `{ortak_args}`):\n"
+                f"   - `python src/ajan2_oneri.py hazirla {ortak_args}` komutunu çalıştır.\n"
+                f"   - Her `bilgi_N.json` parçası için cümleleri yazıp `cumle_N.json` olarak kaydet ve `python src/ajan2_oneri.py denetle {ortak_args} --parca N` ile doğrula.\n"
+                f"   - Tüm parçalar uygun çıkınca `python src/ajan2_oneri.py ekle {ortak_args}` komutuyla önerileri `{out_rel}` içine ekle (`oneri_durumu.durum` = `tamam`).\n"
+            )
+        return (
+            f"Sen EMİN SİGORTA Ajan 2 (Veri İşleme ve Eşleme) rolündesin. "
+            f"Kullanıcı görevi: \"{user_task}\". "
+            f"Önce `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md`, `skills/ajan2-teminat-onerisi/SKILL.md` ve `skills/ajan2-teslim/SKILL.md` dosyalarını oku.{red_part} "
+            f"Beceri dosyalarını okuduktan sonra büyük girdi/çıktı JSON dosyalarını satır satır okumadan, test paketi (`unittest`) çalıştırmadan aşağıdaki akışı uygula:\n"
+            f"1. İlk olarak `{analiz_cmd}` komutunu çalıştır. Exit code 1 dönerse `{red_rel}` red zarfı yazılmıştır; sonraki adımlara geçme ve red sonucunu özetle.\n"
+            f"{oneri_adimi}"
+            f"{py_hint}\n"
+            f"Çıktı veya red sonucunu kısaca (en fazla 3 cümle) Türkçe özetle."
+        )
+
     return (
         f"Sen EMİN SİGORTA Ajan 2 (Veri İşleme ve Eşleme) rolündesin. "
         f"Kullanıcı görevi: \"{user_task}\". "
         f"Önce `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md` ve `skills/ajan2-teslim/SKILL.md` dosyalarını oku.{red_part} "
         f"Beceri dosyalarını okuduktan sonra bu adımda yalnızca aşağıdaki komutu çalıştır; test paketi (`unittest`) çalıştırma ve büyük girdi/çıktı JSON dosyalarını satır satır okuma, Çekirdek sözleşme doğrulamasını otomatik yapar.\n"
-        f"`python src/ajan2_analiz.py --input {in_rel} --policeler {policy_arg} --output {out_rel} --red-output {red_rel}{subset_arg}`\n"
+        f"`{analiz_cmd}`\n"
         f"{py_hint}\n"
         f"Komut exit code 1 dönerse `{red_rel}` red zarfını yazmış demektir; bunu hata olarak gizleme. "
         f"Çıktı veya red sonucunu kısaca (en fazla 3 cümle) Türkçe özetle."
@@ -281,6 +323,8 @@ def run_chain(
     policeler_path: Optional[Path] = None,
     allow_subset: bool = False,
     tr61_v2: Optional[bool] = None,
+    tr61_v3: Optional[bool] = None,
+    referans_policeler_path: Optional[Path] = None,
     max_records_override: Optional[int] = None,
     scope_label: Optional[str] = None,
     is_custom_csv: bool = False,
@@ -309,11 +353,38 @@ def run_chain(
         raise ValueError("Duyuru 12 gereği geri gönderme üst sınırı 0..2 aralığında olmalıdır.")
 
     source = source_override or chain_cfg.get("default_source", "afad")
-    if tr61_v2 is None:
-        tr61_v2 = source == "tr61-arsiv" and bool(chain_cfg.get("tr61_v2", False))
-    if tr61_v2 and source != "tr61-arsiv":
+    if tr61_v2 is True and tr61_v3 is True:
+        raise ValueError("tr61_v2 ve tr61_v3 aynı anda seçilemez")
+    if tr61_v2 is True and source != "tr61-arsiv":
         raise ValueError("V2 yalnızca tr61-arsiv kaynağıyla kullanılabilir")
-    if tr61_v2 and user_task == DEFAULT_USER_TASK:
+    if tr61_v3 is True and source != "tr61-arsiv":
+        raise ValueError("V3 yalnızca tr61-arsiv kaynağıyla kullanılabilir")
+
+    if source != "tr61-arsiv":
+        tr61_v2 = False
+        tr61_v3 = False
+    elif tr61_v2 is True:
+        tr61_v3 = False
+    elif tr61_v3 is True:
+        tr61_v2 = False
+    elif tr61_v3 is False:
+        if tr61_v2 is None:
+            tr61_v2 = bool(chain_cfg.get("tr61_v2", False))
+    elif tr61_v2 is False:
+        tr61_v3 = False
+    else:
+        # Ne V2 ne V3 açıkça geçilmişse config belirler (config.json varsayılanı: tr61_v3=true).
+        if "tr61_v3" in chain_cfg:
+            tr61_v3 = bool(chain_cfg.get("tr61_v3", False))
+            tr61_v2 = False if tr61_v3 else bool(chain_cfg.get("tr61_v2", False))
+        else:
+            tr61_v3 = False
+            tr61_v2 = bool(chain_cfg.get("tr61_v2", False))
+
+    if referans_policeler_path is not None and not tr61_v3:
+        raise ValueError("--referans-policeler yalnızca TR61 V3 akışıyla kullanılabilir")
+
+    if (tr61_v2 or tr61_v3) and user_task == DEFAULT_USER_TASK:
         user_task = DEFAULT_TR61_TASK
     if source == "tr61-arsiv":
         timeout_sec = max(timeout_sec, 300)
@@ -326,6 +397,11 @@ def run_chain(
         _rel_or_abs(policeler_path, cwd)
         if policeler_path is not None
         else _ajan2_policy_path(source)
+    )
+    effective_ref_rel = (
+        _rel_or_abs(referans_policeler_path, cwd)
+        if referans_policeler_path is not None
+        else None
     )
 
     if command_override is not None:
@@ -345,8 +421,10 @@ def run_chain(
         metadata={
             "source": source,
             "policeler_path": effective_policeler_rel,
+            "referans_policeler_path": effective_ref_rel,
             "allow_subset": bool(allow_subset),
             "tr61_v2": tr61_v2,
+            "tr61_v3": tr61_v3,
             "scope_label": scope_label or ("Seçilen ilçeler" if allow_subset else ("Tam TR61 (43 ilçe)" if source == "tr61-arsiv" else "Genel portföy")),
             "is_custom_csv": bool(is_custom_csv),
             "ajan1_artifact_path": None,
@@ -369,7 +447,14 @@ def run_chain(
         user_task=user_task,
     )
 
-    def _run_acp_step(step_no: int, agent_role: str, tur: int, prompt_text: str, gate_cmd_desc: str) -> Dict[str, Any]:
+    def _run_acp_step(
+        step_no: int,
+        agent_role: str,
+        tur: int,
+        prompt_text: str,
+        gate_cmd_desc: str,
+        total_timeout_sec: Optional[int] = None,
+    ) -> Dict[str, Any]:
         if cancel_event is not None and cancel_event.is_set():
             raise ChainCancelledError("Kullanıcı işlemi iptal etti.")
         started_at = utc_now_iso()
@@ -438,16 +523,19 @@ def run_chain(
         def tool_cb(tc: Dict[str, Any]) -> None:
             notify("tool_call", agent=agent_role, tur=tur, tool_call=tc)
 
-        client = ZedAcpClient(
-            command=command,
-            cwd=cwd,
-            logger=step_logger,
-            permission_handler=wrapped_permission,
-            stream_printer=stream_cb,
-            tool_callback=tool_cb,
-            timeout_sec=timeout_sec,
-            cancel_event=cancel_event,
-        )
+        client_kwargs: Dict[str, Any] = {
+            "command": command,
+            "cwd": cwd,
+            "logger": step_logger,
+            "permission_handler": wrapped_permission,
+            "stream_printer": stream_cb,
+            "tool_callback": tool_cb,
+            "timeout_sec": timeout_sec,
+            "cancel_event": cancel_event,
+        }
+        if total_timeout_sec is not None:
+            client_kwargs["max_total_timeout_sec"] = total_timeout_sec
+        client = ZedAcpClient(**client_kwargs)
         # Issue #91: Varsayılan olarak `agent-full-access` moduna geçilmez; böylece araç bazlı
         # `session/request_permission` izin akışı devrede kalır.
         requested_mode = session_mode_override
@@ -608,16 +696,29 @@ def run_chain(
                     policeler_rel=effective_policeler_rel,
                     allow_subset=allow_subset,
                     tr61_v2=tr61_v2,
+                    tr61_v3=tr61_v3,
+                    referans_policeler_rel=effective_ref_rel,
                 )
                 subset_flag = " --allow-subset" if allow_subset else ""
-                if tr61_v2 and source == "tr61-arsiv":
+                if tr61_v3 and source == "tr61-arsiv":
+                    subset_flag += " --tr61-v3"
+                    if effective_ref_rel:
+                        subset_flag += f" --referans-policeler {effective_ref_rel}"
+                elif tr61_v2 and source == "tr61-arsiv":
                     subset_flag += " --tr61-v2"
+                a2_total_timeout = (
+                    max(timeout_sec * 4, 1200) if allow_subset else max(timeout_sec * 6, 2400)
+                ) if (tr61_v3 and source == "tr61-arsiv") else None
+                a2_gate_desc = f"python src/ajan2_analiz.py --input {a1_rel} --policeler {effective_policeler_rel} --output {a2_rel} --red-output {a2_red_rel}{subset_flag}"
+                if tr61_v3 and source == "tr61-arsiv":
+                    a2_gate_desc += f" + ajan2_oneri.py --klasor {_rel_or_abs(recorder.run_dir / 'oneri', cwd)}"
                 step_info = _run_acp_step(
                     step_no=step_no,
                     agent_role="ajan2",
                     tur=tur,
                     prompt_text=prompt_a2,
-                    gate_cmd_desc=f"python src/ajan2_analiz.py --input {a1_rel} --policeler {effective_policeler_rel} --output {a2_rel} --red-output {a2_red_rel}{subset_flag}",
+                    gate_cmd_desc=a2_gate_desc,
+                    total_timeout_sec=a2_total_timeout,
                 )
                 step_info["artifact_path"] = a2_red_rel if ajan2_red_path.exists() else a2_rel
                 recorder.add_step(step_info)
@@ -659,7 +760,26 @@ def run_chain(
 
                 a2_data = json.loads(ajan2_out_path.read_text(encoding="utf-8"))
                 a2_errs = validate_agent_message(a2_data)
-                if tr61_v2:
+                if tr61_v3:
+                    payload = a2_data.get("payload")
+                    output = payload.get("output") if isinstance(payload, dict) else None
+                    model = output.get("model") if isinstance(output, dict) else None
+                    if model != "tr61-v3-taslak":
+                        a2_errs.append("V3 seçildiğinde payload.output.model 'tr61-v3-taslak' olmalıdır.")
+                    if isinstance(output, dict):
+                        if not isinstance(output.get("katsayi_referansi"), dict):
+                            a2_errs.append("V3 çıktısında payload.output.katsayi_referansi gerekli.")
+                        if not isinstance(output.get("teminat_kararlari"), list):
+                            a2_errs.append("V3 çıktısında payload.output.teminat_kararlari gerekli.")
+                        if not isinstance(output.get("teminat_ozeti"), dict):
+                            a2_errs.append("V3 çıktısında payload.output.teminat_ozeti gerekli.")
+                        if "prim_toplama_kurali" in output:
+                            a2_errs.append("V3 çıktısında prim_toplama_kurali bulunmamalıdır.")
+                        for row in output.get("bolge_riskleri") or []:
+                            if isinstance(row, dict) and any(str(k).endswith("_tl") for k in row):
+                                a2_errs.append("V3 çıktısında TL prim alanı bulunmamalıdır.")
+                                break
+                elif tr61_v2:
                     payload = a2_data.get("payload")
                     output = payload.get("output") if isinstance(payload, dict) else None
                     model = output.get("model") if isinstance(output, dict) else None
@@ -669,8 +789,9 @@ def run_chain(
                         # Alanı olmayan mesajlar yalnızca eski kayıtların yeniden denetiminde kabul edilir.
                         a2_errs.append("Yeni V2 koşusunda payload.output.prim_toplama_kurali 'csv-sirali' olmalıdır.")
                 notify("validation", agent="ajan2", tur=tur, ok=not a2_errs, errors=a2_errs)
-                if tr61_v2 and a2_errs:
-                    reason = "Ajan 2 V2 doğrulaması başarısız: " + "; ".join(a2_errs)
+                if (tr61_v2 or tr61_v3) and a2_errs:
+                    model_tag = "V3" if tr61_v3 else "V2"
+                    reason = f"Ajan 2 {model_tag} doğrulaması başarısız: " + "; ".join(a2_errs)
                     log_path = recorder.finalize("failed", reason)
                     notify("chain_end", status="failed", reason=reason, log_path=str(log_path))
                     return recorder.record
@@ -690,6 +811,8 @@ def run_chain(
 
                 a1_rel = _rel_or_abs(ajan1_out_path, cwd)
                 police_arg = f" --policeler {effective_policeler_rel}" if (source == "tr61-arsiv" or policeler_path is not None) else ""
+                if tr61_v3 and effective_ref_rel:
+                    police_arg += f" --referans-policeler {effective_ref_rel}"
                 prompt_a3 = _build_ajan3_prompt(user_task, a2_rel, a1_rel, a3_dec_rel, a3_rep_rel, police_arg)
                 step_info = _run_acp_step(
                     step_no=step_no,
@@ -777,10 +900,21 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--tr61-v2",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="TR61 için nüfus ve branş analizi (verilmezse config.json chain.tr61_v2)",
+        help="Eski TR61 V2 nüfus ve branş analizi (geriye dönük uyumluluk)",
+    )
+    parser.add_argument(
+        "--tr61-v3",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="TR61 V3 göreli katsayı ve teminat önerisi akışı (verilmezse config.json chain.tr61_v3)",
     )
     parser.add_argument("--source", choices=("afad", "kandilli", "tr61-arsiv"), default=None, help="Ajan 1 web veri kaynağı")
     parser.add_argument("--policeler", default=None, help="Ajan 2 ve Ajan 3'e geçirilecek poliçe CSV dosyası")
+    parser.add_argument(
+        "--referans-policeler",
+        default=None,
+        help="TR61 V3: ilçe filtresi uygulanmış kullanıcı CSV'sinin süzülmemiş referans dosyası",
+    )
     parser.add_argument("--allow-subset", action="store_true", help="TR61: yalnızca CSV kapsamındaki ilçeleri çalıştırır")
     parser.add_argument("--max-records", type=int, default=None, help="Ajan 1 en fazla kayıt sınırı")
     parser.add_argument("--gorev", default=DEFAULT_USER_TASK, help="Kullanıcı tarafından verilen tek iş")
@@ -825,6 +959,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         policeler_path=Path(args.policeler) if args.policeler else None,
         allow_subset=args.allow_subset,
         tr61_v2=args.tr61_v2,
+        tr61_v3=args.tr61_v3,
+        referans_policeler_path=Path(args.referans_policeler) if args.referans_policeler else None,
         max_records_override=args.max_records,
     )
     if res.get("final_report_markdown"):
