@@ -1,5 +1,19 @@
 # TR61 v2 hesap sözleşmesi — uygulama taslağı (#89)
 
+> **Arşiv notu:** Bu model (`tr61-v2-taslak`) arşivdir; yalnızca geçmiş V2 kayıtlarının yeniden denetimi (`src/ajan3_tr61.py`) için korunur. Güncel hesap V3 (`tr61-v3-taslak`) modelidir: [docs/tr61-katsayi-sozlesmesi.md](tr61-katsayi-sozlesmesi.md) ve [docs/tr61-teminat-karari.md](tr61-teminat-karari.md).
+
+## Formül Neden Değişti? (#110, #112)
+
+Aşağıdaki V2 formülü üç yapısal nedenle yerini V3 (`tr61-v3-taslak`) modeline bırakmıştır:
+
+1. **Tek yönlü artış (katsayı her zaman > 1):** V2 formülü (`katsayı = 1 + 0,0085 × risk`) risk en az 20 olduğundan hiçbir zaman `1,17`'nin altına inmiyordu; 43 ilçenin 43'ünde de artış çıkıyor, en düşük riskli Gazipaşa bile `%28` artış (`1,28`) alıyordu.
+2. **Sentetik TL poliçe fiyatları:** `data/policeler.csv` ve `data/policeler-tr61.csv` içindeki `prim_tutari` sütunu rastgele üretildiği için bundan türetilen mevcut/önerilen TL prim tutarları gerçek piyasa fiyatını yansıtmıyordu.
+3. **Sentetik portföy bileşenleri:** Bina yaşı ve poliçe türü sentetik portföyden geldiği için V3 risk puanından çıkarılmış, kalan sekiz deprem/fay bileşeni 100'e ölçeklenerek katsayı yalnız gerçek deprem, fay ve TÜİK 2025 nüfus verisine dayandırılmıştır.
+
+Bu nedenle `#110` ve `#112` ile `prim_tutari` ve TL prim alanları kaldırıldı; güncel V3 (`tr61-v3-taslak`) modelinde katsayı 43 ilçe ortalaması **1,00** olacak şekilde `ilçenin risk puanı ÷ 43 ilçenin ortalama risk puanı` olarak tanımlandı. Teminat kararları `Konut` ve `İş Yeri` için `artır` / `koru` / `azalt`, `DASK` için `artır` / `koru` (zorunlu sigorta olduğu için `azalt` hiçbir zaman verilmez; iptal veya yasal tutarın altı önerilmez) olarak güncellendi; `Kasko` için karar verilmez (`karar: null`), yalnızca deprem teminatı olup olmadığı bildirilir; `Trafik` kapsam dışıdır. Güncel V3 kuralları için [tr61-katsayi-sozlesmesi.md](tr61-katsayi-sozlesmesi.md) ve [tr61-teminat-karari.md](tr61-teminat-karari.md) belgelerine bakın.
+
+---
+
 Model: tr61-v2-taslak. Eğitim amaçlı göreli maruziyet/risk endeksi; aktüeryal fiyat teklifi değildir.
 
 ## Nüfus

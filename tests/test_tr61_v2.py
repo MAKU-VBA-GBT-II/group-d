@@ -18,7 +18,7 @@ class TR61V2Tests(unittest.TestCase):
         cls.archive = ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
         cls.raw = json.loads(cls.archive.read_text(encoding="utf-8"))
         cls.hazards = cls.raw["payload"]["output"]["ilce_tehlike_ozeti"]
-        cls.portfolio = ROOT / "data/policeler-tr61.csv"
+        cls.portfolio = ROOT / "tests/fixtures/policeler-tr61-v2-legacy.csv"
         with cls.portfolio.open(encoding="utf-8-sig", newline="") as f:
             cls.policies = list(csv.DictReader(f))
 

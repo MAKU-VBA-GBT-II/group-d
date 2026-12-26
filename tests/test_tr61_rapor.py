@@ -108,7 +108,8 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             a2_red = tmp_dir / "tur_0_ajan2_red.json"
             a3_dec = tmp_dir / "tur_0_ajan3_karar.json"
             a3_rep = tmp_dir / "tur_0_nihai_rapor.md"
-            csv_path = BASE_DIR / "data" / "policeler-tr61.csv"
+            # Eski V1/V2 geriye dönük PDF testi prim_tutari içeren arşiv fixture'ını kullanır (#112)
+            csv_path = BASE_DIR / "tests" / "fixtures" / "policeler-tr61-v2-legacy.csv"
 
             _make_fresh_tr61_ajan1(a1_path)
             r2 = subprocess.run(
