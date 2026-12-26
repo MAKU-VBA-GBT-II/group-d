@@ -530,6 +530,10 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             self.assertTrue(started.wait(timeout=3), "run_chain arka plan iş parçacığı başlatılmadı")
             self.assertIn("source_override", called)
             self.assertIn("policeler_path", called)
+            self.assertTrue(called.get("tr61_v3"))
+            self.assertFalse(called.get("tr61_v2"))
+            self.assertIn("referans_policeler_path", called)
+            self.assertFalse(any("V2" in cb.label for cb in at.sidebar.checkbox))
 
             # saved_run_select sıfırlanmış ve eski rapor ekrandan kalkmış olmalı
             refreshed_saved = [sb for sb in at.sidebar.selectbox if sb.key == "saved_run_select"][0]

@@ -177,10 +177,9 @@ def main() -> None:
             st.session_state.task_prompt_source = source_choice
 
         is_tr61_source = source_choice == "tr61-arsiv"
-        use_v2 = is_tr61_source and st.checkbox(
-            "V2 · 2025 nüfusu ve DASK/Konut analizi",
-            value=bool(chain_cfg.get("tr61_v2", False)),
-        )
+        use_v3 = is_tr61_source
+        if is_tr61_source:
+            st.caption("Model: **TR61 V3** (43 ilçe ortalaması 1 katsayı · poliçe teminat kararı ve önerisi)")
         st.divider()
         st.subheader("Portföy ve Kapsam (TR61 / Genel)")
         portfolio_mode = st.radio(
@@ -339,13 +338,15 @@ def main() -> None:
                         user_task=user_task,
                         agent_override=selected_agent,
                         source_override=source_choice,
-                        tr61_v2=use_v2,
+                        tr61_v3=use_v3,
+                        tr61_v2=False,
                         max_red_turu_override=max_tur,
                         initial_ajan1_override=initial_override,
                         permission_handler=new_bridge.request_permission,
                         event_callback=new_bridge.on_event,
                         require_step_permission=require_step_gate,
                         policeler_path=policy_cfg["csv_path"],
+                        referans_policeler_path=policy_cfg.get("reference_csv_path"),
                         allow_subset=policy_cfg["allow_subset"],
                         max_records_override=max_records_val,
                         scope_label=policy_cfg["scope_label"],
@@ -610,8 +611,10 @@ def main() -> None:
                             st.markdown("**Poliçe Bazındaki Öneriler:**")
                             for pr in sel_row["police_onerileri"]:
                                 k_tag = f" `[{pr['karar'].capitalize()}]`" if pr.get("karar") else ""
+                                dep_txt = f", Deprem teminatı: {pr['deprem_teminati']}" if pr.get("deprem_teminati") and pr["deprem_teminati"] != "—" else ""
+                                oneri_suffix = f": {pr['oneri']}" if pr.get("oneri") else ""
                                 st.write(
-                                    f"- **{pr['police_turu']}** (Bina yaşı: {pr['bina_yasi']}){k_tag}: {pr['oneri']}"
+                                    f"- **{pr['police_turu']}** (Bina yaşı: {pr['bina_yasi']}{dep_txt}){k_tag}{oneri_suffix}"
                                 )
 
                 pdf_bytes = generate_tr61_district_pdf(tr61_bundle)
