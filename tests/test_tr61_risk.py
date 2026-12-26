@@ -1,3 +1,4 @@
+import csv
 import json
 import sys
 import unittest
@@ -5,14 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from simulasyon import police_uret
 from ajan2_tr61 import district_scores, WEIGHTS
+
+LEGACY_PORTFOLIO = ROOT / "tests/fixtures/policeler-tr61-v2-legacy.csv"
 
 
 class TestTR61Risk(unittest.TestCase):
     def setUp(self):
         self.hazards = json.loads((ROOT / "data/ajan1/tr61/tr61-ilce-tehlike.json").read_text(encoding="utf-8"))["ilceler"]
-        self.policies = police_uret(tr61=True)
+        with LEGACY_PORTFOLIO.open(encoding="utf-8-sig", newline="") as f:
+            self.policies = list(csv.DictReader(f))
 
     def test_real_snapshot(self):
         results = district_scores(self.hazards, self.policies)
@@ -44,12 +47,10 @@ class TestTR61Risk(unittest.TestCase):
         from ajan2_analiz import run_tr61
         archive = ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
         data = json.loads(archive.read_text(encoding="utf-8"))
-        from simulasyon import csv_yaz
         with tempfile.TemporaryDirectory() as tmp:
-            portfolio = Path(tmp) / "policeler-tr61.csv"
+            portfolio = LEGACY_PORTFOLIO
             result = Path(tmp) / "analiz.json"
             red = Path(tmp) / "red.json"
-            csv_yaz(self.policies, str(portfolio))
             with portfolio.open(encoding="utf-8", newline="") as f:
                 self.assertEqual(len(list(csv.DictReader(f))), 250)
             ok = run_tr61(data, str(archive), str(portfolio), str(result), str(red),

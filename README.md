@@ -7,15 +7,15 @@ VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **Çok Ajanlı Veri Şirket
 | Alan | Değer |
 |---|---|
 | Şirket adı | **EMİN SİGORTA** |
-| Sektör | Sigorta (Afet Riski & Dinamik Prim Değerlendirme) |
+| Sektör | Sigorta (Afet Riski & Göreli Katsayı / Teminat Değerlendirmesi) |
 | Teknoloji | Python 3.10+ · Zed ACP · Playwright · Streamlit · pandas, numpy, matplotlib |
 
 ### 3 Ajanlı Sistem Özeti
 Kullanıcı tek bir iş verir; **Çekirdek (`src/acp_zincir.py` / `src/arayuz.py`)**, seçilen Zed ACP aracı üzerinden üç uzman ajanı ortak mesaj sözleşmesi ([docs/mesaj-bicimi.md](docs/mesaj-bicimi.md)) ve izin kapılarıyla sırayla yürütür:
 
-1. **Ajan 1 — Web Veri Toplama (`src/ajan1_toplayici.py`):** AFAD (Playwright) ve Kandilli (HTTP GET) açık kaynaklarından `robots.txt` kurallarına uyarak güncel deprem kayıtlarını toplar, 14 gün filtresi ve `il_anahtari` normalizasyonu uygular.
-2. **Ajan 2 — Veri İşleme & Risk Analizi (`src/ajan2_analiz.py`):** Ajan 1 çıktısını doğrular (hatalı/bayat veride Ajan 1'e gerekçeli `red` zarfı üretir), 250 şirket poliçesiyle (`data/policeler.csv`) eşleştirerek bölgesel risk skoru ve dinamik prim katsayısı hesaplar.
-3. **Ajan 3 — Denetim & Yönetici Raporu (`src/ajan3_denetim.py`):** Ajan 2 çıktısını Ajan 1 kaynak kimlikleri, risk–prim tutarlılığı ve güncellik açısından denetler; hata varsa Ajan 2'ye gerekçeli `red` zarfı döndürür (en fazla 2 tur), uygunsa `onay` verip nihai yönetici raporunu (`.md`) üretir.
+1. **Ajan 1 — Web Veri Toplama (`src/ajan1_toplayici.py`, `src/ajan1_arsiv.py`, `src/ajan1_tehlike.py`):** TR61 tarihsel deprem arşivi (KOERI + AFAD), GEM/EMME diri fay segmentleri, EFEHR ESHM20 PGA/Ss/S1 tehlike eğrileri ile güncel AFAD (Playwright) ve Kandilli (HTTP GET) kayıtlarını `robots.txt` kurallarına uyarak toplar, doğrular ve alan birimleriyle teslim eder.
+2. **Ajan 2 — Veri İşleme & Risk Analizi (`src/ajan2_analiz.py`, `src/ajan2_tr61_v2.py`):** Ajan 1 çıktısını doğrular (hatalı/bayat veride Ajan 1'e gerekçeli `red` zarfı üretir), 250 şirket poliçesiyle (`data/policeler-tr61.csv` / `data/policeler.csv`) eşleştirerek bölgesel risk skoru, 43 ilçe ortalaması **1,00** olan göreli katsayı ve üç yönlü (`artır` / `koru` / `azalt`) teminat kararı hesaplar. Program TL cinsinden poliçe fiyatı üretmez (#112).
+3. **Ajan 3 — Denetim & Yönetici Raporu (`src/ajan3_denetim.py`, `src/ajan3_tr61.py`):** Ajan 2 çıktısını ham veriden bağımsız yeniden hesaplayarak katsayı ortalamasının `1,00` olduğunu, TL fiyat bulunmadığını, teminat kararlarının tutarlılığını ve güncelliği denetler; hata varsa Ajan 2'ye gerekçeli `red` zarfı döndürür (en fazla 2 tur), uygunsa `onay` verip nihai yönetici raporunu (`.md`) üretir.
 
 ## Üyeler ve Roller
 
@@ -64,9 +64,10 @@ python3 baslat.py
 
 ![EMİN SİGORTA — Streamlit Web Arayüzü](visuals/streamlit-arayuz.png)
 
-- **TR61 Bölgesel Mod (`tr61-arsiv`) ve Kapsam Seçimi:** Örnek TR61 portföyü (`data/policeler-tr61.csv`, 43 ilçe) veya kullanıcı tarafından yüklenen poliçe CSV dosyası üzerinde il/ilçe filtresi uygulanabilir; seçilen aynı CSV dosyası Ajan 2 ve Ajan 3'e tutarlı biçimde aktarılır.
-- **Varsayılan Akış:** Arayüz ve CLI, `config.json` içindeki `default_source: tr61-arsiv` ve `tr61_v2: true` ayarlarıyla TR61 V2 akışını (nüfus, DASK ve Konut) açar. Güncel AFAD veya Kandilli depremleri için kaynak menüsü ya da `--source afad` kullanılır.
-- **İlçe Sonuçları ve PDF Rapor İndirme:** Onaylanan (`approved`) koşularda ilçe risk skoru, katsayı, mevcut/önerilen ortalama TL prim, teminat önerisi ve deprem/fay tehlike özeti ekranda gösterilir ve **İlçe raporunu PDF indir** düğmesiyle çok sayfalı Türkçe PDF olarak indirilebilir. Red veya iptal durumlarında nihai PDF sunulmaz.
+- **TR61 Bölgesel Mod (`tr61-arsiv`) ve Kapsam Seçimi:** Örnek TR61 portföyü (`data/policeler-tr61.csv`, 43 ilçe, `prim_tutari` sütunu içermez) veya kullanıcı tarafından yüklenen poliçe CSV dosyası üzerinde il/ilçe filtresi uygulanabilir; seçilen aynı CSV dosyası Ajan 2 ve Ajan 3'e tutarlı biçimde aktarılır.
+- **Varsayılan Akış ve Göreli Katsayı Formülü (#110, #112):** Arayüz ve CLI, `config.json` içindeki `default_source: tr61-arsiv` ayarıyla TR61 akışını açar. V3 hesap modelinde sentetik portföyden gelen bina yaşı ve poliçe türü risk puanından çıkarılarak kalan 8 gerçek deprem/fay bileşeni 100'e ölçeklenir (nüfus katkısı aynı kalır) ve katsayı **`ilçenin risk puanı ÷ 43 ilçenin ortalama risk puanı`** olarak hesaplanır. Böylece 43 ilçenin katsayı ortalaması `1,00` olur, düşük riskli ilçeler `1,00`'in altında (ör. Gazipaşa `0,73`), yüksek riskli ilçeler üstünde (ör. Burdur Merkez `1,30`) yer alır. Önceki `1 + 0,0085 × risk` formülü her ilçede ≥`1,17` artış çıkardığı ve sentetik `prim_tutari` değerleri gerçek piyasa fiyatını yansıtmadığı için değiştirilmiştir; TL cinsinden poliçe fiyatı üretilmez.
+- **Üç Yönlü Teminat Kararı ve DASK Kuralı (#110):** Depremle ilgili poliçeler (`DASK`, `Konut`, `İş Yeri`; kaskoda deprem teminatı varsa) için `artır`, `koru` veya `azalt` kararı verilir; `Trafik` poliçeleri deprem kararının dışındadır. **DASK zorunlu sigorta olduğu için `azalt` kararı DASK'ın iptali veya yasal teminat tutarının altına inilmesi anlamına gelmez.** Ayrıntılı hesap ve denetim kuralları [docs/tr61-v2-hesap-sozlesmesi.md](docs/tr61-v2-hesap-sozlesmesi.md) ve [docs/veri-sozlugu.md](docs/veri-sozlugu.md) dosyalarındadır.
+- **İlçe Sonuçları ve PDF Rapor İndirme:** Onaylanan (`approved`) koşularda ilçe risk skoru, ortalamaya göreli katsayı, üç yönlü teminat önerisi ve deprem/fay tehlike özeti ekranda gösterilir ve **İlçe raporunu PDF indir** düğmesiyle çok sayfalı Türkçe PDF olarak indirilebilir. Red veya iptal durumlarında nihai PDF sunulmaz.
 - **Dinamik İzin Akışı, Güvenli İptal ve Anahtar Temizliği:** İzin ekranı adaptörün `options[].kind` alanına göre gerçek `optionId`'yi seçer; zincir çalışırken **İşlemi Durdur (İptal Et)** butonuyla alt süreç güvenli sonlandırılır ve ACP alt sürecine sağlayıcı API anahtarları aktarılmaz.
 
 ### Yararlı Başlatıcı Seçenekleri

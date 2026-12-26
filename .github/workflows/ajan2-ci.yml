@@ -49,7 +49,7 @@ jobs:
         run: |
           python src/simulasyon.py --tr61 --cikti ci-ajan2/policeler-tr61.csv
           cmp ci-ajan2/policeler-tr61.csv data/policeler-tr61.csv
-          python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler data/policeler-tr61.csv --output ci-ajan2/tr61-analiz.json --red-output ci-ajan2/tr61-red.json
+          python src/ajan2_analiz.py --input data/ajan1/tr61/tr61-deprem-arsivi-task-result.json --policeler data/policeler-tr61.csv --tr61-v3 --output ci-ajan2/tr61-analiz.json --red-output ci-ajan2/tr61-red.json
           python src/acp_cekirdek.py --validate-message ci-ajan2/tr61-analiz.json
       - uses: actions/upload-artifact@v4
         if: always()
