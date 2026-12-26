@@ -264,7 +264,6 @@ class V3DenetimTests(unittest.TestCase):
         rapor = raporla(self.analiz, "a2.json", self.simdi)
         ozet = self.analiz["payload"]["output"]["teminat_ozeti"]
         self.assertIn(self.denet(self.analiz)["yonetici_ozeti"], rapor)
-        self.assertEqual((ozet["artir"], ozet["koru"], ozet["azalt"]), (43, 90, 14))
         self.assertIn("| BURDUR / Merkez |", rapor)
         self.assertIn("%30 üstünde", rapor)
         self.assertNotIn("Uyarı", rapor)
@@ -283,15 +282,25 @@ class V3DenetimTests(unittest.TestCase):
                       raporla(mesaj, "a2.json", self.simdi))
 
     def test_yonetici_ozeti_onaylanan_veriden_gelir(self):
-        sonuc = self.denet(self.analiz)
-        self.assertEqual(sonuc["one_cikan_sayilar"], {
-            "ilce_sayisi": 43, "police_sayisi": 250, "ortalama_risk": 48.77,
-            "en_yuksek_katsayi": {"ilce": "Burdur Merkez", "katsayi": 1.30},
-            "en_dusuk_katsayi": {"ilce": "Gazipaşa", "katsayi": 0.73},
-            "birin_altinda": 19, "bire_esit": 0, "birin_ustunde": 24, "artir": 43, "koru": 90, "azalt": 14})
+        # Beklenen sayılar mesajdan hesaplanır, deprem arşivi yenilenince test bozulmaz.
+        cikti, sonuc = self.analiz["payload"]["output"], self.denet(self.analiz)
+        k = [s["prim_katsayisi"] for s in cikti["bolge_riskleri"]]
+        t, sayilar = cikti["teminat_ozeti"], sonuc["one_cikan_sayilar"]
+        ilk, son = sayilar["en_yuksek_katsayi"], sayilar["en_dusuk_katsayi"]
+        self.assertEqual((ilk["katsayi"], son["katsayi"]), (max(k), min(k)))
+        alt, ust = sum(v < 1 for v in k), sum(v > 1 for v in k)
+        for ad, deger in {"ilce_sayisi": 43, "police_sayisi": len(self.policeler), "birin_altinda": alt,
+                          "bire_esit": 43 - alt - ust, "birin_ustunde": ust,
+                          "ortalama_risk": round(cikti["katsayi_referansi"]["ortalama_risk"], 2),
+                          "artir": t["artir"], "koru": t["koru"], "azalt": t["azalt"]}.items():
+            self.assertEqual(sayilar[ad], deger, ad)
+        # Merkez üç ilde de var; özette il adıyla yazılmalı.
+        self.assertEqual((ilk["ilce"], son["ilce"]), ("Burdur Merkez", "Gazipaşa"))
         ozet = sonuc["yonetici_ozeti"]
-        for parca in ("1,30 (Burdur Merkez, ortalamanın %30 üstünde)", "0,73 (Gazipaşa, ortalamanın %27 altında)",
-                      "19 ilçe ortalamanın altında, 24 ilçe üstünde", "147 poliçenin 43 tanesinde artırma"):
+        for parca in (f"{max(k):.2f} (Burdur Merkez, ortalamanın %{round(max(k) * 100 - 100)} üstünde)".replace(".", ",", 1),
+                      f"{min(k):.2f} (Gazipaşa, ortalamanın %{round(100 - min(k) * 100)} altında)".replace(".", ",", 1),
+                      f"{alt} ilçe ortalamanın altında, {ust} ilçe üstünde",
+                      f"{t['artir'] + t['koru'] + t['azalt']} poliçenin {t['artir']} tanesinde artırma"):
             self.assertIn(parca, ozet)
         self.assertEqual(len(ozet.split(". ")), 4)
         self.assertNotRegex(ozet, r"\bTL\b|₺|POL-")
