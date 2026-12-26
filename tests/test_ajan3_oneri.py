@@ -13,7 +13,9 @@ from src.ajan3_tr61 import portfoy_grupla
 
 ROOT = Path(__file__).resolve().parents[1]
 DASK, KONUT, IS_YERI, BURDUR = "POL-00059", "POL-00042", "POL-00203", "BURDUR/MERKEZ"
-# docs/coklu-arac-testi.md içinde Codex ve Claude Code'un yazdığı cümleler.
+# docs/coklu-arac-testi.md içinde Codex ve Claude Code'un yazdığı cümleler. O günkü arşivle yazıldıkları için
+# değişen sayılar DONMUS'ta sabittir: ilçe: (katsayı, son 10 yıldaki deprem). Arşiv yenilenince test bozulmaz.
+DONMUS = {"Gölhisar": (1.22, 127), "Çeltikçi": (0.76, 11)}
 AJAN_CUMLELERI = (
     ("BURDUR/GOLHISAR", "Gölhisar’da beklenen 0,35 g yer ivmesi ve son 10 yıldaki 127 deprem riski yükseltiyor. Önce süresi "
      "dolmuş 3 poliçe yenilenmeli, sonra 3 poliçede mevcut teminat korunmalı."),
@@ -52,16 +54,24 @@ class OneriDenetimTests(unittest.TestCase):
         skill = (ROOT / "skills/ajan2-teminat-onerisi/SKILL.md").read_text(encoding="utf-8")
         cls.iyi = dict(zip((DASK, KONUT, IS_YERI, BURDUR), [s[2:] for s in skill.splitlines() if s.startswith("> ")]))
 
+        cls.ornekler = [(cls.veri[k], metin) for k, metin in cls.iyi.items()]
+        for k, metin in AJAN_CUMLELERI:
+            veri = cls.veri[k]
+            katsayi, deprem = DONMUS[veri["ilce"]]
+            cls.ornekler.append(({**veri, "deprem_10": deprem, "oranlar": {**veri["oranlar"], "ortalama": katsayi},
+                                  "adli": {**veri["adli"], "katsayı": [katsayi]}}, metin))
+
     def sorun(self, anahtar, metin):
-        return "; ".join(ajan3_oneri.cumleyi_denetle(metin, self.veri[anahtar]))
+        veri = self.veri[anahtar] if isinstance(anahtar, str) else anahtar
+        return "; ".join(ajan3_oneri.cumleyi_denetle(metin, veri))
 
     def test_gercek_ajan_cumleleri_kabul_edilir(self):
-        for anahtar, metin in (*self.iyi.items(), *AJAN_CUMLELERI):
+        for anahtar, metin in self.ornekler:
             with self.subTest(metin):
                 self.assertEqual(self.sorun(anahtar, metin), "")
 
     def test_her_sayi_degisikligi_yakalanir(self):
-        for anahtar, metin in (*self.iyi.items(), *AJAN_CUMLELERI):
+        for anahtar, metin in self.ornekler:
             for m in re.finditer(r"\d+", metin):
                 if metin[m.start():].startswith("10 yıl"):
                     continue
@@ -94,6 +104,21 @@ class OneriDenetimTests(unittest.TestCase):
         self.assertIn("artır önerilmiş", self.sorun(IS_YERI, self.iyi[IS_YERI].replace("azaltılabilir", "artırılmalı")))
         risk = self.iyi[DASK].replace("6,2 km uzakta", "6,2 km uzakta, bu riski artırıyor")
         self.assertEqual(self.sorun(DASK, risk), "")
+
+    def test_suresi_dolmus_police_devam_ediyor_yazilamaz(self):
+        d = self.iyi[DASK]
+        self.assertIn("22 Mart 2025'te dolmuş", d)
+        for yanlis in ("22 Mart 2025'te devam ediyor", "22 Mart 2025'e kadar sürüyor", "22 Mart 2025'te dolmamış"):
+            with self.subTest(yanlis):
+                self.assertIn("devam ediyor yazılmış", self.sorun(DASK, d.replace("22 Mart 2025'te dolmuş", yanlis)))
+        self.assertEqual(self.sorun(DASK, d.replace("2025'te dolmuş", "2025'te dolduğu için artık geçerli değil")), "")
+
+    def test_olumsuz_yan_cumle_reddedilir(self):
+        d, b = self.iyi[DASK], self.iyi[BURDUR]
+        self.assertIn("kararın tersi", self.sorun(DASK, d.replace("korunmalı.", "korunması öncelik olmamalı.")))
+        eki = b.rstrip(".") + ". Öncelik süresi dolan 5 poliçenin yenilenmesi {}."
+        self.assertIn("kararın tersi", self.sorun(BURDUR, eki.format("olmamalı")))
+        self.assertEqual(self.sorun(BURDUR, eki.format("olmalı")), "")
 
     def test_diger_kurallar(self):
         d, k = self.iyi[DASK], self.iyi[KONUT]
