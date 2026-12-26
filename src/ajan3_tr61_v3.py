@@ -1,4 +1,4 @@
-"""TR61 v3 bağımsız denetimi: ortalaması 1 olan katsayı (#112) ve teminat kararı (#110).
+"""TR61 v3 bağımsız denetimi: ortalaması 1 olan katsayı (#112), teminat kararı (#110) ve öneriler (#111).
 
 Ajan 2'nin hesap kodunu çağırmaz. Risk puanı yalnızca deprem, fay ve nüfus verisinden gelir;
 bina yaşı ve poliçe türü katsayıya girmez, bina yaşı yalnızca poliçenin teminat kararında kullanılır.
@@ -10,14 +10,16 @@ import re
 from statistics import median
 
 if __package__:
-    from .ajan3_tr61 import (BRANSLAR, ILCELER, NUFUS_REF, ONERILER, ajan1_girdileri, kapsam_dogrula,
+    from .ajan3_tr61 import (BRANSLAR, ILCELER, NUFUS_REF, ajan1_girdileri, kapsam_dogrula,
                              nufus_katkisi, nufus_oku, portfoy_grupla, satirlari_denetle, sayisal,
-                             tehlike_bilesenleri)
+                             taze, tehlike_bilesenleri, utc)
+    from .ajan3_oneri import onerileri_denetle
     from .simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 else:
-    from ajan3_tr61 import (BRANSLAR, ILCELER, NUFUS_REF, ONERILER, ajan1_girdileri, kapsam_dogrula,
+    from ajan3_tr61 import (BRANSLAR, ILCELER, NUFUS_REF, ajan1_girdileri, kapsam_dogrula,
                             nufus_katkisi, nufus_oku, portfoy_grupla, satirlari_denetle, sayisal,
-                            tehlike_bilesenleri)
+                            taze, tehlike_bilesenleri, utc)
+    from ajan3_oneri import onerileri_denetle
     from simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 
 
@@ -30,10 +32,9 @@ AGIRLIKLAR = {"pga": 30, "fault": 10, "density": 5, "frequency": 10,
               "maximum": 10, "mean": 5, "depth": 5, "energy": 10}
 KARAR_TURLERI = ("DASK", "Konut", "İş Yeri")
 SUTUNLAR = {"police_id", "il", "ilce", "il_anahtari", "police_turu", "bina_yasi",
-            "teminat_tutari", "deprem_teminati"}
+            "teminat_tutari", "deprem_teminati", "bitis_tarihi"}
 TL_TUTARI = re.compile(r"₺\s*\d|\d\s*(?:₺|(?:TL|lira)\b)", re.IGNORECASE)
 CIKTI = "payload.output"
-DENETLENMEMIS = "Ajan 3 cümle denetimi (#111) henüz yok, denetlenmemiş öneri onaylanamaz"
 
 
 def policeleri_oku(yol, sutunlar=SUTUNLAR):
@@ -192,6 +193,7 @@ def referansi_denetle(referans, riskler, ortalama, gruplar, hatalar):
 
 
 def kararlari_denetle(cikti, secili, katsayilar, gruplar, hatalar):
+    """Kararları denetle, {poliçe kimliği: bağımsız hesaplanan karar} döndür."""
     degerler = {tur: [] for tur in KARAR_TURLERI}
     for _, policeler in gruplar.values():
         for police in policeler:
@@ -243,12 +245,13 @@ def kararlari_denetle(cikti, secili, katsayilar, gruplar, hatalar):
     ozet = cikti.get("teminat_ozeti")
     if not isinstance(ozet, dict):
         hatalar[f"{CIKTI}.teminat_ozeti"] = "JSON nesnesi olmalı"
-        return
+        return beklenen
     karsilastir(ozet, {
         "kural": KARAR_KURALI, "tur_medyanlari": medyanlar,
         "artir": kararlar.count("artır"), "koru": kararlar.count("koru"), "azalt": kararlar.count("azalt"),
         "kasko_deprem_teminati_var": kasko.count(True), "kasko_deprem_teminati_yok": kasko.count(False),
         "trafik_kapsam_disi": len(trafik)}, f"{CIKTI}.teminat_ozeti", hatalar)
+    return beklenen
 
 
 def ilce_eklerini_denetle(cikti, secili, hatalar):
@@ -264,28 +267,16 @@ def ilce_eklerini_denetle(cikti, secili, hatalar):
             continue
         branslar = satir["branslar"]
         policeler = secili.get((satir.get("il_anahtari"), satir.get("ilce_anahtari")), [])
-        for ad, metinler in ONERILER.items():
+        for ad in ("DASK", "Konut"):
             brans = branslar.get(ad.lower()) if isinstance(branslar, dict) else None
             adet = sum(p["police_turu"] == ad for p in policeler)
             if not isinstance(brans, dict) or not esit(brans.get("police_sayisi"), adet):
                 hatalar[f"{yol}.branslar.{ad.lower()}"] = f"poliçe sayısı CSV ile uyuşmuyor (beklenen {adet})"
-            elif brans.get("police_onerisi") not in (None, *metinler):
-                hatalar[f"{yol}.branslar.{ad.lower()}.police_onerisi"] = DENETLENMEMIS
+            elif brans.get("police_onerisi") is not None:
+                hatalar[f"{yol}.branslar.{ad.lower()}.police_onerisi"] = "V3'te branş öneri metni bulunmaz (#111)"
 
 
-def onerileri_denetle(cikti, hatalar):
-    """Cümle denetimi (#111) eklenene kadar, ajanın yazdığı öneri metni denetlenmeden onaylanmaz."""
-    sabit = ("Deprem teminatı ve bina dayanımı öncelikli incelensin",
-             "Deprem teminatı ve mevcut limitler gözden geçirilsin",
-             "Mevcut teminatlar düzenli olarak gözden geçirilsin")
-    for liste, alan, izinli in (("bolge_riskleri", "police_onerisi", (None, *sabit)),
-                                ("teminat_kararlari", "oneri", (None,))):
-        for sira, satir in enumerate(cikti.get(liste) or []):
-            if isinstance(satir, dict) and satir.get(alan) not in izinli:
-                hatalar[f"{CIKTI}.{liste}[{sira}].{alan}"] = DENETLENMEMIS
-
-
-def denetle_tr61_v3(cikti, ajan1, run_id, policeler, simdi, referans_policeler=None):
+def denetle_tr61_v3(cikti, ajan1, run_id, policeler, simdi, referans_policeler=None, olusturma=None):
     if policeler is None or ajan1 is None:
         return {"tr61_girdileri": "Aynı koşunun Ajan 1 zarfı ve kullanılan poliçe CSV'si gerekli"}
     hatalar = {yol: "V3 çıktısında TL fiyat bulunamaz" for yol in fiyat_alanlari(cikti)}
@@ -314,9 +305,14 @@ def denetle_tr61_v3(cikti, ajan1, run_id, policeler, simdi, referans_policeler=N
         } for k, grup in secili.items()}
         hatalar.update(satirlari_denetle(cikti, beklenen, simdi))
         referansi_denetle(referans, riskler, ortalama, gruplar, hatalar)
-        kararlari_denetle(cikti, secili, katsayilar, gruplar, hatalar)
+        kararlar = kararlari_denetle(cikti, secili, katsayilar, gruplar, hatalar)
         ilce_eklerini_denetle(cikti, secili, hatalar)
-        onerileri_denetle(cikti, hatalar)
+        # Sürenin dolup dolmadığı, Ajan 2 mesajının üretildiği güne göre değerlendirilir.
+        taze(olusturma, simdi, "Ajan 2 mesajı")
+        hatalar.update(onerileri_denetle(cikti, {
+            k: (tehlikeler[k], riskler[k], ortalama, katsayilar[k], grup,
+                {p["police_id"].strip(): kararlar[p["police_id"].strip()] for p in grup if p["police_id"].strip() in kararlar})
+            for k, grup in secili.items()}, utc(olusturma).date()))
     except (OSError, csv.Error, KeyError, AttributeError, TypeError, ValueError, OverflowError) as hata:
         hatalar["tr61_girdileri"] = f"Bağımsız hesap yapılamadı ({hata})"
     return hatalar
@@ -406,6 +402,8 @@ def rapor_v3(cikti):
         k = sayim.get((s["il_anahtari"], s["ilce_anahtari"]), {})
         satirlar.append(f"| {konum(s)} | {s['police_sayisi']} | {tr(s['risk_skoru'], 1)} | {tr(s['prim_katsayisi'])} "
                         f"| {yon} | {k.get('artır', 0)} | {k.get('koru', 0)} | {k.get('azalt', 0)} |")
+    satirlar += ["", "## İlçe önerileri", ""]
+    satirlar += [f"- **{konum(s)}:** {' '.join(s['police_onerisi'].split())}" for s in sirali]
     return satirlar + [
         "", "## Kapsam", "",
         f"Trafik poliçeleri ({ozet['trafik_kapsam_disi']}) teminat kararının dışındadır. Kasko poliçelerinin "

@@ -1,4 +1,4 @@
-"""Ajan 3'ün TR61 v3 katsayı (#112) ve teminat kararı (#110) denetimi."""
+"""Ajan 3'ün TR61 v3 katsayı (#112), teminat kararı (#110) ve öneri (#111) denetimi."""
 import contextlib
 import copy
 import csv
@@ -7,12 +7,13 @@ import io
 import json
 import math
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from src import ajan2_analiz, ajan2_tr61_v3, ajan3_denetim, ajan3_tr61_v3
+from src import ajan2_analiz, ajan2_oneri, ajan3_denetim, ajan3_tr61_v3
 from src.ajan3_denetim import denetle, raporla
 from src.simulasyon import il_anahtari_uret
 
@@ -20,10 +21,27 @@ from src.simulasyon import il_anahtari_uret
 ROOT = Path(__file__).resolve().parents[1]
 ARSIV = ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
 PORTFOY = ROOT / "data/policeler-tr61.csv"
-# #112'de 25 Aralık'ta istenen ağırlıklar. Ajan 2 henüz eski ağırlıkları kullanıyorsa testte uygulanır,
-# Ajan 2 güncellendiğinde aynı sonucu verdiği için değişiklik gerektirmez.
-YENI = {k: v / 0.85 for k, v in {"pga": 30, "fault": 10, "density": 5, "frequency": 10,
-                                 "maximum": 10, "mean": 5, "depth": 5, "energy": 10}.items()}
+
+
+def ornek_oneriler(bilgiler):
+    """Ajanın yerine geçen örnek öneriler: {ilçe anahtarı veya poliçe kimliği: cümle}."""
+    metinler = {}
+    for ad, b, policeler in bilgiler:
+        p = b["policeler"]
+        isler = [f"süresi dolmuş {p['suresi_dolmus']} poliçe yenilenmeli"] if p["suresi_dolmus"] else []
+        isler += [f"{p[k]} poliçenin teminatı {fiil}" for k, fiil in
+                  (("artir", "artırılmalı"), ("koru", "korunmalı"), ("azalt", "azaltılabilir")) if p[k]]
+        metinler[ad] = (f"{b['ilce']} ilçesinde katsayı {b['katsayi']}, en yakın fay {b['en_yakin_fay']} uzakta. "
+                        + ("Önce " + ", sonra ".join(isler) if isler else "Teminatlar gözden geçirilmeli") + ".")
+        for kimlik, q in policeler.items():
+            is_ = {"artır": "teminat artırılmalı", "koru": "teminat korunmalı", "azalt": "teminat azaltılabilir"}[q["karar"]]
+            if q["deprem_teminati"] == "yok":
+                is_ = "deprem teminatı eklenmeli"
+            sure = (f"Süresi {q['bitis_tarihi']} tarihinde dolmuş; önce yenilenmeli, sonra " if q["suresi_dolmus"]
+                    else f"Poliçe {q['bitis_tarihi']} tarihine kadar geçerli, ")
+            metinler[kimlik] = (f"{q['bina_yasi']} yaşındaki binanın teminatı {q['teminat_duzeyi']}, "
+                                f"en yakın fay {b['en_yakin_fay']} uzakta. {sure}{is_}.")
+    return metinler
 
 
 def ilce(satir):
@@ -48,7 +66,7 @@ class V3DenetimTests(unittest.TestCase):
         cls.analiz = cls.ajan2(cls.policeler)
 
     @classmethod
-    def ajan2(cls, policeler, referans=None, yeni=True):
+    def ajan2(cls, policeler, referans=None, onerili=True):
         """Ajan 2'yi gerçek CSV ile çalıştır, mesajını döndür."""
         with TemporaryDirectory() as tmp, patch.object(ajan2_analiz, "datetime", wraps=datetime) as saat, \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -57,19 +75,17 @@ class V3DenetimTests(unittest.TestCase):
             yaz(tmp / "p.csv", policeler)
             if referans:
                 yaz(tmp / "r.csv", referans)
-            agirlik = patch.object(ajan2_tr61_v3, "WEIGHTS", {**YENI, "age": 0, "branch": 0}, create=True)
-            with agirlik if yeni else contextlib.nullcontext():
-                tamam = ajan2_analiz.run_analysis(
-                    ARSIV, tmp / "p.csv", tmp / "a2.json", tmp / "red.json", tr61_v3=True,
-                    allow_subset=len({ilce(p) + p["il_anahtari"] for p in policeler}) < 43,
-                    reference_path=tmp / "r.csv" if referans else None)
+            tamam = ajan2_analiz.run_analysis(
+                ARSIV, tmp / "p.csv", tmp / "a2.json", tmp / "red.json", tr61_v3=True,
+                allow_subset=len({ilce(p) + p["il_anahtari"] for p in policeler}) < 43,
+                reference_path=tmp / "r.csv" if referans else None)
             if not tamam:
                 raise AssertionError((tmp / "red.json").read_text(encoding="utf-8"))
             mesaj = json.loads((tmp / "a2.json").read_text(encoding="utf-8"))
-        if yeni:
-            for satir in mesaj["payload"]["output"]["bolge_riskleri"]:
-                for ad in ("age", "branch"):
-                    satir["bilesenler"].pop(ad, None)
+        if onerili:
+            tehlikeler = cls.ham["payload"]["output"]["ilce_tehlike_ozeti"]
+            bilgiler, _, bugun = ajan2_oneri.build_facts(mesaj, tehlikeler, policeler)
+            ajan2_oneri.attach(mesaj, ornek_oneriler(bilgiler), policeler, bugun)
         return mesaj
 
     def denet(self, mesaj, policeler=None, referans=None):
@@ -96,11 +112,7 @@ class V3DenetimTests(unittest.TestCase):
         self.assertAlmostEqual(math.fsum(katsayilar) / 43, 1, delta=0.01)
 
     def test_eski_formul_reddedilir(self):
-        mesaj = self.ajan2(self.policeler, yeni=False)
-        if "age" not in mesaj["payload"]["output"]["bolge_riskleri"][0]["bilesenler"]:
-            self.skipTest("Ajan 2 yeni formüle geçmiş")
-        sonuc = self.denet(mesaj)
-        self.assertEqual(sonuc["durum"], "red")
+        sonuc = self.boz(lambda c: c["bolge_riskleri"][0]["bilesenler"].update(age=0.4, branch=0.5))
         self.assertIn("risk puanından çıkarılmalı", sonuc["gerekce"])
 
     def test_tutarli_ama_yanlis_risk_reddedilir(self):
@@ -197,13 +209,53 @@ class V3DenetimTests(unittest.TestCase):
             with self.subTest(alan):
                 self.assertEqual(self.boz(degistir)["sorunlu_alanlar"], [alan])
 
-    def test_denetlenmemis_oneri_onaylanmaz(self):
-        for liste, alan in (("bolge_riskleri", "police_onerisi"), ("teminat_kararlari", "oneri")):
-            sonuc = self.boz(lambda c: c[liste][0].update({alan: "En yakın fay 1 km uzakta, teminat artırılmalı."}))
-            self.assertEqual(sonuc["sorunlu_alanlar"], [f"payload.output.{liste}[0].{alan}"])
+    def test_cumleler_eklenmeden_onay_yok(self):
+        sonuc = self.denet(self.ajan2(self.policeler, onerili=False))
+        self.assertEqual(sonuc["durum"], "red")
+        self.assertTrue(all(".oneri_durumu." in alan for alan in sonuc["sorunlu_alanlar"]), sonuc["sorunlu_alanlar"])
+        self.boz(lambda c: c["bolge_riskleri"][0].update(police_onerisi=None))
+        self.boz(lambda c: c["oneri_durumu"].update(cumle_sayisi=1))
+
+    def test_degistirilen_sayi_reddedilir(self):
+        """#111: cümledeki bir sayı bilerek değiştirildiğinde Ajan 3 red verir."""
+        cikti = self.analiz["payload"]["output"]
+        i = next(n for n, k in enumerate(cikti["teminat_kararlari"]) if k["karar"] and k["suresi_dolmus"])
+        for liste, sira, alan in (("bolge_riskleri", 0, "police_onerisi"), ("teminat_kararlari", i, "oneri")):
+            metin = cikti[liste][sira][alan]
+            for m in re.finditer(r"\d+(?:,\d+)?", metin):
+                yeni = m.group()[:-1] + str((int(m.group()[-1]) + 3) % 10)
+                bozuk = metin[:m.start()] + yeni + metin[m.end():]
+                with self.subTest(bozuk):
+                    sonuc = self.boz(lambda c: c[liste][sira].update({alan: bozuk}))
+                    self.assertEqual(sonuc["sorunlu_alanlar"], [f"payload.output.{liste}[{sira}].{alan}"])
+
+    def test_cumledeki_karar_yonu_ve_sure(self):
+        kararlar = self.analiz["payload"]["output"]["teminat_kararlari"]
+        i = next(n for n, k in enumerate(kararlar) if k["karar"] == "koru" and k["suresi_dolmus"])
+        metin = kararlar[i]["oneri"]
+        for eski, yeni in (("korunmalı", "azaltılmalı"), ("korunmalı", "korunmamalı"),
+                           ("önce yenilenmeli, sonra teminat korunmalı", "teminat korunmalı, sonra yenilenmeli")):
+            with self.subTest(yeni):
+                self.assertIn(eski, metin)
+                self.boz(lambda c: c["teminat_kararlari"][i].update(oneri=metin.replace(eski, yeni)))
+        for alan, deger in (("suresi_dolmus", False), ("bitis_tarihi", "2030-01-01")):
+            self.assertEqual(self.boz(lambda c: c["teminat_kararlari"][i].update({alan: deger}))["sorunlu_alanlar"],
+                             [f"payload.output.teminat_kararlari[{i}].{alan}"])
+
+    def test_yalniz_ilce_adi_degisen_cumle_reddedilir(self):
+        ayni = "{} ilçesindeki poliçeler gözden geçirilmeli."
+        def degistir(c):
+            for satir in c["bolge_riskleri"][:2]:
+                satir["police_onerisi"] = ayni.format(satir["ilce"])
+        self.assertIn("aynı cümle", self.boz(degistir)["gerekce"])
+
+    def test_kasko_onerisi_reddedilir(self):
+        kararlar = self.analiz["payload"]["output"]["teminat_kararlari"]
+        i = next(n for n, k in enumerate(kararlar) if k["police_turu"] == "Kasko")
+        self.assertIn("Kasko için öneri", self.boz(lambda c: c["teminat_kararlari"][i].update(oneri="x"))["gerekce"])
 
     def test_bozuk_yapi_cokme_yerine_red_uretir(self):
-        for alan in ("katsayi_referansi", "teminat_kararlari", "teminat_ozeti", "nufus_data_ref", "kapsam"):
+        for alan in ("katsayi_referansi", "teminat_kararlari", "teminat_ozeti", "nufus_data_ref", "kapsam", "oneri_durumu"):
             for deger in (None, [], {}, "x", 5, [None]):
                 with self.subTest(alan=alan, deger=deger):
                     self.boz(lambda c: c.update({alan: deger}))
@@ -217,6 +269,8 @@ class V3DenetimTests(unittest.TestCase):
         self.assertIn("%30 üstünde", rapor)
         self.assertNotIn("Uyarı", rapor)
         self.assertNotIn("POL-", rapor)
+        for satir in self.analiz["payload"]["output"]["bolge_riskleri"]:
+            self.assertIn(satir["police_onerisi"], rapor)
         self.assertNotRegex(rapor, r"\bTL\b|₺")
 
         # Deprem teminatı olmayan Konut ve İş Yeri poliçelerinin tamamı "artır" çıkar.

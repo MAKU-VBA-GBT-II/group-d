@@ -155,7 +155,8 @@ def denetle(mesaj, simdi, ajan1_mesaji=None, policeler=None, referans_policeler=
     bolge = ajan1_cikti.get("bolge") if isinstance(ajan1_cikti, dict) else None
     tr61 = isinstance(bolge, dict) and bolge.get("kod") == "TR61"
     if cikti.get("model") == MODEL_V3:
-        hatalar.update(denetle_tr61_v3(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi, referans_policeler))
+        hatalar.update(denetle_tr61_v3(cikti, ajan1_mesaji, zarf.get("run_id"), policeler, simdi, referans_policeler,
+                                       zarf.get("created_at")))
         sonuc = karar(hatalar)
         if not hatalar:
             sonuc.update(yonetici_ozeti(cikti))
