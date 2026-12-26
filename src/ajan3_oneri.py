@@ -23,11 +23,13 @@ DIGER_IS = r"\b(?:güncelle|gözden geçir|kontrol e|incele)"
 DURUM_EKI = re.compile(r"(?:[ıiuü]yor(?:lar|ler)?|makta(?:dır)?|mekte(?:dir)?|[ae]n|d[ıiuü]ğ\w*)$")
 OLUMSUZ_EK = re.compile(r"m[ae](?:m[ae]|z|d[ae]n|y[ıi]n|s[ıi]n(?:l[ae]r)?$)|m[ıiuü]yor")
 OLUMSUZ_SOZ = re.compile(r"[^.;,]{0,40}?\b(?:gerek (?:yok|değil|kalma)|gerekli değil|gereksiz|gerekm(?:ez|iyor)"
-                         r"|öner(?:il)?m(?:ez|iyor)|değil|yanlış|(?:doğru|uygun) ol(?:maz|mayabilir))")
+                         r"|öner(?:il)?m(?:ez|iyor)|değil|yanlış|(?:doğru|uygun) ol(?:maz|mayabilir)|olmama(?:lı|sı)|olmasın)\b")
 EK_TEMINAT = r"deprem (?:ek )?teminat"
 TEMINAT_YOK = rf"{EK_TEMINAT}\w* (?:yok|bulunmu|bulunma|olma[yd]|eksik|ekle)|eksik {EK_TEMINAT}"
 TEMINAT_VAR = rf"{EK_TEMINAT}\w* (?:var\b|mevcut|bulunuyor|bulunan)"
 DOLMUS = r"\bsüresi[^.;]{0,40}?\b(?:dol(?:muş|du|an)|bitmiş|geçmiş|sona er(?:miş|di|en))"
+SURUYOR = (r"\bsüresi[^.;,]{0,40}?\b(?:devam e[dt]|sür(?:üyor|mekte)|dolma(?:mış|dı|yan|dan)|geçerli(?! değil))"
+           r"|\btarihine kadar geçerli(?! değil)|\bh[aâ]l[aâ] geçerli(?! değil)|\byürürlükte(?! değil)")
 YASAK = (("fiyat veya prim yazılamaz", r"₺|\b(?:tl|lira\w*|prim\w*|fiyat\w*|ücret\w*)\b"),
          ("ödeme garantisi verilemez", r"\b(?:garanti\w*|kesinlikle|karşılan(?:ır|acak)\w*|öden(?:ir|ecek)\w*)\b"),
          ("poliçe numarası yazılamaz", r"\bpol-?\d"))
@@ -225,6 +227,9 @@ def cumleyi_denetle(oneri, veri):
     if veri["dolmus"]:
         if "yenile" not in isler or any(yer < isler["yenile"] for yer in isler.values()):
             sorunlar.append("süresi dolmuş, önce yenileme önerilmeli")
+        # İlçe önerisinde süresi dolmamış poliçeler de olabilir; oradaki sayılar ayrıca denetlenir.
+        if veri["karar"] and re.search(SURUYOR, metin):
+            sorunlar.append("süresi dolmuş, devam ediyor yazılmış")
     elif re.search(DOLMUS, metin):
         sorunlar.append("süresi dolmamış, dolmuş yazılmış")
     return sorunlar
