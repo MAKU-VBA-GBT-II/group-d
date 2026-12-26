@@ -731,6 +731,145 @@ class Ajan1AfadCatalogTests(unittest.TestCase):
         ):
             self.assertIn(fmt(val), readme)
 
+    def test_pdf_earthquake_source_html_uses_turkish_thousands_separator(self):
+        """PDF kaynak tablosunda binlik ayırıcı virgül değil nokta olmalı (#121)."""
+        import json
+        import tr61_rapor
+
+        ozet = json.loads((ROOT / "data/ajan1/tr61/tr61-deprem-ozet.json").read_text(encoding="utf-8"))
+        ko = ozet["kaynak_ozeti"]
+        pdf_html = tr61_rapor._build_earthquake_source_html(ko)
+
+        for val in (
+            ko["kandilli"]["ham_tekil_kayit"],
+            ko["afad"]["ham_tekil_kayit"],
+            ko["iki_kaynakta_ortak"],
+            ko["toplam_tekil_kayit"],
+            ko["afad"]["deniz_elendi"],
+        ):
+            self.assertIn(f"{int(val):,}".replace(",", "."), pdf_html)
+            self.assertNotIn(f"{int(val):,}", pdf_html)
+
+    def test_live_incremental_run_preserves_baseline_and_only_counts_new_shared(self):
+        """
+        Artımlı canlı koşuda arşivdeki ortak depremler canlı AFAD servisinden tekrar geldiğinde
+        iki kez sayılmamalı ve tabandaki tekil toplam değişmemeli; yalnız tabandaki en yeni
+        AFAD tarihinden sonraki yeni ortak depremler `iki_kaynakta_ortak` sayısını artırmalı (#121).
+        """
+        import json
+
+        baseline_path = ROOT / "data/ajan1/tr61/tr61-deprem-arsivi-task-result.json"
+        baseline_data = json.loads(baseline_path.read_text(encoding="utf-8"))
+        base_out = baseline_data["payload"]["output"]
+        base_ko = base_out["kaynak_ozeti"]
+        base_recs = base_out["kayitlar"]
+
+        # Arşivde zaten bulunan son 15 Kandilli depreminin AFAD APIv2 kopyalarını üret
+        kandilli_recent = [r for r in base_recs if r.get("kaynak") == "kandilli"][:15]
+        replay_afad_items = [
+            {
+                "eventID": f"REPLAY-{i}",
+                "location": f"{r['ilce']} ({r['il']})",
+                "latitude": str(r["enlem"]),
+                "longitude": str(r["boylam"]),
+                "depth": str(r["derinlik_km"]),
+                "type": r.get("buyukluk_turu") or "ML",
+                "magnitude": str(r["buyukluk"]),
+                "province": r["il"],
+                "district": r["ilce"],
+                "date": r["olay_zamani"].replace("Z", ""),
+            }
+            for i, r in enumerate(kandilli_recent, start=1)
+        ]
+
+        now = ajan1_toplayici.utc_now_iso()
+        checker = mock.Mock(return_value=AccessDecision(AccessStatus.ALLOWED, "OK", now))
+        afad_replay_mock = mock.Mock(return_value=(0, replay_afad_items, ""))
+
+        # 1. Yalnız eski ortakların canlı AFAD tekrarı geldiğinde sayılar tabanla birebir aynı kalmalı
+        res_replay, _ = ajan1_arsiv.collect_region_archive(
+            region_code="TR61",
+            include_live=True,
+            include_hazard=False,
+            full_refresh=False,
+            baseline_json_path=baseline_path,
+            wait_sec=0,
+            robots_checker=checker,
+            kandilli_live_fetcher=lambda _: (0, "", ""),
+            afad_apiv2_fetcher=afad_replay_mock,
+            sleep_fn=lambda _: None,
+        )
+        afad_replay_mock.assert_called_once()
+        ko_replay = res_replay["payload"]["output"]["kaynak_ozeti"]
+        self.assertEqual(ko_replay["toplam_tekil_kayit"], base_ko["toplam_tekil_kayit"])
+        self.assertEqual(res_replay["payload"]["output"]["kayit_sayisi"], base_ko["toplam_tekil_kayit"])
+        self.assertEqual(ko_replay["iki_kaynakta_ortak"], base_ko["iki_kaynakta_ortak"])
+        self.assertEqual(ko_replay["kandilli"]["ham_tekil_kayit"], base_ko["kandilli"]["ham_tekil_kayit"])
+        self.assertEqual(ko_replay["afad"]["ham_tekil_kayit"], base_ko["afad"]["ham_tekil_kayit"])
+
+        # 2. Tabandaki en yeni AFAD tarihinden SONRA yeni bir ortak deprem + yeni bir yalnız-AFAD depremi geldiğinde
+        latest_afad_dt = datetime.fromisoformat(
+            base_ko["afad"]["tarih_araligi_utc"]["en_yeni"].replace("Z", "+00:00")
+        )
+        new_shared_utc = latest_afad_dt + timedelta(hours=3)
+        new_shared_trt = new_shared_utc.astimezone(ajan1_toplayici.TRT_OFFSET)
+        new_afad_only_utc = latest_afad_dt + timedelta(hours=5)
+
+        kandilli_live_text = (
+            f"{new_shared_trt.strftime('%Y.%m.%d %H:%M:%S')}  37.7200   30.2900        8.0      -.-  2.9  -.-   "
+            "MERKEZ (BURDUR)                                   İlksel\n"
+        )
+        afad_items_with_new = replay_afad_items + [
+            {
+                "eventID": "NEW-SHARED-1",
+                "location": "Merkez (Burdur)",
+                "latitude": "37.7210",
+                "longitude": "30.2910",
+                "depth": "8.2",
+                "type": "ML",
+                "magnitude": "2.9",
+                "province": "Burdur",
+                "district": "Merkez",
+                "date": (new_shared_utc + timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%S"),
+            },
+            {
+                "eventID": "NEW-AFAD-ONLY-1",
+                "location": "Kaş (Antalya)",
+                "latitude": "36.2000",
+                "longitude": "29.6300",
+                "depth": "10.0",
+                "type": "ML",
+                "magnitude": "2.4",
+                "province": "Antalya",
+                "district": "Kaş",
+                "date": new_afad_only_utc.strftime("%Y-%m-%dT%H:%M:%S"),
+            },
+        ]
+
+        res_new, _ = ajan1_arsiv.collect_region_archive(
+            region_code="TR61",
+            include_live=True,
+            include_hazard=False,
+            full_refresh=False,
+            baseline_json_path=baseline_path,
+            wait_sec=0,
+            robots_checker=checker,
+            kandilli_live_fetcher=lambda _: (0, kandilli_live_text, ""),
+            afad_apiv2_fetcher=lambda _: (0, afad_items_with_new, ""),
+            sleep_fn=lambda _: None,
+        )
+        ko_new = res_new["payload"]["output"]["kaynak_ozeti"]
+        self.assertEqual(ko_new["toplam_tekil_kayit"], base_ko["toplam_tekil_kayit"] + 2)
+        self.assertEqual(ko_new["iki_kaynakta_ortak"], base_ko["iki_kaynakta_ortak"] + 1)
+        self.assertEqual(ko_new["kandilli"]["ham_tekil_kayit"], base_ko["kandilli"]["ham_tekil_kayit"] + 1)
+        self.assertEqual(ko_new["afad"]["ham_tekil_kayit"], base_ko["afad"]["ham_tekil_kayit"] + 2)
+        self.assertEqual(
+            ko_new["kandilli"]["ham_tekil_kayit"]
+            + ko_new["afad"]["ham_tekil_kayit"]
+            - ko_new["iki_kaynakta_ortak"],
+            ko_new["toplam_tekil_kayit"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

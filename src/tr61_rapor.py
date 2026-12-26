@@ -733,11 +733,14 @@ def _build_earthquake_source_html(kaynak_ozeti: Optional[Dict[str, Any]]) -> str
         lo, hi = r.get("en_eski"), r.get("en_yeni")
         return f"{str(lo)[:10]} – {str(hi)[:10]}" if lo and hi else "—"
 
+    def _fmt_int(val: Any) -> str:
+        return f"{int(val):,}".replace(",", ".")
+
     k_cnt = int(k.get("ham_tekil_kayit", k.get("arsivdeki_kayit", 0)))
     a_cnt = int(a.get("ham_tekil_kayit", a.get("arsivdeki_kayit", 0)))
     a_deniz = int(a.get("deniz_elendi") or 0)
     afad_note = (
-        f"Karasal TR61 (deniz dışı; {a_deniz} açık deniz kaydı hariç)"
+        f"Karasal TR61 (deniz dışı; {_fmt_int(a_deniz)} açık deniz kaydı hariç)"
         if a_deniz > 0
         else "Karasal TR61 (açık deniz kayıtları hariç)"
     )
@@ -768,13 +771,13 @@ def _build_earthquake_source_html(kaynak_ozeti: Optional[Dict[str, Any]]) -> str
         "<th>Açıklama</th>"
         "</tr></thead>"
         "<tbody>"
-        f"<tr><td>Kandilli (B.Ü. KRDAE-BDTİM)</td><td class='sayi'>{k_cnt:,}</td>"
+        f"<tr><td>Kandilli (B.Ü. KRDAE-BDTİM)</td><td class='sayi'>{_fmt_int(k_cnt)}</td>"
         f"<td>{html.escape(_rng(k))}</td><td>Tarihsel arşiv (zeqdb) + canlı bülten</td></tr>"
-        f"<tr><td>AFAD (Deprem Kataloğu + APIv2)</td><td class='sayi'>{a_cnt:,}</td>"
+        f"<tr><td>AFAD (Deprem Kataloğu + APIv2)</td><td class='sayi'>{_fmt_int(a_cnt)}</td>"
         f"<td>{html.escape(_rng(a))}</td><td>{html.escape(afad_note)}</td></tr>"
-        f"<tr><td>İki kaynakta ortak (tek sayılan)</td><td class='sayi'>{int(ortak):,}</td>"
+        f"<tr><td>İki kaynakta ortak (tek sayılan)</td><td class='sayi'>{_fmt_int(ortak)}</td>"
         f"<td>—</td><td>Tekilleştirme: {html.escape(kural)} (UTC)</td></tr>"
-        f"<tr><td><strong>Birleşik tekil toplam</strong></td><td class='sayi'><strong>{int(toplam):,}</strong></td>"
+        f"<tr><td><strong>Birleşik tekil toplam</strong></td><td class='sayi'><strong>{_fmt_int(toplam)}</strong></td>"
         f"<td>—</td><td><strong>Aynı deprem bir kez sayılmıştır</strong></td></tr>"
         "</tbody></table>"
         + warn_html
