@@ -63,14 +63,15 @@ class TR61V3Tests(unittest.TestCase):
             self.assertEqual(row["prim_katsayisi"], round(row["risk_skoru"] / mean, 2))
 
     def test_issue_examples(self):
-        self.assertAlmostEqual(self.reference["ortalama_risk"], 48.77, places=2)
+        # Issue #121: AFAD geçmiş deprem kayıtları eklendikten sonraki güncel 43 ilçe ortalaması ve örnek değerler
+        self.assertAlmostEqual(self.reference["ortalama_risk"], 49.57, places=2)
         rows = by_district(self.full)
-        for key, expected in {("ANTALYA", "GAZIPASA"): (35.8, 0.73), ("ANTALYA", "ALANYA"): (42.0, 0.86),
-                              ("ISPARTA", "MERKEZ"): (49.9, 1.02), ("BURDUR", "GOLHISAR"): (59.5, 1.22),
-                              ("BURDUR", "MERKEZ"): (63.3, 1.30)}.items():
+        for key, expected in {("ANTALYA", "GAZIPASA"): (36.2, 0.73), ("ANTALYA", "ALANYA"): (42.5, 0.86),
+                              ("ISPARTA", "MERKEZ"): (50.5, 1.02), ("BURDUR", "GOLHISAR"): (60.1, 1.21),
+                              ("BURDUR", "MERKEZ"): (63.8, 1.29)}.items():
             self.assertEqual((rows[key]["risk_skoru"], rows[key]["prim_katsayisi"]), expected)
         coefficients = [r["prim_katsayisi"] for r in self.full]
-        self.assertEqual((sum(c < 1 for c in coefficients), sum(c > 1 for c in coefficients)), (19, 24))
+        self.assertEqual((sum(c < 1 for c in coefficients), sum(c > 1 for c in coefficients)), (19, 23))
 
     def test_risk_uses_only_hazard_and_population(self):
         self.assertAlmostEqual(SCALE * sum(HAZARD_WEIGHTS.values()), 100)

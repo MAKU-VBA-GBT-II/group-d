@@ -65,7 +65,7 @@ python3 baslat.py
 ![EMİN SİGORTA — Streamlit Web Arayüzü](visuals/streamlit-arayuz.png)
 
 - **TR61 Bölgesel Mod (`tr61-arsiv`) ve Kapsam Seçimi:** Örnek TR61 portföyü (`data/policeler-tr61.csv`, 43 ilçe, `prim_tutari` sütunu içermez) veya kullanıcı tarafından yüklenen poliçe CSV dosyası üzerinde il/ilçe filtresi uygulanabilir; seçilen aynı CSV dosyası Ajan 2 ve Ajan 3'e tutarlı biçimde aktarılır.
-- **Varsayılan Akış ve Göreli Katsayı Formülü (#110, #112):** Arayüz ve CLI, `config.json` içindeki `default_source: tr61-arsiv` ayarıyla TR61 akışını açar. V3 hesap modelinde sentetik portföyden gelen bina yaşı ve poliçe türü risk puanından çıkarılarak kalan 8 gerçek deprem/fay bileşeni 100'e ölçeklenir (nüfus katkısı aynı kalır) ve katsayı **`ilçenin risk puanı ÷ 43 ilçenin ortalama risk puanı`** olarak hesaplanır. Böylece 43 ilçenin katsayı ortalaması `1,00` olur, düşük riskli ilçeler `1,00`'in altında (ör. Gazipaşa `0,73`), yüksek riskli ilçeler üstünde (ör. Burdur Merkez `1,30`) yer alır. Önceki `1 + 0,0085 × risk` formülü her ilçede ≥`1,17` artış çıkardığı ve sentetik `prim_tutari` değerleri gerçek piyasa fiyatını yansıtmadığı için değiştirilmiştir; TL cinsinden poliçe fiyatı üretilmez.
+- **Varsayılan Akış ve Göreli Katsayı Formülü (#110, #112):** Arayüz ve CLI, `config.json` içindeki `default_source: tr61-arsiv` ayarıyla TR61 akışını açar. V3 hesap modelinde sentetik portföyden gelen bina yaşı ve poliçe türü risk puanından çıkarılarak kalan 8 gerçek deprem/fay bileşeni 100'e ölçeklenir (nüfus katkısı aynı kalır) ve katsayı **`ilçenin risk puanı ÷ 43 ilçenin ortalama risk puanı`** olarak hesaplanır. Böylece 43 ilçenin katsayı ortalaması `1,00` olur, düşük riskli ilçeler `1,00`'in altında (ör. Gazipaşa `0,73`), yüksek riskli ilçeler üstünde (ör. Burdur Merkez `1,29`) yer alır. Önceki `1 + 0,0085 × risk` formülü her ilçede ≥`1,17` artış çıkardığı ve sentetik `prim_tutari` değerleri gerçek piyasa fiyatını yansıtmadığı için değiştirilmiştir; TL cinsinden poliçe fiyatı üretilmez.
 - **Üç Yönlü Teminat Kararı ve DASK Kuralı (#110):** Depremle ilgili poliçelerde `Konut` ve `İş Yeri` için `artır`, `koru` veya `azalt`; `DASK` için `artır` veya `koru` kararı verilir. `Kasko` poliçeleri için karar verilmez (`karar: null`), yalnızca deprem teminatı olup olmadığı bildirilir; `Trafik` poliçeleri deprem kararının dışındadır. **DASK zorunlu sigorta olduğu için DASK'a hiçbir zaman `azalt` kararı verilmez ve bu kural DASK'ın iptali veya yasal teminat tutarının altına inilmesi anlamına gelmez.** Ayrıntılı V3 kuralları [docs/tr61-katsayi-sozlesmesi.md](docs/tr61-katsayi-sozlesmesi.md), [docs/tr61-teminat-karari.md](docs/tr61-teminat-karari.md) ve [docs/veri-sozlugu.md](docs/veri-sozlugu.md) dosyalarındadır (arşivlenen V2 modeli ve formül değişim gerekçesi: [docs/tr61-v2-hesap-sozlesmesi.md](docs/tr61-v2-hesap-sozlesmesi.md)).
 - **İlçe Sonuçları ve PDF Rapor İndirme:** Onaylanan (`approved`) koşularda ilçe risk skoru, ortalamaya göreli katsayı, üç yönlü teminat önerisi ve deprem/fay tehlike özeti ekranda gösterilir ve **İlçe raporunu PDF indir** düğmesiyle çok sayfalı Türkçe PDF olarak indirilebilir. Red veya iptal durumlarında nihai PDF sunulmaz.
 - **Dinamik İzin Akışı, Güvenli İptal ve Anahtar Temizliği:** İzin ekranı adaptörün `options[].kind` alanına göre gerçek `optionId`'yi seçer; zincir çalışırken **İşlemi Durdur (İptal Et)** butonuyla alt süreç güvenli sonlandırılır ve ACP alt sürecine sağlayıcı API anahtarları aktarılmaz.
@@ -84,6 +84,34 @@ python baslat.py --cli
 # macOS / Linux:
 .venv/bin/python -m unittest discover -s tests
 ```
+
+---
+
+## TR61 Deprem Arşivi Kaynak Dağılımı (Kandilli + AFAD, #121)
+
+TR61 (Antalya, Isparta, Burdur) tarihsel deprem arşivi (`data/ajan1/tr61/tr61-deprem-arsivi-task-result.json`, `data/ajan1/tr61/tr61-deprem-arsivi.csv`, `data/ajan1/tr61/tr61-deprem-ozet.json`), **B.Ü. KRDAE-BDTİM (Kandilli)** tarihsel veritabanı (`zeqdb`) + canlı bülteni (`lst0.asp`) ile **AFAD Deprem Kataloğu** (`https://deprem.afad.gov.tr/event-catalog`, Playwright ile yıl yıl, UTC) + güncel API v2 kayıtlarının tekilleştirilmiş birleşimidir:
+
+| Kaynak | Kayıt sayısı | Tarih aralığı (UTC) | Açıklama |
+|---|---:|---|---|
+| Kandilli (B.Ü. KRDAE-BDTİM) | 8.852 | 1914-10-03 – 2026-12-25 | Tarihsel `zeqdb` arşivi + canlı bülten (`4.275` yalnız Kandilli, `4.577` AFAD ile ortak) |
+| AFAD (Deprem Kataloğu + APIv2) | 8.245 | 1990-07-05 – 2026-12-25 | Karasal TR61 kayıtları (`3.668` yalnız AFAD, `4.577` Kandilli ile ortak; `6.403` açık deniz/körfez kaydı hariç) |
+| İki kaynakta ortak (tek sayılan) | 4.577 | 1990 – 2026 | Aynı deprem bir kez sayılmıştır (`±15 sn`, `2005 öncesi ±30 sn`, `±0,50°`, UTC) |
+| **Birleşik tekil toplam** | **12.520** | **1914-10-03 – 2026-12-25** | **Antalya: 5.886 · Burdur: 3.877 · Isparta: 2.757** |
+
+- **Saat dilimi ve tekilleştirme:** AFAD katalog sayfası açılışta TSİ (UTC+3) ile geldiğinden Playwright oturumu **UTC** moduna alınır (doğrulanamazsa açık `TRT → UTC` çevrimi uygulanır); böylece 3 saatlik kayma kaynaklı çift sayım engellenir. 20 tarihsel depremin elle karşılaştırılmasıyla (1990–2004 dönemindeki tam-derece yuvarlamaları ve ağlar arası konum farkları nedeniyle) eşleme kuralı `±15 sn` (`2005 öncesi ±30 sn`) ve `±0,50°` olarak doğrulanmıştır.
+- **Kesintisiz çalışma (fallback):** AFAD kataloğundan veri alınamazsa program durmaz; Kandilli verisiyle devam eder ve bunu hem Ajan 3 raporunda hem kurumsal PDF raporunun kaynak bölümünde açık uyarıyla bildirir.
+- **AFAD geçmiş kayıtları öncesi ve sonrası V3 risk / katsayı değişimi (#112 etkisi):** 3.668 yeni karasal AFAD depremi özellikle önceden az kayıtlı ilçelerde (İbradı `+3,6`, Kepez `+2,1`, Gönen `+2,0`, Kaş `+1,7`, Aksu `+1,5`) deprem sıklığı ve enerji bileşenlerini güncelleyerek 43 ilçe ortalama riskini **`48,77` → `49,57`** düzeyine taşımıştır (1'in altı `19 → 19`, tam `1,00` `0 → 1`, 1'in üstü `24 → 23`). Payda (`49,57`) hafif yükseldiği için `#112` örneklerindeki Burdur Merkez (`1,30 → 1,29`) ve Gölhisar (`1,22 → 1,21`) katsayıları `0,01` güncellenmiştir:
+
+| İlçe | Risk (Önce) | Risk (Sonra) | Katsayı (Önce) | Katsayı (Sonra) |
+|---|---:|---:|---:|---:|
+| Gazipaşa (Antalya) | 35,8 | 36,2 | 0,73 | 0,73 |
+| Alanya (Antalya) | 42,0 | 42,5 | 0,86 | 0,86 |
+| İbradı (Antalya — en yüksek artış) | 40,8 | 44,4 | 0,84 | 0,90 |
+| Isparta Merkez | 49,9 | 50,5 | 1,02 | 1,02 |
+| Gölhisar (Burdur) | 59,5 | 60,1 | 1,22 | 1,21 |
+| Burdur Merkez | 63,3 | 63,8 | 1,30 | 1,29 |
+
+Ayrıntılı 20 deprem karşılaştırma tablosu ve 43 ilçenin tamamına ait önce/sonra listesi [docs/tr61-afad-kaynak-dogrulama.md](docs/tr61-afad-kaynak-dogrulama.md) dosyasındadır.
 
 ---
 

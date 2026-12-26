@@ -24,6 +24,7 @@ Kaynaklar (tamamı herkese açık, oturum/parola/CAPTCHA gerektirmez, akademik k
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import json
 import math
@@ -42,6 +43,11 @@ _REPO_ROOT = _SRC_DIR.parent
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
+from ajan1_afad_katalog import (  # noqa: E402
+    AFAD_CATALOG_URL,
+    DEFAULT_AFAD_CATALOG_START_YEAR,
+    collect_afad_catalog_historical,
+)
 from ajan1_sources.base import AccessDecision, AccessStatus, evaluate_robots  # noqa: E402
 from ajan1_tehlike import (  # noqa: E402
     HAZARD_FIELD_UNITS,
@@ -75,6 +81,14 @@ from ajan1_toplayici import (  # noqa: E402
 
 KOERI_ZEQDB_URL = "http://www.koeri.boun.edu.tr/sismo/zeqdb/submitRecSearchT.asp"
 AFAD_APIV2_URL = "https://servisnet.afad.gov.tr/apigateway/deprem/apiv2/event/filter"
+
+# Çapraz kaynak tekilleştirme eşikleri (#121: 20+ tarihsel deprem karşılaştırmasıyla doğrulandı)
+# 1990-2004 dönemi sismograf zaman/konum belirsizliği (ör. 1991-04-14 Δt=30 sn, 1990/1992 tam derece yuvarlaması)
+# ve 2005-2026 ağ konumu farkları (0.25°-0.50° bandında 193 ortak olay) nedeniyle ±0.50° (2005 öncesi ±30 sn) uygulanır.
+DEFAULT_DEDUP_TIME_SEC = 15.0
+HISTORICAL_DEDUP_TIME_SEC = 30.0
+HISTORICAL_DEDUP_CUTOFF_YEAR = 2005
+DEFAULT_DEDUP_COORD_DEG = 0.50
 
 # KOERI zeqdb tek sorguda 50.000 satır sınırı koyar; 45.000 üstü gelirse pencere ikiye bölünür.
 ZEQDB_SPLIT_THRESHOLD = 45000
@@ -487,44 +501,456 @@ def build_date_windows(start_date: date, end_date: date) -> list[tuple[date, dat
     return windows
 
 
-def deduplicate_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """
-    1. Aynı kayit_id'leri eler.
-    2. Farklı kaynaklar (ör. Kandilli canlı bülten ile AFAD APIv2) aynı fiziksel depremi
-       bildirdiyse ±15 saniye ve ±0.25 derece eşiğinde tekilleştirir.
-    Sonucu en yeniden en eskiye sıralı döndürür.
-    """
-    sorted_recs = sorted(records, key=lambda r: (r["olay_zamani"], r["kayit_id"]), reverse=True)
+def _event_ts(rec: dict[str, Any]) -> float:
+    return datetime.fromisoformat(rec["olay_zamani"][:-1] + "+00:00").timestamp()
+
+
+def _dedup_single_source(
+    records: list[dict[str, Any]],
+    *,
+    same_source_time_sec: float = 2.0,
+    coord_window_deg: float = DEFAULT_DEDUP_COORD_DEG,
+) -> list[dict[str, Any]]:
+    """Tek bir kaynak içindeki (ör. zeqdb + lst0 veya katalog + APIv2) tekrarlı kayıtları eler."""
     by_id: dict[str, dict[str, Any]] = {}
-    for rec in sorted_recs:
+    for rec in sorted(records, key=lambda r: (r["olay_zamani"], r["kayit_id"]), reverse=True):
         by_id.setdefault(rec["kayit_id"], rec)
 
     unique: list[dict[str, Any]] = []
-    # Yakın zamanlı çapraz kaynak kontrolü için (epoch_sec, lat, lon, kaynak)
-    indexed: list[tuple[float, float, float, str]] = []
-
+    indexed: list[tuple[float, float, float]] = []
     for rec in sorted(by_id.values(), key=lambda r: (r["olay_zamani"], r["kayit_id"]), reverse=True):
-        ts = datetime.fromisoformat(rec["olay_zamani"][:-1] + "+00:00").timestamp()
+        ts = _event_ts(rec)
         lat = float(rec["enlem"])
         lon = float(rec["boylam"])
-        src = str(rec.get("kaynak", ""))
-
         is_dup = False
-        for prev_ts, prev_lat, prev_lon, prev_src in indexed:
-            if abs(prev_ts - ts) > 15.0:
-                # Liste zamana göre azalan sıralı; 15 saniyeden eski olanları atla
-                if prev_ts - ts > 15.0:
-                    continue
+        for prev_ts, prev_lat, prev_lon in reversed(indexed):
+            if prev_ts - ts > same_source_time_sec:
                 break
-            if abs(prev_lat - lat) <= 0.25 and abs(prev_lon - lon) <= 0.25:
-                # Aynı kaynak içinde (ör. zeqdb + lst0) veya farklı kaynakta aynı deprem
-                if prev_src != src or abs(prev_ts - ts) <= 2.0:
-                    is_dup = True
-                    break
+            if abs(prev_lat - lat) <= coord_window_deg and abs(prev_lon - lon) <= coord_window_deg:
+                is_dup = True
+                break
         if not is_dup:
             unique.append(rec)
-            indexed.append((ts, lat, lon, src))
+            indexed.append((ts, lat, lon))
+    return unique
 
+
+def _date_range_utc(records: list[dict[str, Any]]) -> dict[str, str | None]:
+    if not records:
+        return {"en_eski": None, "en_yeni": None}
+    dates = [r["olay_zamani"] for r in records]
+    return {"en_eski": min(dates), "en_yeni": max(dates)}
+
+
+def deduplicate_records_with_stats(
+    records: list[dict[str, Any]],
+    *,
+    time_window_sec: float = DEFAULT_DEDUP_TIME_SEC,
+    historical_time_window_sec: float = HISTORICAL_DEDUP_TIME_SEC,
+    historical_cutoff_year: int = HISTORICAL_DEDUP_CUTOFF_YEAR,
+    coord_window_deg: float = DEFAULT_DEDUP_COORD_DEG,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    1. Her kaynak içinde aynı kayit_id ve <=2 sn / <=coord_window_deg tekrarlarını eler.
+    2. Farklı kaynaklar (Kandilli + AFAD) aynı fiziksel depremi bildirdiyse
+       ±time_window_sec (historical_cutoff_year öncesi ±historical_time_window_sec)
+       ve ±coord_window_deg eşiğinde 1-1 eşleme ile tek sayar.
+    Dönüş: (tekil_kayitlar, kaynak_ozeti)
+    """
+    by_src: dict[str, list[dict[str, Any]]] = {}
+    for rec in records:
+        src = str(rec.get("kaynak") or "").strip().lower()
+        by_src.setdefault(src, []).append(rec)
+
+    k_unique = _dedup_single_source(by_src.get("kandilli", []), coord_window_deg=coord_window_deg)
+    a_unique = _dedup_single_source(by_src.get("afad", []), coord_window_deg=coord_window_deg)
+    other_unique: list[dict[str, Any]] = []
+    for src, recs in sorted(by_src.items()):
+        if src not in ("kandilli", "afad"):
+            other_unique.extend(_dedup_single_source(recs, coord_window_deg=coord_window_deg))
+
+    # Kandilli olaylarını artan zamana göre indeksleyip AFAD olaylarını ikili aramayla 1-1 eşle
+    k_sorted = sorted(k_unique, key=lambda r: (_event_ts(r), r["kayit_id"]))
+    k_times = [_event_ts(r) for r in k_sorted]
+    k_coords = [(float(r["enlem"]), float(r["boylam"])) for r in k_sorted]
+    matched_k_indices: set[int] = set()
+
+    a_only: list[dict[str, Any]] = []
+    iki_kaynakta_ortak = 0
+
+    for a_rec in sorted(a_unique, key=lambda r: (_event_ts(r), r["kayit_id"])):
+        a_ts = _event_ts(a_rec)
+        a_lat = float(a_rec["enlem"])
+        a_lon = float(a_rec["boylam"])
+        try:
+            a_year = int(str(a_rec.get("olay_zamani") or "")[:4])
+        except ValueError:
+            a_year = historical_cutoff_year
+        eff_time_win = historical_time_window_sec if a_year < historical_cutoff_year else time_window_sec
+        lo = bisect.bisect_left(k_times, a_ts - eff_time_win)
+        hi = bisect.bisect_right(k_times, a_ts + eff_time_win)
+
+        best_idx: int | None = None
+        best_score: tuple[float, float] | None = None
+        for idx in range(lo, hi):
+            if idx in matched_k_indices:
+                continue
+            k_lat, k_lon = k_coords[idx]
+            d_lat = abs(k_lat - a_lat)
+            d_lon = abs(k_lon - a_lon)
+            if d_lat <= coord_window_deg and d_lon <= coord_window_deg:
+                score = (abs(k_times[idx] - a_ts), d_lat + d_lon)
+                if best_score is None or score < best_score:
+                    best_score = score
+                    best_idx = idx
+        if best_idx is not None:
+            matched_k_indices.add(best_idx)
+            iki_kaynakta_ortak += 1
+        else:
+            a_only.append(a_rec)
+
+    merged = list(k_unique) + a_only
+    # Nadiren başka kaynak varsa aynı eşikle birleştir
+    if other_unique:
+        m_sorted = sorted(merged, key=lambda r: _event_ts(r))
+        m_times = [_event_ts(r) for r in m_sorted]
+        m_coords = [(float(r["enlem"]), float(r["boylam"])) for r in m_sorted]
+        for o_rec in other_unique:
+            o_ts = _event_ts(o_rec)
+            o_lat, o_lon = float(o_rec["enlem"]), float(o_rec["boylam"])
+            lo = bisect.bisect_left(m_times, o_ts - time_window_sec)
+            hi = bisect.bisect_right(m_times, o_ts + time_window_sec)
+            dup = any(
+                abs(m_coords[idx][0] - o_lat) <= coord_window_deg
+                and abs(m_coords[idx][1] - o_lon) <= coord_window_deg
+                for idx in range(lo, hi)
+            )
+            if not dup:
+                merged.append(o_rec)
+
+    unique = sorted(merged, key=lambda r: (r["olay_zamani"], r["kayit_id"]), reverse=True)
+    rule_text = (
+        f"±{time_window_sec:g} sn ({historical_cutoff_year} öncesi ±{historical_time_window_sec:g} sn) "
+        f"ve ±{coord_window_deg:g}°"
+    )
+    stats = {
+        "kandilli": {
+            "ham_tekil_kayit": len(k_unique),
+            "arsivdeki_kayit": len(k_unique),
+            "yalniz_bu_kaynakta": len(k_unique) - iki_kaynakta_ortak,
+            "tarih_araligi_utc": _date_range_utc(k_unique),
+        },
+        "afad": {
+            "ham_tekil_kayit": len(a_unique),
+            "arsivdeki_kayit": len(a_only),
+            "yalniz_bu_kaynakta": len(a_only),
+            "tarih_araligi_utc": _date_range_utc(a_unique),
+            "deniz_elendi": 0,
+            "katalog_durumu": "not_requested",
+            "katalog_hata": "",
+        },
+        "iki_kaynakta_ortak": iki_kaynakta_ortak,
+        "toplam_tekil_kayit": len(unique),
+        "eslestirme_kurali": rule_text,
+    }
+    return unique, stats
+
+
+def _parse_iso_utc_ts(iso_str: str | None) -> float | None:
+    if not iso_str or not isinstance(iso_str, str):
+        return None
+    try:
+        s = iso_str.strip()
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        return datetime.fromisoformat(s).timestamp()
+    except ValueError:
+        return None
+
+
+def _matches_any_event(
+    rec: dict[str, Any],
+    indexed_times: list[float],
+    indexed_coords: list[tuple[float, float]],
+    *,
+    time_window_sec: float,
+    historical_time_window_sec: float,
+    historical_cutoff_year: int,
+    coord_window_deg: float,
+    excluded_indices: set[int] | None = None,
+) -> int | None:
+    """`rec` ile eşleşen en yakın indeksli kaydı (isteğe bağlı 1-1 eşleme ile) döndürür."""
+    ts = _event_ts(rec)
+    lat = float(rec["enlem"])
+    lon = float(rec["boylam"])
+    try:
+        yr = int(str(rec.get("olay_zamani") or "")[:4])
+    except ValueError:
+        yr = historical_cutoff_year
+    eff_win = historical_time_window_sec if yr < historical_cutoff_year else time_window_sec
+    lo = bisect.bisect_left(indexed_times, ts - eff_win)
+    hi = bisect.bisect_right(indexed_times, ts + eff_win)
+
+    best_idx: int | None = None
+    best_score: tuple[float, float] | None = None
+    for idx in range(lo, hi):
+        if excluded_indices is not None and idx in excluded_indices:
+            continue
+        k_lat, k_lon = indexed_coords[idx]
+        d_lat = abs(k_lat - lat)
+        d_lon = abs(k_lon - lon)
+        if d_lat <= coord_window_deg and d_lon <= coord_window_deg:
+            score = (abs(indexed_times[idx] - ts), d_lat + d_lon)
+            if best_score is None or score < best_score:
+                best_score = score
+                best_idx = idx
+    return best_idx
+
+
+def _merge_date_ranges(*ranges: dict[str, str | None] | None) -> dict[str, str | None]:
+    lo_vals: list[str] = []
+    hi_vals: list[str] = []
+    for rng in ranges:
+        if not isinstance(rng, dict):
+            continue
+        if rng.get("en_eski"):
+            lo_vals.append(str(rng["en_eski"]))
+        if rng.get("en_yeni"):
+            hi_vals.append(str(rng["en_yeni"]))
+    return {
+        "en_eski": min(lo_vals) if lo_vals else None,
+        "en_yeni": max(hi_vals) if hi_vals else None,
+    }
+
+
+def merge_live_into_baseline(
+    base_recs: list[dict[str, Any]],
+    baseline_kaynak_ozeti: dict[str, Any],
+    live_records: list[dict[str, Any]],
+    *,
+    time_window_sec: float = DEFAULT_DEDUP_TIME_SEC,
+    historical_time_window_sec: float = HISTORICAL_DEDUP_TIME_SEC,
+    historical_cutoff_year: int = HISTORICAL_DEDUP_CUTOFF_YEAR,
+    coord_window_deg: float = DEFAULT_DEDUP_COORD_DEG,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    Artımlı canlı koşuda taban arşivi (`base_recs`) kendi içinde yeniden tekilleştirmeden korur
+    ve yalnızca yeni canlı Kandilli/AFAD kayıtlarını tabana ekler (#121).
+
+    - Tabandaki ortak kayıtlar zaten `baseline_kaynak_ozeti["iki_kaynakta_ortak"]` içinde sayıldığı için,
+      tabandaki en yeni AFAD tarihinden (`en_yeni`) önce veya eşit zamandaki bir canlı AFAD kaydı
+      taban Kandilli kaydıyla eşleşirse `iki_kaynakta_ortak` yeniden artırılmaz.
+    - Taban kendi içinde tekrar çapraz eşlenmediği için 1-1 eşlemeden kalan artçı/ikincil AFAD
+      kayıtları da yanlışlıkla elenmez.
+    """
+    base_k = [r for r in base_recs if str(r.get("kaynak") or "").strip().lower() == "kandilli"]
+    base_a = [r for r in base_recs if str(r.get("kaynak") or "").strip().lower() == "afad"]
+    base_other = [
+        r for r in base_recs if str(r.get("kaynak") or "").strip().lower() not in ("kandilli", "afad")
+    ]
+
+    base_ortak = int(baseline_kaynak_ozeti.get("iki_kaynakta_ortak") or 0)
+    base_afad_meta = baseline_kaynak_ozeti.get("afad") or {}
+    base_kandilli_meta = baseline_kaynak_ozeti.get("kandilli") or {}
+    base_afad_rng = base_afad_meta.get("tarih_araligi_utc") or {}
+    base_kandilli_rng = base_kandilli_meta.get("tarih_araligi_utc") or {}
+    base_afad_latest_ts = _parse_iso_utc_ts(base_afad_rng.get("en_yeni"))
+
+    live_k = _dedup_single_source(
+        [r for r in live_records if str(r.get("kaynak") or "").strip().lower() == "kandilli"],
+        coord_window_deg=coord_window_deg,
+    )
+    live_a = _dedup_single_source(
+        [r for r in live_records if str(r.get("kaynak") or "").strip().lower() == "afad"],
+        coord_window_deg=coord_window_deg,
+    )
+
+    base_k_sorted = sorted(base_k, key=lambda r: (_event_ts(r), r["kayit_id"]))
+    base_k_ids = {r["kayit_id"] for r in base_k_sorted}
+    base_k_times = [_event_ts(r) for r in base_k_sorted]
+    base_k_coords = [(float(r["enlem"]), float(r["boylam"])) for r in base_k_sorted]
+
+    base_a_sorted = sorted(base_a, key=lambda r: (_event_ts(r), r["kayit_id"]))
+    base_a_ids = {r["kayit_id"] for r in base_a_sorted}
+    base_a_times = [_event_ts(r) for r in base_a_sorted]
+    base_a_coords = [(float(r["enlem"]), float(r["boylam"])) for r in base_a_sorted]
+
+    # 1. Yeni canlı Kandilli kayıtlarını tabanla birleştir
+    matched_base_a_indices: set[int] = set()
+    new_k: list[dict[str, Any]] = []
+    extra_ortak = 0
+
+    for k_rec in sorted(live_k, key=lambda r: (_event_ts(r), r["kayit_id"])):
+        if k_rec["kayit_id"] in base_k_ids:
+            continue
+        if (
+            _matches_any_event(
+                k_rec,
+                base_k_times,
+                base_k_coords,
+                time_window_sec=2.0,
+                historical_time_window_sec=2.0,
+                historical_cutoff_year=historical_cutoff_year,
+                coord_window_deg=coord_window_deg,
+            )
+            is not None
+        ):
+            continue
+        new_k.append(k_rec)
+        # Tabanda yalnız AFAD olarak bulunan bir depreme canlı Kandilli yetiştiyse 1-1 eşle
+        a_idx = _matches_any_event(
+            k_rec,
+            base_a_times,
+            base_a_coords,
+            time_window_sec=time_window_sec,
+            historical_time_window_sec=historical_time_window_sec,
+            historical_cutoff_year=historical_cutoff_year,
+            coord_window_deg=coord_window_deg,
+            excluded_indices=matched_base_a_indices,
+        )
+        if a_idx is not None:
+            matched_base_a_indices.add(a_idx)
+            extra_ortak += 1
+
+    merged_k = list(base_k_sorted) + new_k
+    remaining_base_a = [r for i, r in enumerate(base_a_sorted) if i not in matched_base_a_indices]
+
+    new_k_sorted = sorted(new_k, key=lambda r: (_event_ts(r), r["kayit_id"]))
+    new_k_times = [_event_ts(r) for r in new_k_sorted]
+    new_k_coords = [(float(r["enlem"]), float(r["boylam"])) for r in new_k_sorted]
+
+    # 2. Canlı AFAD kayıtlarını taban + yeni canlı Kandilli ile birleştir
+    matched_new_k_indices: set[int] = set()
+    matched_base_k_indices: set[int] = set()
+    new_a_only: list[dict[str, Any]] = []
+    live_a_dates: list[str] = []
+
+    for a_rec in sorted(live_a, key=lambda r: (_event_ts(r), r["kayit_id"])):
+        if a_rec["kayit_id"] in base_a_ids:
+            continue
+        if (
+            _matches_any_event(
+                a_rec,
+                base_a_times,
+                base_a_coords,
+                time_window_sec=2.0,
+                historical_time_window_sec=2.0,
+                historical_cutoff_year=historical_cutoff_year,
+                coord_window_deg=coord_window_deg,
+            )
+            is not None
+        ):
+            continue
+
+        a_ts = _event_ts(a_rec)
+        is_after_base_afad = base_afad_latest_ts is None or a_ts > base_afad_latest_ts
+
+        # Önce bu koşuda gelen yeni Kandilli olaylarıyla eşle
+        nk_idx = _matches_any_event(
+            a_rec,
+            new_k_times,
+            new_k_coords,
+            time_window_sec=time_window_sec,
+            historical_time_window_sec=historical_time_window_sec,
+            historical_cutoff_year=historical_cutoff_year,
+            coord_window_deg=coord_window_deg,
+            excluded_indices=matched_new_k_indices,
+        )
+        if nk_idx is not None:
+            matched_new_k_indices.add(nk_idx)
+            live_a_dates.append(a_rec["olay_zamani"])
+            if is_after_base_afad:
+                extra_ortak += 1
+            continue
+
+        # Taban Kandilli olaylarıyla eşleşiyorsa tekil toplama ekleme;
+        # yalnız tabandaki en yeni AFAD tarihinden sonraki yeni ortakları say
+        bk_idx = _matches_any_event(
+            a_rec,
+            base_k_times,
+            base_k_coords,
+            time_window_sec=time_window_sec,
+            historical_time_window_sec=historical_time_window_sec,
+            historical_cutoff_year=historical_cutoff_year,
+            coord_window_deg=coord_window_deg,
+            excluded_indices=matched_base_k_indices,
+        )
+        if bk_idx is not None:
+            matched_base_k_indices.add(bk_idx)
+            live_a_dates.append(a_rec["olay_zamani"])
+            if is_after_base_afad:
+                extra_ortak += 1
+            continue
+
+        new_a_only.append(a_rec)
+        live_a_dates.append(a_rec["olay_zamani"])
+
+    merged_a = remaining_base_a + new_a_only
+    merged = sorted(
+        merged_k + merged_a + base_other,
+        key=lambda r: (r["olay_zamani"], r["kayit_id"]),
+        reverse=True,
+    )
+
+    toplam_ortak = base_ortak + extra_ortak
+    k_arsiv = len(merged_k)
+    a_arsiv = len(merged_a)
+    k_ham = max(k_arsiv, int(base_kandilli_meta.get("ham_tekil_kayit") or k_arsiv))
+    a_ham = a_arsiv + toplam_ortak
+
+    live_a_rng = (
+        {"en_eski": min(live_a_dates), "en_yeni": max(live_a_dates)} if live_a_dates else None
+    )
+    afad_out: dict[str, Any] = {
+        "ham_tekil_kayit": a_ham,
+        "arsivdeki_kayit": a_arsiv,
+        "yalniz_bu_kaynakta": a_arsiv,
+        "tarih_araligi_utc": _merge_date_ranges(base_afad_rng, _date_range_utc(merged_a), live_a_rng),
+        "deniz_elendi": int(base_afad_meta.get("deniz_elendi") or 0),
+        "katalog_durumu": str(base_afad_meta.get("katalog_durumu") or "baseline"),
+        "katalog_hata": str(base_afad_meta.get("katalog_hata") or ""),
+    }
+    if base_afad_meta.get("katalog_yil_araligi"):
+        afad_out["katalog_yil_araligi"] = base_afad_meta["katalog_yil_araligi"]
+    if base_afad_meta.get("katalog_saat_dilimi"):
+        afad_out["katalog_saat_dilimi"] = base_afad_meta["katalog_saat_dilimi"]
+
+    rule_text = str(
+        baseline_kaynak_ozeti.get("eslestirme_kurali")
+        or f"±{time_window_sec:g} sn ({historical_cutoff_year} öncesi ±{historical_time_window_sec:g} sn) ve ±{coord_window_deg:g}°"
+    )
+    stats = {
+        "kandilli": {
+            "ham_tekil_kayit": k_ham,
+            "arsivdeki_kayit": k_arsiv,
+            "yalniz_bu_kaynakta": max(0, k_ham - toplam_ortak),
+            "tarih_araligi_utc": _merge_date_ranges(base_kandilli_rng, _date_range_utc(merged_k)),
+        },
+        "afad": afad_out,
+        "iki_kaynakta_ortak": toplam_ortak,
+        "toplam_tekil_kayit": len(merged),
+        "eslestirme_kurali": rule_text,
+    }
+    return merged, stats
+
+
+def deduplicate_records(
+    records: list[dict[str, Any]],
+    *,
+    time_window_sec: float = DEFAULT_DEDUP_TIME_SEC,
+    coord_window_deg: float = DEFAULT_DEDUP_COORD_DEG,
+) -> list[dict[str, Any]]:
+    """
+    1. Aynı kayit_id'leri eler.
+    2. Farklı kaynaklar (Kandilli + AFAD) aynı fiziksel depremi bildirdiyse
+       ±15 saniye ve ±0.25 derece eşiğinde tekilleştirir.
+    Sonucu en yeniden en eskiye sıralı döndürür.
+    """
+    unique, _ = deduplicate_records_with_stats(
+        records,
+        time_window_sec=time_window_sec,
+        coord_window_deg=coord_window_deg,
+    )
     return unique
 
 
@@ -619,17 +1045,21 @@ def write_records_csv(records: list[dict[str, Any]], csv_path: Path) -> None:
             writer.writerow(rec)
 
 
-def _load_baseline_records(baseline_path: Path, allowed_provinces: frozenset[str], produced_at: str) -> list[dict[str, Any]]:
-    """Yerel tarihsel TR61 arşivinden kayıtları yükler, ilçe normalizasyonu ve taze uretim_zamani uygular."""
+def _load_baseline_payload(
+    baseline_path: Path, allowed_provinces: frozenset[str], produced_at: str
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """Yerel tarihsel TR61 arşivinden kayıtları ve varsa önceki `kaynak_ozeti` sözlüğünü yükler."""
     if not baseline_path.exists():
-        return []
+        return [], None
     try:
         raw = json.loads(baseline_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return []
-    recs = (((raw or {}).get("payload") or {}).get("output") or {}).get("kayitlar")
+        return [], None
+    out = ((raw or {}).get("payload") or {}).get("output") or {}
+    recs = out.get("kayitlar")
+    saved_kaynak_ozeti = out.get("kaynak_ozeti") if isinstance(out.get("kaynak_ozeti"), dict) else None
     if not isinstance(recs, list):
-        return []
+        return [], saved_kaynak_ozeti
     cleaned: list[dict[str, Any]] = []
     for item in recs:
         if not isinstance(item, dict):
@@ -641,7 +1071,13 @@ def _load_baseline_records(baseline_path: Path, allowed_provinces: frozenset[str
         row["uretim_zamani"] = produced_at
         row.setdefault("eksik_alanlar", [])
         cleaned.append(row)
-    return cleaned
+    return cleaned, saved_kaynak_ozeti
+
+
+def _load_baseline_records(baseline_path: Path, allowed_provinces: frozenset[str], produced_at: str) -> list[dict[str, Any]]:
+    """Yerel tarihsel TR61 arşivinden kayıtları yükler, ilçe normalizasyonu ve taze uretim_zamani uygular."""
+    recs, _ = _load_baseline_payload(baseline_path, allowed_provinces, produced_at)
+    return recs
 
 
 def _write_hazard_files(
@@ -661,6 +1097,10 @@ def collect_region_archive(
     start_date: date = date(1900, 1, 1),
     end_date: date | None = None,
     include_live: bool = True,
+    include_afad_catalog: bool = False,
+    afad_catalog_start_year: int = DEFAULT_AFAD_CATALOG_START_YEAR,
+    afad_cache_dir: Path | None = None,
+    resume_afad_cache: bool = False,
     include_hazard: bool = True,
     refresh_hazard: bool = False,
     full_refresh: bool = True,
@@ -676,6 +1116,7 @@ def collect_region_archive(
     zeqdb_fetcher: Callable[[date, date, tuple[float, float, float, float], str], tuple[int, str, str]] | None = None,
     kandilli_live_fetcher: Callable[[str], tuple[int, str, str]] = _fetch_kandilli_http,
     afad_apiv2_fetcher: Callable[[int], tuple[int, list[dict[str, Any]], str]] | None = None,
+    afad_catalog_fetcher: Callable[..., tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]] | None = None,
     gem_fetcher: Callable[[], tuple[int, dict[str, Any] | None, str]] | None = None,
     efehr_fetcher: Callable[[float, float, str], tuple[int, list[dict[str, Any]], str]] | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
@@ -755,9 +1196,11 @@ def collect_region_archive(
 
     # 2. Tarihsel taban: artımlı modda yerel arşivden yükle, aksi hâlde KOERI zeqdb'den tüm pencereleri çek
     used_baseline = False
+    base_recs: list[dict[str, Any]] = []
+    baseline_kaynak_ozeti: dict[str, Any] | None = None
     if not full_refresh and baseline_json_path is not None and baseline_json_path.exists():
         t_base0 = utc_now_iso()
-        base_recs = _load_baseline_records(baseline_json_path, provinces, t_base0)
+        base_recs, baseline_kaynak_ozeti = _load_baseline_payload(baseline_json_path, provinces, t_base0)
         t_base1 = utc_now_iso()
         if base_recs:
             used_baseline = True
@@ -766,7 +1209,7 @@ def collect_region_archive(
                 "tool": "tr61-archive-baseline",
                 "command": (
                     f"load_baseline('{relative_data_ref(baseline_json_path)}') "
-                    f"[KOERI zeqdb 1914-günümüz tabanı={len(base_recs)} kayıt, canlı tamamlayıcıyla birleştirilecek]"
+                    f"[KOERI zeqdb + AFAD tarihsel tabanı={len(base_recs)} kayıt, canlı tamamlayıcıyla birleştirilecek]"
                 ),
                 "started_at": t_base0,
                 "finished_at": t_base1,
@@ -863,7 +1306,59 @@ def collect_region_archive(
                     f"  -> {w_start.isoformat()}..{w_end.isoformat()}: ham={raw_count}, {code}={len(parsed_chunk)}"
                 )
 
+    # 2b. AFAD Deprem Kataloğu tarihsel kayıtları (#121, Playwright, UTC, yıl yıl)
+    # Katalog erişilemezse program durmaz; Kandilli ile devam eder ve raporda bildirir.
+    afad_katalog_meta: dict[str, Any] | None = None
+    if include_afad_catalog:
+        cat_start = max(afad_catalog_start_year, start_date.year)
+        cat_end = resolved_end.year
+        try:
+            if afad_catalog_fetcher is not None:
+                cat_recs, afad_katalog_meta, cat_traces = afad_catalog_fetcher(
+                    provinces,
+                    start_year=cat_start,
+                    end_year=cat_end,
+                    end_date=resolved_end,
+                )
+            else:
+                cat_recs, afad_katalog_meta, cat_traces = collect_afad_catalog_historical(
+                    provinces,
+                    start_year=cat_start,
+                    end_year=cat_end,
+                    end_date=resolved_end,
+                    wait_sec=max(wait_sec, 1.0),
+                    max_attempts=max(max_attempts, 3),
+                    allow_issue57_exceptions=allow_issue57_exceptions,
+                    robots_checker=robots_checker,
+                    raw_cache_dir=afad_cache_dir,
+                    resume_from_cache=resume_afad_cache,
+                    sleep_fn=sleep_fn,
+                    progress_cb=progress_cb,
+                )
+            traces.extend(cat_traces)
+            all_records.extend(cat_recs)
+        except Exception as exc:
+            t_cat_err = utc_now_iso()
+            err_msg = f"{type(exc).__name__}: {exc}"
+            afad_katalog_meta = {
+                "durum": "failed",
+                "hata": err_msg,
+                "saat_dilimi": "UTC",
+                "yil_araligi": [cat_start, cat_end],
+                "istatistik": {"toplam_satir": 0, "deniz_elendi": 0, "bolge_disi_elendi": 0, "gecersiz_elendi": 0, "kabul_edilen": 0},
+            }
+            traces.append({
+                "tool": "playwright",
+                "command": f"AFAD Deprem Kataloğu hata verdi (Kandilli ile devam): {err_msg}",
+                "started_at": t_cat_err,
+                "finished_at": t_cat_err,
+                "exit_code": 1,
+            })
+            if progress_cb:
+                progress_cb(f"[AFAD-KATALOG] Alınamadı, Kandilli ile devam ediliyor: {err_msg}")
+
     # 3. Güncel canlı tamamlayıcılar (zeqdb revizyon gecikmesini kapatmak için)
+    live_records: list[dict[str, Any]] = []
     if include_live:
         # 3a. Kandilli canlı bülten (lst0.asp)
         if wait_sec > 0 and not used_baseline:
@@ -888,6 +1383,7 @@ def collect_region_archive(
             if k_code == 0
             else []
         )
+        live_records.extend(k_recs)
         all_records.extend(k_recs)
         traces.append({
             "tool": "python-requests",
@@ -928,6 +1424,7 @@ def collect_region_archive(
                 a_code, a_items, a_err = 1, [], f"{type(exc).__name__}: {exc}"
             t1 = utc_now_iso()
             a_recs = parse_afad_apiv2_items(a_items, t1, allowed_provinces=provinces) if a_code == 0 else []
+            live_records.extend(a_recs)
             all_records.extend(a_recs)
             traces.append({
                 "tool": "python-requests",
@@ -943,7 +1440,26 @@ def collect_region_archive(
             if progress_cb:
                 progress_cb(f"[AFAD-APIV2] {code}={len(a_recs)}")
 
-    deduped = [enrich_district_fields(r) for r in deduplicate_records(all_records)]
+    # Artımlı taban modunda (katalog yeniden çekilmediyse) tabanı bozmadan yalnız yeni canlı olayları ekle
+    if used_baseline and not include_afad_catalog and isinstance(baseline_kaynak_ozeti, dict):
+        deduped_raw, kaynak_ozeti = merge_live_into_baseline(
+            base_recs,
+            baseline_kaynak_ozeti,
+            live_records,
+        )
+    else:
+        deduped_raw, kaynak_ozeti = deduplicate_records_with_stats(all_records)
+        if afad_katalog_meta is not None:
+            ist = afad_katalog_meta.get("istatistik") or {}
+            kaynak_ozeti["afad"]["deniz_elendi"] = int(ist.get("deniz_elendi") or 0)
+            kaynak_ozeti["afad"]["katalog_durumu"] = str(afad_katalog_meta.get("durum") or "unknown")
+            kaynak_ozeti["afad"]["katalog_hata"] = str(afad_katalog_meta.get("hata") or "")
+            if afad_katalog_meta.get("yil_araligi"):
+                kaynak_ozeti["afad"]["katalog_yil_araligi"] = afad_katalog_meta["yil_araligi"]
+            if afad_katalog_meta.get("saat_dilimi"):
+                kaynak_ozeti["afad"]["katalog_saat_dilimi"] = afad_katalog_meta["saat_dilimi"]
+    deduped = [enrich_district_fields(r) for r in deduped_raw]
+
     fetched_at = utc_now_iso()
     for rec in deduped:
         rec["uretim_zamani"] = fetched_at
@@ -1021,6 +1537,7 @@ def collect_region_archive(
                 )
 
     summary_stats = summarize_records(deduped, code, region["ad"], provinces)
+    summary_stats["kaynak_ozeti"] = kaynak_ozeti
     if hazard_paket is not None:
         summary_stats["diri_fay_segment_sayisi"] = hazard_paket.get("diri_fay_segment_sayisi", 0)
         summary_stats["pga_475_ozet_g"] = hazard_paket.get("pga_475_ozet_g", {})
@@ -1034,11 +1551,26 @@ def collect_region_archive(
         if hazard_paket is not None
         else ""
     )
+    katalog_durum = str((kaynak_ozeti.get("afad") or {}).get("katalog_durumu") or "")
+    if katalog_durum in ("failed", "skipped_robots"):
+        afad_source_note = (
+            "AFAD Deprem Kataloğundan veri alınamadı; Kandilli verisiyle devam edildi."
+        )
+    elif katalog_durum == "partial":
+        afad_source_note = (
+            "AFAD Deprem Kataloğu kısmi alındı; eksik yıllar Kandilli verisiyle sürdürüldü."
+        )
+    else:
+        afad_source_note = (
+            f"AFAD Deprem Kataloğu + APIv2 (Kandilli ham tekil: {kaynak_ozeti['kandilli']['ham_tekil_kayit']}, "
+            f"AFAD ham tekil: {kaynak_ozeti['afad']['ham_tekil_kayit']}, "
+            f"iki kaynakta ortak: {kaynak_ozeti['iki_kaynakta_ortak']})."
+        )
     summary_text = (
         f"{region['ad']} için toplam {len(deduped)} tekil deprem kaydı çekildi "
         f"({il_ozet}; resmi ilçe eşleşen: {summary_stats['resmi_ilce_eslesen_kayit']}; "
         f"tarih aralığı UTC: {date_rng['en_eski']} .. {date_rng['en_yeni']}). "
-        f"Kaynaklar: B.Ü. KRDAE-BDTİM (Kandilli) arşivi + canlı bülten ve AFAD APIv2.{hazard_note}"
+        f"Kaynaklar: B.Ü. KRDAE-BDTİM (Kandilli) arşivi + canlı bülten ve {afad_source_note}{hazard_note}"
         if deduped
         else f"{region['ad']} için kayıt bulunamadı."
     )
@@ -1064,6 +1596,7 @@ def collect_region_archive(
         "resmi_ilce_eslesmeyen_kayit": summary_stats["resmi_ilce_eslesmeyen_kayit"],
         "tarih_araligi_utc": date_rng,
     }
+    task_result["payload"]["output"]["kaynak_ozeti"] = kaynak_ozeti
     if hazard_paket is not None:
         task_result["payload"]["output"]["ilce_tehlike_ozeti"] = hazard_paket.get("ilceler", [])
         task_result["payload"]["output"]["ilce_tehlike_birimleri"] = (
@@ -1096,6 +1629,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Yerel tarihsel taban yerine 1900-günümüz KOERI zeqdb + GEM + EFEHR verilerini sıfırdan çeker",
     )
+    parser.add_argument(
+        "--include-afad-catalog",
+        action="store_true",
+        help="AFAD Deprem Kataloğu (Playwright, UTC, yıl yıl) tarihsel kayıtlarını da çekip birleştirir (#121)",
+    )
+    parser.add_argument(
+        "--afad-start-year",
+        type=int,
+        default=DEFAULT_AFAD_CATALOG_START_YEAR,
+        help="AFAD Deprem Kataloğu başlangıç yılı (varsayılan: 1990)",
+    )
+    parser.add_argument("--afad-cache-dir", type=Path, default=None, help="AFAD katalog ham CSV önbellek dizini")
+    parser.add_argument("--resume-afad-cache", action="store_true", help="Mevcut AFAD katalog CSV önbelleğinden devam et")
     parser.add_argument("--baseline-json", type=Path, default=None, help="Artımlı modda kullanılacak yerel TR61 arşiv JSON yolu")
     parser.add_argument("--wait-sec", type=float, default=1.0, help="İstekler arası bekleme süresi (sn)")
     parser.add_argument("--max-attempts", type=int, default=2, help="Geçici hatada en fazla deneme sayısı")
@@ -1163,6 +1709,10 @@ def main(argv: list[str] | None = None) -> int:
             start_date=start_d,
             end_date=end_d,
             include_live=not args.no_live,
+            include_afad_catalog=args.include_afad_catalog,
+            afad_catalog_start_year=args.afad_start_year,
+            afad_cache_dir=args.afad_cache_dir,
+            resume_afad_cache=args.resume_afad_cache,
             include_hazard=not args.no_hazard,
             refresh_hazard=args.refresh_hazard or args.full_refresh,
             full_refresh=args.full_refresh or (not baseline_path.exists()),

@@ -72,12 +72,12 @@ Deprem ek teminatının olup olmadığına bak, yoksa en önemli bilgi budur. So
 ### İş Yeri
 Teminat düzeyini ve bina yaşını öne çıkar, işin durmasıyla ilgili veri olmadığı için bu konuda tahmin yazma. `azalt` kararında düşük riski ve yüksek teminatı birlikte söyle.
 
-> Akseki'deki 5 yaşındaki iş yerinin teminatı benzer poliçelerin medyanının %69 üstünde, ilçe riski ise ortalamanın %9 altında. Poliçenin süresi 24 Şubat 2026'da dolmuş; yenilenirken teminat azaltılabilir.
+> Akseki'deki 5 yaşındaki iş yerinin teminatı benzer poliçelerin medyanının %69 üstünde, ilçe riski ise ortalamanın %8 altında. Poliçenin süresi 24 Şubat 2026'da dolmuş; yenilenirken teminat azaltılabilir.
 
 ## İlçe önerisi
 
 İlçe adını yaz. `nedenler` listesinden riski en çok etkileyen bir iki nedeni seç, sonra `policeler` sayılarına bakarak o ilçede önce ne yapılacağını söyle. `suresi_dolmus` sıfırdan büyükse yenileme ilk sırada olsun. `artir` veya `azalt` sıfırsa o yönde öneri yazma. Etkisi `düşürüyor` olan bir nedeni riski yükselten neden gibi anlatma.
 
-> Burdur Merkez'de katsayı 1,30 ve kayıtlı en büyük deprem 6,9. 6 poliçeden 5'inin süresi dolmuş; önce bunlar yenilenmeli, ardından 2 poliçenin teminatı artırılmalı.
+> Burdur Merkez'de katsayı 1,29 ve kayıtlı en büyük deprem 6,9. 6 poliçeden 5'inin süresi dolmuş; önce bunlar yenilenmeli, ardından 2 poliçenin teminatı artırılmalı.
 
 Alanlar ve Ajan 3 denetimi: [TR61 V3 öneri sözleşmesi](../../docs/tr61-oneri-sozlesmesi.md).

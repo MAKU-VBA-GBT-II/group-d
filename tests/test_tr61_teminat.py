@@ -84,8 +84,8 @@ class CoverageDecisionTests(unittest.TestCase):
 
     def test_example_portfolio_has_all_three_with_reasons(self):
         counts = Counter(d["karar"] for d in self.decisions)
-        self.assertEqual((self.summary["artir"], self.summary["koru"], self.summary["azalt"]), (43, 90, 14))
-        self.assertEqual((counts["artır"], counts["koru"], counts["azalt"]), (43, 90, 14))
+        self.assertEqual((self.summary["artir"], self.summary["koru"], self.summary["azalt"]), (42, 90, 15))
+        self.assertEqual((counts["artır"], counts["koru"], counts["azalt"]), (42, 90, 15))
         self.assertTrue(all(d["gerekce"] and d["neden"] for d in self.decisions))
         gazipasa = next(d for d in self.decisions if d["police_id"] == "POL-00042")
         self.assertEqual((gazipasa["girdiler"]["prim_katsayisi"], gazipasa["karar"]), (0.73, "artır"))
