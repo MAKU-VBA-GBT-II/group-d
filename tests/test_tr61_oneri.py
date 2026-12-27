@@ -156,6 +156,38 @@ class OneriTests(unittest.TestCase):
         risk = dask.replace("en yakın fay 6,2 km uzakta", "en yakın fay 6,2 km uzakta, bu riski artırıyor")
         self.assertEqual(self.problems(DASK, risk), "")
 
+    def test_wording_that_numbers_cannot_catch(self):
+        dask, home, shop, city = self.good
+        cases = [
+            (DASK, dask.replace("23 yaşındaki bina için DASK poliçesinin", "23 yaşındaki DASK poliçesinin"), "yaş binaya aittir"),
+            (DASK, dask.replace("23 yaşındaki bina için DASK poliçesinin", "23 yaşındaki bina DASK poliçesinin"), "yaş binaya aittir"),
+            (IS_YERI, shop.replace("5 yaşındaki binada bulunan iş yerinin", "5 yaşındaki bu iş yeri poliçesinin"), "yaş binaya aittir"),
+            (DASK, dask.replace("23 yaşındaki bina için DASK poliçesinin", "23 yaşındaki binanın DASK poliçesinin"), ""),
+            (DASK, dask.replace("23 yaşındaki bina için", "23 yaşındaki bina ve düşük teminat için"), ""),
+            (KONUT, home.replace("bu konut poliçesinde", "4 yaşındaki konutun poliçesinde"), ""),
+            (KONUT, home.replace("eklenmeli", "eklenmeli ve teminat artırmalı"), "edilgen yaz"),
+            (DASK, dask.replace("DASK", "dask"), "DASK büyük harfle"),
+            (IS_YERI, shop.replace("iş yerinin", "i\u0307ş yerinin"), "bozuk harf"),
+            (DASK, dask.replace("Gölhisar'da", "Gölhisar'de"), "Gölhisar'de yerine Gölhisar'da"),
+            ("BURDUR/MERKEZ", city.replace("Burdur Merkez'de", "Merkez ilçesinde"), "hangi il belli değil"),
+        ]
+        for key, text, expected in cases:
+            with self.subTest(metin=text):
+                self.assertNotIn(text, self.good)
+                if expected:
+                    self.assertIn(expected, self.problems(key, text))
+                else:
+                    self.assertEqual(self.problems(key, text), "")
+
+    def test_locative_suffix_of_every_district(self):
+        expected = {"Kaş": "ta", "Yalvaç": "ta", "Gelendost": "ta", "Senirkent": "te", "Serik": "te", "Merkez": "de",
+                    "Gönen": "de", "Kemer": "de", "Elmalı": "da", "Gündoğmuş": "ta", "Şarkikaraağaç": "ta", "Bucak": "ta"}
+        for name, right in expected.items():
+            for suffix in ("da", "de", "ta", "te"):
+                with self.subTest(ad=name, ek=suffix):
+                    self.assertEqual(oneri.locative_error(f"{name}'{suffix} bir bina.", name) == "", suffix == right)
+        self.assertEqual(oneri.locative_error("Kaş'taki ve Kaş'tan", "Kaş"), "")
+
     def test_negated_actions_are_rejected(self):
         dask, home, shop, city = self.good
         raise_it = home.replace("eklenmeli", "eklenmeli ve teminat artırılmalı")

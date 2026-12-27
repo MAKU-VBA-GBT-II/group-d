@@ -56,6 +56,7 @@ Bölüm başlığı | 15 pt
 Metin | 10 pt (en az 9,5)
 Antet ve alt bilgi | 9,5 pt
 Tablo | 9 pt (en az 8,5)
+Grafik ve harita yazısı | 8–9 pt (en az 8)
 
 ## Sayfa
 
