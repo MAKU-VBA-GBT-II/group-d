@@ -34,6 +34,7 @@ Alan | İçerik
 - Karar yönü `karar` ile aynı. DASK'ta azaltma veya iptal yok.
 - Süresi dolmuş poliçede bu yazıyor ve yenileme diğer önerilerden önce geliyor.
 - Fiyat, TL, prim, poliçe numarası ve ödeme garantisi yok.
+- Bina yaşı poliçeye yüklenmiyor ("23 yaşındaki DASK poliçesi"), DASK büyük harfle, Merkez ilçeler il adıyla, ilçe adının eki doğru yazılıyor.
 - İlçe adı çıkarılınca aynı kalan iki cümle yok. Yalnızca sayıları farklı bir kalıp en fazla üç kez kullanılıyor.
 
 Denetim kurala bağlıdır, dilin akıcılığını ölçmez. Yazıyla yazılmış sayıları ("iki poliçe") veriyle karşılaştırmaz, bu yüzden skill sayıların rakamla yazılmasını ister.

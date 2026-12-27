@@ -1,7 +1,7 @@
 ---
 name: ajan2-teminat-onerisi
 description: TR61 V3 koşusunda her ilçe ve her DASK, Konut, İş Yeri poliçesi için veriye dayanan kısa teminat önerisi cümlelerini yazma becerisi.
-version: 1.0
+version: 1.1
 ---
 
 # Ajan 2: Teminat Önerisi Yazma Becerisi (Skill)
@@ -45,6 +45,10 @@ Bir parça beş denemede uygun çıkmazsa dur ve kalan sorunları olduğu gibi b
 - Poliçe numarası, TL, prim, fiyat veya ücret yazma. Ödeme garantisi verme ("karşılanır", "kesinlikle", "garanti" gibi).
 - Aynı cümleyi ilçe adını değiştirerek kullanma. Yalnızca sayıları değişen aynı kalıp en fazla üç kez kabul edilir. Her poliçede en ayırt edici bilgiyle başla.
 - Kararı olumlu cümleyle söyle: "korunmalı" yaz, "azaltılmamalı" veya "artırmaya gerek yok" yazma.
+- Yaş binaya aittir, poliçeye değil: "23 yaşındaki binanın DASK poliçesi" yaz, "23 yaşındaki DASK poliçesi" yazma.
+- Edilgen yaz: "teminat artırılmalı". "Teminat artırmalı" yazma.
+- `DASK` hep büyük harfle. Merkez ilçelerde ili de yaz: "Burdur Merkez".
+- Eki ilçe adına uydur: `Kaş'ta`, `Yalvaç'ta`, `Serik'te`, `Gönen'de`, `Elmalı'da`.
 - Sade Türkçe yaz. Poliçe sahibi ilk okuyuşta anlamalı.
 
 `karar` | Cümlede kullan | Kullanma
@@ -72,7 +76,7 @@ Deprem ek teminatının olup olmadığına bak, yoksa en önemli bilgi budur. So
 ### İş Yeri
 Teminat düzeyini ve bina yaşını öne çıkar, işin durmasıyla ilgili veri olmadığı için bu konuda tahmin yazma. `azalt` kararında düşük riski ve yüksek teminatı birlikte söyle.
 
-> Akseki'deki 5 yaşındaki iş yerinin teminatı benzer poliçelerin medyanının %69 üstünde, ilçe riski ise ortalamanın %8 altında. Poliçenin süresi 24 Şubat 2026'da dolmuş; yenilenirken teminat azaltılabilir.
+> Akseki'de 5 yaşındaki binada bulunan iş yerinin teminatı benzer poliçelerin medyanının %69 üstünde, ilçe riski ise ortalamanın %8 altında. Poliçenin süresi 24 Şubat 2026'da dolmuş; yenilenirken teminat azaltılabilir.
 
 ## İlçe önerisi
 
