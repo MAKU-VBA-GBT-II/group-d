@@ -3,20 +3,28 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import tr61_grafik  # noqa: E402
 from ajan1_tehlike import TR61_DISTRICT_CATALOG  # noqa: E402
 from tr61_grafik import (  # noqa: E402
+    AZAMI_YUKSEKLIK_INC,
     DEFAULT_RAPOR_PALETI,
+    GRAFIK_GENISLIK_INC,
+    HARITA_PUNTO,
     _district_map_label,
+    _harita_olculeri,
     _label_box,
+    _metin_genislikleri,
     _place_non_overlapping_labels,
     _rect_overlap_area,
     classify_coefficient,
@@ -148,47 +156,28 @@ class TestTr61SvgGrafikler(unittest.TestCase):
 
     def test_map_labels_have_zero_overlap_and_stay_within_bounds(self):
         """43 ilçe haritasında gerçek metin kutuları çakışmamalı ve eksen içinde kalmalıdır (#113)."""
-        import math
-
         rows = normalize_chart_rows(_sample_43_mean_one_rows())
-        all_lons = [d["boylam"] for d in TR61_DISTRICT_CATALOG]
-        all_lats = [d["enlem"] for d in TR61_DISTRICT_CATALOG]
-        x_min, x_max = min(all_lons) - 0.85, max(all_lons) + 0.72
-        y_min, y_max = min(all_lats) - 0.30, max(all_lats) + 0.32
-        x_span, y_span = x_max - x_min, y_max - y_min
-        mean_lat = sum(all_lats) / len(all_lats)
-        aspect = 1.0 / math.cos(math.radians(mean_lat))
-
-        fig_w, fig_h = 7.4, 5.6
-        ax_box_w, ax_box_h = fig_w * 0.88, fig_h * 0.74
-        data_ratio = x_span / (y_span * aspect)
-        if ax_box_w / ax_box_h > data_ratio:
-            eff_h_in = ax_box_h
-            eff_w_in = ax_box_h * data_ratio
-        else:
-            eff_w_in = ax_box_w
-            eff_h_in = ax_box_w / data_ratio
-        pt_per_lon = (eff_w_in * 72.0) / x_span
-        pt_per_lat = (eff_h_in * 72.0) / y_span
-        font_sz = 6.2
-
+        olcu = _harita_olculeri()
+        x_min, x_max, y_min, y_max = (olcu[k] for k in ("x_min", "x_max", "y_min", "y_max"))
         etiketler = [_district_map_label(r) for r in rows]
+        genislikler = _metin_genislikleri(etiketler, HARITA_PUNTO, kalin=False)
         positions = _place_non_overlapping_labels(
             rows,
-            x_span,
-            y_span,
+            x_max - x_min,
+            y_max - y_min,
             labels=etiketler,
             bounds=(x_min, x_max, y_min, y_max),
-            font_sz=font_sz,
-            pt_per_lon=pt_per_lon,
-            pt_per_lat=pt_per_lat,
+            font_sz=HARITA_PUNTO,
+            pt_per_lon=olcu["pt_per_lon"],
+            pt_per_lat=olcu["pt_per_lat"],
+            genislikler_pt=genislikler,
         )
         self.assertEqual(len(positions), 43)
 
-        h_deg = (1.68 * font_sz) / pt_per_lat
+        h_deg = (1.3 * HARITA_PUNTO) / olcu["pt_per_lat"]
         boxes = []
-        for txt, (lx, ly, ha) in zip(etiketler, positions):
-            w_deg = (len(txt) * 0.64 * font_sz + 0.95 * font_sz) / pt_per_lon
+        for txt, w_pt, (lx, ly, ha) in zip(etiketler, genislikler, positions):
+            w_deg = (w_pt + 0.3 * HARITA_PUNTO) / olcu["pt_per_lon"]
             box = _label_box(lx, ly, w_deg, h_deg, ha)
             self.assertGreaterEqual(box[0], x_min, f"{txt} sol sınırdan taştı")
             self.assertLessEqual(box[2], x_max, f"{txt} sağ sınırdan taştı")
@@ -206,6 +195,37 @@ class TestTr61SvgGrafikler(unittest.TestCase):
         ET.fromstring(svg_out)
         for txt in ("Korkuteli", "Döşemealtı", "Elmalı", "Konyaaltı", "Kepez", "Gölhisar"):
             self.assertIn(txt, svg_out)
+
+    def test_charts_are_drawn_at_print_size_with_readable_text(self):
+        """Grafik sayfadaki boyutunda çizilir (küçültülmez) ve en küçük yazısı 8 puntodur (#113)."""
+        rows = _sample_43_mean_one_rows()
+        for n in (1, 3, 11, 43):
+            for uret in (katsayi_cubuk_grafigi_svg, tr61_ilce_haritasi_svg):
+                with self.subTest(ilce=n, grafik=uret.__name__):
+                    svg = uret(rows[:n])
+                    kok = ET.fromstring(svg)
+                    self.assertAlmostEqual(float(kok.get("width").rstrip("pt")), GRAFIK_GENISLIK_INC * 72, delta=0.5)
+                    self.assertLessEqual(float(kok.get("height").rstrip("pt")), AZAMI_YUKSEKLIK_INC * 72 + 0.5)
+                    boylar = [float(b) for b in re.findall(r"font(?:-size)?:[^;\"]*?([\d.]+)px", svg)]
+                    self.assertTrue(boylar)
+                    self.assertGreaterEqual(min(boylar), 8.0)
+
+    def test_bar_header_texts_do_not_overlap_for_few_districts(self):
+        """Alt başlık, lejant ve çubuk alanı ilçe sayısından bağımsız olarak üst üste binmez (#113)."""
+        from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+        rows = _sample_43_mean_one_rows()
+        for n in (1, 2, 6, 7, 21, 43):
+            yakalanan = []
+            with mock.patch.object(tr61_grafik, "_figure_to_svg", side_effect=lambda fig, rc: yakalanan.append(fig) or ""):
+                katsayi_cubuk_grafigi_svg(rows[:n])
+            fig = yakalanan[0]
+            cizici = FigureCanvasAgg(fig).get_renderer()
+            kutular = [t.get_window_extent(cizici) for t in fig.texts]
+            kutular += [fig.legends[0].get_window_extent(cizici), fig.axes[0].get_window_extent(cizici)]
+            for ust, alt in zip(kutular, kutular[1:]):
+                with self.subTest(ilce=n):
+                    self.assertGreaterEqual(ust.y0, alt.y1)
 
     def test_empty_input_raises(self):
         with self.assertRaises(ValueError):

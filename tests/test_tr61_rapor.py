@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -307,6 +308,18 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
         self.assertGreater(len(pdf_bytes), 5000)
         self.assertNotIn(b"POL-00001", pdf_bytes)
+        # Antet ve altlık dahil yalnız gömülü yazı tipleri kullanılır, bilgisayardaki tiplere düşülmez (#113).
+        fonts = {ad.split(b"+")[-1].decode() for ad in re.findall(rb"/BaseFont\s*/([\w+\-]+)", pdf_bytes)}
+        self.assertTrue(fonts)
+        self.assertLessEqual(fonts, {"SourceSans3-Regular", "SourceSans3-Semibold", "SourceSerif4-Semibold"})
+
+        # Sayılar Türkçe biçimde: binlik nokta, ondalık virgül (#113).
+        single_bundle["rows"][0]["deprem_sayisi"] = 1421
+        single_bundle["rows"][0]["v2_ozet"] = {"2025 nüfusu": 23969, "Nüfus katkısı (puan)": 7.535}
+        single_bundle["earthquake_source_summary"] = {"eslestirme_kurali": "±15 sn ve ±0.5°", "toplam_tekil_kayit": 12522}
+        sayili = build_tr61_pdf_html(single_bundle)
+        for metin in ("23.969", "7,535 puan", "1.421", "12.522", "±0,5°"):
+            self.assertIn(metin, sayili)
 
     def test_02c_tr61_v3_katsayi_ve_teminat_kararlari_pdf(self):
         """Ajan 2 tr61-v3 çıktısının (#110, #112) ekran özeti ve kurumsal PDF bağlamasını doğrular."""

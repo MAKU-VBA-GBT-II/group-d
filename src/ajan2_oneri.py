@@ -180,6 +180,11 @@ NEGATIVE = (r"\b(?:artır|yükselt|ekle|koru|sürdür|azalt|düşür|indir|yenil
             r"|öner(?:il)?m(?:ez|iyor|em[ei])|değil|yanlış|(?:doğru|uygun) olma[zy]))")
 PRICE = r"₺|\b(?:tl|lira\w*|prim\w*|fiyat\w*|ücret\w*|indirim\w*|ucuz\w*|pahalı\w*)\b"
 GUARANTEE = r"\b(?:garanti\w*|kesinlikle|ödene(?:cek|ceği)\w*|ödenir|karşılan(?:ır|acak)\w*|tazminat\w*)\b"
+# "23 yaşındaki DASK poliçesi" binanın yaşını poliçeye yükler. "23 yaşındaki binanın DASK poliçesi" doğrudur.
+AGE_OF_POLICY = (r"\b(?:yaşındaki|yıllık) (?:(?!bina\w|yapı\w|konut\w|yeri\w|için\b|ve\b)\w+ ){0,4}?(?:poliçe|dask|sigorta|teminat)\w*"
+                 r"|\b(?:poliçe|teminat|sigorta)\w* \d+ yaşında(?!ki)")
+NO_OBJECT = (r"\b(?:teminat|bedel|poliçe) (?:artırmalı|yükseltmeli|eklemeli|azaltmalı|düşürmeli|korumalı|sürdürmeli|yenilemeli"
+             r"|artırabilir|azaltabilir|düşürebilir)\b")
 DATE = rf"\b(\d{{1,2}}) ({'|'.join(MONTHS)}) (\d{{4}})"
 UNITS = (("km", r"\s*km\b"), ("yas", r"\s*(?:yaş|yıllık)"), ("deprem", r"\s*(?:adet )?deprem"),
          ("fay", r"\s*(?:diri )?fay"), ("g", r"\s*g\b"), ("kat", r"\s*kat"),
@@ -262,7 +267,7 @@ def check_sentence(text, check):
         return ["öneri yok"]
     problems, used = check_numbers(text, check)
     low = lower(text)
-    problems += check_direction(low, check)
+    problems += check_direction(low, check) + check_wording(text, check)
     if check["tur"] is None:
         problems += check_counts(low, check["sayac"])
     # "Yakın fay riski artırıyor" bir teminat kararı değildir.
@@ -310,6 +315,33 @@ def check_sentence(text, check):
             problems.append("süresi dolmuş, önce yenileme önerilmeli")
     elif said_expired:
         problems.append("süresi dolmamış, dolmuş yazılmış")
+    return problems
+
+
+def locative_error(text, name):
+    """"Kaş'de", "Yalvaç'de" gibi yanlış ek. Doğruysa boş metin."""
+    word = lower(name)
+    vowel = next(c for c in reversed(word) if c in "aeıioöuü")
+    right = ("t" if word[-1] in "fstkçşhp" else "d") + ("a" if vowel in "aıou" else "e")
+    m = re.search(rf"\b{re.escape(name)}['’]([dt][ae])(?:n|ki)?\b", text)
+    return f"{m.group(0)} yerine {name}'{right}" if m and m.group(1) != right else ""
+
+
+def check_wording(text, check):
+    """Anlamı veya yazımı bozan, sayı denetiminin göremediği ifadeler."""
+    problems, low = [], lower(text)
+    if m := re.search(AGE_OF_POLICY, low):
+        problems.append(f"yaş binaya aittir, poliçeye değil: {m.group(0)}")
+    if m := re.search(NO_OBJECT, low):
+        problems.append(f"edilgen yaz (\"teminat artırılmalı\"): {m.group(0)}")
+    if re.search(r"\b[Dd]ask\b", text):
+        problems.append("DASK büyük harfle yazılmalı")
+    if "\u0307" in text:
+        problems.append("bozuk harf (i̇): \"iş yeri\" yaz")
+    if wrong := locative_error(text, check["ilce"]):
+        problems.append(f"ek yanlış: {wrong}")
+    if check["ilce"] == "Merkez" and re.search(r"\bMerkez\b", text) and check["il"] not in text:
+        problems.append(f"hangi il belli değil: {check['il']} Merkez")
     return problems
 
 

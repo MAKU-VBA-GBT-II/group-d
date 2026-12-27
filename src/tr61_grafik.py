@@ -53,10 +53,16 @@ DEFAULT_RAPOR_PALETI: dict[str, Any] = {
     "yazi_tipi": ["Source Sans 3", "IBM Plex Sans", "Inter", "DejaVu Sans"],
 }
 
+# PDF'te grafiğe kalan genişlik (A4 − kenar boşlukları − kart dolgusu). Grafik bu genişlikte çizilir ki
+# şablon küçültmesin ve punto değerleri sayfada olduğu gibi kalsın.
+GRAFIK_GENISLIK_INC = 6.65
+AZAMI_YUKSEKLIK_INC = 8.45  # 215 mm sınırının altında
+HARITA_PUNTO = 8.0  # 43 ilçelik haritada etiket boyu
+
 _PROVINCE_LABEL_POS: dict[str, tuple[float, float]] = {
     "ANTALYA": (31.38, 36.42),
-    "BURDUR": (29.78, 37.65),
-    "ISPARTA": (31.18, 38.30),
+    "BURDUR": (29.28, 38.00),
+    "ISPARTA": (32.05, 38.30),
 }
 
 
@@ -184,6 +190,43 @@ def _base_rc(palet: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _baslik_yaz(fig: Figure, baslik: str, alt_baslik: str, p: Mapping[str, Any]) -> None:
+    """Başlık ve alt başlığı üst kenardan sabit uzaklığa yazar (grafik yüksekliğinden bağımsız)."""
+    h = fig.get_figheight()
+    fig.text(0.02, 1.0 - 0.08 / h, baslik, fontsize=11.5, fontweight="bold", color=p["ana"], va="top")
+    fig.text(0.02, 1.0 - 0.32 / h, alt_baslik, fontsize=8.4, color=p["ikincil_metin"], va="top")
+
+
+def _metin_genislikleri(metinler: Sequence[str], punto: float, *, kalin: bool) -> list[float]:
+    """Metinlerin kullanılan yazı tipindeki gerçek genişliği (punto). Etkin rc yazı tipini kullanır."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+
+    fp = FontProperties(weight="semibold" if kalin else "normal")
+    return [TextPath((0, 0), m, size=punto, prop=fp).get_extents().width for m in metinler]
+
+
+def _harita_olculeri(fig_w: float = GRAFIK_GENISLIK_INC) -> dict[str, float]:
+    """Harita yüksekliği (inç), eksen sınırları ve etiket yerleşimindeki punto/derece oranları."""
+    lons = [d["boylam"] for d in TR61_DISTRICT_CATALOG]
+    lats = [d["enlem"] for d in TR61_DISTRICT_CATALOG]
+    x_min, x_max = min(lons) - 0.60, max(lons) + 0.60
+    y_min, y_max = min(lats) - 0.28, max(lats) + 0.28
+    aspect = 1.0 / math.cos(math.radians(sum(lats) / len(lats)))
+    sol, sag, ust, alt = 0.62, 0.10, 0.82, 0.50  # inç
+    kutu_w = fig_w - sol - sag
+    oran = (x_max - x_min) / ((y_max - y_min) * aspect)
+    kutu_h = kutu_w / oran
+    fig_h = ust + alt + kutu_h
+    return {
+        "fig_h": fig_h,
+        "x_min": x_min, "x_max": x_max, "y_min": y_min, "y_max": y_max, "aspect": aspect,
+        "sol": sol / fig_w, "alt": alt / fig_h, "w": kutu_w / fig_w, "h": kutu_h / fig_h,
+        "pt_per_lon": kutu_w * 72.0 / (x_max - x_min),
+        "pt_per_lat": kutu_h * 72.0 / (y_max - y_min),
+    }
+
+
 def katsayi_cubuk_grafigi_svg(
     ilce_verileri: Sequence[Mapping[str, Any]],
     *,
@@ -209,15 +252,16 @@ def katsayi_cubuk_grafigi_svg(
     count_orta = sum(1 for r in ordered if r["kategori"] == "orta")
     count_ust = sum(1 for r in ordered if r["kategori"] == "ust")
 
-    fig_width = 7.4
-    fig_height = max(3.2, min(11.4, 1.85 + 0.215 * n))
+    # Başlık alanı sabit yüksekliktedir; ilçe sayısı azalınca yazılar birbirine yaklaşmaz.
+    ust_in, alt_in = 1.02, 0.52
+    fig_width = GRAFIK_GENISLIK_INC
+    fig_height = min(AZAMI_YUKSEKLIK_INC, ust_in + alt_in + max(0.85, (0.21 if n > 6 else 0.34) * n))
+    punto = 8.0 if n > 25 else 8.8
     rc = _base_rc(p)
 
     with rc_context(rc):
         fig = Figure(figsize=(fig_width, fig_height), dpi=150, facecolor=p["arka_plan"])
-        top_margin = 0.78 if n <= 6 else (0.855 if n <= 20 else 0.885)
-        bottom_margin = 0.16 if n <= 6 else 0.065
-        ax = fig.add_axes([0.28, bottom_margin, 0.67, top_margin - bottom_margin])
+        ax = fig.add_axes([0.28, alt_in / fig_height, 0.69, 1.0 - (ust_in + alt_in) / fig_height])
         ax.set_facecolor(p["arka_plan"])
 
         y_positions = list(range(n))
@@ -261,7 +305,7 @@ def katsayi_cubuk_grafigi_svg(
                     text_str,
                     va="center",
                     ha="right",
-                    fontsize=7.6 if n > 25 else 8.6,
+                    fontsize=punto,
                     fontweight="semibold",
                     color=p["metin"],
                     zorder=5,
@@ -273,14 +317,14 @@ def katsayi_cubuk_grafigi_svg(
                     text_str,
                     va="center",
                     ha="left",
-                    fontsize=7.6 if n > 25 else 8.6,
+                    fontsize=punto,
                     fontweight="semibold",
                     color=p["metin"],
                     zorder=5,
                 )
 
         ax.set_yticks(y_positions)
-        ax.set_yticklabels(labels, fontsize=7.6 if n > 25 else 8.8, color=p["metin"])
+        ax.set_yticklabels(labels, fontsize=punto, color=p["metin"])
         ax.invert_yaxis()
         ax.set_xlim(x_lo, x_hi)
         if n == 1:
@@ -289,9 +333,9 @@ def katsayi_cubuk_grafigi_svg(
             ax.set_ylim(n - 0.4, -0.6)
 
         ax.xaxis.set_major_formatter(lambda x, _pos: _tr_num(x, 2))
-        ax.tick_params(axis="x", labelsize=8.2)
+        ax.tick_params(axis="x", labelsize=8.4)
         ax.tick_params(axis="y", length=0, pad=6)
-        ax.set_xlabel("Göreli Prim Katsayısı (1,00 = 43 İlçe Ortalaması)", fontsize=8.5, labelpad=6)
+        ax.set_xlabel("Göreli Prim Katsayısı (1,00 = 43 İlçe Ortalaması)", fontsize=8.8, labelpad=5)
 
         for spine in ("top", "right"):
             ax.spines[spine].set_visible(False)
@@ -308,8 +352,7 @@ def katsayi_cubuk_grafigi_svg(
             "Katsayı = İlçe Risk Puanı ÷ 43 İlçe Ortalama Riski  ·  "
             f"1,00 altı: {count_alt}  ·  Ortalama: {count_orta}  ·  1,00 üstü: {count_ust}"
         )
-        fig.text(0.03, 0.980, title_text, fontsize=11.5, fontweight="bold", color=p["ana"], va="top")
-        fig.text(0.03, 0.952 if n > 20 else (0.930 if n > 6 else 0.905), subtitle_text, fontsize=8.2, color=p["ikincil_metin"], va="top")
+        _baslik_yaz(fig, title_text, subtitle_text, p)
 
         legend_handles = [
             Patch(facecolor=p["ust"], label=f"Ortalamanın üstü (> 1,00): {count_ust}"),
@@ -317,13 +360,13 @@ def katsayi_cubuk_grafigi_svg(
             Patch(facecolor=p["alt"], label=f"Ortalamanın altı (< 1,00): {count_alt}"),
             Line2D([0], [0], color=p["ana"], linestyle="--", linewidth=1.2, label="TR61 Ortalaması (1,00)"),
         ]
-        ax.legend(
+        fig.legend(
             handles=legend_handles,
-            loc="lower left",
-            bbox_to_anchor=(-0.34, 1.005),
+            loc="upper left",
+            bbox_to_anchor=(0.01, 1.0 - 0.50 / fig_height),
             ncol=2,
             frameon=False,
-            fontsize=7.6,
+            fontsize=8.4,
             handlelength=1.4,
             columnspacing=1.2,
         )
@@ -393,6 +436,7 @@ def _place_non_overlapping_labels(
     font_sz: float = 6.2,
     pt_per_lon: float = 87.5,
     pt_per_lat: float = 110.1,
+    genislikler_pt: Sequence[float] | None = None,
 ) -> list[tuple[float, float, str]]:
     """
     Haritada yakın komşu ilçelerin etiketlerinin üst üste binmemesi, noktalara
@@ -412,12 +456,11 @@ def _place_non_overlapping_labels(
     else:
         x_min, x_max, y_min, y_max = bounds
 
-    # DejaVu Sans / Source Sans 3 için güvenli karakter genişliği ve satır yüksekliği (derece)
-    widths = [
-        (len(txt) * 0.64 * font_sz + 0.95 * font_sz) / pt_per_lon
-        for txt in label_texts
-    ]
-    h_deg = (1.68 * font_sz) / pt_per_lat
+    # Ölçülen genişlik verilmişse o, yoksa güvenli karakter genişliği kullanılır (derece)
+    if genislikler_pt is None:
+        genislikler_pt = [len(txt) * 0.64 * font_sz + 0.65 * font_sz for txt in label_texts]
+    widths = [(w + 0.3 * font_sz) / pt_per_lon for w in genislikler_pt]
+    h_deg = (1.3 * font_sz) / pt_per_lat
 
     # Her noktanın çevrelediği daire kutusu (etiketlerin başka noktaların üzerine binmemesi için)
     dot_rx = 9.6 / pt_per_lon
@@ -596,29 +639,10 @@ def tr61_ilce_haritasi_svg(
     active_keys = {(r["il_anahtari"], r["ilce_anahtari"]) for r in geo_rows}
     is_subset = len(active_keys) < len(TR61_DISTRICT_CATALOG)
 
-    all_lons = [d["boylam"] for d in TR61_DISTRICT_CATALOG]
-    all_lats = [d["enlem"] for d in TR61_DISTRICT_CATALOG]
-    x_min = min(all_lons) - 0.85
-    x_max = max(all_lons) + 0.72
-    y_min = min(all_lats) - 0.30
-    y_max = max(all_lats) + 0.32
-    x_span = x_max - x_min
-    y_span = y_max - y_min
-    mean_lat = sum(all_lats) / len(all_lats)
-    aspect = 1.0 / math.cos(math.radians(mean_lat))
-
-    fig_w, fig_h = 7.4, 5.6
-    ax_box_w = fig_w * 0.88
-    ax_box_h = fig_h * 0.74
-    data_ratio = x_span / (y_span * aspect)
-    if ax_box_w / ax_box_h > data_ratio:
-        eff_h_in = ax_box_h
-        eff_w_in = ax_box_h * data_ratio
-    else:
-        eff_w_in = ax_box_w
-        eff_h_in = ax_box_w / data_ratio
-    pt_per_lon = (eff_w_in * 72.0) / x_span
-    pt_per_lat = (eff_h_in * 72.0) / y_span
+    olcu = _harita_olculeri()
+    fig_w, fig_h = GRAFIK_GENISLIK_INC, olcu["fig_h"]
+    x_min, x_max, y_min, y_max = (olcu[k] for k in ("x_min", "x_max", "y_min", "y_max"))
+    pt_per_lon, pt_per_lat = olcu["pt_per_lon"], olcu["pt_per_lat"]
 
     count_alt = sum(1 for r in geo_rows if r["kategori"] == "alt")
     count_orta = sum(1 for r in geo_rows if r["kategori"] == "orta")
@@ -627,9 +651,9 @@ def tr61_ilce_haritasi_svg(
     rc = _base_rc(p)
     with rc_context(rc):
         fig = Figure(figsize=(fig_w, fig_h), dpi=150, facecolor=p["arka_plan"])
-        ax = fig.add_axes([0.08, 0.10, 0.88, 0.74])
+        ax = fig.add_axes([olcu["sol"], olcu["alt"], olcu["w"], olcu["h"]])
         ax.set_facecolor(p["yuzey"])
-        ax.set_aspect(aspect)
+        ax.set_aspect(olcu["aspect"])
         ax.grid(True, color=p["izgara"], linestyle=":", linewidth=0.8, zorder=1)
 
         # Arka plan il isimleri
@@ -687,17 +711,19 @@ def tr61_ilce_haritasi_svg(
             )
 
         # Çakışmasız ilçe etiketleri (gerçek metin kutusu boyutlarına göre)
-        font_sz = 9.0 if len(geo_rows) <= 5 else (7.6 if len(geo_rows) <= 15 else 6.2)
+        font_sz = 9.5 if len(geo_rows) <= 5 else (8.8 if len(geo_rows) <= 15 else HARITA_PUNTO)
+        kalin = len(geo_rows) <= 12
         etiketler = [_district_map_label(r) for r in geo_rows]
         label_positions = _place_non_overlapping_labels(
             geo_rows,
-            x_span,
-            y_span,
+            x_max - x_min,
+            y_max - y_min,
             labels=etiketler,
             bounds=(x_min, x_max, y_min, y_max),
             font_sz=font_sz,
             pt_per_lon=pt_per_lon,
             pt_per_lat=pt_per_lat,
+            genislikler_pt=_metin_genislikleri(etiketler, font_sz, kalin=kalin),
         )
         for r, etiket_metni, (lx, ly, ha) in zip(geo_rows, etiketler, label_positions):
             dist_pt = math.hypot((lx - r["boylam"]) * pt_per_lon, (ly - r["enlem"]) * pt_per_lat)
@@ -714,7 +740,7 @@ def tr61_ilce_haritasi_svg(
                 ly,
                 etiket_metni,
                 fontsize=font_sz,
-                fontweight="semibold" if len(geo_rows) <= 12 else "normal",
+                fontweight="semibold" if kalin else "normal",
                 color=p["metin"],
                 ha=ha,
                 va="center",
@@ -726,9 +752,9 @@ def tr61_ilce_haritasi_svg(
         ax.set_ylim(y_min, y_max)
         ax.xaxis.set_major_formatter(lambda x, _pos: f"{_tr_num(x, 1)}°D")
         ax.yaxis.set_major_formatter(lambda y, _pos: f"{_tr_num(y, 1)}°K")
-        ax.tick_params(labelsize=7.8)
-        ax.set_xlabel("Boylam (WGS84)", fontsize=8.2, labelpad=5)
-        ax.set_ylabel("Enlem (WGS84)", fontsize=8.2, labelpad=5)
+        ax.tick_params(labelsize=8.4)
+        ax.set_xlabel("Boylam (WGS84)", fontsize=8.6, labelpad=4)
+        ax.set_ylabel("Enlem (WGS84)", fontsize=8.6, labelpad=4)
 
         for spine in ax.spines.values():
             spine.set_color(p["sinir"])
@@ -741,8 +767,7 @@ def tr61_ilce_haritasi_svg(
         subtitle_text = alt_baslik or (
             "Nokta rengi 1,00 referansına göre göreli katsayı yönünü, boyutu ortalamadan sapmayı gösterir."
         )
-        fig.text(0.03, 0.97, title_text, fontsize=11.5, fontweight="bold", color=p["ana"], va="top")
-        fig.text(0.03, 0.922, subtitle_text, fontsize=8.2, color=p["ikincil_metin"], va="top")
+        _baslik_yaz(fig, title_text, subtitle_text, p)
 
         legend_items = [
             Line2D([0], [0], marker="o", color="none", markerfacecolor=p["ust"], markeredgecolor=p["arka_plan"], markersize=7.5, label=f"1,00 üstü ({count_ust})"),
@@ -753,13 +778,13 @@ def tr61_ilce_haritasi_svg(
             legend_items.append(
                 Line2D([0], [0], marker="o", color="none", markerfacecolor=p["arka_plan"], markeredgecolor=p["sinir"], markersize=6.5, label="Kapsam dışı TR61 ilçesi")
             )
-        ax.legend(
+        fig.legend(
             handles=legend_items,
-            loc="lower left",
-            bbox_to_anchor=(0.0, 1.015),
+            loc="upper left",
+            bbox_to_anchor=(0.01, 1.0 - 0.48 / fig_h),
             ncol=len(legend_items),
             frameon=False,
-            fontsize=7.6,
+            fontsize=8.4,
             handletextpad=0.4,
             columnspacing=1.0,
         )

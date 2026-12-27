@@ -20,6 +20,7 @@ import html
 import io
 import json
 import os
+import re
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -726,15 +727,13 @@ def _build_earthquake_source_html(kaynak_ozeti: Optional[Dict[str, Any]]) -> str
     a = kaynak_ozeti.get("afad") or {}
     ortak = kaynak_ozeti.get("iki_kaynakta_ortak", 0)
     toplam = kaynak_ozeti.get("toplam_tekil_kayit", 0)
-    kural = str(kaynak_ozeti.get("eslestirme_kurali") or "±15 sn ve ±0.25°")
+    kural = str(kaynak_ozeti.get("eslestirme_kurali") or "±15 sn ve ±0,25°")
+    kural = re.sub(r"(?<=\d)\.(?=\d)", ",", kural)
 
     def _rng(item: Dict[str, Any]) -> str:
         r = item.get("tarih_araligi_utc") or {}
         lo, hi = r.get("en_eski"), r.get("en_yeni")
         return f"{str(lo)[:10]} – {str(hi)[:10]}" if lo and hi else "—"
-
-    def _fmt_int(val: Any) -> str:
-        return f"{int(val):,}".replace(",", ".")
 
     k_cnt = int(k.get("ham_tekil_kayit", k.get("arsivdeki_kayit", 0)))
     a_cnt = int(a.get("ham_tekil_kayit", a.get("arsivdeki_kayit", 0)))
@@ -772,9 +771,9 @@ def _build_earthquake_source_html(kaynak_ozeti: Optional[Dict[str, Any]]) -> str
         "</tr></thead>"
         "<tbody>"
         f"<tr><td>Kandilli (B.Ü. KRDAE-BDTİM)</td><td class='sayi'>{_fmt_int(k_cnt)}</td>"
-        f"<td>{html.escape(_rng(k))}</td><td>Tarihsel arşiv (zeqdb) + canlı bülten</td></tr>"
+        f"<td style='white-space:nowrap;'>{html.escape(_rng(k))}</td><td>Tarihsel arşiv (zeqdb) + canlı bülten</td></tr>"
         f"<tr><td>AFAD (Deprem Kataloğu + APIv2)</td><td class='sayi'>{_fmt_int(a_cnt)}</td>"
-        f"<td>{html.escape(_rng(a))}</td><td>{html.escape(afad_note)}</td></tr>"
+        f"<td style='white-space:nowrap;'>{html.escape(_rng(a))}</td><td>{html.escape(afad_note)}</td></tr>"
         f"<tr><td>İki kaynakta ortak (tek sayılan)</td><td class='sayi'>{_fmt_int(ortak)}</td>"
         f"<td>—</td><td>Tekilleştirme: {html.escape(kural)} (UTC)</td></tr>"
         f"<tr><td><strong>Birleşik tekil toplam</strong></td><td class='sayi'><strong>{_fmt_int(toplam)}</strong></td>"
@@ -782,6 +781,16 @@ def _build_earthquake_source_html(kaynak_ozeti: Optional[Dict[str, Any]]) -> str
         "</tbody></table>"
         + warn_html
     )
+
+
+def _fmt_int(val: Any) -> str:
+    """Tam sayıyı binlik noktasıyla yazar (23969 -> 23.969)."""
+    if val is None or val == "":
+        return "—"
+    try:
+        return f"{int(val):,}".replace(",", ".")
+    except (ValueError, TypeError):
+        return str(val)
 
 
 def _fmt_opt(val: Any, fmt: str) -> str:
@@ -1065,7 +1074,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
             f"{karar_cell}"
             f'<td class="sayi">{_fmt_opt(row.get("pga_475_g"), ".3f")}</td>'
             f'<td class="sayi">{_fmt_opt(row.get("en_yakin_fay_km"), ".2f")}</td>'
-            f'<td class="sayi">{_fmt_opt(row.get("deprem_sayisi"), "d")}</td>'
+            f'<td class="sayi">{_fmt_int(row.get("deprem_sayisi"))}</td>'
             f'<td class="sayi">{_fmt_opt(row.get("maks_buyukluk"), ".1f")}</td>'
             f'<td class="rec-cell">{html.escape(str(row.get("police_onerisi") or "—"))}</td>'
             "</tr>"
@@ -1100,8 +1109,8 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
         parts: List[str] = []
         if v2:
             parts.append(
-                f"<strong>2025 Nüfusu:</strong> {v2.get('2025 nüfusu', '—')} "
-                f"(Katkı: {v2.get('Nüfus katkısı (puan)', '—')} puan) &nbsp;·&nbsp; "
+                f"<strong>2025 Nüfusu:</strong> {_fmt_int(v2.get('2025 nüfusu'))} "
+                f"(Katkı: {_fmt_opt(v2.get('Nüfus katkısı (puan)'), '.3f')} puan) &nbsp;·&nbsp; "
                 f"<strong>DASK:</strong> {v2.get('DASK adet', 0)} poliçe &nbsp;·&nbsp; "
                 f"<strong>Konut:</strong> {v2.get('Konut adet', 0)} poliçe"
             )
@@ -1193,6 +1202,10 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   }}
   th {{
     font-family: var(--font-metin);
+  }}
+  code {{
+    font-family: var(--font-metin);
+    font-size: inherit;
   }}
   .cover-banner {{
     border-top: 4px solid var(--marka-koyu);
@@ -1471,7 +1484,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
 <div class="method-box">
   <p><strong>Model Sürümü:</strong> <code>{html.escape(str(bundle.get("model") or ""))}</code> &nbsp;·&nbsp;
      <strong>Oturum / Run ID:</strong> <code>{html.escape(str(bundle.get("run_id") or ""))}</code> &nbsp;·&nbsp;
-     <strong>Denetim Zamanı (UTC):</strong> <code>{html.escape(str(bundle.get("audit_time") or ""))}</code></p>
+     <strong>Denetim Zamanı (UTC):</strong> <code style="white-space:nowrap;">{html.escape(str(bundle.get("audit_time") or ""))}</code></p>
   <p><strong>Veri Kaynakları:</strong></p>
   <ul>
     {sources_html}
@@ -1493,11 +1506,13 @@ def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
     logo_yatay_svg = _load_svg_file(_LOGO_YATAY_FILE, "Emin Sigorta")
     # Antette logo-yatay.svg ~10mm yüksekliğinde
     logo_yatay_sized = logo_yatay_svg.replace("<svg ", '<svg style="height:10mm;width:auto;display:block;" ', 1)
-    header_tpl = f"""<div style="width:100%;padding:0 18mm 4px 18mm;font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:{_MARKA_KOYU};border-bottom:1.5px solid {_MARKA_KOYU};display:flex;align-items:center;justify-content:space-between;">
+    # Antet ve altlık ayrı bir belgede çizilir, sayfanın yazı tiplerini görmez; bu yüzden burada da gömülür.
+    font_style = f"<style>{_font_face_css()}</style>"
+    header_tpl = f"""{font_style}<div style="width:100%;padding:0 18mm 4px 18mm;font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:{_MARKA_KOYU};border-bottom:1.5px solid {_MARKA_KOYU};display:flex;align-items:center;justify-content:space-between;">
   <div>{logo_yatay_sized}</div>
   <span style="color:{_GRI_IKINCIL};font-size:9pt;">TR61 Afet Riski ve Katsayı Raporu</span>
 </div>"""
-    footer_tpl = f"""<div style="width:100%;padding:4px 18mm 0 18mm;font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:{_GRI_IKINCIL};border-top:1px solid {_GRI_CIZGI};display:flex;justify-content:space-between;">
+    footer_tpl = f"""{font_style}<div style="width:100%;padding:4px 18mm 0 18mm;font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:{_GRI_IKINCIL};border-top:1px solid {_GRI_CIZGI};display:flex;justify-content:space-between;white-space:nowrap;">
   <span>MAKÜ VBA II · Grup D · Eğitim amaçlıdır</span>
   <span>Rapor No: {report_no} &nbsp;|&nbsp; Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span>
 </div>"""
