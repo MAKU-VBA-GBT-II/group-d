@@ -1,6 +1,6 @@
 # TR61 V3 katsayı ve çıktı sözleşmesi (#112)
 
-Model: `tr61-v3-taslak`. Program poliçe fiyatı vermez, yalnızca ilçenin 43 ilçe ortalamasına göre riskini gösteren bir katsayı verir. Eğitim amaçlıdır.
+Model: `tr61-v3`. Program poliçe fiyatı vermez, yalnızca ilçenin 43 ilçe ortalamasına göre riskini gösteren bir katsayı verir. Eğitim amaçlıdır.
 
 ## Formül
 

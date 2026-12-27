@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "ANTALYA/GUNDOGMUS": "Gündoğmuş için katsayı 0,79 ve en yakın fay 24 km; son 10 yılda 54 deprem kaydı var, en büyüğü 3,7. Toplam 5 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 4 poliçe korunmalı.",
+    "ANTALYA/IBRADI": "İbradı ilçesinde beklenen yer ivmesi (PGA) 0,16 g ve katsayı 0,90; en yakın fay 4,1 km, en büyük deprem 4,5. Bu ilçede 6 poliçe incelendi; süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 3 poliçe korunmalı.",
+    "ANTALYA/KAS": "Kaş ilçesinde katsayı 1,13, son 10 yılda 522 deprem ve en yakın fay 2,6 km; kayıtlı en büyük deprem 4,8. İlçede toplam 6 poliçe görüldü, süresi dolmuş 1 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "ANTALYA/KEMER": "Kemer ilçesinde katsayı 1,02, son 10 yılda 33 deprem ve en yakın fay 4,6 km; kayıtlı en büyük deprem 5,3. Toplam 6 poliçe değerlendirildi, süresi dolmuş 5 poliçe var; önce yenilenmeli, mevcut teminatlar korunmalı."
+  },
+  "policeler": {
+    "POL-00037": "Gündoğmuş'de katsayı 0,79 ve en büyük deprem 3,7; 27 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %66 üstünde. Süresi 6 Aralık 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00080": "Gündoğmuş için katsayı 0,79 ve en büyük deprem 3,7; 30 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %68 üstünde. Poliçe süresi 29 Mayıs 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00123": "Fay 24 km uzakta ve katsayı 0,79 (Gündoğmuş); 38 yaşındaki i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %58 altında. Süresi 20 Temmuz 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00166": "Gündoğmuş'de fay 24 km uzakta ve katsayı 0,79; 38 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %10 altında. Bitiş tarihi 25 Ekim 2027 henüz gelmedi, mevcut teminat korunmalı.",
+    "POL-00209": "Gündoğmuş için en yakın fay 24 km ve son 10 yılda 54 deprem; 38 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %6 altında. Poliçe 17 Kasım 2027 tarihine kadar geçerli, mevcut deprem teminatı korunmalı.",
+    "POL-00001": "En yakın fay 4,1 km ve katsayı 0,90 (İbradı); 30 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %45 üstünde. Süresi 29 Mart 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00087": "İbradı'de en yakın fay 4,1 km ve katsayı 0,90; 18 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %34 üstünde. Süresi 4 Mayıs 2026 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00130": "İbradı için en yakın fay 4,1 km ve son 10 yılda 23 deprem; 6 yaşındaki bina konut poliçesinde deprem teminatı yok, teminat medyanın %58 altında. Poliçe süresi 14 Eylül 2026 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı eklenmeli ve teminat artırılmalı.",
+    "POL-00173": "İbradı kayıtlarında en yakın fay 4,1 km, katsayı 0,90; 19 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %52 üstünde. 24 Nisan 2025 tarihinde süresi dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00046": "Kaş'de fay 2,6 km uzakta ve katsayı 1,13; 26 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %18 üstünde. Süresi 27 Haziran 2026 tarihinde dolmuş, önce yenilenmeli ve teminat artırılmalı.",
+    "POL-00175": "Kaş için katsayı 1,13 ve en büyük deprem 4,8; 40 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %62 altında. Poliçe 22 Şubat 2027 tarihine kadar geçerli, teminat artırılmalı.",
+    "POL-00218": "En yakın fay 2,6 km ve katsayı 1,13 (Kaş); 10 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %11 altında. Bitiş 5 Şubat 2027 olduğu için süre dolmamış, DASK teminatı güncel beyanla korunmalı.",
+    "POL-00141": "Kemer'de en yakın fay 4,6 km ve katsayı 1,02; 35 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %25 üstünde. Bitiş tarihi 21 Ekim 2027 henüz gelmedi, DASK teminatı güncel beyanla korunmalı.",
+    "POL-00184": "Kemer için katsayı 1,02 ve kayıtlı en büyük deprem 5,3; 9 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %38 altında. Poliçe süresi 28 Mayıs 2026 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00227": "Katsayı 1,02 ve en büyük deprem 5,3 (Kemer); 22 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %53 altında. Süresi 24 Eylül 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra mevcut deprem teminatı korunmalı."
+  }
+}

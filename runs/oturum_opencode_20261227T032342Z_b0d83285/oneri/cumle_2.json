@@ -1,0 +1,22 @@
+{
+  "ilceler": {
+    "ANTALYA/DOSEMEALTI": "Döşemealtı ilçesinde katsayı 1,09, son 10 yılda 301 deprem ve en yakın fay 2,0 km; kayıtlı en büyük deprem 4,9. Toplam 6 poliçe değerlendirildi, süresi dolmuş 5 poliçe var; önce yenilenmeli, 3 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "ANTALYA/ELMALI": "Elmalı için katsayı 1,06 ve en yakın fay 2,6 km; son 10 yılda 119 deprem kaydı var, en büyüğü 4,9. Toplam 6 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 2 poliçe korunmalı.",
+    "ANTALYA/FINIKE": "Finike için katsayı 0,92 ve en yakın fay 20 km; son 10 yılda 51 deprem kaydı var, en büyüğü 4,1. Toplam 5 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 1 poliçede teminat azaltılabilir, 1 poliçe korunmalı.",
+    "ANTALYA/GAZIPASA": "Gazipaşa için katsayı 0,73 ve en yakın fay 32 km; son 10 yılda 31 deprem kaydı var, en büyüğü 3,5. Toplam 5 poliçe değerlendirildi, süresi dolmuş 4 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı."
+  },
+  "policeler": {
+    "POL-00052": "Döşemealtı'de katsayı 1,09 ve en büyük deprem 4,9; 7 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %68 üstünde. Süresi 24 Ağustos 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00095": "Döşemealtı için katsayı 1,09 ve kayıtlı en büyük deprem 4,9; 26 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %10 altında. Poliçe süresi 19 Kasım 2026 tarihinde dolmuş, önce yenilenmeli ve DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00181": "Katsayı 1,09 ve en büyük deprem 4,9 (Döşemealtı); 19 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %44 altında. Süresi 28 Ağustos 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra deprem teminatı artırılmalı.",
+    "POL-00224": "Döşemealtı'de en yakın fay 2,0 km ve katsayı 1,09; 28 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %52 altında. Süresi 8 Nisan 2026 tarihinde dolmuş, önce yenilenmeli ve DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00120": "Elmalı için katsayı 1,06 ve kayıtlı en büyük deprem 4,9; 36 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %5 altında. Poliçe 21 Mayıs 2027 tarihine kadar geçerli, DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00163": "En yakın fay 2,6 km ve katsayı 1,06 (Elmalı); 37 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %48 üstünde. Süresi 4 Mayıs 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00206": "Elmalı'de fay 2,6 km uzakta ve katsayı 1,06; 8 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %68 üstünde. Süresi 23 Aralık 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00249": "Elmalı için katsayı 1,06 ve kayıtlı en büyük deprem 4,9; 20 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %47 altında. Poliçe 24 Haziran 2027 tarihine kadar geçerli, DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00079": "Fay 20 km uzakta ve katsayı 0,92 (Finike); 10 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %18 üstünde. Süresi 11 Şubat 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra teminat azaltılabilir.",
+    "POL-00122": "Finike'de fay 20 km uzakta ve katsayı 0,92; 35 yaşındaki i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %69 altında. Süresi 1 Eylül 2025 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00208": "Finike için katsayı 0,92 ve en büyük deprem 4,1; 34 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %46 altında. Poliçe 12 Mayıs 2027 tarihine kadar geçerli, mevcut teminat korunmalı.",
+    "POL-00042": "Katsayı 0,73 ve en büyük deprem 3,5 (Gazipaşa); 4 yaşındaki konut poliçesinde deprem teminatı yok, teminat medyanın %74 altında. Süresi 18 Kasım 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra deprem teminatı eklenmeli ve teminat artırılmalı."
+  }
+}

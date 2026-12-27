@@ -497,7 +497,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
         not record.get("run_id") or record["run_id"] != a2_msg.get("envelope", {}).get("run_id")
     ):
         return None
-    if model_name not in ("tr61-v1-taslak", "tr61-v2-taslak", "tr61-v2", "tr61-v3-taslak"):
+    if model_name not in ("tr61-v1-taslak", "tr61-v1", "tr61-v2-taslak", "tr61-v2", "tr61-v3-taslak", "tr61-v3"):
         return None
 
     hazard_by_key: Dict[Tuple[str, str], Dict[str, Any]] = {}
@@ -641,7 +641,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
             if raw_rows and isinstance(raw_rows[0].get("nufus"), dict)
             else ""
         ),
-        "model": model_name or "tr61-v1-taslak",
+        "model": model_name or "tr61-v1",
         "is_relative_coeff": is_relative_coeff,
         "kapsam": kapsam,
         "kapsam_etiketi": kapsam_etiketi,
@@ -1272,8 +1272,11 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     break-inside: avoid;
   }}
   .chart-card svg {{
-    width: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: 215mm;
     height: auto;
+    margin: 0 auto;
     display: block;
   }}
   table {{
@@ -1368,8 +1371,9 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     font-size: 9.5pt;
     color: var(--gri-metin);
   }}
-  .page-break {{
+  .section-break {{
     page-break-before: always;
+    break-before: page;
   }}
 </style>
 </head>
@@ -1431,9 +1435,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   {decision_kpi}
 </div>
 
-<div class="page-break"></div>
-
-<h2>Bölgesel Katsayı Grafikleri</h2>
+<h2 class="section-break">Bölgesel Katsayı Grafikleri</h2>
 <div class="chart-card">
   {_extract_svg_fragment(bar_svg)}
 </div>
@@ -1441,9 +1443,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   {_extract_svg_fragment(map_svg)}
 </div>
 
-<div class="page-break"></div>
-
-<h2>İlçe Risk, Katsayı ve Tehlike Tablosu</h2>
+<h2 class="section-break">İlçe Risk, Katsayı ve Tehlike Tablosu</h2>
 <table>
   <thead>
     <tr>

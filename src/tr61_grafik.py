@@ -215,7 +215,7 @@ def katsayi_cubuk_grafigi_svg(
 
     with rc_context(rc):
         fig = Figure(figsize=(fig_width, fig_height), dpi=150, facecolor=p["arka_plan"])
-        top_margin = 0.84 if n <= 6 else (0.90 if n <= 20 else 0.925)
+        top_margin = 0.78 if n <= 6 else (0.855 if n <= 20 else 0.885)
         bottom_margin = 0.16 if n <= 6 else 0.065
         ax = fig.add_axes([0.28, bottom_margin, 0.67, top_margin - bottom_margin])
         ax.set_facecolor(p["arka_plan"])
@@ -308,8 +308,8 @@ def katsayi_cubuk_grafigi_svg(
             "Katsayı = İlçe Risk Puanı ÷ 43 İlçe Ortalama Riski  ·  "
             f"1,00 altı: {count_alt}  ·  Ortalama: {count_orta}  ·  1,00 üstü: {count_ust}"
         )
-        fig.text(0.03, 0.975, title_text, fontsize=11.5, fontweight="bold", color=p["ana"], va="top")
-        fig.text(0.03, 0.942 if n > 20 else 0.915, subtitle_text, fontsize=8.2, color=p["ikincil_metin"], va="top")
+        fig.text(0.03, 0.980, title_text, fontsize=11.5, fontweight="bold", color=p["ana"], va="top")
+        fig.text(0.03, 0.952 if n > 20 else (0.930 if n > 6 else 0.905), subtitle_text, fontsize=8.2, color=p["ikincil_metin"], va="top")
 
         legend_handles = [
             Patch(facecolor=p["ust"], label=f"Ortalamanın üstü (> 1,00): {count_ust}"),

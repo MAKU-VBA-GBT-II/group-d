@@ -1,0 +1,24 @@
+{
+  "ilceler": {
+    "ANTALYA/KEPEZ": "Kepez ilçesinde katsayı 0,98, ilçe nüfusu riski etkiliyor; en yakın fay 7,1 km ve kayıtlı en büyük deprem 4,6. Toplam 6 poliçe değerlendirildi, süresi dolmuş 4 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 4 poliçe korunmalı.",
+    "ANTALYA/KONYAALTI": "Konyaaltı ilçesinde katsayı 1,05, ilçe nüfusu riski etkiliyor; en yakın fay 5,0 km ve kayıtlı en büyük deprem 5,4. Bu ilçede 6 poliçe incelendi; süresi dolmuş 5 poliçe var; önce yenilenmeli, 3 poliçede teminat artırılmalı, 3 poliçe korunmalı.",
+    "ANTALYA/KORKUTELI": "Korkuteli ilçesinde katsayı 1,14, son 10 yılda 626 deprem ve en yakın fay 2,6 km; kayıtlı en büyük deprem 5,3. İlçede toplam 5 poliçe görüldü, süresi dolmuş 3 poliçe var; önce yenilenmeli, mevcut teminatlar korunmalı.",
+    "ANTALYA/KUMLUCA": "Kumluca için katsayı 1,01 ve en yakın fay 19 km; son 10 yılda 105 deprem kaydı var, en büyüğü 4,8. Toplam 5 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı."
+  },
+  "policeler": {
+    "POL-00015": "Kepez'de katsayı 0,98 ve en büyük deprem 4,6; 39 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %58 altında. Bitiş tarihi 14 Mayıs 2027 henüz gelmedi, deprem teminatı artırılmalı.",
+    "POL-00058": "Kepez'de katsayı 0,98, en büyük deprem 4,6; 3 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %10 üstünde. Süresi 18 Eylül 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00101": "Katsayı 0,98 ve en büyük deprem 4,6 (Kepez); 16 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %42 üstünde. Süresi 4 Mart 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra mevcut deprem teminatı korunmalı.",
+    "POL-00144": "Kepez için son 10 yılda 47 deprem ve katsayı 0,98; 31 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %9 üstünde. Poliçe süresi 24 Aralık 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00230": "Kepez için katsayı 0,98 ve en büyük deprem 4,6; 4 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %30 altında. Poliçe süresi 22 Haziran 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00020": "Fay 5,0 km uzakta ve katsayı 1,05 (Konyaaltı); 39 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %29 altında. Süresi 1 Ocak 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra teminat artırılmalı.",
+    "POL-00063": "Konyaaltı'de fay 5,0 km uzakta ve katsayı 1,05; 25 yaşındaki i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %46 altında. Süresi 9 Ağustos 2025 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00106": "Konyaaltı için katsayı 1,05 ve en büyük deprem 5,4; 7 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %77 altında. Poliçe süresi 12 Mayıs 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00149": "Katsayı 1,05 ve en büyük deprem 5,4 (Konyaaltı); 8 yaşındaki konut poliçesinde deprem teminatı yok, teminat medyanın %10 altında. Süresi 24 Ekim 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra deprem teminatı eklenmeli ve teminat artırılmalı.",
+    "POL-00192": "Konyaaltı'de en yakın fay 5,0 km ve katsayı 1,05; 7 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %10 üstünde. Bitiş tarihi 30 Ocak 2027 henüz gelmedi, DASK teminatı güncel beyanla korunmalı.",
+    "POL-00235": "Konyaaltı için katsayı 1,05 ve en büyük deprem 5,4; 14 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %26 altında. Poliçe süresi 15 Ocak 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00038": "Fay 2,6 km uzakta ve katsayı 1,14 (Korkuteli); 25 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %49 üstünde. Süresi 3 Aralık 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra mevcut teminat korunmalı.",
+    "POL-00167": "Korkuteli'de katsayı 1,14 ve en büyük deprem 5,3; 1 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %57 üstünde. Bitiş tarihi 24 Temmuz 2027 henüz gelmedi, mevcut deprem teminatı korunmalı.",
+    "POL-00125": "Kumluca için katsayı 1,01 ve kayıtlı en büyük deprem 4,8; 35 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %37 altında. Poliçe süresi 28 Ocak 2025 tarihinde dolmuş, önce yenilenmeli ve DASK bedeli güncel beyanla artırılarak yenilenmeli."
+  }
+}

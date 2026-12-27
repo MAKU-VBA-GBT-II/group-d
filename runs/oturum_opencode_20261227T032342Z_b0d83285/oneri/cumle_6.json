@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "BURDUR/ALTINYAYLA": "Altınyayla ilçesinde beklenen yer ivmesi (PGA) 0,26 g ve katsayı 1,10; en yakın fay 6,4 km, en büyük deprem 5,1. Toplam 6 poliçe değerlendirildi, süresi dolmuş 1 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "BURDUR/BUCAK": "Bucak için katsayı 1,01 ve en yakın fay 22 km; son 10 yılda 322 deprem kaydı var, en büyüğü 5,3. Bu ilçede 6 poliçe incelendi; süresi dolmuş 4 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 1 poliçede teminat azaltılabilir, 2 poliçe korunmalı.",
+    "BURDUR/CAVDIR": "Çavdır için katsayı 1,10 ve en yakın fay 2,9 km; son 10 yılda 115 deprem kaydı var, en büyüğü 5,0. İlçede toplam 6 poliçe görüldü, süresi dolmuş 4 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 2 poliçe korunmalı.",
+    "BURDUR/CELTIKCI": "Çeltikçi için katsayı 0,76 ve en yakın fay 28 km; son 10 yılda 19 deprem kaydı var, en büyüğü 3,5. Toplam 6 poliçe değerlendirildi, süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat azaltılabilir, 3 poliçe korunmalı."
+  },
+  "policeler": {
+    "POL-00065": "Altınyayla'de fay 6,4 km uzakta ve katsayı 1,10; 22 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %53 altında. Bitiş tarihi 27 Mart 2027 henüz gelmedi, teminat artırılmalı.",
+    "POL-00108": "Altınyayla için en yakın fay 6,4 km ve son 10 yılda 138 deprem; 5 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %27 altında. Poliçe 28 Ocak 2027 tarihine kadar geçerli, mevcut deprem teminatı korunmalı.",
+    "POL-00194": "Katsayı 1,10 ve en büyük deprem 5,1 (Altınyayla); 27 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %19 üstünde. Süresi 10 Eylül 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra deprem teminatı artırılmalı.",
+    "POL-00014": "Bucak'de fay 22 km uzakta ve katsayı 1,01; 6 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %70 üstünde. Bitiş tarihi 7 Ekim 2027 henüz gelmedi, teminat azaltılabilir.",
+    "POL-00057": "Bucak için en yakın fay 22 km ve son 10 yılda 322 deprem; 35 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %64 altında. Poliçe süresi 1 Kasım 2025 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı artırılmalı.",
+    "POL-00100": "Katsayı 1,01 ve en büyük deprem 5,3 (Bucak); 23 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %7 altında. Süresi 16 Nisan 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra mevcut deprem teminatı korunmalı.",
+    "POL-00186": "Bucak kayıtlarında en yakın fay 22 km, katsayı 1,01; 21 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %29 üstünde. 27 Ağustos 2026 tarihinde süresi dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00229": "Bucak için en yakın fay 22 km ve son 10 yılda 322 deprem; 27 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %68 altında. Poliçe 9 Şubat 2027 tarihine kadar geçerli, deprem teminatı artırılmalı.",
+    "POL-00054": "En yakın fay 2,9 km ve katsayı 1,10 (Çavdır); 6 yaşındaki dask poliçesinde deprem teminatı var, teminat medyan düzeyinde. Süresi 14 Nisan 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00097": "Çavdır'de katsayı 1,10 ve en büyük deprem 5,0; 12 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %69 altında. Bitiş tarihi 3 Ağustos 2027 henüz gelmedi, deprem teminatı artırılmalı.",
+    "POL-00140": "Çavdır için katsayı 1,10 ve en büyük deprem 5,0; 29 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %37 üstünde. Poliçe süresi 14 Ağustos 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00021": "Çeltikçi'de en yakın fay 28 km, son 10 yılda 19 deprem; 16 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %64 altında. Süresi 21 Eylül 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00107": "Çeltikçi için son 10 yılda 19 deprem ve katsayı 0,76; 37 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %45 üstünde. Poliçe süresi 4 Eylül 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00193": "Fay 28 km uzakta, katsayı 0,76 (Çeltikçi); 40 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %14 altında. Süresi 2 Kasım 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra mevcut teminat korunmalı.",
+    "POL-00236": "Fay 28 km uzakta ve katsayı 0,76 (Çeltikçi); 21 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %33 üstünde. Süresi 15 Ağustos 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra teminat azaltılabilir."
+  }
+}

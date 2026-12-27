@@ -284,6 +284,8 @@ def check_sentence(text, check):
         problems.append("ödeme garantisi verilemez")
     if re.search(r"\bpol-\d", low):
         problems.append("poliçe numarası yazılamaz")
+    if re.search(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}", text):
+        problems.append("doldurulmamış şablon alanı ({...}) bırakılamaz")
 
     found = {k: m.start() for k, p in ACTIONS.items() if (m := re.search(p, acts))}
     renew = re.search(RENEW, acts)

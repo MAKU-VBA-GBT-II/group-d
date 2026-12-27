@@ -1,0 +1,22 @@
+{
+  "ilceler": {
+    "ANTALYA/AKSEKI": "Akseki'de katsayı 0,92 ile ortalamanın %8 altında ve en yakın fay 19 km uzakta; son 10 yılda 237 deprem görülmüş, en büyüğü 4,8. 6 poliçeden 4'ünün süresi dolmuş; önce bu poliçeler yenilenmeli, 1 iş yeri poliçesinin teminatı düşürülebilir ve diğerleri korunmalı.",
+    "ANTALYA/AKSU": "Aksu'da katsayı 0,90, en yakın fay 19 km ve beklenen yer ivmesi 0,18 g; kayıtlı en büyük deprem 5,2 olsa da ortalama derinlik 47 km riski sınırlıyor. 5 poliçeden 4'ünün süresi dolmuş; önce yenileme yapılmalı ve mevcut teminatlar korunmalı.",
+    "ANTALYA/ALANYA": "Alanya'da katsayı 0,86 ile ortalamanın %14 altında, en yakın fay 32 km uzakta ve kayıtlı en büyük deprem 4,4. 6 poliçeden 4'ünün süresi dolmuş; önce bu poliçeler yenilenmeli, mevcut 2 poliçe ise korunmalı.",
+    "ANTALYA/DEMRE": "Demre'de katsayı 0,99 ile ortalama düzeyde; en yakın fay 17 km uzakta ancak beklenen yer ivmesi 0,24 g ve kayıtlı en büyük deprem 5,4. 6 poliçeden 4'ünün süresi dolmuş; önce yenilemeler tamamlanmalı, ardından mevcut teminatlar korunmalı."
+  },
+  "policeler": {
+    "POL-00074": "Akseki'de en yakın fay 19 km ve katsayı 0,92; 12 yaşındaki bu DASK poliçesinin teminatı medyanın %6 üstünde. Bitiş tarihi 15 Şubat 2027 olduğu için süresi dolmamış; DASK teminatı güncel beyanla korunmalı.",
+    "POL-00117": "Akseki'de katsayı 0,92 ve son 10 yılda 237 deprem kaydı var; 27 yaşındaki bu konut poliçesinde deprem teminatı bulunuyor. Süresi 9 Mayıs 2026'da dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00203": "Akseki'de katsayı 0,92 ile ortalamanın %8 altında ve en yakın fay 19 km; 5 yaşındaki bu iş yeri poliçesinin teminatı medyanın %69 üstünde. Süresi 24 Şubat 2026'da dolmuş, yenilenirken teminat azaltılabilir.",
+    "POL-00246": "Akseki'de katsayı 0,92 ve kayıtlı en büyük deprem 4,8; 12 yaşındaki bu iş yeri poliçesinin teminatı medyanın %51 altında. Süresi 8 Şubat 2026'da dolmuş, önce yenilenmeli ve düşük kalan teminat korunmalı.",
+    "POL-00041": "Aksu'da katsayı 0,90 ve en yakın fay 19 km; 21 yaşındaki bu DASK poliçesinin teminatı medyanın %38 altında. Süresi 4 Mayıs 2025'te dolmuş, önce yenilenmeli ve DASK bedeli güncel beyanla korunmalı.",
+    "POL-00084": "Aksu'da beklenen yer ivmesi 0,18 g ve kayıtlı en büyük deprem 5,2; 29 yaşındaki bu konut poliçesinde deprem teminatı var. Süresi 11 Ekim 2026'da dolmuş, önce yenilenmeli ve teminat korunmalı.",
+    "POL-00213": "Aksu'da katsayı 0,90 ve en yakın fay 19 km; 18 yaşındaki bu konut poliçesinin teminatı medyanın %31 altında. Süresi 15 Eylül 2025'te dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00118": "Alanya'da katsayı 0,86 ve en yakın fay 32 km; 29 yaşındaki bu iş yeri poliçesinde deprem teminatı var, teminat medyanın %21 üstünde. Bitiş tarihi 2 Ekim 2027 olduğu için süresi dolmamış; teminat korunmalı.",
+    "POL-00247": "Alanya'da kayıtlı en büyük deprem 4,4 ve katsayı 0,86; 30 yaşındaki bu konut poliçesinin teminatı medyanın %54 altında. Bitiş tarihi 8 Ekim 2027 olduğu için süresi dolmamış; mevcut deprem teminatı korunmalı.",
+    "POL-00131": "Demre'de beklenen yer ivmesi 0,24 g ve kayıtlı en büyük deprem 5,4; 34 yaşındaki bu konut poliçesinde deprem teminatı var. Süresi 7 Nisan 2026'da dolmuş, önce yenilenmeli ve teminat korunmalı.",
+    "POL-00174": "Demre'de katsayı 0,99 ve en yakın fay 17 km; 37 yaşındaki bu DASK poliçesinin teminatı medyanın %18 altında. Bitiş tarihi 23 Nisan 2027 olduğu için süresi dolmamış; DASK teminatı güncel beyanla korunmalı.",
+    "POL-00217": "Demre'de kayıtlı en büyük deprem 5,4 ve katsayı 0,99; 27 yaşındaki bu iş yeri poliçesinin teminatı medyanın %23 altında. Bitiş tarihi 27 Mart 2027 olduğu için süresi dolmamış; mevcut teminat korunmalı."
+  }
+}

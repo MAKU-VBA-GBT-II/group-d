@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "ANTALYA/MANAVGAT": "Manavgat ilçesinde katsayı 1,04 ve ortalama deprem derinliği 46 km; en yakın fay 13 km, en büyük deprem 5,9. Toplam 6 poliçe değerlendirildi, süresi dolmuş 5 poliçe var; önce yenilenmeli, 4 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "ANTALYA/MURATPASA": "Muratpaşa ilçesinde katsayı 0,93, son 10 yılda 3 deprem ve en yakın fay 7,1 km; kayıtlı en büyük deprem 5,0. Bu ilçede 5 poliçe incelendi; süresi dolmuş 3 poliçe var; önce yenilenmeli, 1 poliçede teminat azaltılabilir, 2 poliçe korunmalı.",
+    "ANTALYA/SERIK": "Serik ilçesinde katsayı 1,00 ve ortalama deprem derinliği 71 km; en yakın fay 2,2 km, en büyük deprem 5,2. İlçede toplam 6 poliçe görüldü, süresi dolmuş 3 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "BURDUR/AGLASUN": "Ağlasun için katsayı 0,91 ve en yakın fay 20 km; son 10 yılda 32 deprem kaydı var, en büyüğü 5,1. Toplam 6 poliçe değerlendirildi, süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat azaltılabilir, 4 poliçe korunmalı."
+  },
+  "policeler": {
+    "POL-00027": "Manavgat'de fay 13 km uzakta ve katsayı 1,04; 38 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %78 altında. Süresi 16 Nisan 2026 tarihinde dolmuş, önce yenilenmeli ve teminat artırılmalı.",
+    "POL-00113": "En yakın fay 13 km, katsayı 1,04 (Manavgat); 18 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %45 üstünde. Süresi 26 Haziran 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00156": "Manavgat kayıtlarında en yakın fay 13 km, son 10 yılda 271 deprem; 32 yaşındaki konut poliçesinde deprem teminatı yok, teminat medyanın %9 altında. 11 Kasım 2025 tarihinde süresi dolmuş, önce yenilenmeli ve deprem teminatı eklenmeli ve teminat artırılmalı.",
+    "POL-00199": "Manavgat'de fay 13 km uzakta ve katsayı 1,04; 7 yaşındaki i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %18 altında. Bitiş tarihi 12 Ocak 2027 henüz gelmedi, deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00242": "Manavgat'de son 10 yılda 271 deprem ve katsayı 1,04; 28 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %55 altında. Süresi 13 Mayıs 2026 tarihinde dolmuş, önce yenilenmeli ve DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00083": "Katsayı 0,93 ve en büyük deprem 5,0 (Muratpaşa); 4 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %42 üstünde. Bitiş 9 Ağustos 2027 olduğu için süre dolmamış, teminat düşürülebilir.",
+    "POL-00126": "Muratpaşa için fay 7,1 km uzakta, katsayı 0,93; 9 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %45 altında. Poliçe süresi 21 Ağustos 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00169": "Muratpaşa için katsayı 0,93 ve kayıtlı en büyük deprem 5,0; 22 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %22 altında. Poliçe süresi 13 Haziran 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00006": "En yakın fay 2,2 km ve katsayı 1,00 (Serik); 24 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %7 altında. Süresi 29 Kasım 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00049": "Katsayı 1,00, en büyük deprem 5,2 (Serik); 5 yaşındaki i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %8 altında. Süresi 15 Aralık 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00026": "Ağlasun kayıtlarında son 10 yılda 32 deprem ve katsayı 0,91; 16 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %9 altında. 4 Eylül 2025 tarihinde süresi dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00069": "En yakın fay 20 km ve katsayı 0,91 (Ağlasun); 8 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %29 üstünde. Bitiş 13 Kasım 2027 olduğu için süre dolmamış, DASK teminatı güncel beyanla korunmalı.",
+    "POL-00155": "Ağlasun'de en yakın fay 20 km, katsayı 0,91; 15 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %6 üstünde. Süresi 9 Temmuz 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00198": "Ağlasun için en yakın fay 20 km ve son 10 yılda 32 deprem; 3 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %51 üstünde. Poliçe süresi 26 Temmuz 2026 tarihinde dolmuş, önce yenilenmeli ve teminat düşürülebilir.",
+    "POL-00241": "Katsayı 0,91 ve en büyük deprem 5,1 (Ağlasun); 40 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %18 altında. Süresi 17 Aralık 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra mevcut deprem teminatı korunmalı."
+  }
+}

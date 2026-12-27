@@ -224,7 +224,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             "run_id": "test-run-kurumsal-1",
             "session_slug": "oturum_kurumsal_tek_ilce",
             "nufus_kaynagi": "https://veriportali.tuik.gov.tr/",
-            "model": "tr61-v3-taslak",
+            "model": "tr61-v3",
             "kapsam": "csv-ilceleri",
             "kapsam_etiketi": "Seçilen ilçeler (1 ilçe)",
             "is_custom_csv": False,
@@ -309,7 +309,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertNotIn(b"POL-00001", pdf_bytes)
 
     def test_02c_tr61_v3_katsayi_ve_teminat_kararlari_pdf(self):
-        """Ajan 2 tr61-v3-taslak çıktısının (#110, #112) ekran özeti ve kurumsal PDF bağlamasını doğrular."""
+        """Ajan 2 tr61-v3 çıktısının (#110, #112) ekran özeti ve kurumsal PDF bağlamasını doğrular."""
         from tr61_rapor import build_tr61_pdf_html
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -384,6 +384,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 bundle = extract_tr61_display_bundle(record, BASE_DIR)
                 self.assertIsNotNone(bundle)
                 assert bundle is not None
+                self.assertEqual(bundle["model"], "tr61-v3")
                 stats = bundle["summary_stats"]
                 self.assertEqual(stats["below_one_count"], 19)
                 self.assertEqual(stats["equal_one_count"], 1)
@@ -398,6 +399,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 self.assertIn("1,29", html_out)
                 self.assertIn("Deprem Arşivi Kaynak Dağılımı (UTC)", html_out)
                 self.assertNotIn("Bina yaşı: 20.0", html_out)
+                self.assertNotIn("taslak", html_out.lower())
                 self.assertNotIn("Mevcut Ort. TL", html_out)
                 self.assertNotIn("Önerilen Ort. TL", html_out)
                 self.assertNotIn("POL-00001", html_out)
@@ -540,6 +542,76 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             refreshed_saved = [sb for sb in at.sidebar.selectbox if sb.key == "saved_run_select"][0]
             self.assertEqual(refreshed_saved.value, "(Seçiniz)")
             self.assertFalse(any("Nihai Yönetici Raporu" in m.value for m in at.markdown))
+
+    def test_05_eski_taslak_kosulari_acilir_ve_pdf_uretilir(self):
+        """Model adından taslak kalksa da eski runs/ kayıtları ve tr61-*-taslak çıktıları açılabilmelidir (#122)."""
+        from tr61_rapor import build_tr61_pdf_html
+
+        for rel_json, expected_model in (
+            ("runs/oturum_opencode_20261224T083556Z_77f8ced2/oturum_birlesik.json", "tr61-v2-taslak"),
+            ("runs/oturum_codex_20261223T162315Z_9fd31433/oturum_birlesik.json", "tr61-v1-taslak"),
+        ):
+            rec_path = BASE_DIR / rel_json
+            if not rec_path.exists():
+                continue
+            record = json.loads(rec_path.read_text(encoding="utf-8"))
+            bundle = extract_tr61_display_bundle(record, BASE_DIR)
+            self.assertIsNotNone(bundle, rel_json)
+            assert bundle is not None
+            self.assertEqual(bundle["model"], expected_model)
+            self.assertEqual(len(bundle["rows"]), 43)
+            html_out = build_tr61_pdf_html(bundle)
+            self.assertIn(expected_model, html_out)
+            pdf_bytes = generate_tr61_district_pdf(bundle)
+            self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+
+        # Eski tr61-v3-taslak etiketli bir koşu da geriye dönük açılabilmeli
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            a1_path = tmp_dir / "tur_0_ajan1.json"
+            a2_path = tmp_dir / "tur_0_ajan2.json"
+            a2_red = tmp_dir / "tur_0_ajan2_red.json"
+            _make_fresh_tr61_ajan1(a1_path)
+            r2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(BASE_DIR / "src" / "ajan2_analiz.py"),
+                    "--input",
+                    str(a1_path),
+                    "--policeler",
+                    str(BASE_DIR / "data" / "policeler-tr61.csv"),
+                    "--output",
+                    str(a2_path),
+                    "--red-output",
+                    str(a2_red),
+                    "--tr61-v3",
+                ],
+                cwd=BASE_DIR,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+            a2_obj = json.loads(a2_path.read_text(encoding="utf-8"))
+            a2_obj["payload"]["output"]["model"] = "tr61-v3-taslak"
+            a2_path.write_text(json.dumps(a2_obj, ensure_ascii=False), encoding="utf-8")
+            a1_obj = json.loads(a1_path.read_text(encoding="utf-8"))
+            legacy_v3_rec = {
+                "status": "approved",
+                "status_reason": "Eski V3 taslak geriye dönük test.",
+                "run_id": a1_obj["envelope"]["run_id"],
+                "session_slug": "legacy_v3_taslak_test",
+                "finished_at": "2026-12-25T10:00:00Z",
+                "is_custom_csv": False,
+                "steps": [
+                    {"agent": "ajan1", "tur": 0, "artifact_path": str(a1_path)},
+                    {"agent": "ajan2", "tur": 0, "artifact_path": str(a2_path)},
+                ],
+            }
+            b_legacy = extract_tr61_display_bundle(legacy_v3_rec, BASE_DIR)
+            self.assertIsNotNone(b_legacy)
+            assert b_legacy is not None
+            self.assertEqual(b_legacy["model"], "tr61-v3-taslak")
+            self.assertTrue(b_legacy["is_relative_coeff"])
 
 
 if __name__ == "__main__":

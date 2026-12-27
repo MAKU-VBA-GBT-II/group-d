@@ -1,0 +1,21 @@
+{
+  "ilceler": {
+    "ISPARTA/MERKEZ": "Merkez ilçesinde katsayı 1,02, ilçe nüfusu riski etkiliyor; en yakın fay 14 km ve kayıtlı en büyük deprem 4,5. Toplam 6 poliçe değerlendirildi, süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 3 poliçe korunmalı.",
+    "ISPARTA/SARKIKARAAGAC": "Şarkikaraağaç ilçesinde katsayı 0,98, son 10 yılda 34 deprem ve en yakın fay 5,0 km; kayıtlı en büyük deprem 4,1. Bu ilçede 6 poliçe incelendi; süresi dolmuş 3 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "ISPARTA/SENIRKENT": "Senirkent için katsayı 1,01 ve en yakın fay 0,6 km; son 10 yılda 106 deprem kaydı var, en büyüğü 4,4. İlçede toplam 6 poliçe görüldü, süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat azaltılabilir, 1 poliçe korunmalı.",
+    "ISPARTA/SUTCULER": "Sütçüler ilçesinde katsayı 0,92, en yakın fay 7,9 km ve son 10 yılda 65 deprem; en büyüğü 3,6. Toplam 6 poliçe değerlendirildi, süresi dolmuş 4 poliçe var; önce yenilenmeli, mevcut teminatlar korunmalı."
+  },
+  "policeler": {
+    "POL-00017": "Merkez'de katsayı 1,02 ve en büyük deprem 4,5; 22 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %26 üstünde. Süresi 30 Haziran 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00060": "Merkez için katsayı 1,02 ve en büyük deprem 4,5; 36 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %20 üstünde. Poliçe süresi 25 Aralık 2026 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00103": "Fay 14 km uzakta ve katsayı 1,02 (Merkez); 11 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %15 altında. Bitiş 25 Ocak 2027 olduğu için süre dolmamış, mevcut teminat korunmalı.",
+    "POL-00189": "Son 10 yılda 142 deprem ve katsayı 1,02 (Merkez); 10 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %39 üstünde. Süresi 3 Haziran 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00153": "Şarkikaraağaç için katsayı 0,98 ve en büyük deprem 4,1; 29 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %46 altında. Poliçe süresi 12 Ağustos 2026 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00239": "Şarkikaraağaç kayıtlarında katsayı 0,98, en büyük deprem 4,1; 21 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %13 altında. 8 Haziran 2025 tarihinde süresi dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00104": "Senirkent'de katsayı 1,01 ve en büyük deprem 4,4; 7 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %42 üstünde. Süresi 29 Eylül 2026 tarihinde dolmuş, önce yenilenmeli ve teminat düşürülebilir.",
+    "POL-00190": "Senirkent için katsayı 1,01 ve en büyük deprem 4,4; 36 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %48 üstünde. Poliçe 24 Mart 2027 tarihine kadar geçerli, mevcut teminat korunmalı.",
+    "POL-00005": "Sütçüler'de katsayı 0,92, en büyük deprem 3,6; 25 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %63 üstünde. Süresi 25 Temmuz 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00134": "Sütçüler için son 10 yılda 65 deprem, katsayı 0,92; 11 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %11 üstünde. Poliçe süresi 15 Haziran 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00220": "En yakın fay 7,9 km, katsayı 0,92 (Sütçüler); 8 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %40 üstünde. Süresi 6 Kasım 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı."
+  }
+}

@@ -13,7 +13,7 @@ else:
                             hazard_components, hazards_by_district, validate_policies)
     from ajan2_tr61_v2 import DEFAULT_POPULATION, SOURCE, load_population
 
-MODEL = "tr61-v3-taslak"
+MODEL = "tr61-v3"
 METHOD = "ilce-riski / 43-ilce-ortalama-riski"
 # Bina yaşı ve poliçe türü sentetik portföyden gelir, bu yüzden riske girmez.
 # Kalan sekiz bileşenin 85 puanı orantılı olarak 100'e tamamlanır.

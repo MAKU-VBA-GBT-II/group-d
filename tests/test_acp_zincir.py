@@ -265,7 +265,7 @@ class TestAcpZincir(unittest.TestCase):
                 require_step_permission=False,
             )
             self.assertEqual(bad_res["status"], "failed")
-            self.assertIn("tr61-v3-taslak", bad_res["status_reason"])
+            self.assertIn("'tr61-v3'", bad_res["status_reason"])
 
     def test_01_basarili_uctan_uca_zincir(self):
         """Ajan 1 -> Ajan 2 -> Ajan 3 onay senaryosu birleşik oturum kaydı üretmeli."""

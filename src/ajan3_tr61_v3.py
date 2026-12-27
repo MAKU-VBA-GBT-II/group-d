@@ -23,7 +23,7 @@ else:
     from simulasyon import TR61_IL_ILCE_REHBERI, il_anahtari_uret
 
 
-MODEL_V3 = "tr61-v3-taslak"
+MODEL_V3 = "tr61-v3"
 YONTEM = "ilce-riski / 43-ilce-ortalama-riski"
 KARAR_KURALI = "teminat-puan-v1"
 VARSAYILAN_REF = "data/policeler-tr61.csv"

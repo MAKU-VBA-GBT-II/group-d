@@ -1,0 +1,225 @@
+{
+  "parca": 11,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "ISPARTA/ULUBORLU": {
+      "ilce": "Uluborlu",
+      "il": "Isparta",
+      "katsayi": "0,90",
+      "katsayi_yorumu": "ortalamanın %10 altında",
+      "risk": "44,4",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "1,1 km",
+      "son_10_yildaki_deprem": 17,
+      "kayitli_deprem": 36,
+      "en_buyuk_deprem": "3,4",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 17 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "en yakın fay 1,1 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 5,
+        "suresi_dolmus": 4,
+        "artir": 0,
+        "koru": 0,
+        "azalt": 3,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00043": {
+          "tur": "Konut",
+          "ilce": "Uluborlu",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,90 (ortalamanın altında), bina 16 yaşında (orta yaşlı), teminat Konut medyanının 1,54 katı (yüksek).",
+          "bina_yasi": "16",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %54 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "19 Mayıs 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00086": {
+          "tur": "İş Yeri",
+          "ilce": "Uluborlu",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,90 (ortalamanın altında), bina 16 yaşında (orta yaşlı), teminat İş Yeri medyanının 1,30 katı (yüksek).",
+          "bina_yasi": "16",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %30 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "14 Haziran 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00172": {
+          "tur": "İş Yeri",
+          "ilce": "Uluborlu",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,90 (ortalamanın altında), bina 7 yaşında (yeni), teminat İş Yeri medyanının 1,30 katı (yüksek).",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %30 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "20 Temmuz 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ISPARTA/YALVAC": {
+      "ilce": "Yalvaç",
+      "il": "Isparta",
+      "katsayi": "1,10",
+      "katsayi_yorumu": "ortalamanın %10 üstünde",
+      "risk": "54,7",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "1,9 km",
+      "son_10_yildaki_deprem": 311,
+      "kayitli_deprem": 495,
+      "en_buyuk_deprem": "4,7",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 311 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "en yakın fay 1,9 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "25 km içinde 11 fay",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 3,
+        "artir": 2,
+        "koru": 2,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 1
+      },
+      "police_bilgileri": {
+        "POL-00028": {
+          "tur": "Konut",
+          "ilce": "Yalvaç",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,10 (ortalamanın üstünde), bina 3 yaşında (yeni), teminat Konut medyanının 1,31 katı (yüksek). Poliçede deprem teminatı yok.",
+          "bina_yasi": "3",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %31 üstünde",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "18 Mayıs 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00071": {
+          "tur": "Konut",
+          "ilce": "Yalvaç",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,10 (ortalamanın üstünde), bina 24 yaşında (orta yaşlı), teminat Konut medyanının 1,01 katı (orta).",
+          "bina_yasi": "24",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %1 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "7 Şubat 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00157": {
+          "tur": "DASK",
+          "ilce": "Yalvaç",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,10 (ortalamanın üstünde), bina 31 yaşında (eski), teminat DASK medyanının 1,00 katı (orta).",
+          "bina_yasi": "31",
+          "teminat_duzeyi": "DASK poliçelerinin medyanı düzeyinde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "15 Eylül 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00200": {
+          "tur": "DASK",
+          "ilce": "Yalvaç",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,10 (ortalamanın üstünde), bina 4 yaşında (yeni), teminat DASK medyanının 1,05 katı (orta).",
+          "bina_yasi": "4",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %5 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "4 Ocak 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "ISPARTA/YENISARBADEMLI": {
+      "ilce": "Yenişarbademli",
+      "il": "Isparta",
+      "katsayi": "0,83",
+      "katsayi_yorumu": "ortalamanın %17 altında",
+      "risk": "41,0",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "3,1 km",
+      "son_10_yildaki_deprem": 1,
+      "kayitli_deprem": 3,
+      "en_buyuk_deprem": "3,0",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 1 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "kayıtlı en büyük deprem 3,0",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 0,
+        "koru": 2,
+        "azalt": 1,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00007": {
+          "tur": "DASK",
+          "ilce": "Yenişarbademli",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,83 (ortalamanın altında), bina 39 yaşında (eski), teminat DASK medyanının 0,61 katı (düşük).",
+          "bina_yasi": "39",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %39 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "26 Mayıs 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00050": {
+          "tur": "DASK",
+          "ilce": "Yenişarbademli",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,83 (ortalamanın altında), bina 40 yaşında (eski), teminat DASK medyanının 0,70 katı (düşük).",
+          "bina_yasi": "40",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %30 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "11 Eylül 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00222": {
+          "tur": "Konut",
+          "ilce": "Yenişarbademli",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,83 (ortalamanın altında), bina 7 yaşında (yeni), teminat Konut medyanının 1,72 katı (yüksek).",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %72 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "21 Aralık 2026",
+          "suresi_dolmus": true
+        }
+      }
+    }
+  }
+}

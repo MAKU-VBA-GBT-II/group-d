@@ -259,3 +259,15 @@ Birleşik oturum JSON'u ve rapor içeriği incelendi. Ham kayıt yerelde korunma
 - Koşunun kullandığı Git SHA oturum kaydında bulunmuyor. Oturum, #100 birleştirilmeden önce başladı. Son `main` commit'i üzerindeki ayrı CI kanıtı [çapraz OS koşusu](https://github.com/MAKU-VBA-GBT-II/group-d/actions/runs/51380908278) üzerinden izlenebilir.
 
 [Birleşik ACP kaydı](../runs/oturum_codex_20261223T162315Z_9fd31433/oturum_birlesik.json) · [Nihai yönetici raporu](../runs/oturum_codex_20261223T162315Z_9fd31433/tur_0_nihai_rapor.md) · [İlçe PDF'i](../runs/oturum_codex_20261223T162315Z_9fd31433/tr61_ilce_raporu_oturum_codex_20261223T162315Z_9fd31433.pdf)
+
+## 10. TR61 V3 canlı OpenCode ACP koşusu (#110, #111, #112, #113, #121, #122)
+
+- Ortam: Windows 11, Python 3.14, OpenCode CLI (`opencode acp`) ve birleşik Kandilli + AFAD TR61 arşivi (`data/policeler-tr61.csv`).
+- Oturum: `oturum_opencode_20261227T032342Z_b0d83285` (`run_id`: `b0d83285-f52f-42f3-81a8-4292f9766a14`), 27 Aralık 2026, `03:23:42–03:44:47 UTC`.
+- Model ve ad etiketi: Etkin V3 model adı `tr61-v3` (aktif çıktılarda ve PDF'de 0 `"taslak"` ibaresi; arşivlenmiş eski V1/V2 koşularının geriye dönük açılması `tests/test_tr61_rapor.py::test_05_eski_taslak_kosulari_acilir_ve_pdf_uretilir` ile doğrulanmıştır).
+- Ajan 1: 8.854 Kandilli + 8.245 AFAD kaydı (`4.577` ortak, `12.522` birleşik tekil) ve 43 ilçe tehlike özeti; `ok=true`.
+- Ajan 2: 43 ilçe, 250 poliçe; ortalama risk `49,57`; 1,00 referansına göre `19` altında / `1` eşit (`ANTALYA / Serik`, `1,00`) / `23` üstünde; en yüksek `BURDUR / Merkez` (`1,29`, ortalamanın %29 üstünde), en düşük `ANTALYA / Gazipaşa` (`0,73`, ortalamanın %27 altında); teminat kararı `Artır: 42 · Koru: 90 · Azalt: 15` (`Kasko` var/yok: `28`/`24`, `Trafik` kapsam dışı: `51`); `oneri_durumu.durum = tamam` (`190` cümle, `0` `{ad}` yer tutucusu, `0` TL prim).
+- Ajan 3: İlk turda onay (`onay`, `sorunlu_alanlar: []`), 0 geri gönderme, yönetici özeti üretildi.
+- Kurumsal PDF: Antetli/logolu dikey A4 HTML/CSS şablonundan üretilen `31` sayfalık PDF'nin (`visuals/tr61-v3-rapor-sayfa1.png`, `visuals/tr61-v3-rapor-sayfa2.png` ve iç sayfalar) görsel denetiminde boş sayfa, grafik başlık/gösterge çakışması veya metin kesilmesi görülmemiştir.
+
+[Birleşik ACP kaydı](../runs/oturum_opencode_20261227T032342Z_b0d83285/oturum_birlesik.json) · [Nihai yönetici raporu](../runs/oturum_opencode_20261227T032342Z_b0d83285/tur_0_nihai_rapor.md) · [İlçe PDF'i](../runs/oturum_opencode_20261227T032342Z_b0d83285/tr61_ilce_raporu_oturum_opencode_20261227T032342Z_b0d83285.pdf)

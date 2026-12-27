@@ -764,8 +764,8 @@ def run_chain(
                     payload = a2_data.get("payload")
                     output = payload.get("output") if isinstance(payload, dict) else None
                     model = output.get("model") if isinstance(output, dict) else None
-                    if model != "tr61-v3-taslak":
-                        a2_errs.append("V3 seçildiğinde payload.output.model 'tr61-v3-taslak' olmalıdır.")
+                    if model != "tr61-v3":
+                        a2_errs.append("V3 seçildiğinde payload.output.model 'tr61-v3' olmalıdır.")
                     if isinstance(output, dict):
                         if not isinstance(output.get("katsayi_referansi"), dict):
                             a2_errs.append("V3 çıktısında payload.output.katsayi_referansi gerekli.")
