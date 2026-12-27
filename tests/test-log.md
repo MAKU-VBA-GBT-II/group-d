@@ -271,3 +271,16 @@ Birleşik oturum JSON'u ve rapor içeriği incelendi. Ham kayıt yerelde korunma
 - Kurumsal PDF: Antetli/logolu dikey A4 HTML/CSS şablonundan üretilen `31` sayfalık PDF'nin (`visuals/tr61-v3-rapor-sayfa1.png`, `visuals/tr61-v3-rapor-sayfa2.png` ve iç sayfalar) görsel denetiminde boş sayfa, grafik başlık/gösterge çakışması veya metin kesilmesi görülmemiştir.
 
 [Birleşik ACP kaydı](../runs/oturum_opencode_20261227T032342Z_b0d83285/oturum_birlesik.json) · [Nihai yönetici raporu](../runs/oturum_opencode_20261227T032342Z_b0d83285/tur_0_nihai_rapor.md) · [İlçe PDF'i](../runs/oturum_opencode_20261227T032342Z_b0d83285/tr61_ilce_raporu_oturum_opencode_20261227T032342Z_b0d83285.pdf)
+
+## 11. Yeni öneri yazım kurallarıyla TR61 V3 canlı Claude Code ACP koşusu (#110, #111, #112, #113, #122)
+
+- Neden: Bölüm 10'daki koşunun cümleleri #132 ile gelen yazım kurallarından önce yazılmıştı; 190 cümlenin 136'sı yeni kurallara uymuyordu.
+- Ortam: Windows 11, Python 3.11.9, Claude Code Zed ACP adaptörü (`claude-agent-acp`), `main` `c71ea03`.
+- Oturum: `oturum_claude-code_20261227T195036Z_76bf3982`, 27 Aralık 2026, `19:50:36–19:55:10 UTC`. Üç ajan da `end_turn` ile tamamlandı.
+- Ajan 1: 8.855 Kandilli + 8.250 AFAD kaydı (`4.580` ortak, `12.525` birleşik tekil).
+- Ajan 2: 43 ilçe, 250 poliçe; ortalama risk `49,57`; `19` altında / `1` eşit / `23` üstünde; Burdur Merkez `1,29`, Gazipaşa `0,73`; `Artır: 42 · Koru: 90 · Azalt: 15`. 190 öneri cümlesinin tamamı `ajan2_oneri.py denetle` kontrolünden geçti.
+- İzinler: Ajan 2'nin iki toplu kabuk komutu izin listesinin dışında kaldığı için reddedildi; ajan işi izin verilen komutlarla tamamladı. Retler oturum kaydında görünür.
+- Ajan 3: İlk turda onay (`sorunlu_alanlar: []`), 0 geri gönderme.
+- Kurumsal PDF: 25 sayfa; metin 10, tablo 9, grafik en az 8 punto. Bütün sayfalara bakıldı, taşma veya kesilme görülmedi.
+
+[Birleşik ACP kaydı](../runs/oturum_claude-code_20261227T195036Z_76bf3982/oturum_birlesik.json) · [Nihai yönetici raporu](../runs/oturum_claude-code_20261227T195036Z_76bf3982/tur_0_nihai_rapor.md) · [İlçe PDF'i](../runs/oturum_claude-code_20261227T195036Z_76bf3982/tr61_ilce_raporu_oturum_claude-code_20261227T195036Z_76bf3982.pdf)

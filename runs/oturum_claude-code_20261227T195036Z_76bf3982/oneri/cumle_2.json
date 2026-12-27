@@ -1,0 +1,22 @@
+{
+  "ilceler": {
+    "ANTALYA/DOSEMEALTI": "Döşemealtı'nda en yakın fay yalnızca 2,0 km uzakta ve son 10 yılda 301 deprem kaydedilmiş. 6 poliçeden 5'inin süresi dolmuş; önce yenileme tamamlanmalı, ardından 3 poliçenin teminatı artırılmalı ve 1 poliçenin teminatı korunmalı.",
+    "ANTALYA/ELMALI": "Elmalı'da fay 2,6 km yakında, katsayı da 1,06 ile ortalamanın üstünde. Süresi dolan 3 poliçe önce yenilenmeli; 2 poliçenin teminatı yükseltilmeli, 2 poliçenin teminatı korunmalı.",
+    "ANTALYA/FINIKE": "Finike'de kayıtlı en büyük deprem 4,1 ve en yakın fay 20 km uzakta olduğundan risk ortalamanın altında. Yine de süresi dolan 3 poliçe öncelikle yenilenmeli ve deprem teminatı olmayan 1 iş yerine bu teminat eklenmeli.",
+    "ANTALYA/GAZIPASA": "Gazipaşa ortalamanın %27 altındaki riskiyle sakin bir ilçe; en yakın fay 32 km uzakta. Öncelik süresi dolan 4 poliçenin yenilenmesi olmalı, sonra deprem teminatı olmayan 1 konuta bu teminat eklenmeli."
+  },
+  "policeler": {
+    "POL-00052": "Bina 7 yaşında ve konut teminatı medyanın %68 üstünde, yani zaten yüksek. Süresi 24 Ağustos 2025'te dolan poliçe önce yenilenmeli, teminat bu düzeyde korunmalı.",
+    "POL-00095": "Döşemealtı'nda en yakın fay 2,0 km uzakta, DASK poliçesinin ait olduğu bina ise 26 yaşında. Süresi 19 Kasım 2026'da dolmuş; poliçe yenilenmeli ve bedel güncel tarifeye göre artırılmalı.",
+    "POL-00181": "Konut teminatı medyanın %44 altında kalıyor, ilçe katsayısı ise 1,09. Poliçenin süresi 28 Ağustos 2026'da dolduğu için önce yenilenmeli, yenilenirken teminat yükseltilmeli.",
+    "POL-00224": "28 yaşındaki binanın DASK bedeli medyanın %52 altında ve ilçe riski ortalamanın %9 üstünde. 8 Nisan 2026'da süresi dolan poliçe yenilenmeli, bedel doğru beyanla artırılmalı.",
+    "POL-00120": "36 yaşındaki bina, 2,6 km uzaktaki faya yakın bir ilçede bulunuyor. DASK bedeli medyanın %5 altında; 21 Mayıs 2027'deki bitiş beklenmeden güncel beyanla artırılmalı.",
+    "POL-00163": "DASK bedeli medyanın %48 üstünde olduğu için 37 yaşındaki binada mevcut düzey yeterli görünüyor. Poliçenin süresi 4 Mayıs 2026'da dolmuş; önce yenilenmeli, bedel korunmalı.",
+    "POL-00206": "Elmalı'daki iş yeri 8 yaşında bir binada ve teminatı medyanın %68 üstünde. Poliçenin süresi 23 Aralık 2025'te dolmuş; yenileme yapıldıktan sonra teminat aynı düzeyde sürdürülmeli.",
+    "POL-00249": "Elmalı'nın riski ortalamanın %6 üstünde, buna karşılık DASK bedeli medyanın %47 altında. 20 yaşındaki bina için bedel güncel tarifeye göre yükseltilmeli.",
+    "POL-00079": "10 yaşındaki binada yer alan iş yerinin teminatı medyanın %18 üstünde, ilçe riski ise ortalamanın %8 altında. Süresi 11 Şubat 2026'da dolan poliçe yenilenmeli, yeni dönemde teminat düşürülebilir.",
+    "POL-00122": "Bu iş yeri poliçesinde deprem teminatı yok, üstelik bina 35 yaşında ve teminat medyanın %69 altında. Süresi 1 Eylül 2025'te dolmuş; önce yenilenmeli, yenilenirken deprem teminatı eklenmeli.",
+    "POL-00208": "Finike'de katsayı 0,92 ile ortalamanın altında, iş yerinin binası ise 34 yaşında. Teminat medyanın %46 altında olsa da 12 Mayıs 2027'ye kadar bu düzeyde korunmalı.",
+    "POL-00042": "Bina 4 yaşında ve Gazipaşa'da risk ortalamanın %27 altında, ancak konut poliçesinde deprem teminatı yok. Poliçenin süresi 18 Kasım 2025'te dolmuş; ilk adımda yenilenmeli, ardından deprem teminatı eklenmeli."
+  }
+}

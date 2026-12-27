@@ -133,7 +133,7 @@ Ayrıntılı 20 deprem karşılaştırma tablosu ve 43 ilçenin tamamına ait ö
 
 ## Gerçek Uçtan Uca Koşudan Örnek Çıktı (`tr61-v3`, #113, #122)
 
-Aşağıdaki çıktı, güncel `tr61-v3` modeli ve birleşik Kandilli + AFAD TR61 arşivi üzerinde OpenCode Zed ACP ile yapılan gerçek 3 ajanlı koşudan ([oturum_birlesik.json](runs/oturum_opencode_20261227T032342Z_b0d83285/oturum_birlesik.json) · [tur_0_nihai_rapor.md](runs/oturum_opencode_20261227T032342Z_b0d83285/tur_0_nihai_rapor.md) · [kurumsal PDF raporu](runs/oturum_opencode_20261227T032342Z_b0d83285/tr61_ilce_raporu_oturum_opencode_20261227T032342Z_b0d83285.pdf)) alınmıştır:
+Aşağıdaki çıktı, güncel `tr61-v3` modeli ve birleşik Kandilli + AFAD TR61 arşivi üzerinde Claude Code Zed ACP ile yapılan gerçek 3 ajanlı koşudan ([oturum_birlesik.json](runs/oturum_claude-code_20261227T195036Z_76bf3982/oturum_birlesik.json) · [tur_0_nihai_rapor.md](runs/oturum_claude-code_20261227T195036Z_76bf3982/tur_0_nihai_rapor.md) · [kurumsal PDF raporu](runs/oturum_claude-code_20261227T195036Z_76bf3982/tr61_ilce_raporu_oturum_claude-code_20261227T195036Z_76bf3982.pdf)) alınmıştır:
 
 > **Yönetici Özeti:** 43 ilçe ve 250 poliçe denetimden geçti; katsayıda `1,00`, 43 ilçenin ortalama riskini (`49,57`) gösterir. En yüksek katsayı **`1,29`** (`BURDUR / Merkez`, ortalamanın %29 üstünde), en düşük katsayı **`0,73`** (`ANTALYA / Gazipaşa`, ortalamanın %27 altında). `19` ilçe ortalamanın altında, `23` ilçe üstünde, `1` ilçe (`ANTALYA / Serik`, `1,00`) ortalama düzeyde. Teminat kararı verilen `147` poliçenin **`42`** tanesinde artırma, **`90`** tanesinde koruma, **`15`** tanesinde azaltma öneriliyor (`Kasko` deprem teminatı var/yok: `28`/`24`, `Trafik` kapsam dışı: `51`).
 

@@ -1,0 +1,26 @@
+{
+  "ilceler": {
+    "ISPARTA/EGIRDIR": "Eğirdir'de en yakın fay 1,6 km uzakta ve son 10 yılda 195 deprem kaydedilmiş; risk ortalamanın %13 üstünde. Süresi dolan 3 poliçe yenilenmeli, ardından 3 poliçenin teminatı artırılmalı ve 1 iş yerinin teminatı korunmalı.",
+    "ISPARTA/GELENDOST": "Gelendost'ta 25 km içinde 13 fay var ve son 10 yılda 273 deprem görülmüş. 6 poliçeden 5'inin süresi dolmuş; önce yenileme yapılmalı, 1 iş yerinin teminatı yükseltilmeli, 3 poliçenin teminatı korunmalı.",
+    "ISPARTA/GONEN": "Gönen'de 25 km içinde 11 fay bulunmasına karşın kayıtlı en büyük deprem 4,1 ve risk ortalamanın %8 altında. Süresi dolan 5 poliçe öncelikle yenilenmeli; 3 poliçenin teminatı korunmalı, 1 iş yerinin teminatı azaltılabilir.",
+    "ISPARTA/KECIBORLU": "Keçiborlu'da 25 km içinde 15 fay bulunuyor, en yakını 3,1 km uzakta. Önce süresi dolan 4 poliçe yenilenmeli, sonra 2 poliçenin teminatı artırılmalı ve 2 poliçenin teminatı korunmalı."
+  },
+  "policeler": {
+    "POL-00019": "En yakın faya 1,6 km uzaklıktaki ilçede iş yerinin binası 33 yaşında. Poliçenin süresi 3 Eylül 2026'da dolmuş; önce yenilenmeli, medyanın %8 altındaki teminat artırılmalı.",
+    "POL-00062": "Eğirdir'de risk yüksek ve bina 27 yaşında, ancak iş yerinin teminatı medyanın %52 üstünde. Süresi 11 Kasım 2026'da dolan poliçe yenilenmeli, mevcut teminat korunmalı.",
+    "POL-00105": "DASK poliçesinin kapsadığı bina 26 yaşında ve Eğirdir'de risk ortalamanın %13 üstünde. Bedel medyanın %9 üstünde olsa da 7 Şubat 2027'deki bitişle birlikte güncel tarifeye göre artırılmalı.",
+    "POL-00148": "Bina 36 yaşında, DASK bedeli medyanın %13 altında ve ilçe katsayısı 1,13. 31 Mart 2027'deki bitiş beklenmeden bedel doğru beyanla yükseltilmeli.",
+    "POL-00010": "Gelendost'ta en yakın fay 4,1 km uzakta, iş yerinin teminatı ise medyanın %42 üstünde. 18 yaşındaki bina için bu teminat 1 Nisan 2027'ye kadar korunmalı.",
+    "POL-00053": "İş yerinin teminatı medyanın %45 altında, ilçe riski ise ortalamanın %14 üstünde. 3 Aralık 2026'da süresi dolan poliçe hemen yenilenmeli, 14 yaşındaki bina için teminat artırılmalı.",
+    "POL-00096": "24 Şubat 2025'ten beri süresi dolmuş olan iş yeri poliçesi öncelikle yenilenmeli. Bina 26 yaşında ve ilçe riski yüksek; medyanın %45 üstündeki teminat sürdürülmeli.",
+    "POL-00139": "Bina 10 yaşında ve konut teminatı medyanın %5 üstünde. Süresi 28 Haziran 2026'da dolmuş; poliçe yenilenmeli, Gelendost'un yüksek riski nedeniyle teminat korunmalı.",
+    "POL-00078": "6 yaşındaki binada çalışan iş yerinin teminatı medyanın %16 üstünde, Gönen'in riski ise ortalamanın %8 altında. 17 Kasım 2026'da süresi dolan poliçe yenilenmeli, teminat düşürülebilir.",
+    "POL-00121": "Gönen'de kayıtlı en büyük deprem 4,1, bina ise 17 yaşında. DASK poliçesinin süresi 19 Eylül 2026'da dolmuş; önce yenilenmeli, medyanın %21 altındaki bedel korunmalı.",
+    "POL-00207": "Bina 38 yaşında ve konut teminatı medyanın %61 altında, ancak ilçe katsayısı 0,92. Poliçenin süresi 2 Mayıs 2026'da dolmuş; yenileme sonrasında teminat en az bu düzeyde korunmalı.",
+    "POL-00250": "Zorunlu DASK poliçesinin süresi 31 Mayıs 2025'te dolmuş; önce yenilenmeli. Bina 20 yaşında, medyanın %11 üstündeki bedel aynı düzeyde sürdürülmeli.",
+    "POL-00029": "Keçiborlu'da en yakın fay 3,1 km uzakta, konut teminatı ise medyan düzeyinde. Bina 14 yaşında olduğundan 21 Eylül 2027'ye kadar geçerli teminat korunmalı.",
+    "POL-00072": "20 yaşındaki binanın DASK poliçesinin süresi 12 Eylül 2025'te dolmuş. Önce yenilenmeli, medyanın %15 üstündeki bedel güncel beyanla korunmalı.",
+    "POL-00158": "Keçiborlu'daki iş yeri 39 yaşında bir binada ve teminatı medyanın %16 altında. 25 Ocak 2026'da süresi dolan poliçe yenilenmeli, bina eski olduğu için teminat yükseltilmeli.",
+    "POL-00244": "DASK bedeli medyanın %38 altında, bina 33 yaşında ve ilçe riski ortalamanın %9 üstünde. Süresi 5 Haziran 2025'te dolmuş; zorunlu sigorta yenilenmeli, bedel güncel tarifeye göre artırılmalı."
+  }
+}

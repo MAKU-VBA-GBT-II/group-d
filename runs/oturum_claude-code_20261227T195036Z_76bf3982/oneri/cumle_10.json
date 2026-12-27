@@ -1,0 +1,21 @@
+{
+  "ilceler": {
+    "ISPARTA/MERKEZ": "Isparta Merkez'de nüfus ve son 10 yılda görülen 143 deprem riski yukarı çekiyor, en yakın fay ise 14 km uzakta. Süresi dolan 5 poliçe önce yenilenmeli, ardından deprem teminatı olmayan 1 iş yerine bu teminat eklenmeli.",
+    "ISPARTA/SARKIKARAAGAC": "Şarkikaraağaç'ta en yakın fay 5,0 km uzakta, fakat son 10 yılda 34 deprem kaydedildiği için risk ortalamanın %2 altında. Süresi dolan 3 poliçe yenilenmeli, deprem teminatı olmayan 1 iş yerine bu teminat eklenmeli ve 1 konutun teminatı korunmalı.",
+    "ISPARTA/SENIRKENT": "Senirkent'te en yakın fay yalnızca 0,6 km uzakta, ancak kayıtlı en büyük deprem 4,4 ve katsayı 1,01. 6 poliçeden 5'inin süresi dolmuş, yenileme ilk sırada olmalı; sonra 1 konutun teminatı azaltılabilir.",
+    "ISPARTA/SUTCULER": "Sütçüler'de kayıtlı en büyük deprem 3,6 ve risk ortalamanın %8 altında. Süresi dolan 4 poliçe gecikmeden yenilenmeli, 3 poliçenin teminatı aynı düzeyde sürdürülmeli."
+  },
+  "policeler": {
+    "POL-00017": "Isparta Merkez'deki konutun binası 22 yaşında ve teminatı medyanın %26 üstünde. Poliçenin süresi 30 Haziran 2026'da dolmuş; önce yenilenmeli, teminat korunmalı.",
+    "POL-00060": "36 yaşındaki binada yer alan bu iş yerinin poliçesinde deprem teminatı yok. Süresi 25 Aralık 2026'da, yani iki gün önce dolmuş; hemen yenilenmeli ve deprem teminatı eklenmeli.",
+    "POL-00103": "İş yeri poliçesi 25 Ocak 2027'ye kadar geçerli, teminatı medyanın %15 altında. Bina 11 yaşında ve ilçe riski ortalama düzeyde olduğu için teminat korunmalı.",
+    "POL-00189": "DASK bedeli medyanın %39 üstünde, bina 10 yaşında. 3 Haziran 2025'te süresi dolan poliçe zorunlu olduğu için önce yenilenmeli, bedel bu düzeyde sürdürülmeli.",
+    "POL-00153": "Şarkikaraağaç'ta en yakın fay 5,0 km uzakta, buna rağmen 29 yaşındaki binada bulunan iş yerinin deprem teminatı yok. Poliçenin süresi 12 Ağustos 2026'da dolmuş; yenilenmeli, bu sırada deprem teminatı eklenmeli.",
+    "POL-00239": "Konut poliçesinin süresi 8 Haziran 2025'te dolmuş, poliçe öncelikle yenilenmeli. Bina 21 yaşında, teminat medyanın %13 altında ve ilçe katsayısı 0,98; teminat korunmalı.",
+    "POL-00104": "Bina 7 yaşında, konut teminatı medyanın %42 üstünde ve Senirkent'in riski ortalamaya yakın. Süresi 29 Eylül 2026'da dolan poliçe önce yenilenmeli, yeni dönemde teminat azaltılabilir.",
+    "POL-00190": "Senirkent'te fay 0,6 km yakında ve iş yerinin binası 36 yaşında. Bu nedenle medyanın %48 üstündeki teminat 24 Mart 2027'ye kadar korunmalı.",
+    "POL-00005": "25 yaşındaki binanın DASK bedeli medyanın %63 üstünde. Poliçenin süresi 25 Temmuz 2025'te dolmuş; vakit kaybetmeden yenilenmeli, bedel korunmalı.",
+    "POL-00134": "Sütçüler'de ilçe riski düşük, iş yerinin binası 11 yaşında ve teminatı medyanın %11 üstünde. 15 Haziran 2025'te süresi dolan poliçe yenilenmeli, teminat aynı düzeyde sürdürülmeli.",
+    "POL-00220": "Bina 8 yaşında ve DASK bedeli medyanın %40 üstünde, ancak bu sigorta zorunlu. Süresi 6 Kasım 2026'da dolmuş; poliçe yenilenmeli ve bedel korunmalı."
+  }
+}

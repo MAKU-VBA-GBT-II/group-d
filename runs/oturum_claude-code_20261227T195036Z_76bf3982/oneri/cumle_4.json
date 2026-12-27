@@ -1,0 +1,24 @@
+{
+  "ilceler": {
+    "ANTALYA/KEPEZ": "Kepez'de nüfus riski yukarı çekiyor, 0,20 g'lik beklenen yer ivmesi ise aşağı; sonuçta risk ortalamanın %2 altında. Süresi dolan 4 poliçe ilk sırada yenilenmeli, 1 konutun teminatı artırılmalı, 4 poliçenin teminatı korunmalı.",
+    "ANTALYA/KONYAALTI": "Konyaaltı'nda en yakın fay 5,0 km uzakta ve nüfus riski büyütüyor. 6 poliçeden 5'inin süresi dolmuş, önce bunlar yenilenmeli; yenileme sırasında deprem teminatı olmayan 2 binaya bu teminat eklenmeli.",
+    "ANTALYA/KORKUTELI": "Son 10 yılda 626 deprem kaydedilen Korkuteli'de risk ortalamanın %14 üstünde, en yakın fay da 2,6 km uzakta. Süresi dolan 3 poliçe bekletilmeden yenilenmeli, 2 poliçenin teminatı korunmalı.",
+    "ANTALYA/KUMLUCA": "Kumluca'da 25 km içinde 9 fay bulunuyor, ancak en yakını 19 km uzakta ve katsayı 1,01. Süresi dolan 3 poliçe önce yenilenmeli, ardından 1 DASK poliçesinin bedeli yükseltilmeli."
+  },
+  "policeler": {
+    "POL-00015": "Kepez'deki konut 39 yaşında bir binada ve teminatı medyanın %58 altında. Eski bina ile düşük teminat birlikte görüldüğü için 14 Mayıs 2027'deki bitiş beklenmeden teminat artırılmalı.",
+    "POL-00058": "Bina 3 yaşında, DASK bedeli ise medyanın %10 üstünde. Poliçenin süresi 18 Eylül 2025'te dolmuş; zorunlu sigorta önce yenilenmeli, bedel korunmalı.",
+    "POL-00101": "4 Mart 2025'te süresi dolan konut poliçesi öncelikle yenilenmeli. Teminat medyanın %42 üstünde ve bina 16 yaşında olduğundan bugünkü teminat düzeyi sürdürülmeli.",
+    "POL-00144": "DASK poliçesinin süresi 24 Aralık 2025'te dolmuş, ilk iş yenilenmesi olmalı. Bina 31 yaşında olsa da bedel medyanın %9 üstünde ve ilçe riski ortalama düzeyde; bedel korunmalı.",
+    "POL-00230": "4 yaşındaki binada faaliyet gösteren iş yerinin teminatı medyanın %30 altında. Süresi 22 Haziran 2025'te dolan poliçe yenilenmeli; bina yeni olduğu için teminat aynı düzeyde korunmalı.",
+    "POL-00020": "İş yerinin binası 39 yaşında ve teminatı medyanın %29 altında. Poliçenin süresi 1 Ocak 2025'te dolmuş; önce yenilenmeli, sonra teminat yükseltilmeli.",
+    "POL-00063": "Konyaaltı'ndaki bu iş yerinde deprem teminatı yok, bina 25 yaşında ve en yakın fay 5,0 km uzakta. 9 Ağustos 2025'te süresi dolan poliçe yenilenmeli, yeni poliçeye deprem teminatı eklenmeli.",
+    "POL-00106": "Teminat medyanın %77 altında kalsa da iş yerinin binası yalnızca 7 yaşında ve ilçe riski ortalamaya yakın. Poliçenin süresi 12 Mayıs 2026'da dolduğundan önce yenilenmeli, teminat korunmalı.",
+    "POL-00149": "Konut poliçesinin en önemli eksiği depremle ilgili: deprem teminatı yok. Bina 8 yaşında ve poliçenin süresi 24 Ekim 2026'da dolmuş; yenilenmeli, bu sırada deprem teminatı eklenmeli.",
+    "POL-00192": "30 Ocak 2027'ye kadar geçerli DASK poliçesinin bedeli medyanın %10 üstünde. Bina 7 yaşında ve ilçe riski ortalamaya yakın, dolayısıyla bedel korunmalı.",
+    "POL-00235": "İş yeri 14 yaşında bir binada, Konyaaltı'nın katsayısı ise 1,05. Poliçenin süresi 15 Ocak 2025'te dolmuş; önce yenileme yapılmalı, medyanın %26 altındaki teminat bu düzeyde sürdürülmeli.",
+    "POL-00038": "Korkuteli'de risk ortalamanın %14 üstünde, ancak iş yerinin teminatı da medyanın %49 üstünde. 3 Aralık 2025'te süresi dolan poliçe yenilenmeli ve bu yüksek teminat korunmalı.",
+    "POL-00167": "Bina henüz 1 yaşında ve konut teminatı medyanın %57 üstünde. İlçede son 10 yılda 626 deprem görüldüğünden 24 Temmuz 2027'ye kadar geçerli teminat korunmalı.",
+    "POL-00125": "DASK bedeli medyanın %37 altında, bina ise 35 yaşında. Süresi 28 Ocak 2025'te dolmuş olan poliçe hemen yenilenmeli, bedel güncel tarifeye göre artırılmalı."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "ilceler": {
+    "BURDUR/GOLHISAR": "Gölhisar'da beklenen yer ivmesi 0,35 g ve son 10 yılda 210 deprem kaydedilmiş; risk ortalamanın %21 üstünde. Süresi dolan 3 poliçe geciktirilmeden yenilenmeli, 3 poliçenin teminatı korunmalı.",
+    "BURDUR/KARAMANLI": "Karamanlı'da kayıtlı en büyük deprem 5,7 ve beklenen yer ivmesi 0,27 g. Süresi dolan 4 poliçe önce yenilenmeli, sonra 2 iş yerinin teminatı artırılmalı ve 1 DASK poliçesinin bedeli korunmalı.",
+    "BURDUR/KEMER": "Burdur'un Kemer ilçesinde son 10 yılda 21 deprem görülmüş ve en yakın fay 18 km uzakta; katsayı 0,92. 6 poliçeden 4'ünün süresi dolmuş, bunlar yenilenmeli ve 2 poliçenin teminatı korunmalı.",
+    "BURDUR/MERKEZ": "Burdur Merkez'de kayıtlı en büyük deprem 6,9 ve en yakın fay yalnızca 1,1 km uzakta. Süresi dolan 5 poliçe hemen yenilenmeli; ardından 2 poliçenin teminatı artırılmalı, 2 poliçenin teminatı korunmalı."
+  },
+  "policeler": {
+    "POL-00059": "Gölhisar'da beklenen yer ivmesi 0,35 g, bina ise 23 yaşında. 22 Mart 2025'te süresi dolan DASK poliçesi önce yenilenmeli, medyanın %19 altındaki bedel güncel beyanla korunmalı.",
+    "POL-00102": "8 yaşındaki konutun teminatı medyanın %17 üstünde. Gölhisar'ın riski yüksek olduğu için 27 Ağustos 2027'ye kadar geçerli bu teminat korunmalı.",
+    "POL-00188": "DASK bedeli medyanın %42 üstünde ve poliçe 13 Eylül 2027'ye kadar geçerli. 19 yaşındaki bina, riski ortalamanın %21 üstünde olan bir ilçede; bedel aynı düzeyde sürdürülmeli.",
+    "POL-00008": "İş yeri 25 yaşında bir binada ve teminatı medyanın %4 altında. Karamanlı'da risk ortalamanın %6 üstünde olduğundan 4 Ağustos 2027'deki bitiş beklenmeden teminat artırılmalı.",
+    "POL-00137": "Karamanlı'da 5,7 büyüklüğünde deprem kaydı var ve bina 17 yaşında. DASK poliçesinin süresi 23 Nisan 2026'da dolmuş; yenilenmeli, medyanın %26 üstündeki bedel korunmalı.",
+    "POL-00223": "Medyanın %64 altında kalan iş yeri teminatı, katsayısı 1,06 olan bu ilçe için düşük. Poliçenin süresi 9 Ağustos 2025'te dolmuş; önce yenilenmeli, 23 yaşındaki bina için teminat yükseltilmeli.",
+    "POL-00047": "Bina henüz 1 yaşında, fakat DASK zorunlu ve poliçenin süresi 28 Mayıs 2025'te dolmuş. Öncelikle yenilenmeli, medyanın %7 altındaki bedel korunmalı.",
+    "POL-00090": "İş yerinin teminatı medyanın %24 üstünde ve binası 22 yaşında. İlçe katsayısı 0,92 olsa da 14 Nisan 2027'ye kadar geçerli poliçede teminat korunmalı.",
+    "POL-00033": "Burdur Merkez'de risk ortalamanın %29 üstünde ve en yakın fay 1,1 km uzakta. 27 Ocak 2026'da süresi dolan DASK poliçesi yenilenmeli, medyanın %38 üstündeki bedel korunmalı.",
+    "POL-00076": "30 yaşındaki binanın DASK bedeli medyanın %29 altında, üstelik ilçede 6,9 büyüklüğünde deprem kaydı var. Süresi 21 Ekim 2026'da dolmuş; poliçe önce yenilenmeli, bedel güncel tarifeyle artırılmalı.",
+    "POL-00119": "Konut teminatı medyanın %35 altında, ilçe katsayısı ise 1,29 ile yüksek. 20 yaşındaki binanın poliçesinin süresi 13 Mayıs 2026'da dolmuş; yenilenmeli, sonra teminat artırılmalı.",
+    "POL-00205": "5 Ocak 2025'ten beri süresi dolmuş olan DASK poliçesi en kısa sürede yenilenmeli. Bina 18 yaşında ve bedel medyanın %35 üstünde; yüksek ilçe riski nedeniyle bu düzey korunmalı."
+  }
+}

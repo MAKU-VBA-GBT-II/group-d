@@ -1,0 +1,316 @@
+{
+  "parca": 5,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "ANTALYA/MANAVGAT": {
+      "ilce": "Manavgat",
+      "il": "Antalya",
+      "katsayi": "1,04",
+      "katsayi_yorumu": "ortalamanın %4 üstünde",
+      "risk": "51,6",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "13 km",
+      "son_10_yildaki_deprem": 271,
+      "kayitli_deprem": 517,
+      "en_buyuk_deprem": "5,9",
+      "nedenler": [
+        {
+          "bilgi": "kayıtlı depremlerin ortalama derinliği 46 km",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,17 g",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "son 10 yılda 271 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 4,
+        "koru": 1,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 2
+      },
+      "police_bilgileri": {
+        "POL-00027": {
+          "tur": "İş Yeri",
+          "ilce": "Manavgat",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,04 (ortalama düzeyde), bina 38 yaşında (eski), teminat İş Yeri medyanının 0,22 katı (düşük).",
+          "bina_yasi": "38",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %78 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "16 Nisan 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00113": {
+          "tur": "DASK",
+          "ilce": "Manavgat",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,04 (ortalama düzeyde), bina 18 yaşında (orta yaşlı), teminat DASK medyanının 1,45 katı (yüksek).",
+          "bina_yasi": "18",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %45 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "26 Haziran 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00156": {
+          "tur": "Konut",
+          "ilce": "Manavgat",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,04 (ortalama düzeyde), bina 32 yaşında (eski), teminat Konut medyanının 0,91 katı (orta). Poliçede deprem teminatı yok.",
+          "bina_yasi": "32",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %9 altında",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "11 Kasım 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00199": {
+          "tur": "İş Yeri",
+          "ilce": "Manavgat",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,04 (ortalama düzeyde), bina 7 yaşında (yeni), teminat İş Yeri medyanının 0,82 katı (orta). Poliçede deprem teminatı yok.",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %18 altında",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "12 Ocak 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00242": {
+          "tur": "DASK",
+          "ilce": "Manavgat",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,04 (ortalama düzeyde), bina 28 yaşında (eski), teminat DASK medyanının 0,45 katı (düşük).",
+          "bina_yasi": "28",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %55 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "13 Mayıs 2026",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ANTALYA/MURATPASA": {
+      "ilce": "Muratpaşa",
+      "il": "Antalya",
+      "katsayi": "0,93",
+      "katsayi_yorumu": "ortalamanın %7 altında",
+      "risk": "46,1",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "7,1 km",
+      "son_10_yildaki_deprem": 3,
+      "kayitli_deprem": 13,
+      "en_buyuk_deprem": "5,0",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 3 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin ortalama derinliği 32 km",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 5,
+        "suresi_dolmus": 3,
+        "artir": 0,
+        "koru": 2,
+        "azalt": 1,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00083": {
+          "tur": "Konut",
+          "ilce": "Muratpaşa",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,93 (ortalamanın altında), bina 4 yaşında (yeni), teminat Konut medyanının 1,42 katı (yüksek).",
+          "bina_yasi": "4",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %42 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "9 Ağustos 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00126": {
+          "tur": "İş Yeri",
+          "ilce": "Muratpaşa",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,93 (ortalamanın altında), bina 9 yaşında (yeni), teminat İş Yeri medyanının 0,55 katı (düşük).",
+          "bina_yasi": "9",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %45 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "21 Ağustos 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00169": {
+          "tur": "DASK",
+          "ilce": "Muratpaşa",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,93 (ortalamanın altında), bina 22 yaşında (orta yaşlı), teminat DASK medyanının 0,78 katı (orta).",
+          "bina_yasi": "22",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %22 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "13 Haziran 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ANTALYA/SERIK": {
+      "ilce": "Serik",
+      "il": "Antalya",
+      "katsayi": "1,00",
+      "katsayi_yorumu": "ortalama düzeyinde",
+      "risk": "49,4",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "2,2 km",
+      "son_10_yildaki_deprem": 224,
+      "kayitli_deprem": 439,
+      "en_buyuk_deprem": "5,2",
+      "nedenler": [
+        {
+          "bilgi": "kayıtlı depremlerin ortalama derinliği 71 km",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "en yakın fay 2,2 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,18 g",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 3,
+        "artir": 1,
+        "koru": 1,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 1
+      },
+      "police_bilgileri": {
+        "POL-00006": {
+          "tur": "DASK",
+          "ilce": "Serik",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,00 (ortalama düzeyde), bina 24 yaşında (orta yaşlı), teminat DASK medyanının 0,93 katı (orta).",
+          "bina_yasi": "24",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %7 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "29 Kasım 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00049": {
+          "tur": "İş Yeri",
+          "ilce": "Serik",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,00 (ortalama düzeyde), bina 5 yaşında (yeni), teminat İş Yeri medyanının 0,92 katı (orta). Poliçede deprem teminatı yok.",
+          "bina_yasi": "5",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %8 altında",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "15 Aralık 2026",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "BURDUR/AGLASUN": {
+      "ilce": "Ağlasun",
+      "il": "Burdur",
+      "katsayi": "0,91",
+      "katsayi_yorumu": "ortalamanın %9 altında",
+      "risk": "45,3",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "20 km",
+      "son_10_yildaki_deprem": 32,
+      "kayitli_deprem": 212,
+      "en_buyuk_deprem": "5,1",
+      "nedenler": [
+        {
+          "bilgi": "en yakın fay 20 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "son 10 yılda 32 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 0,
+        "koru": 4,
+        "azalt": 1,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00026": {
+          "tur": "DASK",
+          "ilce": "Ağlasun",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,91 (ortalamanın altında), bina 16 yaşında (orta yaşlı), teminat DASK medyanının 0,91 katı (orta).",
+          "bina_yasi": "16",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %9 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "4 Eylül 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00069": {
+          "tur": "DASK",
+          "ilce": "Ağlasun",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,91 (ortalamanın altında), bina 8 yaşında (yeni), teminat DASK medyanının 1,29 katı (yüksek). DASK zorunlu sigorta olduğu için azaltma önerilmez.",
+          "bina_yasi": "8",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %29 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "13 Kasım 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00155": {
+          "tur": "DASK",
+          "ilce": "Ağlasun",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,91 (ortalamanın altında), bina 15 yaşında (orta yaşlı), teminat DASK medyanının 1,06 katı (orta).",
+          "bina_yasi": "15",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %6 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "9 Temmuz 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00198": {
+          "tur": "Konut",
+          "ilce": "Ağlasun",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,91 (ortalamanın altında), bina 3 yaşında (yeni), teminat Konut medyanının 1,51 katı (yüksek).",
+          "bina_yasi": "3",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %51 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "26 Temmuz 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00241": {
+          "tur": "Konut",
+          "ilce": "Ağlasun",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,91 (ortalamanın altında), bina 40 yaşında (eski), teminat Konut medyanının 0,82 katı (orta).",
+          "bina_yasi": "40",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %18 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "17 Aralık 2025",
+          "suresi_dolmus": true
+        }
+      }
+    }
+  }
+}

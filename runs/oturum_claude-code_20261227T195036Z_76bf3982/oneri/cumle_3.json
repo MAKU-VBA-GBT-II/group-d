@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "ANTALYA/GUNDOGMUS": "Gündoğmuş'ta kayıtlı en büyük deprem 3,7 ve en yakın fay 24 km uzakta; risk ortalamanın %21 altında. Süresi dolan 3 poliçe önce yenilenmeli, deprem teminatı olmayan 1 iş yerine bu teminat eklenmeli, diğer 4 poliçenin teminatı korunmalı.",
+    "ANTALYA/IBRADI": "Son 10 yılda yalnızca 23 deprem görülen İbradı'da katsayı 0,90. 6 poliçeden 5'inin süresi dolmuş, bu yüzden yenileme ilk sırada gelmeli; sonra deprem teminatı olmayan 1 konuta bu teminat eklenmeli.",
+    "ANTALYA/KAS": "Kaş'ta son 10 yılda 522 deprem kaydedilmiş ve en yakın fay 2,6 km uzakta; risk ortalamanın %13 üstünde. Önce süresi dolan 1 poliçe yenilenmeli, ardından 2 iş yerinin teminatı artırılmalı.",
+    "ANTALYA/KEMER": "Kemer'de 5,3 büyüklüğünde deprem kaydı var ve en yakın fay 4,6 km uzakta, ancak son 10 yılda görülen 33 deprem riski dengeliyor. Süresi dolan 5 poliçe hızla yenilenmeli, 3 poliçenin teminatı korunmalı."
+  },
+  "policeler": {
+    "POL-00037": "Konut teminatı medyanın %66 üstünde, bina ise 27 yaşında. 6 Aralık 2025'te süresi dolmuş olan poliçe önce yenilenmeli, sonra teminat korunmalı.",
+    "POL-00080": "29 Mayıs 2025'te süresi dolan iş yeri poliçesi ilk olarak yenilenmeli. İlçe riski düşük olsa da bina 30 yaşında olduğundan medyanın %68 üstündeki teminat korunmalı.",
+    "POL-00123": "38 yaşındaki binada bulunan iş yerinin deprem teminatı yok ve genel teminatı da medyanın %58 altında. Poliçenin süresi 20 Temmuz 2026'da dolmuş; yenilenmeli ve deprem teminatı eklenmeli.",
+    "POL-00166": "Gündoğmuş'taki iş yerinin poliçesi 25 Ekim 2027'ye kadar geçerli ve teminatı medyanın %10 altında. Bina 38 yaşında, ilçe riski ise düşük; teminat olduğu gibi korunmalı.",
+    "POL-00209": "Konutun binası 38 yaşında, teminatı da medyanın yalnızca %6 altında. Gündoğmuş'un katsayısı 0,79 olduğu için 17 Kasım 2027'ye kadar aynı teminat sürdürülmeli.",
+    "POL-00001": "30 yaşındaki binanın DASK bedeli medyanın %45 üstünde. Poliçenin süresi 29 Mart 2025'te dolmuş, önce yenilenmeli; bedel güncel beyanla korunmalı.",
+    "POL-00087": "DASK zorunlu bir sigorta ve bu poliçenin süresi 4 Mayıs 2026'da dolmuş; gecikmeden yenilenmeli. Bina 18 yaşında, bedel medyanın %34 üstünde ve bu düzey korunmalı.",
+    "POL-00130": "Konut poliçesinde deprem teminatı yok; bina 6 yaşında olsa da bu önemli bir eksik. Süresi 14 Eylül 2026'da dolan poliçe önce yenilenmeli, yenilenirken deprem teminatı eklenmeli.",
+    "POL-00173": "İbradı'da en yakın fay 4,1 km uzakta, ilçe riski ise ortalamanın %10 altında. 19 yaşındaki binanın DASK poliçesinin süresi 24 Nisan 2025'te dolmuş; zorunlu sigorta yenilenmeli ve bedeli korunmalı.",
+    "POL-00046": "Kaş'ta risk ortalamanın %13 üstünde ve iş yerinin binası 26 yaşında. Süresi 27 Haziran 2026'da dolan poliçe yenilenmeli, ardından teminat artırılmalı.",
+    "POL-00175": "İş yeri 40 yaşında bir binada, teminatı ise medyanın %62 altında. Kaş'ın katsayısı 1,13 olduğundan 22 Şubat 2027'deki bitiş beklenmeden teminat yükseltilmeli.",
+    "POL-00218": "Kaş'ta en yakın fay 2,6 km uzakta, ancak bina 10 yaşında ve yeni sayılıyor. Medyanın %11 altındaki DASK bedeli 5 Şubat 2027'ye kadar korunmalı.",
+    "POL-00141": "Bina 35 yaşında, DASK bedeli ise medyanın %25 üstünde. Kemer'de risk ortalamaya yakın olduğu için 21 Ekim 2027'ye kadar geçerli olan bedel korunmalı.",
+    "POL-00184": "9 yaşındaki binanın DASK poliçesinin süresi 28 Mayıs 2026'da dolmuş, öncelikle yenilenmeli. Bina yeni ve ilçe katsayısı 1,02 olduğundan bedel güncel beyanla sürdürülmeli.",
+    "POL-00227": "Kemer'deki konutun teminatı medyanın %53 altında, binası 22 yaşında. Poliçenin süresi 24 Eylül 2026'da dolmuş; yenileme yapılmalı, ilçe riski ortalama düzeyde olduğu için teminat korunmalı."
+  }
+}

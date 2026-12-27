@@ -1,0 +1,327 @@
+{
+  "parca": 9,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "ISPARTA/EGIRDIR": {
+      "ilce": "Eğirdir",
+      "il": "Isparta",
+      "katsayi": "1,13",
+      "katsayi_yorumu": "ortalamanın %13 üstünde",
+      "risk": "55,8",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "1,6 km",
+      "son_10_yildaki_deprem": 195,
+      "kayitli_deprem": 658,
+      "en_buyuk_deprem": "4,5",
+      "nedenler": [
+        {
+          "bilgi": "en yakın fay 1,6 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,27 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "son 10 yılda 195 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 3,
+        "artir": 3,
+        "koru": 1,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00019": {
+          "tur": "İş Yeri",
+          "ilce": "Eğirdir",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,13 (ortalamanın üstünde), bina 33 yaşında (eski), teminat İş Yeri medyanının 0,92 katı (orta).",
+          "bina_yasi": "33",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %8 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "3 Eylül 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00062": {
+          "tur": "İş Yeri",
+          "ilce": "Eğirdir",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,13 (ortalamanın üstünde), bina 27 yaşında (eski), teminat İş Yeri medyanının 1,52 katı (yüksek).",
+          "bina_yasi": "27",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %52 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "11 Kasım 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00105": {
+          "tur": "DASK",
+          "ilce": "Eğirdir",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,13 (ortalamanın üstünde), bina 26 yaşında (eski), teminat DASK medyanının 1,09 katı (orta).",
+          "bina_yasi": "26",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %9 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "7 Şubat 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00148": {
+          "tur": "DASK",
+          "ilce": "Eğirdir",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,13 (ortalamanın üstünde), bina 36 yaşında (eski), teminat DASK medyanının 0,87 katı (orta).",
+          "bina_yasi": "36",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %13 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "31 Mart 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "ISPARTA/GELENDOST": {
+      "ilce": "Gelendost",
+      "il": "Isparta",
+      "katsayi": "1,14",
+      "katsayi_yorumu": "ortalamanın %14 üstünde",
+      "risk": "56,7",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "4,1 km",
+      "son_10_yildaki_deprem": 273,
+      "kayitli_deprem": 485,
+      "en_buyuk_deprem": "5,3",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 273 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "25 km içinde 13 fay",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "en yakın fay 4,1 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 1,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00010": {
+          "tur": "İş Yeri",
+          "ilce": "Gelendost",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 18 yaşında (orta yaşlı), teminat İş Yeri medyanının 1,42 katı (yüksek).",
+          "bina_yasi": "18",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %42 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "1 Nisan 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00053": {
+          "tur": "İş Yeri",
+          "ilce": "Gelendost",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 14 yaşında (orta yaşlı), teminat İş Yeri medyanının 0,55 katı (düşük).",
+          "bina_yasi": "14",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %45 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "3 Aralık 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00096": {
+          "tur": "İş Yeri",
+          "ilce": "Gelendost",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 26 yaşında (eski), teminat İş Yeri medyanının 1,45 katı (yüksek).",
+          "bina_yasi": "26",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %45 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "24 Şubat 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00139": {
+          "tur": "Konut",
+          "ilce": "Gelendost",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 10 yaşında (yeni), teminat Konut medyanının 1,05 katı (orta).",
+          "bina_yasi": "10",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %5 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "28 Haziran 2026",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ISPARTA/GONEN": {
+      "ilce": "Gönen",
+      "il": "Isparta",
+      "katsayi": "0,92",
+      "katsayi_yorumu": "ortalamanın %8 altında",
+      "risk": "45,8",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "13 km",
+      "son_10_yildaki_deprem": 34,
+      "kayitli_deprem": 89,
+      "en_buyuk_deprem": "4,1",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 34 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "25 km içinde 11 fay",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 0,
+        "koru": 3,
+        "azalt": 1,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00078": {
+          "tur": "İş Yeri",
+          "ilce": "Gönen",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 6 yaşında (yeni), teminat İş Yeri medyanının 1,16 katı (orta).",
+          "bina_yasi": "6",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %16 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "17 Kasım 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00121": {
+          "tur": "DASK",
+          "ilce": "Gönen",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 17 yaşında (orta yaşlı), teminat DASK medyanının 0,79 katı (orta).",
+          "bina_yasi": "17",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %21 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "19 Eylül 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00207": {
+          "tur": "Konut",
+          "ilce": "Gönen",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 38 yaşında (eski), teminat Konut medyanının 0,39 katı (düşük).",
+          "bina_yasi": "38",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %61 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "2 Mayıs 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00250": {
+          "tur": "DASK",
+          "ilce": "Gönen",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 20 yaşında (orta yaşlı), teminat DASK medyanının 1,11 katı (orta).",
+          "bina_yasi": "20",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %11 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "31 Mayıs 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ISPARTA/KECIBORLU": {
+      "ilce": "Keçiborlu",
+      "il": "Isparta",
+      "katsayi": "1,09",
+      "katsayi_yorumu": "ortalamanın %9 üstünde",
+      "risk": "54,1",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "3,1 km",
+      "son_10_yildaki_deprem": 41,
+      "kayitli_deprem": 112,
+      "en_buyuk_deprem": "4,7",
+      "nedenler": [
+        {
+          "bilgi": "25 km içinde 15 fay",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,27 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "en yakın fay 3,1 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 2,
+        "koru": 2,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00029": {
+          "tur": "Konut",
+          "ilce": "Keçiborlu",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,09 (ortalamanın üstünde), bina 14 yaşında (orta yaşlı), teminat Konut medyanının 1,00 katı (orta).",
+          "bina_yasi": "14",
+          "teminat_duzeyi": "Konut poliçelerinin medyanı düzeyinde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "21 Eylül 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00072": {
+          "tur": "DASK",
+          "ilce": "Keçiborlu",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,09 (ortalamanın üstünde), bina 20 yaşında (orta yaşlı), teminat DASK medyanının 1,15 katı (orta).",
+          "bina_yasi": "20",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %15 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "12 Eylül 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00158": {
+          "tur": "İş Yeri",
+          "ilce": "Keçiborlu",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,09 (ortalamanın üstünde), bina 39 yaşında (eski), teminat İş Yeri medyanının 0,84 katı (orta).",
+          "bina_yasi": "39",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %16 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "25 Ocak 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00244": {
+          "tur": "DASK",
+          "ilce": "Keçiborlu",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,09 (ortalamanın üstünde), bina 33 yaşında (eski), teminat DASK medyanının 0,62 katı (düşük).",
+          "bina_yasi": "33",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %38 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "5 Haziran 2025",
+          "suresi_dolmus": true
+        }
+      }
+    }
+  }
+}

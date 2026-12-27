@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "BURDUR/TEFENNI": "Tefenni'de beklenen yer ivmesi 0,25 g ve son 10 yılda 132 deprem kaydedilmiş, yine de katsayı 1,02 ile ortalamaya yakın. Süresi dolan 3 poliçe önce yenilenmeli; 3 poliçenin teminatı korunmalı, 2 konutun teminatı azaltılabilir.",
+    "BURDUR/YESILOVA": "Yeşilova'da son 10 yılda 332 deprem görülmüş ve kayıtlı en büyük deprem 5,9; risk ortalamanın %14 üstünde. Süresi dolan 1 konut poliçesi yenilenmeli, sonra 1 DASK poliçesinin bedeli artırılmalı ve 3 poliçenin teminatı korunmalı.",
+    "ISPARTA/AKSU": "Isparta'nın Aksu ilçesinde beklenen yer ivmesi 0,26 g ve kayıtlı en büyük deprem 5,5. 6 poliçeden 5'inin süresi dolmuş; yenileme hemen başlatılmalı, 2 iş yerinin teminatı korunmalı.",
+    "ISPARTA/ATABEY": "Atabey'de 25 km içinde 11 fay olsa da son 10 yılda yalnızca 24 deprem kaydedilmiş ve risk ortalamanın %6 altında. Süresi dolan 3 poliçe yenilenmeli, ardından deprem teminatı olmayan 1 iş yerine bu teminat eklenmeli."
+  },
+  "policeler": {
+    "POL-00023": "Konut teminatı medyanın %74 üstünde, bina ise 9 yaşında ve ilçe riski ortalama düzeyde. 14 Eylül 2025'te süresi dolan poliçe önce yenilenmeli, yenilenirken teminat azaltılabilir.",
+    "POL-00066": "26 yaşındaki konutun teminatı medyanın %72 üstünde. Bina eski olduğu için 9 Kasım 2027'ye kadar geçerli bu yüksek teminat korunmalı.",
+    "POL-00109": "DASK bedeli medyanın %65 altında, ancak bina 7 yaşında ve Tefenni'nin katsayısı 1,02. 30 Eylül 2027'ye kadar geçerli zorunlu sigortada bedel korunmalı.",
+    "POL-00195": "Tefenni'deki 8 yaşındaki binada konut teminatı medyanın %69 üstünde. İlçe riski ortalamaya yakın olduğundan 5 Ekim 2027'ye kadar süren poliçede teminat düşürülebilir.",
+    "POL-00238": "Bu iş yeri poliçesinin süresi 26 Aralık 2026'da, yani dün dolmuş; hemen yenilenmeli. Bina 5 yaşında ve teminat medyanın %9 altında, bu düzey korunmalı.",
+    "POL-00013": "İş yerinin binası 38 yaşında ve Yeşilova'da risk ortalamanın %14 üstünde. Medyanın %30 üstündeki teminat bu riskle uyumlu, 27 Mayıs 2027'ye kadar korunmalı.",
+    "POL-00056": "36 yaşındaki binanın DASK bedeli medyanın %46 altında, ilçede ise 5,9 büyüklüğünde deprem kaydı var. Bedel, 25 Mayıs 2027'deki bitiş beklenmeden güncel tarifeye göre yükseltilmeli.",
+    "POL-00185": "Süresi 24 Eylül 2026'da dolmuş olan konut poliçesi ilk adımda yenilenmeli. Bina 29 yaşında, ilçe katsayısı 1,14; medyanın %62 üstündeki teminat korunmalı.",
+    "POL-00228": "Teminat medyanın %50 üstünde ve iş yerinin binası 5 yaşında. Yeşilova'da son 10 yılda 332 deprem görüldüğü için teminat 31 Mart 2027'ye kadar aynı düzeyde sürdürülmeli.",
+    "POL-00025": "İş yeri teminatı medyanın %59 üstünde ve bina 20 yaşında. Poliçenin süresi 15 Şubat 2026'da dolmuş; yenilenmeli, ilçe riski ortalamanın üstünde olduğu için teminat korunmalı.",
+    "POL-00068": "7 yaşındaki binada bulunan iş yerinin poliçesinin süresi 19 Mart 2025'te dolmuş. Önce yenilenmeli, medyanın yalnızca %4 üstündeki teminat aynı düzeyde sürdürülmeli.",
+    "POL-00116": "Atabey'in katsayısı 0,94 ile düşük, buna karşılık bina 36 yaşında. 19 Temmuz 2026'da süresi dolan DASK poliçesi yenilenmeli, medyanın %22 altındaki bedel güncel beyanla korunmalı.",
+    "POL-00159": "İş yerinin genel teminatı medyanın %49 üstünde, fakat poliçede deprem teminatı yok. Bina 22 yaşında; 29 Nisan 2027'deki bitiş beklenmeden deprem teminatı eklenmeli.",
+    "POL-00202": "Bina 4 yaşında, iş yeri teminatı medyanın %13 üstünde ve Atabey'in riski ortalamanın altında. Poliçenin süresi 12 Şubat 2025'te dolmuş; önce yenilenmeli, sonra teminat azaltılabilir.",
+    "POL-00245": "Konut poliçesinin süresi 16 Aralık 2026'da dolmuş, kısa sürede yenilenmeli. 23 yaşındaki binanın teminatı medyanın %2 üstünde, yani yerinde; bu düzey korunmalı."
+  }
+}

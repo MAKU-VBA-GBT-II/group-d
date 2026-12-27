@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "BURDUR/ALTINYAYLA": "Altınyayla'da 25 km içinde 10 fay var ve beklenen yer ivmesi 0,26 g; risk ortalamanın %10 üstünde. Süresi dolan 1 poliçe önce yenilenmeli, 2 poliçenin teminatı artırılmalı, 1 poliçenin teminatı korunmalı.",
+    "BURDUR/BUCAK": "Bucak'ta son 10 yılda 322 deprem kaydedilmiş, ancak en yakın fay 22 km uzakta olduğundan katsayı 1,01. Önce süresi dolan 4 poliçe yenilenmeli; 2 konutun teminatı yükseltilmeli, 1 iş yerinin teminatı azaltılabilir.",
+    "BURDUR/CAVDIR": "En yakın fayı 2,9 km uzakta olan Çavdır'da 25 km içinde 10 fay bulunuyor. 6 poliçeden 4'ünün süresi dolmuş, yenileme öncelik olmalı; ardından 1 konutun teminatı artırılmalı, 2 poliçenin teminatı korunmalı.",
+    "BURDUR/CELTIKCI": "Çeltikçi'de son 10 yılda 19 deprem görülmüş, en büyük kayıt 3,5 ve risk ortalamanın %24 altında. Süresi dolan 5 poliçe yenilenmeli, sonra 3 poliçenin teminatı korunmalı ve 1 iş yerinin teminatı azaltılabilir."
+  },
+  "policeler": {
+    "POL-00065": "Altınyayla'nın riski ortalamanın %10 üstünde, iş yerinin teminatı ise medyanın %53 altında. 22 yaşındaki bina için teminat, 27 Mart 2027'deki bitiş beklenmeden artırılmalı.",
+    "POL-00108": "Bina 5 yaşında ve konut poliçesi 28 Ocak 2027'ye kadar geçerli. İlçe riski yüksek olsa da bina yeni olduğundan medyanın %27 altındaki teminat korunmalı.",
+    "POL-00194": "27 yaşındaki konut, katsayısı 1,10 olan bir ilçede bulunuyor. Poliçenin süresi 10 Eylül 2026'da dolmuş; önce yenilenmeli, medyanın %19 üstündeki teminat biraz daha yükseltilmeli.",
+    "POL-00014": "İş yerinin teminatı medyanın %70 üstünde, binası ise 6 yaşında. Bucak'ta risk ortalama düzeyde olduğu için 7 Ekim 2027'ye kadar geçerli poliçede teminat düşürülebilir.",
+    "POL-00057": "Konutun binası 35 yaşında, teminatı ise medyanın %64 altında. 1 Kasım 2025'te süresi dolan poliçe yenilenmeli ve teminat artırılmalı.",
+    "POL-00100": "Konut poliçesinin süresi 16 Nisan 2025'te dolmuş; önce yenilenmeli. 23 yaşındaki binanın teminatı medyanın %7 altında ve ilçe riski ortalama düzeyde olduğundan teminat korunmalı.",
+    "POL-00186": "21 yaşındaki binanın DASK bedeli medyanın %29 üstünde. Süresi 27 Ağustos 2026'da dolan zorunlu sigorta yenilenmeli, bedel aynı düzeyde sürdürülmeli.",
+    "POL-00229": "Bucak'taki bu konutun teminatı medyanın %68 altında ve bina 27 yaşında. Poliçe 9 Şubat 2027'ye kadar sürüyor; teminat şimdiden yükseltilmeli.",
+    "POL-00054": "Çavdır'da en yakın fay 2,9 km uzakta, DASK bedeli ise medyan düzeyinde. Süresi 14 Nisan 2025'te dolmuş; 6 yaşındaki binanın poliçesi yenilenmeli, bedel korunmalı.",
+    "POL-00097": "Konut teminatı medyanın %69 altında, oysa ilçe riski ortalamanın %10 üstünde. Bina 12 yaşında olsa da 3 Ağustos 2027'ye kadar geçerli poliçede teminat artırılmalı.",
+    "POL-00140": "14 Ağustos 2026'da süresi dolmuş iş yeri poliçesi ilk olarak yenilenmeli. Bina 29 yaşında ve ilçe riski yüksek; medyanın %37 üstündeki teminat korunmalı.",
+    "POL-00021": "Çeltikçi'nin katsayısı 0,76 ile düşük ve bina 16 yaşında. Konut poliçesinin süresi 21 Eylül 2026'da dolmuş; yenilenmeli, medyanın %64 altındaki teminat korunmalı.",
+    "POL-00107": "Bina 37 yaşında, DASK bedeli medyanın %45 üstünde. Poliçenin 4 Eylül 2025'te süresi dolmuş; zorunlu sigorta hemen yenilenmeli, bedel bugünkü düzeyinde korunmalı.",
+    "POL-00193": "İş yerinin binası 40 yaşında, ancak Çeltikçi'de risk ortalamanın %24 altında. Süresi 2 Kasım 2026'da dolan poliçe yenilenmeli ve medyanın %14 altındaki teminat sürdürülmeli.",
+    "POL-00236": "İş yeri teminatı medyanın %33 üstünde, ilçe riski ise ortalamanın %24 altında. Poliçenin süresi 15 Ağustos 2026'da dolmuş; önce yenilenmeli, 21 yaşındaki bina için teminat azaltılabilir."
+  }
+}
