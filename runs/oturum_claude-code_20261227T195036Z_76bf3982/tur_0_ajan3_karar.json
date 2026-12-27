@@ -1,0 +1,26 @@
+{
+  "durum": "onay",
+  "hedef_ajan": null,
+  "gerekce": "Mesaj, kayıt sayısı, risk ve prim sınırları, kaynak ve güncellik denetimden geçti.",
+  "sorunlu_alanlar": [],
+  "yonetici_ozeti": "43 ilçe ve 250 poliçe denetimden geçti; katsayıda 1,00, 43 ilçenin ortalama riskini (49,57) gösterir. En yüksek katsayı 1,29 (Burdur Merkez, ortalamanın %29 üstünde), en düşük katsayı 0,73 (Gazipaşa, ortalamanın %27 altında). 19 ilçe ortalamanın altında, 23 ilçe üstünde, 1 ilçe ortalama düzeyde. Teminat kararı verilen 147 poliçenin 42 tanesinde artırma, 90 tanesinde koruma, 15 tanesinde azaltma öneriliyor.",
+  "one_cikan_sayilar": {
+    "ilce_sayisi": 43,
+    "police_sayisi": 250,
+    "ortalama_risk": 49.57,
+    "en_yuksek_katsayi": {
+      "ilce": "Burdur Merkez",
+      "katsayi": 1.29
+    },
+    "en_dusuk_katsayi": {
+      "ilce": "Gazipaşa",
+      "katsayi": 0.73
+    },
+    "birin_altinda": 19,
+    "bire_esit": 1,
+    "birin_ustunde": 23,
+    "artir": 42,
+    "koru": 90,
+    "azalt": 15
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "ilceler": {
+    "ANTALYA/AKSEKI": "Akseki'de son 10 yılda 237 deprem kaydedilmiş, ancak en yakın fay 19 km uzakta ve risk ortalamanın %8 altında. Süresi dolan 4 poliçe öncelikle yenilenmeli; ardından 3 poliçenin teminatı korunmalı, 1 poliçenin teminatı azaltılabilir.",
+    "ANTALYA/AKSU": "Aksu'da en yakın fay 19 km uzakta, depremlerin ortalama derinliği ise 47 km; bu iki etken riski ortalamanın altına çekiyor. 5 poliçeden 4'ünün süresi dolmuş, ilk iş bunların yenilenmesi olmalı; 3 poliçede mevcut teminat korunmalı.",
+    "ANTALYA/ALANYA": "Alanya'da nüfus riski yukarı çekse de en yakın fay 32 km uzakta ve ilçe riski ortalamanın %14 altında. Önce süresi dolan 4 poliçe yenilenmeli, sonra 2 poliçenin teminatı aynı düzeyde sürdürülmeli.",
+    "ANTALYA/DEMRE": "Demre'nin katsayısı 0,99 ile ortalamaya çok yakın; beklenen yer ivmesi 0,24 g olsa da en yakın fay 17 km uzakta. 6 poliçenin 4'ünün süresi dolmuş; önce bunlar yenilenmeli, 3 poliçenin teminatı korunmalı."
+  },
+  "policeler": {
+    "POL-00074": "15 Şubat 2027'ye kadar geçerli olan bu DASK poliçesinde bedel, medyanın %6 üstünde. Bina 12 yaşında ve ilçe riski ortalamanın altında olduğundan mevcut bedel korunmalı.",
+    "POL-00117": "Konut poliçesinin süresi 9 Mayıs 2026'da dolmuş, önce yenilenmeli. Bina 27 yaşında ve teminat medyan düzeyinde olduğu için aynı teminat korunmalı.",
+    "POL-00203": "Yalnızca 5 yaşındaki binada bulunan iş yerinin teminatı medyanın %69 üstünde, Akseki'nin riski ise ortalamanın %8 altında. Süresi 24 Şubat 2026'da dolan poliçe önce yenilenmeli, bu sırada teminat azaltılabilir.",
+    "POL-00246": "İş yeri teminatı medyanın %51 altında, ilçe katsayısı da 0,92 ile düşük. Poliçenin süresi 8 Şubat 2026'da dolduğundan ilk adım yenileme olmalı; 12 yaşındaki bina için teminat bugünkü düzeyinde korunmalı.",
+    "POL-00041": "4 Mayıs 2025'ten beri süresi dolmuş durumda olan DASK poliçesi vakit geçirmeden yenilenmeli. Bina 21 yaşında ve Aksu'nun katsayısı 0,90; bedel güncel beyanla korunmalı.",
+    "POL-00084": "29 yaşındaki konutun teminatı medyanın %9 altında ve deprem teminatı mevcut. Poliçenin süresi 11 Ekim 2026'da dolmuş; yenilenmeli ve teminat düzeyi korunmalı.",
+    "POL-00213": "Aksu'da ilçe riski ortalamanın %10 altında, bina ise 18 yaşında. Konut poliçesinin süresi 15 Eylül 2025'te dolduğu için önce yenileme yapılmalı, sonra teminat korunmalı.",
+    "POL-00118": "İş yeri 29 yaşında bir binada ve teminatı medyanın %21 üstünde. Alanya'nın riski ortalamanın altında kalsa da bina eski olduğundan, 2 Ekim 2027'ye kadar geçerli teminat korunmalı.",
+    "POL-00247": "Bina 30 yaşında, konut teminatı ise medyanın %54 altında. İlçe katsayısı 0,86 ile düşük olduğu için 8 Ekim 2027'ye kadar süren poliçede teminat korunmalı.",
+    "POL-00131": "Bu konut poliçesinin süresi 7 Nisan 2026'da dolmuş; ilk olarak yenilenmeli. Bina 34 yaşında, teminat medyanın %7 üstünde ve ilçe riski ortalamaya yakın olduğundan teminat aynı düzeyde sürdürülmeli.",
+    "POL-00174": "37 yaşındaki binanın DASK poliçesi 23 Nisan 2027'ye kadar geçerli. Demre'nin katsayısı 0,99 ile ortalama düzeyde, bu nedenle bedel korunmalı.",
+    "POL-00217": "Demre'deki iş yerinin teminatı medyanın %23 altında, binası 27 yaşında. İlçe riski ortalama düzeyde olduğu için teminat 27 Mart 2027'deki bitişe kadar korunmalı."
+  }
+}

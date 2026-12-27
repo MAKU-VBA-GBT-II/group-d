@@ -1,0 +1,19 @@
+{
+  "ilceler": {
+    "ISPARTA/ULUBORLU": "Uluborlu'da en yakın fay 1,1 km uzakta olsa da son 10 yılda yalnızca 17 deprem görülmüş ve risk ortalamanın %10 altında. Süresi dolan 4 poliçe önce yenilenmeli, yenileme sırasında 3 poliçenin teminatı azaltılabilir.",
+    "ISPARTA/YALVAC": "Yalvaç'ta son 10 yılda 311 deprem kaydedilmiş ve en yakın fay 1,9 km uzakta. Süresi dolan 3 poliçe yenilenmeli, deprem teminatı olmayan 1 konuta bu teminat eklenmeli, 2 poliçenin teminatı korunmalı.",
+    "ISPARTA/YENISARBADEMLI": "Yenişarbademli'de kayıtlı yalnızca 3 deprem var, en büyüğü 3,0 ve risk ortalamanın %17 altında. 6 poliçeden 5'inin süresi dolmuş; önce bunlar yenilenmeli, 2 DASK poliçesinin bedeli korunmalı, 1 konutun teminatı azaltılabilir."
+  },
+  "policeler": {
+    "POL-00043": "Uluborlu'nun riski ortalamanın %10 altında, konut teminatı ise medyanın %54 üstünde. Poliçenin süresi 19 Mayıs 2025'te dolmuş; önce yenilenmeli, 16 yaşındaki bina için teminat azaltılabilir.",
+    "POL-00086": "14 Haziran 2026'da süresi dolan iş yeri poliçesi ilk olarak yenilenmeli. İlçe katsayısı 0,90 ve teminat medyanın %30 üstünde olduğundan yeni dönemde teminat düşürülebilir.",
+    "POL-00172": "Bina 7 yaşında, iş yeri teminatı medyanın %30 üstünde ve ilçe riski düşük. Süresi 20 Temmuz 2025'te dolmuş; yenileme yapılmalı, ardından teminat azaltılabilir.",
+    "POL-00028": "Yalvaç'ta en yakın fay 1,9 km uzakta, ama bu konut poliçesinde deprem teminatı yok. Süresi 18 Mayıs 2025'te dolmuş; bina 3 yaşında olsa da poliçe yenilenmeli ve deprem teminatı eklenmeli.",
+    "POL-00071": "Konutun teminatı medyanın %1 üstünde, binası 24 yaşında. 7 Şubat 2026'da süresi dolan poliçe önce yenilenmeli; ilçe riski yüksek olduğu için teminat korunmalı.",
+    "POL-00157": "31 yaşındaki binanın DASK bedeli medyan düzeyinde, Yalvaç'ın riski ise ortalamanın %10 üstünde. 15 Eylül 2027'deki bitiş beklenmeden bedel güncel beyanla artırılmalı.",
+    "POL-00200": "Bina 4 yaşında ve DASK bedeli medyanın %5 üstünde. Poliçe 4 Ocak 2027'ye kadar geçerli; bitişi çok yakın olduğundan zamanında yenilenmeli, bedel korunmalı.",
+    "POL-00007": "Yenişarbademli'de risk düşük, ancak bina 39 yaşında. DASK poliçesinin süresi 26 Mayıs 2025'te dolmuş; zorunlu sigorta yenilenmeli, medyanın %39 altındaki bedel korunmalı.",
+    "POL-00050": "40 yaşındaki bina için DASK bedeli medyanın %30 altında, ilçe katsayısı ise 0,83. Süresi 11 Eylül 2026'da dolan poliçe önce yenilenmeli, bedel güncel beyanla sürdürülmeli.",
+    "POL-00222": "Konut teminatı medyanın %72 üstünde, oysa bina 7 yaşında ve ilçe riski ortalamanın %17 altında. Poliçenin süresi 21 Aralık 2026'da dolmuş; yenilenmeli, bu sırada teminat azaltılabilir."
+  }
+}

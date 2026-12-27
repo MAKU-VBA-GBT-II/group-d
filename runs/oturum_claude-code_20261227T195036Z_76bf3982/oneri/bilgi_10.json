@@ -1,0 +1,272 @@
+{
+  "parca": 10,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "ISPARTA/MERKEZ": {
+      "ilce": "Merkez",
+      "il": "Isparta",
+      "katsayi": "1,02",
+      "katsayi_yorumu": "ortalamanın %2 üstünde",
+      "risk": "50,5",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "14 km",
+      "son_10_yildaki_deprem": 143,
+      "kayitli_deprem": 374,
+      "en_buyuk_deprem": "4,5",
+      "nedenler": [
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "son 10 yılda 143 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "en yakın fay 14 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 1,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 1
+      },
+      "police_bilgileri": {
+        "POL-00017": {
+          "tur": "Konut",
+          "ilce": "Merkez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 22 yaşında (orta yaşlı), teminat Konut medyanının 1,26 katı (yüksek).",
+          "bina_yasi": "22",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %26 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "30 Haziran 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00060": {
+          "tur": "İş Yeri",
+          "ilce": "Merkez",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 36 yaşında (eski), teminat İş Yeri medyanının 1,20 katı (orta). Poliçede deprem teminatı yok.",
+          "bina_yasi": "36",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %20 üstünde",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "25 Aralık 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00103": {
+          "tur": "İş Yeri",
+          "ilce": "Merkez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 11 yaşında (orta yaşlı), teminat İş Yeri medyanının 0,85 katı (orta).",
+          "bina_yasi": "11",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %15 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "25 Ocak 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00189": {
+          "tur": "DASK",
+          "ilce": "Merkez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 10 yaşında (yeni), teminat DASK medyanının 1,39 katı (yüksek). DASK zorunlu sigorta olduğu için azaltma önerilmez.",
+          "bina_yasi": "10",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %39 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "3 Haziran 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ISPARTA/SARKIKARAAGAC": {
+      "ilce": "Şarkikaraağaç",
+      "il": "Isparta",
+      "katsayi": "0,98",
+      "katsayi_yorumu": "ortalamanın %2 altında",
+      "risk": "48,6",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "5,0 km",
+      "son_10_yildaki_deprem": 34,
+      "kayitli_deprem": 74,
+      "en_buyuk_deprem": "4,1",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 34 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "en yakın fay 5,0 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 3,
+        "artir": 1,
+        "koru": 1,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 1
+      },
+      "police_bilgileri": {
+        "POL-00153": {
+          "tur": "İş Yeri",
+          "ilce": "Şarkikaraağaç",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 0,98 (ortalama düzeyde), bina 29 yaşında (eski), teminat İş Yeri medyanının 0,54 katı (düşük). Poliçede deprem teminatı yok.",
+          "bina_yasi": "29",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %46 altında",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "12 Ağustos 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00239": {
+          "tur": "Konut",
+          "ilce": "Şarkikaraağaç",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,98 (ortalama düzeyde), bina 21 yaşında (orta yaşlı), teminat Konut medyanının 0,87 katı (orta).",
+          "bina_yasi": "21",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %13 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "8 Haziran 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ISPARTA/SENIRKENT": {
+      "ilce": "Senirkent",
+      "il": "Isparta",
+      "katsayi": "1,01",
+      "katsayi_yorumu": "ortalamanın %1 üstünde",
+      "risk": "50,1",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "0,6 km",
+      "son_10_yildaki_deprem": 106,
+      "kayitli_deprem": 176,
+      "en_buyuk_deprem": "4,4",
+      "nedenler": [
+        {
+          "bilgi": "en yakın fay 0,6 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 0,
+        "koru": 1,
+        "azalt": 1,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00104": {
+          "tur": "Konut",
+          "ilce": "Senirkent",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 1,01 (ortalama düzeyde), bina 7 yaşında (yeni), teminat Konut medyanının 1,42 katı (yüksek).",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %42 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "29 Eylül 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00190": {
+          "tur": "İş Yeri",
+          "ilce": "Senirkent",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,01 (ortalama düzeyde), bina 36 yaşında (eski), teminat İş Yeri medyanının 1,48 katı (yüksek).",
+          "bina_yasi": "36",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %48 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "24 Mart 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "ISPARTA/SUTCULER": {
+      "ilce": "Sütçüler",
+      "il": "Isparta",
+      "katsayi": "0,92",
+      "katsayi_yorumu": "ortalamanın %8 altında",
+      "risk": "45,5",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "7,9 km",
+      "son_10_yildaki_deprem": 65,
+      "kayitli_deprem": 142,
+      "en_buyuk_deprem": "3,6",
+      "nedenler": [
+        {
+          "bilgi": "kayıtlı en büyük deprem 3,6",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 0,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00005": {
+          "tur": "DASK",
+          "ilce": "Sütçüler",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 25 yaşında (eski), teminat DASK medyanının 1,63 katı (yüksek).",
+          "bina_yasi": "25",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %63 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "25 Temmuz 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00134": {
+          "tur": "İş Yeri",
+          "ilce": "Sütçüler",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 11 yaşında (orta yaşlı), teminat İş Yeri medyanının 1,11 katı (orta).",
+          "bina_yasi": "11",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %11 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "15 Haziran 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00220": {
+          "tur": "DASK",
+          "ilce": "Sütçüler",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 8 yaşında (yeni), teminat DASK medyanının 1,40 katı (yüksek). DASK zorunlu sigorta olduğu için azaltma önerilmez.",
+          "bina_yasi": "8",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %40 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "6 Kasım 2026",
+          "suresi_dolmus": true
+        }
+      }
+    }
+  }
+}

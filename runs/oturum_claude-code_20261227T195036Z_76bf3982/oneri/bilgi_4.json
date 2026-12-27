@@ -1,0 +1,305 @@
+{
+  "parca": 4,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "ANTALYA/KEPEZ": {
+      "ilce": "Kepez",
+      "il": "Antalya",
+      "katsayi": "0,98",
+      "katsayi_yorumu": "ortalamanın %2 altında",
+      "risk": "48,5",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "7,1 km",
+      "son_10_yildaki_deprem": 47,
+      "kayitli_deprem": 87,
+      "en_buyuk_deprem": "4,6",
+      "nedenler": [
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin ortalama derinliği 34 km",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,20 g",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 1,
+        "koru": 4,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00015": {
+          "tur": "Konut",
+          "ilce": "Kepez",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 0,98 (ortalama düzeyde), bina 39 yaşında (eski), teminat Konut medyanının 0,42 katı (düşük).",
+          "bina_yasi": "39",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %58 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "14 Mayıs 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00058": {
+          "tur": "DASK",
+          "ilce": "Kepez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,98 (ortalama düzeyde), bina 3 yaşında (yeni), teminat DASK medyanının 1,10 katı (orta).",
+          "bina_yasi": "3",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %10 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "18 Eylül 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00101": {
+          "tur": "Konut",
+          "ilce": "Kepez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,98 (ortalama düzeyde), bina 16 yaşında (orta yaşlı), teminat Konut medyanının 1,42 katı (yüksek).",
+          "bina_yasi": "16",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %42 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "4 Mart 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00144": {
+          "tur": "DASK",
+          "ilce": "Kepez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,98 (ortalama düzeyde), bina 31 yaşında (eski), teminat DASK medyanının 1,09 katı (orta).",
+          "bina_yasi": "31",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %9 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "24 Aralık 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00230": {
+          "tur": "İş Yeri",
+          "ilce": "Kepez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,98 (ortalama düzeyde), bina 4 yaşında (yeni), teminat İş Yeri medyanının 0,70 katı (düşük).",
+          "bina_yasi": "4",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %30 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "22 Haziran 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ANTALYA/KONYAALTI": {
+      "ilce": "Konyaaltı",
+      "il": "Antalya",
+      "katsayi": "1,05",
+      "katsayi_yorumu": "ortalamanın %5 üstünde",
+      "risk": "52,0",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "5,0 km",
+      "son_10_yildaki_deprem": 62,
+      "kayitli_deprem": 138,
+      "en_buyuk_deprem": "5,4",
+      "nedenler": [
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "en yakın fay 5,0 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,20 g",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 3,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 2
+      },
+      "police_bilgileri": {
+        "POL-00020": {
+          "tur": "İş Yeri",
+          "ilce": "Konyaaltı",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,05 (ortalama düzeyde), bina 39 yaşında (eski), teminat İş Yeri medyanının 0,71 katı (düşük).",
+          "bina_yasi": "39",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %29 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "1 Ocak 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00063": {
+          "tur": "İş Yeri",
+          "ilce": "Konyaaltı",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,05 (ortalama düzeyde), bina 25 yaşında (eski), teminat İş Yeri medyanının 0,54 katı (düşük). Poliçede deprem teminatı yok.",
+          "bina_yasi": "25",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %46 altında",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "9 Ağustos 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00106": {
+          "tur": "İş Yeri",
+          "ilce": "Konyaaltı",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,05 (ortalama düzeyde), bina 7 yaşında (yeni), teminat İş Yeri medyanının 0,23 katı (düşük).",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %77 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "12 Mayıs 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00149": {
+          "tur": "Konut",
+          "ilce": "Konyaaltı",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,05 (ortalama düzeyde), bina 8 yaşında (yeni), teminat Konut medyanının 0,90 katı (orta). Poliçede deprem teminatı yok.",
+          "bina_yasi": "8",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %10 altında",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "24 Ekim 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00192": {
+          "tur": "DASK",
+          "ilce": "Konyaaltı",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,05 (ortalama düzeyde), bina 7 yaşında (yeni), teminat DASK medyanının 1,10 katı (orta).",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %10 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "30 Ocak 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00235": {
+          "tur": "İş Yeri",
+          "ilce": "Konyaaltı",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,05 (ortalama düzeyde), bina 14 yaşında (orta yaşlı), teminat İş Yeri medyanının 0,74 katı (düşük).",
+          "bina_yasi": "14",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %26 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "15 Ocak 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ANTALYA/KORKUTELI": {
+      "ilce": "Korkuteli",
+      "il": "Antalya",
+      "katsayi": "1,14",
+      "katsayi_yorumu": "ortalamanın %14 üstünde",
+      "risk": "56,3",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "2,6 km",
+      "son_10_yildaki_deprem": 626,
+      "kayitli_deprem": 1207,
+      "en_buyuk_deprem": "5,3",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 626 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "en yakın fay 2,6 km uzakta",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 5,
+        "suresi_dolmus": 3,
+        "artir": 0,
+        "koru": 2,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00038": {
+          "tur": "İş Yeri",
+          "ilce": "Korkuteli",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 25 yaşında (eski), teminat İş Yeri medyanının 1,49 katı (yüksek).",
+          "bina_yasi": "25",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %49 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "3 Aralık 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00167": {
+          "tur": "Konut",
+          "ilce": "Korkuteli",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 1 yaşında (yeni), teminat Konut medyanının 1,57 katı (yüksek).",
+          "bina_yasi": "1",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %57 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "24 Temmuz 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "ANTALYA/KUMLUCA": {
+      "ilce": "Kumluca",
+      "il": "Antalya",
+      "katsayi": "1,01",
+      "katsayi_yorumu": "ortalamanın %1 üstünde",
+      "risk": "49,9",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "19 km",
+      "son_10_yildaki_deprem": 105,
+      "kayitli_deprem": 191,
+      "en_buyuk_deprem": "4,8",
+      "nedenler": [
+        {
+          "bilgi": "en yakın fay 19 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "25 km içinde 9 fay",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 5,
+        "suresi_dolmus": 3,
+        "artir": 1,
+        "koru": 0,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00125": {
+          "tur": "DASK",
+          "ilce": "Kumluca",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,01 (ortalama düzeyde), bina 35 yaşında (eski), teminat DASK medyanının 0,63 katı (düşük).",
+          "bina_yasi": "35",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %37 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "28 Ocak 2025",
+          "suresi_dolmus": true
+        }
+      }
+    }
+  }
+}

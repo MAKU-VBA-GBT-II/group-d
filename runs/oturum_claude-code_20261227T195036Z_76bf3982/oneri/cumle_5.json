@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "ANTALYA/MANAVGAT": "Manavgat'ta son 10 yılda 271 deprem kaydedilmiş, kayıtlı en büyük deprem ise 5,9. 6 poliçeden 5'inin süresi dolmuş; bunlar yenilenmeli, ardından 4 poliçenin teminatı artırılmalı ve deprem teminatı olmayan 2 bina öncelikli ele alınmalı.",
+    "ANTALYA/MURATPASA": "Muratpaşa'da son 10 yılda yalnızca 3 deprem kaydedilmiş ve risk ortalamanın %7 altında. Süresi dolan 3 poliçe önce yenilenmeli; 2 poliçenin teminatı korunmalı, 1 konutun teminatı azaltılabilir.",
+    "ANTALYA/SERIK": "Serik'te fay 2,2 km yakında, fakat depremlerin ortalama derinliği 71 km olduğu için risk ortalama düzeyde kalıyor. Süresi dolan 3 poliçe yenilenmeli, deprem teminatı olmayan 1 iş yerine bu teminat eklenmeli.",
+    "BURDUR/AGLASUN": "Ağlasun'da en yakın fay 20 km uzakta ve son 10 yılda 32 deprem görülmüş; katsayı 0,91. Süresi dolan 5 poliçenin yenilenmesi ilk iş olmalı, sonra 4 poliçenin teminatı korunmalı, 1 konutun teminatı düşürülebilir."
+  },
+  "policeler": {
+    "POL-00027": "Teminatı medyanın %78 altında olan bu iş yeri 38 yaşında bir binada bulunuyor. Poliçenin süresi 16 Nisan 2026'da dolmuş; yenilenmeli ve teminat belirgin biçimde artırılmalı.",
+    "POL-00113": "Manavgat'ta kayıtlı en büyük deprem 5,9, bina ise 18 yaşında. DASK poliçesinin süresi 26 Haziran 2025'te dolmuş; önce yenilenmeli, medyanın %45 üstündeki bedel korunmalı.",
+    "POL-00156": "32 yaşındaki konutun poliçesinde deprem teminatı yok. 11 Kasım 2025'te süresi dolduğu için ilk adım yenileme olmalı, ikinci adımda deprem teminatı eklenmeli.",
+    "POL-00199": "İş yeri poliçesi 12 Ocak 2027'ye kadar geçerli, fakat deprem teminatı yok. Bina 7 yaşında olsa da ilçede son 10 yılda 271 deprem kaydedildiğinden deprem teminatı eklenmeli.",
+    "POL-00242": "28 yaşındaki bina için DASK bedeli medyanın %55 altında kalıyor. Süresi 13 Mayıs 2026'da dolmuş; poliçe önce yenilenmeli, bedel doğru beyanla yükseltilmeli.",
+    "POL-00083": "Konut teminatı medyanın %42 üstünde, bina 4 yaşında ve Muratpaşa'nın riski ortalamanın %7 altında. 9 Ağustos 2027'ye kadar geçerli olan poliçede teminat azaltılabilir.",
+    "POL-00126": "İş yeri poliçesinin süresi 21 Ağustos 2026'da dolmuş, önce yenilenmeli. Bina 9 yaşında ve ilçe riski düşük olduğundan medyanın %45 altındaki teminat aynı düzeyde sürdürülmeli.",
+    "POL-00169": "Muratpaşa'da katsayı 0,93, DASK poliçesinin kapsadığı bina ise 22 yaşında. 13 Haziran 2025'te süresi dolan poliçe yenilenmeli, bedel güncel beyanla korunmalı.",
+    "POL-00006": "Serik'te en yakın fay 2,2 km uzakta ve bina 24 yaşında. DASK poliçesinin süresi 29 Kasım 2025'te dolmuş; yenilenmeli, medyanın %7 altındaki bedel korunmalı.",
+    "POL-00049": "Bu iş yerinin 15 Aralık 2026'da süresi dolan poliçesinde deprem teminatı yok. Bina 5 yaşında olsa bile poliçe önce yenilenmeli, sonra deprem teminatı eklenmeli.",
+    "POL-00026": "DASK poliçesinin süresi 4 Eylül 2025'te dolduğundan zorunlu sigorta bir an önce yenilenmeli. Bina 16 yaşında ve bedel medyanın %9 altında; ilçe riski düşük olduğu için bedel korunmalı.",
+    "POL-00069": "Ağlasun'daki 8 yaşındaki binanın DASK bedeli medyanın %29 üstünde. Zorunlu sigorta 13 Kasım 2027'ye kadar geçerli ve bedel bu düzeyde korunmalı.",
+    "POL-00155": "Bina 15 yaşında, DASK bedeli medyana yakın ve onun %6 üstünde. 9 Temmuz 2025'te süresi dolan poliçe önce yenilenmeli, ardından bedel sürdürülmeli.",
+    "POL-00198": "Yeni sayılan 3 yaşındaki binada konut teminatı medyanın %51 üstünde, ilçe riski ise ortalamanın %9 altında. Poliçenin süresi 26 Temmuz 2026'da dolmuş; yenilenmeli ve teminat azaltılabilir.",
+    "POL-00241": "İlçe riski düşük olsa da konutun bulunduğu bina 40 yaşında. Poliçenin süresi 17 Aralık 2025'te dolmuş; önce yenilenmeli, medyanın %18 altındaki teminat korunmalı."
+  }
+}
