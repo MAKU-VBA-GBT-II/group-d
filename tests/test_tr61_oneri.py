@@ -163,6 +163,8 @@ class OneriTests(unittest.TestCase):
             (DASK, dask.replace("23 yaşındaki bina için DASK poliçesinin", "23 yaşındaki bina DASK poliçesinin"), "yaş binaya aittir"),
             (IS_YERI, shop.replace("5 yaşındaki binada bulunan iş yerinin", "5 yaşındaki bu iş yeri poliçesinin"), "yaş binaya aittir"),
             (DASK, dask.replace("23 yaşındaki bina için DASK poliçesinin", "23 yaşındaki binanın DASK poliçesinin"), ""),
+            (DASK, dask.replace("bedel güncel beyanla", "23 yaşındaki yapının teminatı güncel beyanla"), ""),
+            (DASK, dask.replace("bedel güncel beyanla", "23 yaşındaki yapı teminatı güncel beyanla"), "yaş binaya aittir"),
             (DASK, dask.replace("23 yaşındaki bina için", "23 yaşındaki bina ve düşük teminat için"), ""),
             (KONUT, home.replace("bu konut poliçesinde", "4 yaşındaki konutun poliçesinde"), ""),
             (KONUT, home.replace("eklenmeli", "eklenmeli ve teminat artırmalı"), "edilgen yaz"),

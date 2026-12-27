@@ -181,7 +181,7 @@ NEGATIVE = (r"\b(?:artır|yükselt|ekle|koru|sürdür|azalt|düşür|indir|yenil
 PRICE = r"₺|\b(?:tl|lira\w*|prim\w*|fiyat\w*|ücret\w*|indirim\w*|ucuz\w*|pahalı\w*)\b"
 GUARANTEE = r"\b(?:garanti\w*|kesinlikle|ödene(?:cek|ceği)\w*|ödenir|karşılan(?:ır|acak)\w*|tazminat\w*)\b"
 # "23 yaşındaki DASK poliçesi" binanın yaşını poliçeye yükler. "23 yaşındaki binanın DASK poliçesi" doğrudur.
-AGE_OF_POLICY = (r"\b(?:yaşındaki|yıllık) (?:(?!bina\w|konut\w|yeri\w|için\b|ve\b)\w+ ){0,4}?(?:poliçe|dask|sigorta|teminat)\w*"
+AGE_OF_POLICY = (r"\b(?:yaşındaki|yıllık) (?:(?!bina\w|yapı\w|konut\w|yeri\w|için\b|ve\b)\w+ ){0,4}?(?:poliçe|dask|sigorta|teminat)\w*"
                  r"|\b(?:poliçe|teminat|sigorta)\w* \d+ yaşında(?!ki)")
 NO_OBJECT = (r"\b(?:teminat|bedel|poliçe) (?:artırmalı|yükseltmeli|eklemeli|azaltmalı|düşürmeli|korumalı|sürdürmeli|yenilemeli"
              r"|artırabilir|azaltabilir|düşürebilir)\b")
