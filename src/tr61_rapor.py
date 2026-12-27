@@ -1295,7 +1295,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
   th {{
     background: var(--marka-koyu);
     color: #ffffff;
-    padding: 6px 5px;
+    padding: 5px 4px;
     text-align: left;
     font-weight: 600;
     border: 1px solid var(--marka-koyu);
@@ -1306,7 +1306,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     white-space: nowrap;
   }}
   td {{
-    padding: 5px;
+    padding: 4.5px 4px;
     border: 1px solid var(--gri-cizgi);
     vertical-align: top;
     color: var(--gri-metin);
@@ -1318,10 +1318,11 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     font-size: 8.5pt;
     color: var(--gri-ikincil);
     margin-top: 2px;
-    white-space: normal;
+    white-space: nowrap;
   }}
   .rec-cell {{
-    min-width: 120px;
+    width: 36%;
+    min-width: 58mm;
     white-space: normal;
     word-break: break-word;
     line-height: 1.35;
@@ -1497,9 +1498,9 @@ def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
   <div>{logo_yatay_sized}</div>
   <span style="color:{_GRI_IKINCIL};font-size:9pt;">TR61 Afet Riski ve Katsayı Raporu</span>
 </div>"""
-    footer_tpl = f"""<div style="width:100%;padding:4px 18mm 0 18mm;font-family:'Source Sans 3',sans-serif;font-size:9.5pt;color:{_GRI_IKINCIL};border-top:1px solid {_GRI_CIZGI};display:flex;justify-content:space-between;">
-  <span>MAKÜ VBA II · Grup D · Eğitim amaçlıdır</span>
-  <span>Rapor No: {report_no} &nbsp;|&nbsp; Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span>
+    footer_tpl = f"""<div style="width:100%;box-sizing:border-box;padding:4px 18mm 0 18mm;font-family:'Source Sans 3',sans-serif;font-size:8.8pt;color:{_GRI_IKINCIL};border-top:1px solid {_GRI_CIZGI};display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;">
+  <span style="white-space:nowrap;">MAKÜ VBA II · Grup D · Eğitim amaçlıdır</span>
+  <span style="white-space:nowrap;">Rapor No: {report_no} &nbsp;|&nbsp; Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span>
 </div>"""
 
     def _run_playwright() -> bytes:

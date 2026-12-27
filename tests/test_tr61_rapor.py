@@ -613,6 +613,56 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
             self.assertEqual(b_legacy["model"], "tr61-v3-taslak")
             self.assertTrue(b_legacy["is_relative_coeff"])
 
+    def test_06_pdf_tek_satir_altlik_ve_genis_oneri_sutunu(self):
+        """PDF HTML öneri sütunu genişliği ve tek satır altlık şablonu doğrulanır (#113)."""
+        from unittest.mock import patch
+        from tr61_rapor import _render_html_to_pdf_bytes, build_tr61_pdf_html
+
+        rec_path = BASE_DIR / "runs" / "oturum_opencode_20261227T032342Z_b0d83285" / "oturum_birlesik.json"
+        record = json.loads(rec_path.read_text(encoding="utf-8"))
+        bundle = extract_tr61_display_bundle(record, BASE_DIR)
+        assert bundle is not None
+
+        html_out = build_tr61_pdf_html(bundle)
+        self.assertIn("min-width: 58mm;", html_out)
+        self.assertIn("width: 36%;", html_out)
+
+        captured: dict = {}
+
+        class _FakePage:
+            def goto(self, *args, **kwargs):
+                pass
+
+            def pdf(self, **kwargs):
+                captured.update(kwargs)
+                return b"%PDF-1.4\n"
+
+        class _FakeBrowser:
+            def new_page(self):
+                return _FakePage()
+
+            def close(self):
+                pass
+
+        class _FakePlaywrightCtx:
+            def __enter__(self):
+                class _P:
+                    class chromium:
+                        @staticmethod
+                        def launch(**kwargs):
+                            return _FakeBrowser()
+                return _P()
+
+            def __exit__(self, *args):
+                pass
+
+        with patch("tr61_rapor.sync_playwright", return_value=_FakePlaywrightCtx()):
+            _render_html_to_pdf_bytes(html_out, bundle)
+
+        footer = captured.get("footer_template", "")
+        self.assertIn("white-space:nowrap", footer.replace(" ", ""))
+        self.assertIn("Eğitim amaçlıdır", footer)
+
 
 if __name__ == "__main__":
     unittest.main()
