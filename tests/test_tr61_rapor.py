@@ -637,7 +637,6 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         assert bundle is not None
 
         html_out = build_tr61_pdf_html(bundle)
-        self.assertIn("min-width: 58mm;", html_out)
         self.assertIn("width: 36%;", html_out)
 
         captured: dict = {}

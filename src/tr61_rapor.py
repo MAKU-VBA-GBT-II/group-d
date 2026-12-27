@@ -1331,11 +1331,10 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
     font-size: 8.5pt;
     color: var(--gri-ikincil);
     margin-top: 2px;
-    white-space: nowrap;
+    white-space: normal;
   }}
   .rec-cell {{
     width: 36%;
-    min-width: 58mm;
     white-space: normal;
     word-break: break-word;
     line-height: 1.35;
