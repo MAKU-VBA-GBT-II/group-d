@@ -15,6 +15,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from ajan1_tehlike import TR61_DISTRICT_CATALOG  # noqa: E402
 from tr61_grafik import (  # noqa: E402
     DEFAULT_RAPOR_PALETI,
+    _district_map_label,
+    _label_box,
+    _place_non_overlapping_labels,
+    _rect_overlap_area,
     classify_coefficient,
     grafikleri_hazirla,
     katsayi_cubuk_grafigi_svg,
@@ -141,6 +145,67 @@ class TestTr61SvgGrafikler(unittest.TestCase):
         self.assertIn("#b91c1c", cubuk_svg.lower())
         self.assertIn("#0d9488", harita_svg.lower())
         self.assertIn("#b91c1c", harita_svg.lower())
+
+    def test_map_labels_have_zero_overlap_and_stay_within_bounds(self):
+        """43 ilçe haritasında gerçek metin kutuları çakışmamalı ve eksen içinde kalmalıdır (#113)."""
+        import math
+
+        rows = normalize_chart_rows(_sample_43_mean_one_rows())
+        all_lons = [d["boylam"] for d in TR61_DISTRICT_CATALOG]
+        all_lats = [d["enlem"] for d in TR61_DISTRICT_CATALOG]
+        x_min, x_max = min(all_lons) - 0.85, max(all_lons) + 0.72
+        y_min, y_max = min(all_lats) - 0.30, max(all_lats) + 0.32
+        x_span, y_span = x_max - x_min, y_max - y_min
+        mean_lat = sum(all_lats) / len(all_lats)
+        aspect = 1.0 / math.cos(math.radians(mean_lat))
+
+        fig_w, fig_h = 7.4, 5.6
+        ax_box_w, ax_box_h = fig_w * 0.88, fig_h * 0.74
+        data_ratio = x_span / (y_span * aspect)
+        if ax_box_w / ax_box_h > data_ratio:
+            eff_h_in = ax_box_h
+            eff_w_in = ax_box_h * data_ratio
+        else:
+            eff_w_in = ax_box_w
+            eff_h_in = ax_box_w / data_ratio
+        pt_per_lon = (eff_w_in * 72.0) / x_span
+        pt_per_lat = (eff_h_in * 72.0) / y_span
+        font_sz = 6.2
+
+        etiketler = [_district_map_label(r) for r in rows]
+        positions = _place_non_overlapping_labels(
+            rows,
+            x_span,
+            y_span,
+            labels=etiketler,
+            bounds=(x_min, x_max, y_min, y_max),
+            font_sz=font_sz,
+            pt_per_lon=pt_per_lon,
+            pt_per_lat=pt_per_lat,
+        )
+        self.assertEqual(len(positions), 43)
+
+        h_deg = (1.68 * font_sz) / pt_per_lat
+        boxes = []
+        for txt, (lx, ly, ha) in zip(etiketler, positions):
+            w_deg = (len(txt) * 0.64 * font_sz + 0.95 * font_sz) / pt_per_lon
+            box = _label_box(lx, ly, w_deg, h_deg, ha)
+            self.assertGreaterEqual(box[0], x_min, f"{txt} sol sınırdan taştı")
+            self.assertLessEqual(box[2], x_max, f"{txt} sağ sınırdan taştı")
+            self.assertGreaterEqual(box[1], y_min, f"{txt} alt sınırdan taştı")
+            self.assertLessEqual(box[3], y_max, f"{txt} üst sınırdan taştı")
+            boxes.append((txt, box))
+
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                ov = _rect_overlap_area(boxes[i][1], boxes[j][1])
+                self.assertEqual(ov, 0.0, f"Etiket çakışması: {boxes[i][0]} <-> {boxes[j][0]}")
+
+        # Gerçek SVG çıktısı da tüm 43 ilçe etiketini içermeli
+        svg_out = tr61_ilce_haritasi_svg(rows)
+        ET.fromstring(svg_out)
+        for txt in ("Korkuteli", "Döşemealtı", "Elmalı", "Konyaaltı", "Kepez", "Gölhisar"):
+            self.assertIn(txt, svg_out)
 
     def test_empty_input_raises(self):
         with self.assertRaises(ValueError):
