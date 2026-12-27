@@ -331,57 +331,248 @@ def katsayi_cubuk_grafigi_svg(
     return _figure_to_svg(fig, rc)
 
 
+def _label_box(
+    lx: float,
+    ly: float,
+    w_deg: float,
+    h_deg: float,
+    ha: str,
+) -> tuple[float, float, float, float]:
+    """Verilen hizalama ve boyutlara göre (x0, y0, x1, y1) veri kutusu döndürür."""
+    half_h = h_deg * 0.5
+    if ha == "left":
+        return (lx, ly - half_h, lx + w_deg, ly + half_h)
+    if ha == "right":
+        return (lx - w_deg, ly - half_h, lx, ly + half_h)
+    half_w = w_deg * 0.5
+    return (lx - half_w, ly - half_h, lx + half_w, ly + half_h)
+
+
+def _rect_overlap_area(
+    a: tuple[float, float, float, float],
+    b: tuple[float, float, float, float],
+) -> float:
+    ox = min(a[2], b[2]) - max(a[0], b[0])
+    if ox <= 0.0:
+        return 0.0
+    oy = min(a[3], b[3]) - max(a[1], b[1])
+    if oy <= 0.0:
+        return 0.0
+    return ox * oy
+
+
+def _segments_intersect(
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    q1: tuple[float, float],
+    q2: tuple[float, float],
+) -> bool:
+    """İki doğru parçasının (uç noktalar hariç) kesişip kesişmediğini denetler."""
+    def _orient(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> float:
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    o1 = _orient(p1, p2, q1)
+    o2 = _orient(p1, p2, q2)
+    o3 = _orient(q1, q2, p1)
+    o4 = _orient(q1, q2, p2)
+    return (o1 * o2 < 0.0) and (o3 * o4 < 0.0)
+
+
+def _district_map_label(row: Mapping[str, Any]) -> str:
+    kisa_ad = f"{row['il']} Merkez" if row["ilce_anahtari"] == "MERKEZ" else row["ilce"]
+    return f"{kisa_ad} ({_tr_num(float(row['prim_katsayisi']), 2)})"
+
+
 def _place_non_overlapping_labels(
     points: list[dict[str, Any]],
     x_span: float,
     y_span: float,
-) -> list[tuple[float, float]]:
+    *,
+    labels: Sequence[str] | None = None,
+    bounds: tuple[float, float, float, float] | None = None,
+    font_sz: float = 6.2,
+    pt_per_lon: float = 87.5,
+    pt_per_lat: float = 110.1,
+) -> list[tuple[float, float, str]]:
     """
-    Haritada yakın komşu ilçelerin etiketlerinin üst üste binmemesi için
-    deterministik itme (repulsion) yerleştirmesi hesaplar.
+    Haritada yakın komşu ilçelerin etiketlerinin üst üste binmemesi, noktalara
+    basmaması ve eksen dışına taşmaması için gerçek metin kutusu boyutlarına
+    (`ha` = left/right/center) dayalı deterministik yerleşim hesaplar.
     """
-    # Başlangıç konumları: noktanın hemen kuzeydoğusu
-    dx_base = x_span * 0.018
-    dy_base = y_span * 0.024
-    positions: list[list[float]] = [
-        [pt["boylam"] + dx_base, pt["enlem"] + dy_base] for pt in points
+    n = len(points)
+    if n == 0:
+        return []
+
+    label_texts = list(labels) if labels is not None else [_district_map_label(pt) for pt in points]
+    if bounds is None:
+        xs = [pt["boylam"] for pt in points]
+        ys = [pt["enlem"] for pt in points]
+        x_min, x_max = min(xs) - x_span * 0.2, max(xs) + x_span * 0.2
+        y_min, y_max = min(ys) - y_span * 0.2, max(ys) + y_span * 0.2
+    else:
+        x_min, x_max, y_min, y_max = bounds
+
+    # DejaVu Sans / Source Sans 3 için güvenli karakter genişliği ve satır yüksekliği (derece)
+    widths = [
+        (len(txt) * 0.64 * font_sz + 0.95 * font_sz) / pt_per_lon
+        for txt in label_texts
     ]
-    if len(points) <= 1:
-        return [(p[0], p[1]) for p in positions]
+    h_deg = (1.68 * font_sz) / pt_per_lat
 
-    min_dx = x_span * 0.088
-    min_dy = y_span * 0.044
+    # Her noktanın çevrelediği daire kutusu (etiketlerin başka noktaların üzerine binmemesi için)
+    dot_rx = 9.6 / pt_per_lon
+    dot_ry = 9.6 / pt_per_lat
+    dot_boxes = [
+        (pt["boylam"] - dot_rx, pt["enlem"] - dot_ry, pt["boylam"] + dot_rx, pt["enlem"] + dot_ry)
+        for pt in points
+    ]
 
-    for _ in range(45):
-        moved = False
-        for i in range(len(points)):
-            for j in range(i + 1, len(points)):
-                dx = positions[i][0] - positions[j][0]
-                dy = positions[i][1] - positions[j][1]
-                if abs(dx) < min_dx and abs(dy) < min_dy:
-                    overlap_y = (min_dy - abs(dy)) * 0.52
-                    overlap_x = (min_dx - abs(dx)) * 0.25
-                    sign_y = 1.0 if dy >= 0 else -1.0
-                    sign_x = 1.0 if dx >= 0 else -1.0
-                    if abs(dy) < 1e-6:
-                        sign_y = 1.0 if points[i]["enlem"] >= points[j]["enlem"] else -1.0
-                    positions[i][1] += sign_y * overlap_y
-                    positions[j][1] -= sign_y * overlap_y
-                    positions[i][0] += sign_x * overlap_x
-                    positions[j][0] -= sign_x * overlap_x
-                    moved = True
-        if not moved:
+    if n == 1:
+        pt = points[0]
+        lx = pt["boylam"] + dot_rx * 1.45
+        ly = pt["enlem"] + dot_ry * 0.9
+        ha = "left"
+        if lx + widths[0] > x_max - 0.04:
+            lx = pt["boylam"] - dot_rx * 1.45
+            ha = "right"
+        return [(lx, ly, ha)]
+
+    # Yoğun kümelerdeki ilçeleri önce yerleştir (deterministik sıralama)
+    neighbor_counts = [
+        sum(
+            1
+            for j, other in enumerate(points)
+            if i != j and math.hypot(pt["boylam"] - other["boylam"], (pt["enlem"] - other["enlem"]) * 1.25) < 0.45
+        )
+        for i, pt in enumerate(points)
+    ]
+    order = sorted(
+        range(n),
+        key=lambda i: (-neighbor_counts[i], points[i]["il_anahtari"], points[i]["ilce_anahtari"]),
+    )
+
+    # Aday yönler ve uzaklık halkaları (önce yakın, sonra orta ve geniş)
+    directions: list[tuple[float, float, str]] = [
+        (1.0, 0.25, "left"),
+        (-1.0, 0.25, "right"),
+        (1.0, -0.25, "left"),
+        (-1.0, -0.25, "right"),
+        (0.75, 0.70, "left"),
+        (-0.75, 0.70, "right"),
+        (0.75, -0.70, "left"),
+        (-0.75, -0.70, "right"),
+        (0.0, 1.0, "center"),
+        (0.0, -1.0, "center"),
+        (0.38, 0.95, "left"),
+        (-0.38, 0.95, "right"),
+        (0.38, -0.95, "left"),
+        (-0.38, -0.95, "right"),
+        (1.0, 0.0, "left"),
+        (-1.0, 0.0, "right"),
+    ]
+    radii_pt = (9.5, 14.5, 20.5, 28.0, 37.0, 48.0, 60.0, 74.0)
+
+    pad_x = 0.045
+    pad_y = 0.035
+
+    def _candidates_for(idx: int) -> list[tuple[float, float, str, float]]:
+        px = points[idx]["boylam"]
+        py = points[idx]["enlem"]
+        cands: list[tuple[float, float, str, float]] = []
+        for r_pt in radii_pt:
+            rx = r_pt / pt_per_lon
+            ry = r_pt / pt_per_lat
+            for ux, uy, ha in directions:
+                lx = px + ux * rx
+                ly = py + uy * ry
+                cands.append((lx, ly, ha, r_pt))
+        return cands
+
+    placed: list[tuple[float, float, str] | None] = [None] * n
+    placed_boxes: list[tuple[float, float, float, float] | None] = [None] * n
+
+    def _score_candidate(idx: int, lx: float, ly: float, ha: str, r_pt: float) -> float:
+        box = _label_box(lx, ly, widths[idx], h_deg, ha)
+        score = r_pt * 0.35
+
+        # Eksen sınırları dışına taşma cezası
+        out_x = max(0.0, (x_min + pad_x) - box[0]) + max(0.0, box[2] - (x_max - pad_x))
+        out_y = max(0.0, (y_min + pad_y) - box[1]) + max(0.0, box[3] - (y_max - pad_y))
+        if out_x > 0.0 or out_y > 0.0:
+            score += 50000.0 + (out_x + out_y) * 50000.0
+
+        # Diğer etiket kutularıyla çakışma cezası
+        for j, other_box in enumerate(placed_boxes):
+            if j == idx or other_box is None:
+                continue
+            ov = _rect_overlap_area(box, other_box)
+            if ov > 0.0:
+                score += 20000.0 + ov * 400000.0
+
+        # İlçe noktalarının üzerine binme cezası
+        for j, dbox in enumerate(dot_boxes):
+            ov = _rect_overlap_area(box, dbox)
+            if ov > 0.0:
+                score += (3500.0 if j == idx else 2200.0) + ov * 40000.0
+
+        # Kılavuz çizgilerinin kesişme veya başka noktanın üzerinden geçme cezası
+        p_self = (points[idx]["boylam"], points[idx]["enlem"])
+        l_self = (lx, ly)
+        seg_dx = (l_self[0] - p_self[0]) * pt_per_lon
+        seg_dy = (l_self[1] - p_self[1]) * pt_per_lat
+        seg_len2 = seg_dx * seg_dx + seg_dy * seg_dy
+        if seg_len2 > 1e-6:
+            for j, other_pt in enumerate(points):
+                if j == idx:
+                    continue
+                ox = (other_pt["boylam"] - p_self[0]) * pt_per_lon
+                oy = (other_pt["enlem"] - p_self[1]) * pt_per_lat
+                t = max(0.0, min(1.0, (ox * seg_dx + oy * seg_dy) / seg_len2))
+                dist_pt = math.hypot(ox - t * seg_dx, oy - t * seg_dy)
+                if dist_pt < 9.0:
+                    score += 450.0
+        for j, pl in enumerate(placed):
+            if j == idx or pl is None:
+                continue
+            p_other = (points[j]["boylam"], points[j]["enlem"])
+            l_other = (pl[0], pl[1])
+            if _segments_intersect(p_self, l_self, p_other, l_other):
+                score += 180.0
+
+        # Eksen merkezinden dışa doğru hafif tercih (kümeyi açar)
+        if ha == "center":
+            score += 2.0
+
+        return score
+
+    # 1. Aşama: Yoğunluk sırasıyla en düşük maliyetli aday seçimi
+    for idx in order:
+        best_cand = min(
+            _candidates_for(idx),
+            key=lambda c: _score_candidate(idx, c[0], c[1], c[2], c[3]),
+        )
+        placed[idx] = (best_cand[0], best_cand[1], best_cand[2])
+        placed_boxes[idx] = _label_box(best_cand[0], best_cand[1], widths[idx], h_deg, best_cand[2])
+
+    # 2. Aşama: 2 tur koordinat iyileştirme (daha yakın ve çakışmasız konum varsa düzelt)
+    for _ in range(2):
+        changed = False
+        for idx in order:
+            cur = placed[idx]
+            assert cur is not None
+            best_cand = min(
+                _candidates_for(idx),
+                key=lambda c: _score_candidate(idx, c[0], c[1], c[2], c[3]),
+            )
+            new_val = (best_cand[0], best_cand[1], best_cand[2])
+            if new_val != cur:
+                placed[idx] = new_val
+                placed_boxes[idx] = _label_box(new_val[0], new_val[1], widths[idx], h_deg, new_val[2])
+                changed = True
+        if not changed:
             break
 
-    # Noktadan aşırı uzaklaşmayı sınırla
-    max_x_off = x_span * 0.14
-    max_y_off = y_span * 0.11
-    clamped: list[tuple[float, float]] = []
-    for pt, pos in zip(points, positions):
-        nx = max(pt["boylam"] - max_x_off, min(pt["boylam"] + max_x_off, pos[0]))
-        ny = max(pt["enlem"] - max_y_off, min(pt["enlem"] + max_y_off, pos[1]))
-        clamped.append((nx, ny))
-    return clamped
+    return [p for p in placed if p is not None]
 
 
 def tr61_ilce_haritasi_svg(
@@ -407,13 +598,27 @@ def tr61_ilce_haritasi_svg(
 
     all_lons = [d["boylam"] for d in TR61_DISTRICT_CATALOG]
     all_lats = [d["enlem"] for d in TR61_DISTRICT_CATALOG]
-    x_min = min(all_lons) - 0.38
-    x_max = max(all_lons) + 0.42
-    y_min = min(all_lats) - 0.28
-    y_max = max(all_lats) + 0.30
+    x_min = min(all_lons) - 0.85
+    x_max = max(all_lons) + 0.72
+    y_min = min(all_lats) - 0.30
+    y_max = max(all_lats) + 0.32
     x_span = x_max - x_min
     y_span = y_max - y_min
     mean_lat = sum(all_lats) / len(all_lats)
+    aspect = 1.0 / math.cos(math.radians(mean_lat))
+
+    fig_w, fig_h = 7.4, 5.6
+    ax_box_w = fig_w * 0.88
+    ax_box_h = fig_h * 0.74
+    data_ratio = x_span / (y_span * aspect)
+    if ax_box_w / ax_box_h > data_ratio:
+        eff_h_in = ax_box_h
+        eff_w_in = ax_box_h * data_ratio
+    else:
+        eff_w_in = ax_box_w
+        eff_h_in = ax_box_w / data_ratio
+    pt_per_lon = (eff_w_in * 72.0) / x_span
+    pt_per_lat = (eff_h_in * 72.0) / y_span
 
     count_alt = sum(1 for r in geo_rows if r["kategori"] == "alt")
     count_orta = sum(1 for r in geo_rows if r["kategori"] == "orta")
@@ -421,10 +626,10 @@ def tr61_ilce_haritasi_svg(
 
     rc = _base_rc(p)
     with rc_context(rc):
-        fig = Figure(figsize=(7.4, 5.4), dpi=150, facecolor=p["arka_plan"])
-        ax = fig.add_axes([0.09, 0.11, 0.87, 0.72])
+        fig = Figure(figsize=(fig_w, fig_h), dpi=150, facecolor=p["arka_plan"])
+        ax = fig.add_axes([0.08, 0.10, 0.88, 0.74])
         ax.set_facecolor(p["yuzey"])
-        ax.set_aspect(1.0 / math.cos(math.radians(mean_lat)))
+        ax.set_aspect(aspect)
         ax.grid(True, color=p["izgara"], linestyle=":", linewidth=0.8, zorder=1)
 
         # Arka plan il isimleri
@@ -481,15 +686,22 @@ def tr61_ilce_haritasi_svg(
                 zorder=4,
             )
 
-        # Çakışmasız ilçe etiketleri
-        label_positions = _place_non_overlapping_labels(geo_rows, x_span, y_span)
-        font_sz = 9.0 if len(geo_rows) <= 5 else (7.6 if len(geo_rows) <= 15 else 6.4)
-        for r, (lx, ly) in zip(geo_rows, label_positions):
-            # Merkezlere il ön eki ekle ki Burdur Merkez / Isparta Merkez karışmasın
-            kisa_ad = f"{r['il']} Merkez" if r["ilce_anahtari"] == "MERKEZ" else r["ilce"]
-            etiket_metni = f"{kisa_ad} ({_tr_num(r['prim_katsayisi'], 2)})"
-            dist = math.hypot(lx - r["boylam"], ly - r["enlem"])
-            if dist > 0.06:
+        # Çakışmasız ilçe etiketleri (gerçek metin kutusu boyutlarına göre)
+        font_sz = 9.0 if len(geo_rows) <= 5 else (7.6 if len(geo_rows) <= 15 else 6.2)
+        etiketler = [_district_map_label(r) for r in geo_rows]
+        label_positions = _place_non_overlapping_labels(
+            geo_rows,
+            x_span,
+            y_span,
+            labels=etiketler,
+            bounds=(x_min, x_max, y_min, y_max),
+            font_sz=font_sz,
+            pt_per_lon=pt_per_lon,
+            pt_per_lat=pt_per_lat,
+        )
+        for r, etiket_metni, (lx, ly, ha) in zip(geo_rows, etiketler, label_positions):
+            dist_pt = math.hypot((lx - r["boylam"]) * pt_per_lon, (ly - r["enlem"]) * pt_per_lat)
+            if dist_pt > 10.5:
                 ax.plot(
                     [r["boylam"], lx],
                     [r["enlem"], ly],
@@ -504,9 +716,9 @@ def tr61_ilce_haritasi_svg(
                 fontsize=font_sz,
                 fontweight="semibold" if len(geo_rows) <= 12 else "normal",
                 color=p["metin"],
-                ha="left" if lx >= r["boylam"] else "right",
+                ha=ha,
                 va="center",
-                bbox={"boxstyle": "round,pad=0.14", "facecolor": p["arka_plan"], "edgecolor": "none", "alpha": 0.78},
+                bbox={"boxstyle": "round,pad=0.14", "facecolor": p["arka_plan"], "edgecolor": "none", "alpha": 0.82},
                 zorder=5,
             )
 
