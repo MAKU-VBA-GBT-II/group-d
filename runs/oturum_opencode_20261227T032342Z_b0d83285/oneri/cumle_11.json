@@ -1,0 +1,19 @@
+{
+  "ilceler": {
+    "ISPARTA/ULUBORLU": "Uluborlu ilçesinde katsayı 0,90, son 10 yılda 17 deprem ve en yakın fay 1,1 km; kayıtlı en büyük deprem 3,4. Toplam 5 poliçe değerlendirildi, süresi dolmuş 4 poliçe var; önce yenilenmeli, 3 poliçede teminat azaltılabilir.",
+    "ISPARTA/YALVAC": "Yalvaç ilçesinde katsayı 1,10, son 10 yılda 311 deprem ve en yakın fay 1,9 km; kayıtlı en büyük deprem 4,7. Bu ilçede 6 poliçe incelendi; süresi dolmuş 3 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 2 poliçe korunmalı.",
+    "ISPARTA/YENISARBADEMLI": "Yenişarbademli ilçesinde katsayı 0,83, son 10 yılda 1 deprem ve en yakın fay 3,1 km; kayıtlı en büyük deprem 3,0. İlçede toplam 6 poliçe görüldü, süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat azaltılabilir, 2 poliçe korunmalı."
+  },
+  "policeler": {
+    "POL-00043": "Uluborlu'de katsayı 0,90 ve en büyük deprem 3,4; 16 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %54 üstünde. Süresi 19 Mayıs 2025 tarihinde dolmuş, önce yenilenmeli ve teminat düşürülebilir.",
+    "POL-00086": "Uluborlu için katsayı 0,90 ve en büyük deprem 3,4; 16 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %30 üstünde. Poliçe süresi 14 Haziran 2026 tarihinde dolmuş, önce yenilenmeli ve teminat azaltılabilir.",
+    "POL-00172": "Uluborlu kayıtlarında katsayı 0,90, en büyük deprem 3,4; 7 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %30 üstünde. 20 Temmuz 2025 tarihinde süresi dolmuş, önce yenilenmeli ve teminat azaltılabilir.",
+    "POL-00028": "Yalvaç'de katsayı 1,10 ve en büyük deprem 4,7; 3 yaşındaki konut poliçesinde deprem teminatı yok, teminat medyanın %31 üstünde. Süresi 18 Mayıs 2025 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı eklenmeli ve teminat artırılmalı.",
+    "POL-00071": "Yalvaç için en yakın fay 1,9 km ve son 10 yılda 311 deprem; 24 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %1 üstünde. Poliçe süresi 7 Şubat 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00157": "En yakın fay 1,9 km ve katsayı 1,10 (Yalvaç); 31 yaşındaki dask poliçesinde deprem teminatı var, teminat medyan düzeyinde. Bitiş 15 Eylül 2027 olduğu için süre dolmamış, DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00200": "Yalvaç'de en yakın fay 1,9 km ve katsayı 1,10; 4 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %5 üstünde. Bitiş tarihi 4 Ocak 2027 henüz gelmedi, DASK teminatı güncel beyanla korunmalı.",
+    "POL-00007": "Yenişarbademli'de son 10 yılda 1 deprem ve katsayı 0,83; 39 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %39 altında. Süresi 26 Mayıs 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00050": "En yakın fay 3,1 km ve katsayı 0,83 (Yenişarbademli); 40 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %30 altında. Süresi 11 Eylül 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00222": "Yenişarbademli için katsayı 0,83, en büyük deprem 3,0; 7 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %72 üstünde. Poliçe süresi 21 Aralık 2026 tarihinde dolmuş, önce yenilenmeli ve teminat düşürülebilir."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "ilceler": {
+    "ISPARTA/EGIRDIR": "Eğirdir için katsayı 1,13 ve en yakın fay 1,6 km; son 10 yılda 195 deprem kaydı var, en büyüğü 4,5. Toplam 6 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, 3 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "ISPARTA/GELENDOST": "Gelendost ilçesinde katsayı 1,14, son 10 yılda 272 deprem ve en yakın fay 4,1 km; kayıtlı en büyük deprem 5,3. Bu ilçede 6 poliçe incelendi; süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 3 poliçe korunmalı.",
+    "ISPARTA/GONEN": "Gönen ilçesinde katsayı 0,92, son 10 yılda 34 deprem ve en yakın fay 13 km; kayıtlı en büyük deprem 4,1. İlçede toplam 6 poliçe görüldü, süresi dolmuş 5 poliçe var; önce yenilenmeli, 1 poliçede teminat azaltılabilir, 3 poliçe korunmalı.",
+    "ISPARTA/KECIBORLU": "Keçiborlu için katsayı 1,09 ve 25 km içinde 15 fay bulunuyor; en yakın fay 3,1 km, en büyük deprem 4,7. Toplam 6 poliçe değerlendirildi, süresi dolmuş 4 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 2 poliçe korunmalı."
+  },
+  "policeler": {
+    "POL-00019": "Eğirdir'de fay 1,6 km uzakta ve katsayı 1,13; 33 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %8 altında. Süresi 3 Eylül 2026 tarihinde dolmuş, önce yenilenmeli ve teminat artırılmalı.",
+    "POL-00062": "Eğirdir için katsayı 1,13, en büyük deprem 4,5; 27 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %52 üstünde. Poliçe süresi 11 Kasım 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00105": "En yakın fay 1,6 km ve katsayı 1,13 (Eğirdir); 26 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %9 üstünde. Bitiş 7 Şubat 2027 olduğu için süre dolmamış, DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00148": "Eğirdir'de en yakın fay 1,6 km ve katsayı 1,13; 36 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %13 altında. Bitiş tarihi 31 Mart 2027 henüz gelmedi, DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00010": "Gelendost için katsayı 1,14 ve en büyük deprem 5,3; 18 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %42 üstünde. Poliçe 1 Nisan 2027 tarihine kadar geçerli, mevcut teminat korunmalı.",
+    "POL-00053": "Fay 4,1 km uzakta ve katsayı 1,14 (Gelendost); 14 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %45 altında. Süresi 3 Aralık 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra teminat artırılmalı.",
+    "POL-00096": "Gelendost'de fay 4,1 km uzakta ve katsayı 1,14; 26 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %45 üstünde. Süresi 24 Şubat 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00139": "Gelendost için en yakın fay 4,1 km ve son 10 yılda 272 deprem; 10 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %5 üstünde. Poliçe süresi 28 Haziran 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00078": "Fay 13 km uzakta ve katsayı 0,92 (Gönen); 6 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %16 üstünde. Süresi 17 Kasım 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra teminat azaltılabilir.",
+    "POL-00121": "Gönen'de en yakın fay 13 km ve katsayı 0,92; 17 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %21 altında. Süresi 19 Eylül 2026 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00207": "Gönen için en yakın fay 13 km ve son 10 yılda 34 deprem; 38 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %61 altında. Poliçe süresi 2 Mayıs 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00250": "Katsayı 0,92, en büyük deprem 4,1 (Gönen); 20 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %11 üstünde. Süresi 31 Mayıs 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00029": "Keçiborlu'de katsayı 1,09 ve en büyük deprem 4,7; 14 yaşındaki konut poliçesinde deprem teminatı var, teminat medyan düzeyinde. Bitiş tarihi 21 Eylül 2027 henüz gelmedi, mevcut deprem teminatı korunmalı.",
+    "POL-00072": "Keçiborlu kayıtlarında son 10 yılda 41 deprem ve katsayı 1,09; 20 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %15 üstünde. 12 Eylül 2025 tarihinde süresi dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00158": "Keçiborlu'de fay 3,1 km uzakta, katsayı 1,09; 39 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %16 altında. Süresi 25 Ocak 2026 tarihinde dolmuş, önce yenilenmeli ve teminat artırılmalı.",
+    "POL-00244": "Keçiborlu'de en yakın fay 3,1 km ve katsayı 1,09; 33 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %38 altında. Süresi 5 Haziran 2025 tarihinde dolmuş, önce yenilenmeli ve DASK bedeli güncel beyanla artırılarak yenilenmeli."
+  }
+}

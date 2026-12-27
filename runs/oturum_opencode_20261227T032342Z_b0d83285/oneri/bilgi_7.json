@@ -1,0 +1,283 @@
+{
+  "parca": 7,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "BURDUR/GOLHISAR": {
+      "ilce": "Gölhisar",
+      "il": "Burdur",
+      "katsayi": "1,21",
+      "katsayi_yorumu": "ortalamanın %21 üstünde",
+      "risk": "60,1",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "6,2 km",
+      "son_10_yildaki_deprem": 210,
+      "kayitli_deprem": 440,
+      "en_buyuk_deprem": "5,3",
+      "nedenler": [
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,35 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "son 10 yılda 210 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "25 km içinde 10 fay",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 3,
+        "artir": 0,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00059": {
+          "tur": "DASK",
+          "ilce": "Gölhisar",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,21 (ortalamanın üstünde), bina 23 yaşında (orta yaşlı), teminat DASK medyanının 0,81 katı (orta).",
+          "bina_yasi": "23",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %19 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "22 Mart 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00102": {
+          "tur": "Konut",
+          "ilce": "Gölhisar",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,21 (ortalamanın üstünde), bina 8 yaşında (yeni), teminat Konut medyanının 1,17 katı (orta).",
+          "bina_yasi": "8",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %17 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "27 Ağustos 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00188": {
+          "tur": "DASK",
+          "ilce": "Gölhisar",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,21 (ortalamanın üstünde), bina 19 yaşında (orta yaşlı), teminat DASK medyanının 1,42 katı (yüksek).",
+          "bina_yasi": "19",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %42 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "13 Eylül 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "BURDUR/KARAMANLI": {
+      "ilce": "Karamanlı",
+      "il": "Burdur",
+      "katsayi": "1,06",
+      "katsayi_yorumu": "ortalamanın %6 üstünde",
+      "risk": "52,5",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "18 km",
+      "son_10_yildaki_deprem": 188,
+      "kayitli_deprem": 261,
+      "en_buyuk_deprem": "5,7",
+      "nedenler": [
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,27 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "en yakın fay 18 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "son 10 yılda 188 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 2,
+        "koru": 1,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00008": {
+          "tur": "İş Yeri",
+          "ilce": "Karamanlı",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,06 (ortalamanın üstünde), bina 25 yaşında (eski), teminat İş Yeri medyanının 0,96 katı (orta).",
+          "bina_yasi": "25",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %4 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "4 Ağustos 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00137": {
+          "tur": "DASK",
+          "ilce": "Karamanlı",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,06 (ortalamanın üstünde), bina 17 yaşında (orta yaşlı), teminat DASK medyanının 1,26 katı (yüksek).",
+          "bina_yasi": "17",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %26 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "23 Nisan 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00223": {
+          "tur": "İş Yeri",
+          "ilce": "Karamanlı",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,06 (ortalamanın üstünde), bina 23 yaşında (orta yaşlı), teminat İş Yeri medyanının 0,36 katı (düşük).",
+          "bina_yasi": "23",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %64 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "9 Ağustos 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "BURDUR/KEMER": {
+      "ilce": "Kemer",
+      "il": "Burdur",
+      "katsayi": "0,92",
+      "katsayi_yorumu": "ortalamanın %8 altında",
+      "risk": "45,7",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "18 km",
+      "son_10_yildaki_deprem": 21,
+      "kayitli_deprem": 64,
+      "en_buyuk_deprem": "5,5",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 21 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "en yakın fay 18 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 0,
+        "koru": 2,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00047": {
+          "tur": "DASK",
+          "ilce": "Kemer",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 1 yaşında (yeni), teminat DASK medyanının 0,93 katı (orta). DASK zorunlu sigorta olduğu için azaltma önerilmez.",
+          "bina_yasi": "1",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %7 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "28 Mayıs 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00090": {
+          "tur": "İş Yeri",
+          "ilce": "Kemer",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 22 yaşında (orta yaşlı), teminat İş Yeri medyanının 1,24 katı (orta).",
+          "bina_yasi": "22",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %24 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "14 Nisan 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "BURDUR/MERKEZ": {
+      "ilce": "Merkez",
+      "il": "Burdur",
+      "katsayi": "1,29",
+      "katsayi_yorumu": "ortalamanın %29 üstünde",
+      "risk": "63,8",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "1,1 km",
+      "son_10_yildaki_deprem": 247,
+      "kayitli_deprem": 623,
+      "en_buyuk_deprem": "6,9",
+      "nedenler": [
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,31 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı en büyük deprem 6,9",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 2,
+        "koru": 2,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00033": {
+          "tur": "DASK",
+          "ilce": "Merkez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,29 (ortalamanın üstünde), bina 13 yaşında (orta yaşlı), teminat DASK medyanının 1,38 katı (yüksek).",
+          "bina_yasi": "13",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %38 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "27 Ocak 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00076": {
+          "tur": "DASK",
+          "ilce": "Merkez",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,29 (ortalamanın üstünde), bina 30 yaşında (eski), teminat DASK medyanının 0,71 katı (düşük).",
+          "bina_yasi": "30",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %29 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "21 Ekim 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00119": {
+          "tur": "Konut",
+          "ilce": "Merkez",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,29 (ortalamanın üstünde), bina 20 yaşında (orta yaşlı), teminat Konut medyanının 0,65 katı (düşük).",
+          "bina_yasi": "20",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %35 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "13 Mayıs 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00205": {
+          "tur": "DASK",
+          "ilce": "Merkez",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,29 (ortalamanın üstünde), bina 18 yaşında (orta yaşlı), teminat DASK medyanının 1,35 katı (yüksek).",
+          "bina_yasi": "18",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %35 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "5 Ocak 2025",
+          "suresi_dolmus": true
+        }
+      }
+    }
+  }
+}

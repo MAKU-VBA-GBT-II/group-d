@@ -1,0 +1,283 @@
+{
+  "parca": 1,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "ANTALYA/AKSEKI": {
+      "ilce": "Akseki",
+      "il": "Antalya",
+      "katsayi": "0,92",
+      "katsayi_yorumu": "ortalamanın %8 altında",
+      "risk": "45,5",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "19 km",
+      "son_10_yildaki_deprem": 237,
+      "kayitli_deprem": 399,
+      "en_buyuk_deprem": "4,8",
+      "nedenler": [
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,16 g",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "en yakın fay 19 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "son 10 yılda 237 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 0,
+        "koru": 3,
+        "azalt": 1,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00074": {
+          "tur": "DASK",
+          "ilce": "Akseki",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 12 yaşında (orta yaşlı), teminat DASK medyanının 1,06 katı (orta).",
+          "bina_yasi": "12",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %6 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "15 Şubat 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00117": {
+          "tur": "Konut",
+          "ilce": "Akseki",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 27 yaşında (eski), teminat Konut medyanının 1,00 katı (orta).",
+          "bina_yasi": "27",
+          "teminat_duzeyi": "Konut poliçelerinin medyanı düzeyinde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "9 Mayıs 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00203": {
+          "tur": "İş Yeri",
+          "ilce": "Akseki",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 5 yaşında (yeni), teminat İş Yeri medyanının 1,69 katı (yüksek).",
+          "bina_yasi": "5",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %69 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "24 Şubat 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00246": {
+          "tur": "İş Yeri",
+          "ilce": "Akseki",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,92 (ortalamanın altında), bina 12 yaşında (orta yaşlı), teminat İş Yeri medyanının 0,49 katı (düşük).",
+          "bina_yasi": "12",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %51 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "8 Şubat 2026",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ANTALYA/AKSU": {
+      "ilce": "Aksu",
+      "il": "Antalya",
+      "katsayi": "0,90",
+      "katsayi_yorumu": "ortalamanın %10 altında",
+      "risk": "44,8",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "19 km",
+      "son_10_yildaki_deprem": 45,
+      "kayitli_deprem": 87,
+      "en_buyuk_deprem": "5,2",
+      "nedenler": [
+        {
+          "bilgi": "kayıtlı depremlerin ortalama derinliği 47 km",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "en yakın fay 19 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,18 g",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 5,
+        "suresi_dolmus": 4,
+        "artir": 0,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00041": {
+          "tur": "DASK",
+          "ilce": "Aksu",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,90 (ortalamanın altında), bina 21 yaşında (orta yaşlı), teminat DASK medyanının 0,62 katı (düşük).",
+          "bina_yasi": "21",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %38 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "4 Mayıs 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00084": {
+          "tur": "Konut",
+          "ilce": "Aksu",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,90 (ortalamanın altında), bina 29 yaşında (eski), teminat Konut medyanının 0,91 katı (orta).",
+          "bina_yasi": "29",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %9 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "11 Ekim 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00213": {
+          "tur": "Konut",
+          "ilce": "Aksu",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,90 (ortalamanın altında), bina 18 yaşında (orta yaşlı), teminat Konut medyanının 0,69 katı (düşük).",
+          "bina_yasi": "18",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %31 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "15 Eylül 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ANTALYA/ALANYA": {
+      "ilce": "Alanya",
+      "il": "Antalya",
+      "katsayi": "0,86",
+      "katsayi_yorumu": "ortalamanın %14 altında",
+      "risk": "42,5",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "32 km",
+      "son_10_yildaki_deprem": 111,
+      "kayitli_deprem": 176,
+      "en_buyuk_deprem": "4,4",
+      "nedenler": [
+        {
+          "bilgi": "en yakın fay 32 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,16 g",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 0,
+        "koru": 2,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00118": {
+          "tur": "İş Yeri",
+          "ilce": "Alanya",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,86 (ortalamanın altında), bina 29 yaşında (eski), teminat İş Yeri medyanının 1,21 katı (orta).",
+          "bina_yasi": "29",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %21 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "2 Ekim 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00247": {
+          "tur": "Konut",
+          "ilce": "Alanya",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,86 (ortalamanın altında), bina 30 yaşında (eski), teminat Konut medyanının 0,46 katı (düşük).",
+          "bina_yasi": "30",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %54 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "8 Ekim 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "ANTALYA/DEMRE": {
+      "ilce": "Demre",
+      "il": "Antalya",
+      "katsayi": "0,99",
+      "katsayi_yorumu": "ortalamanın %1 altında",
+      "risk": "49,0",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "17 km",
+      "son_10_yildaki_deprem": 56,
+      "kayitli_deprem": 97,
+      "en_buyuk_deprem": "5,4",
+      "nedenler": [
+        {
+          "bilgi": "en yakın fay 17 km uzakta",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,24 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "25 km içinde 3 fay",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 4,
+        "artir": 0,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00131": {
+          "tur": "Konut",
+          "ilce": "Demre",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,99 (ortalama düzeyde), bina 34 yaşında (eski), teminat Konut medyanının 1,07 katı (orta).",
+          "bina_yasi": "34",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %7 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "7 Nisan 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00174": {
+          "tur": "DASK",
+          "ilce": "Demre",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,99 (ortalama düzeyde), bina 37 yaşında (eski), teminat DASK medyanının 0,82 katı (orta).",
+          "bina_yasi": "37",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %18 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "23 Nisan 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00217": {
+          "tur": "İş Yeri",
+          "ilce": "Demre",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,99 (ortalama düzeyde), bina 27 yaşında (eski), teminat İş Yeri medyanının 0,77 katı (orta).",
+          "bina_yasi": "27",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %23 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "27 Mart 2027",
+          "suresi_dolmus": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "parca": 8,
+  "parca_sayisi": 11,
+  "degerlendirme_tarihi": "27 Aralık 2026",
+  "ilceler": {
+    "BURDUR/TEFENNI": {
+      "ilce": "Tefenni",
+      "il": "Burdur",
+      "katsayi": "1,02",
+      "katsayi_yorumu": "ortalamanın %2 üstünde",
+      "risk": "50,7",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "11 km",
+      "son_10_yildaki_deprem": 132,
+      "kayitli_deprem": 224,
+      "en_buyuk_deprem": "4,8",
+      "nedenler": [
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,25 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "son 10 yılda 132 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 3,
+        "artir": 0,
+        "koru": 3,
+        "azalt": 2,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00023": {
+          "tur": "Konut",
+          "ilce": "Tefenni",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 9 yaşında (yeni), teminat Konut medyanının 1,74 katı (yüksek).",
+          "bina_yasi": "9",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %74 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "14 Eylül 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00066": {
+          "tur": "Konut",
+          "ilce": "Tefenni",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 26 yaşında (eski), teminat Konut medyanının 1,72 katı (yüksek).",
+          "bina_yasi": "26",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %72 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "9 Kasım 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00109": {
+          "tur": "DASK",
+          "ilce": "Tefenni",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 7 yaşında (yeni), teminat DASK medyanının 0,35 katı (düşük).",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %65 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "30 Eylül 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00195": {
+          "tur": "Konut",
+          "ilce": "Tefenni",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 8 yaşında (yeni), teminat Konut medyanının 1,69 katı (yüksek).",
+          "bina_yasi": "8",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %69 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "5 Ekim 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00238": {
+          "tur": "İş Yeri",
+          "ilce": "Tefenni",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,02 (ortalama düzeyde), bina 5 yaşında (yeni), teminat İş Yeri medyanının 0,91 katı (orta).",
+          "bina_yasi": "5",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %9 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "26 Aralık 2026",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "BURDUR/YESILOVA": {
+      "ilce": "Yeşilova",
+      "il": "Burdur",
+      "katsayi": "1,14",
+      "katsayi_yorumu": "ortalamanın %14 üstünde",
+      "risk": "56,3",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "14 km",
+      "son_10_yildaki_deprem": 334,
+      "kayitli_deprem": 871,
+      "en_buyuk_deprem": "5,9",
+      "nedenler": [
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,28 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "son 10 yılda 334 deprem",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "kayıtlı depremlerin toplam enerjisi",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 1,
+        "artir": 1,
+        "koru": 3,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00013": {
+          "tur": "İş Yeri",
+          "ilce": "Yeşilova",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 38 yaşında (eski), teminat İş Yeri medyanının 1,30 katı (yüksek).",
+          "bina_yasi": "38",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %30 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "27 Mayıs 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00056": {
+          "tur": "DASK",
+          "ilce": "Yeşilova",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 36 yaşında (eski), teminat DASK medyanının 0,54 katı (düşük).",
+          "bina_yasi": "36",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %46 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "25 Mayıs 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00185": {
+          "tur": "Konut",
+          "ilce": "Yeşilova",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 29 yaşında (eski), teminat Konut medyanının 1,62 katı (yüksek).",
+          "bina_yasi": "29",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %62 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "24 Eylül 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00228": {
+          "tur": "İş Yeri",
+          "ilce": "Yeşilova",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,14 (ortalamanın üstünde), bina 5 yaşında (yeni), teminat İş Yeri medyanının 1,50 katı (yüksek).",
+          "bina_yasi": "5",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %50 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "31 Mart 2027",
+          "suresi_dolmus": false
+        }
+      }
+    },
+    "ISPARTA/AKSU": {
+      "ilce": "Aksu",
+      "il": "Isparta",
+      "katsayi": "1,06",
+      "katsayi_yorumu": "ortalamanın %6 üstünde",
+      "risk": "52,4",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "4,3 km",
+      "son_10_yildaki_deprem": 25,
+      "kayitli_deprem": 50,
+      "en_buyuk_deprem": "5,5",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 25 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "beklenen yer ivmesi (PGA) 0,26 g",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 5,
+        "artir": 0,
+        "koru": 2,
+        "azalt": 0,
+        "deprem_teminati_olmayan_bina": 0
+      },
+      "police_bilgileri": {
+        "POL-00025": {
+          "tur": "İş Yeri",
+          "ilce": "Aksu",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,06 (ortalamanın üstünde), bina 20 yaşında (orta yaşlı), teminat İş Yeri medyanının 1,59 katı (yüksek).",
+          "bina_yasi": "20",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %59 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "15 Şubat 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00068": {
+          "tur": "İş Yeri",
+          "ilce": "Aksu",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 1,06 (ortalamanın üstünde), bina 7 yaşında (yeni), teminat İş Yeri medyanının 1,04 katı (orta).",
+          "bina_yasi": "7",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %4 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "19 Mart 2025",
+          "suresi_dolmus": true
+        }
+      }
+    },
+    "ISPARTA/ATABEY": {
+      "ilce": "Atabey",
+      "il": "Isparta",
+      "katsayi": "0,94",
+      "katsayi_yorumu": "ortalamanın %6 altında",
+      "risk": "46,5",
+      "ortalama_risk": "49,6",
+      "en_yakin_fay": "12 km",
+      "son_10_yildaki_deprem": 24,
+      "kayitli_deprem": 65,
+      "en_buyuk_deprem": "4,3",
+      "nedenler": [
+        {
+          "bilgi": "son 10 yılda 24 deprem",
+          "etki": "riski ortalamaya göre düşürüyor"
+        },
+        {
+          "bilgi": "25 km içinde 11 fay",
+          "etki": "riski ortalamaya göre yükseltiyor"
+        },
+        {
+          "bilgi": "ilçe nüfusu",
+          "etki": "riski ortalamaya göre düşürüyor"
+        }
+      ],
+      "policeler": {
+        "toplam": 6,
+        "suresi_dolmus": 3,
+        "artir": 1,
+        "koru": 2,
+        "azalt": 1,
+        "deprem_teminati_olmayan_bina": 1
+      },
+      "police_bilgileri": {
+        "POL-00116": {
+          "tur": "DASK",
+          "ilce": "Atabey",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,94 (ortalamanın altında), bina 36 yaşında (eski), teminat DASK medyanının 0,78 katı (orta).",
+          "bina_yasi": "36",
+          "teminat_duzeyi": "DASK poliçelerinin medyanının %22 altında",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "19 Temmuz 2026",
+          "suresi_dolmus": true
+        },
+        "POL-00159": {
+          "tur": "İş Yeri",
+          "ilce": "Atabey",
+          "karar": "artır",
+          "karar_nedeni": "İlçe katsayısı 0,94 (ortalamanın altında), bina 22 yaşında (orta yaşlı), teminat İş Yeri medyanının 1,49 katı (yüksek). Poliçede deprem teminatı yok.",
+          "bina_yasi": "22",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %49 üstünde",
+          "deprem_teminati": "yok",
+          "bitis_tarihi": "29 Nisan 2027",
+          "suresi_dolmus": false
+        },
+        "POL-00202": {
+          "tur": "İş Yeri",
+          "ilce": "Atabey",
+          "karar": "azalt",
+          "karar_nedeni": "İlçe katsayısı 0,94 (ortalamanın altında), bina 4 yaşında (yeni), teminat İş Yeri medyanının 1,13 katı (orta).",
+          "bina_yasi": "4",
+          "teminat_duzeyi": "İş Yeri poliçelerinin medyanının %13 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "12 Şubat 2025",
+          "suresi_dolmus": true
+        },
+        "POL-00245": {
+          "tur": "Konut",
+          "ilce": "Atabey",
+          "karar": "koru",
+          "karar_nedeni": "İlçe katsayısı 0,94 (ortalamanın altında), bina 23 yaşında (orta yaşlı), teminat Konut medyanının 1,02 katı (orta).",
+          "bina_yasi": "23",
+          "teminat_duzeyi": "Konut poliçelerinin medyanının %2 üstünde",
+          "deprem_teminati": "var",
+          "bitis_tarihi": "16 Aralık 2026",
+          "suresi_dolmus": true
+        }
+      }
+    }
+  }
+}

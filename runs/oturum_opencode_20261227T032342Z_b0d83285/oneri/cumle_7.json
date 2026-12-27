@@ -1,0 +1,22 @@
+{
+  "ilceler": {
+    "BURDUR/GOLHISAR": "Gölhisar ilçesinde beklenen yer ivmesi (PGA) 0,35 g ve katsayı 1,21; en yakın fay 6,2 km, en büyük deprem 5,3. Toplam 6 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, mevcut teminatlar korunmalı.",
+    "BURDUR/KARAMANLI": "Karamanlı ilçesinde beklenen yer ivmesi (PGA) 0,27 g ve katsayı 1,06; en yakın fay 18 km, en büyük deprem 5,7. Bu ilçede 6 poliçe incelendi; süresi dolmuş 4 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 1 poliçe korunmalı.",
+    "BURDUR/KEMER": "Kemer ilçesinde katsayı 0,92, son 10 yılda 21 deprem ve en yakın fay 18 km; kayıtlı en büyük deprem 5,5. İlçede toplam 6 poliçe görüldü, süresi dolmuş 4 poliçe var; önce yenilenmeli, mevcut teminatlar korunmalı.",
+    "BURDUR/MERKEZ": "Merkez ilçesinde beklenen yer ivmesi (PGA) 0,31 g ve katsayı 1,29; en yakın fay 1,1 km, en büyük deprem 6,9. Toplam 6 poliçe değerlendirildi, süresi dolmuş 5 poliçe var; önce yenilenmeli, 2 poliçede teminat artırılmalı, 2 poliçe korunmalı."
+  },
+  "policeler": {
+    "POL-00059": "Gölhisar'de en yakın fay 6,2 km ve katsayı 1,21; 23 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %19 altında. Süresi 22 Mart 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00102": "Gölhisar için en yakın fay 6,2 km ve son 10 yılda 210 deprem; 8 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %17 üstünde. Poliçe 27 Ağustos 2027 tarihine kadar geçerli, mevcut deprem teminatı korunmalı.",
+    "POL-00188": "En yakın fay 6,2 km ve katsayı 1,21 (Gölhisar); 19 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %42 üstünde. Bitiş 13 Eylül 2027 olduğu için süre dolmamış, DASK teminatı güncel beyanla korunmalı.",
+    "POL-00008": "Karamanlı'de fay 18 km uzakta ve katsayı 1,06; 25 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %4 altında. Bitiş tarihi 4 Ağustos 2027 henüz gelmedi, teminat artırılmalı.",
+    "POL-00137": "Karamanlı için katsayı 1,06 ve kayıtlı en büyük deprem 5,7; 17 yaşındaki bina dask poliçesinde deprem teminatı var, teminat medyanın %26 üstünde. Poliçe süresi 23 Nisan 2026 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00223": "Fay 18 km uzakta ve katsayı 1,06 (Karamanlı); 23 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %64 altında. Süresi 9 Ağustos 2025 tarihinde dolmuş; önce yenileme yapılmalı, sonra teminat artırılmalı.",
+    "POL-00047": "Kemer'de en yakın fay 18 km ve katsayı 0,92; 1 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %7 altında. Süresi 28 Mayıs 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00090": "Kemer için katsayı 0,92 ve en büyük deprem 5,5; 22 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %24 üstünde. Poliçe 14 Nisan 2027 tarihine kadar geçerli, mevcut teminat korunmalı.",
+    "POL-00033": "Merkez kayıtlarında katsayı 1,29, en büyük deprem 6,9; 13 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %38 üstünde. 27 Ocak 2026 tarihinde süresi dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı.",
+    "POL-00076": "Merkez'de en yakın fay 1,1 km ve katsayı 1,29; 30 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %29 altında. Süresi 21 Ekim 2026 tarihinde dolmuş, önce yenilenmeli ve DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00119": "Merkez için en yakın fay 1,1 km ve son 10 yılda 247 deprem; 20 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %35 altında. Poliçe süresi 13 Mayıs 2026 tarihinde dolmuş, önce yenilenmeli ve deprem teminatı artırılmalı.",
+    "POL-00205": "Merkez'de son 10 yılda 247 deprem ve katsayı 1,29; 18 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %35 üstünde. Süresi 5 Ocak 2025 tarihinde dolmuş, önce yenilenmeli ve DASK teminatı güncel beyanla korunmalı."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "ilceler": {
+    "BURDUR/TEFENNI": "Tefenni ilçesinde beklenen yer ivmesi (PGA) 0,25 g ve katsayı 1,02; en yakın fay 11 km, en büyük deprem 4,8. Toplam 6 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, 2 poliçede teminat azaltılabilir, 3 poliçe korunmalı.",
+    "BURDUR/YESILOVA": "Yeşilova ilçesinde beklenen yer ivmesi (PGA) 0,28 g ve katsayı 1,14; en yakın fay 14 km, en büyük deprem 5,9. Bu ilçede 6 poliçe incelendi; süresi dolmuş 1 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 3 poliçe korunmalı.",
+    "ISPARTA/AKSU": "Aksu ilçesinde katsayı 1,06, son 10 yılda 25 deprem ve en yakın fay 4,3 km; kayıtlı en büyük deprem 5,5. İlçede toplam 6 poliçe görüldü, süresi dolmuş 5 poliçe var; önce yenilenmeli, mevcut teminatlar korunmalı.",
+    "ISPARTA/ATABEY": "Atabey ilçesinde katsayı 0,94, son 10 yılda 24 deprem ve en yakın fay 12 km; kayıtlı en büyük deprem 4,3. Toplam 6 poliçe değerlendirildi, süresi dolmuş 3 poliçe var; önce yenilenmeli, 1 poliçede teminat artırılmalı, 1 poliçede teminat azaltılabilir, 2 poliçe korunmalı."
+  },
+  "policeler": {
+    "POL-00023": "Tefenni'de katsayı 1,02 ve en büyük deprem 4,8; 9 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %74 üstünde. Süresi 14 Eylül 2025 tarihinde dolmuş, önce yenilenmeli ve teminat düşürülebilir.",
+    "POL-00066": "Tefenni için en yakın fay 11 km ve son 10 yılda 132 deprem; 26 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %72 üstünde. Poliçe 9 Kasım 2027 tarihine kadar geçerli, mevcut deprem teminatı korunmalı.",
+    "POL-00109": "En yakın fay 11 km ve katsayı 1,02 (Tefenni); 7 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %65 altında. Bitiş 30 Eylül 2027 olduğu için süre dolmamış, DASK teminatı güncel beyanla korunmalı.",
+    "POL-00195": "Tefenni'de katsayı 1,02 ve en büyük deprem 4,8; 8 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %69 üstünde. Bitiş tarihi 5 Ekim 2027 henüz gelmedi, teminat düşürülebilir.",
+    "POL-00238": "Tefenni için fay 11 km uzakta, katsayı 1,02; 5 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %9 altında. Poliçe süresi 26 Aralık 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00013": "Fay 14 km uzakta ve katsayı 1,14 (Yeşilova); 38 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %30 üstünde. Bitiş 27 Mayıs 2027 olduğu için süre dolmamış, mevcut teminat korunmalı.",
+    "POL-00056": "Yeşilova'de en yakın fay 14 km ve katsayı 1,14; 36 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %46 altında. Bitiş tarihi 25 Mayıs 2027 henüz gelmedi, DASK bedeli güncel beyanla artırılarak yenilenmeli.",
+    "POL-00185": "Yeşilova için en yakın fay 14 km ve son 10 yılda 334 deprem; 29 yaşındaki bina konut poliçesinde deprem teminatı var, teminat medyanın %62 üstünde. Poliçe süresi 24 Eylül 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut deprem teminatı korunmalı.",
+    "POL-00228": "Fay 14 km uzakta ve katsayı 1,14 (Yeşilova); 5 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %50 üstünde. Bitiş 31 Mart 2027 olduğu için süre dolmamış, mevcut teminat korunmalı.",
+    "POL-00025": "Aksu'de fay 4,3 km uzakta ve katsayı 1,06; 20 yaşındaki i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %59 üstünde. Süresi 15 Şubat 2026 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00068": "Aksu için katsayı 1,06 ve en büyük deprem 5,5; 7 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %4 üstünde. Poliçe süresi 19 Mart 2025 tarihinde dolmuş, önce yenilenmeli ve mevcut teminat korunmalı.",
+    "POL-00116": "En yakın fay 12 km ve katsayı 0,94 (Atabey); 36 yaşındaki dask poliçesinde deprem teminatı var, teminat medyanın %22 altında. Süresi 19 Temmuz 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra DASK teminatı güncel beyanla korunmalı.",
+    "POL-00159": "Atabey'de fay 12 km uzakta ve katsayı 0,94; 22 yaşındaki i̇ş yeri poliçesinde deprem teminatı yok, teminat medyanın %49 üstünde. Bitiş tarihi 29 Nisan 2027 henüz gelmedi, deprem teminatı eklenmeli ve teminat yükseltmeli.",
+    "POL-00202": "Atabey için katsayı 0,94 ve en büyük deprem 4,3; 4 yaşındaki bina i̇ş yeri poliçesinde deprem teminatı var, teminat medyanın %13 üstünde. Poliçe süresi 12 Şubat 2025 tarihinde dolmuş, önce yenilenmeli ve teminat azaltılabilir.",
+    "POL-00245": "Katsayı 0,94 ve en büyük deprem 4,3 (Atabey); 23 yaşındaki konut poliçesinde deprem teminatı var, teminat medyanın %2 üstünde. Süresi 16 Aralık 2026 tarihinde dolmuş; önce yenileme yapılmalı, sonra mevcut deprem teminatı korunmalı."
+  }
+}

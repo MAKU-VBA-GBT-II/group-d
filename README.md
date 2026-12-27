@@ -33,9 +33,11 @@ Kullanıcı tek bir iş verir; **Çekirdek (`src/acp_zincir.py` / `src/arayuz.py
 - **Python 3.10+** (`python` veya `python3`)
 - **Node.js 18+ / `npx`** (Codex veya Claude Code Zed ACP adaptörleri için)
 - **Yerel oturumu açık en az 1 Zed ACP aracı** (repoda API anahtarı veya `.env` bulunmaz):
-  - **Mistral Vibe:** `vibe-acp`
-  - **Claude Code:** `npx -y @agentclientprotocol/claude-agent-acp` (veya kurulu `claude-agent-acp`)
   - **Codex (ChatGPT):** `npx -y @agentclientprotocol/codex-acp` (veya kurulu `codex-acp`)
+  - **OpenCode CLI:** `opencode acp` (`npm install -g opencode-ai`)
+  - **Claude Code:** `npx -y @agentclientprotocol/claude-agent-acp` (veya kurulu `claude-agent-acp`)
+  - **Google Gemini CLI:** `gemini --acp` (`npm install -g @google/gemini-cli`)
+  - **Mistral Vibe:** `vibe-acp`
 
 ---
 
@@ -117,30 +119,34 @@ Ayrıntılı 20 deprem karşılaştırma tablosu ve 43 ilçenin tamamına ait ö
 
 ## Yapılandırma (`config.example.json` / `config.json`)
 
-Örnek ayar dosyası ([config.example.json](config.example.json)) UTF-8 BOM'suz, anahtarsızdır ve 3 demo Zed ACP aracını resmî komutlarıyla hazır içerir:
+Örnek ayar dosyası ([config.example.json](config.example.json)) UTF-8 BOM'suz, anahtarsızdır, varsayılan akışı (`default_source: tr61-arsiv`, `tr61_v3: true`) içerir ve 5 Zed ACP aracını resmî komutlarıyla hazır tanımlar:
 
-- `mistral-vibe` → `["vibe-acp"]`
-- `claude-code` → `["npx", "-y", "@agentclientprotocol/claude-agent-acp"]`
 - `codex` → `["npx", "-y", "@agentclientprotocol/codex-acp"]`
+- `opencode` → `["opencode", "acp"]`
+- `claude-code` → `["npx", "-y", "@agentclientprotocol/claude-agent-acp"]`
+- `gemini` → `["gemini", "--acp"]`
+- `mistral-vibe` → `["vibe-acp"]`
 
 Çekirdek (`src/acp_cekirdek.py`), ACP alt süreçlerini başlatırken `.venv/Scripts` (Windows) veya `.venv/bin` (Linux/macOS) dizinini `PATH` başına ekler ve `PYTHONUTF8=1` tanımlar.
 
 ---
 
-## Gerçek Uçtan Uca Koşudan Örnek Çıktı
+## Gerçek Uçtan Uca Koşudan Örnek Çıktı (`tr61-v3`, #113, #122)
 
-Aşağıdaki çıktı, AFAD Playwright + Codex ACP ile yapılan gerçek 3 ajanlı koşudan ([oturum_birlesik.json](runs/oturum_codex_20261208T083239Z_cb12b39f/oturum_birlesik.json) · [tur_0_nihai_rapor.md](runs/oturum_codex_20261208T083239Z_cb12b39f/tur_0_nihai_rapor.md)) alınmıştır:
+Aşağıdaki çıktı, güncel `tr61-v3` modeli ve birleşik Kandilli + AFAD TR61 arşivi üzerinde OpenCode Zed ACP ile yapılan gerçek 3 ajanlı koşudan ([oturum_birlesik.json](runs/oturum_opencode_20261227T032342Z_b0d83285/oturum_birlesik.json) · [tur_0_nihai_rapor.md](runs/oturum_opencode_20261227T032342Z_b0d83285/tur_0_nihai_rapor.md) · [kurumsal PDF raporu](runs/oturum_opencode_20261227T032342Z_b0d83285/tr61_ilce_raporu_oturum_opencode_20261227T032342Z_b0d83285.pdf)) alınmıştır:
 
-> **Yönetici Özeti:** **5** bölge kaydı denetimden geçti. Ortalama risk skoru **47.76/100**.  
-> En yüksek skor **54.4/100** ile **IZMIR / Konak** bölgesinde. Önerilen prim katsayısı **1.46**.
+> **Yönetici Özeti:** 43 ilçe ve 250 poliçe denetimden geçti; katsayıda `1,00`, 43 ilçenin ortalama riskini (`49,57`) gösterir. En yüksek katsayı **`1,29`** (`BURDUR / Merkez`, ortalamanın %29 üstünde), en düşük katsayı **`0,73`** (`ANTALYA / Gazipaşa`, ortalamanın %27 altında). `19` ilçe ortalamanın altında, `23` ilçe üstünde, `1` ilçe (`ANTALYA / Serik`, `1,00`) ortalama düzeyde. Teminat kararı verilen `147` poliçenin **`42`** tanesinde artırma, **`90`** tanesinde koruma, **`15`** tanesinde azaltma öneriliyor (`Kasko` deprem teminatı var/yok: `28`/`24`, `Trafik` kapsam dışı: `51`).
 
-| İl | İlçe | Poliçe | Risk | Prim katsayısı | Kaynak |
-| --- | --- | --- | ---: | ---: | --- |
-| IZMIR | Konak | Konut | 54.4 | 1.46 | AFAD-601477..601488 |
-| IZMIR | Seferihisar | İş Yeri | 49.2 | 1.42 | AFAD-601477..601488 |
-| IZMIR | Bornova | Konut | 47.2 | 1.40 | AFAD-601477..601488 |
-| IZMIR | Buca | Trafik | 44.0 | 1.37 | AFAD-601477..601488 |
-| IZMIR | Çiğli | Trafik | 44.0 | 1.37 | AFAD-601477..601488 |
+| İl / İlçe | Poliçe | Risk | Katsayı | Ortalamaya göre | Artır | Koru | Azalt |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| BURDUR / Merkez | 6 | 63,8 | 1,29 | %29 üstünde | 2 | 2 | 0 |
+| BURDUR / Gölhisar | 6 | 60,1 | 1,21 | %21 üstünde | 0 | 3 | 0 |
+| ISPARTA / Gelendost | 6 | 56,7 | 1,14 | %14 üstünde | 1 | 3 | 0 |
+| ANTALYA / Serik | 6 | 49,4 | 1,00 | ortalama düzeyde | 1 | 1 | 0 |
+| ANTALYA / Alanya | 6 | 42,5 | 0,86 | %14 altında | 0 | 2 | 0 |
+| ANTALYA / Gazipaşa | 5 | 36,2 | 0,73 | %27 altında | 1 | 0 | 0 |
+
+![TR61 V3 Kurumsal PDF Raporu — Sayfa 1](visuals/tr61-v3-rapor-sayfa1.png)
 
 Geri gönderme (red → yeniden çalışma → onay) kanıtları:
 - Ajan 2 → Ajan 1 geri gönderme ve onay: [runs/oturum_codex_20261206T225455Z_c5de6bdd](runs/oturum_codex_20261206T225455Z_c5de6bdd)
@@ -156,9 +162,10 @@ Geri gönderme (red → yeniden çalışma → onay) kanıtları:
 | `requirements.txt` | Standart Python bağımlılık listesi |
 | `config.example.json` / `config.json` | Anahtarsız Zed ACP araç ayarları |
 | `AGENTS.md` | Tüm ajan beceri (`SKILL.md`) envanteri |
-| `src/` | Çekirdek (`acp_cekirdek.py`, `acp_zincir.py`), arayüz (`arayuz.py`), Ajan 1–3 ve G1 betikleri |
-| `skills/` | Ajan 1–3 (`alma`, `isleme`, `teslim`) ve Çekirdek beceri talimatları |
-| `data/` | Şirket poliçe verisi (`policeler.csv`) ve örnek ara dosyalar |
+| `src/` | Çekirdek (`acp_cekirdek.py`, `acp_zincir.py`), arayüz (`arayuz.py`), TR61 rapor/grafik (`tr61_rapor.py`, `tr61_grafik.py`) ve Ajan 1–3 betikleri |
+| `skills/` | Ajan 1–3 (`alma`, `isleme`, `teslim`), `ajan2-teminat-onerisi` ve Çekirdek beceri talimatları |
+| `assets/` & `visuals/` | Kurumsal SVG logo, Türkçe fontlar/lisanslar (`Source Sans 3`, `Source Serif 4`) ve rapor/arayüz görselleri |
+| `data/` | Şirket ve TR61 poliçe verisi (`policeler.csv`, `policeler-tr61.csv`) ile deprem/fay arşivi |
 | `docs/` | Mesaj sözleşmesi (`mesaj-bicimi.md`), öneri, veri sözlüğü ve analiz raporları |
 | `runs/` & `logs/` | Gerçek birleşik ACP oturum kanıtları ve nihai yönetici raporları |
 | `tests/` | Otomatik birim/entegrasyon testleri ve `test-log.md` |
