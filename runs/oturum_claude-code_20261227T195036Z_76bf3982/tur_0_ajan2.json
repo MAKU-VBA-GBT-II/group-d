@@ -6174,7 +6174,7 @@
             "teminat": -1,
             "toplam": 2
           },
-          "oneri": "İş yerinin teminatı medyanın %45 altında, ilçe riski ise ortalamanın %14 üstünde. 3 Aralık 2026'da süresi dolan poliçe hemen yenilenmeli, 14 yaşındaki bina için teminat artırılmalı.",
+          "oneri": "Önce süresi dolmuş poliçe yenilenmeli, sonra teminat yükseltilmeli. İş yerinin teminatı medyanın %45 altında, ilçe riski ise ortalamanın %14 üstünde; bina 14 yaşında ve poliçenin bitiş tarihi 3 Aralık 2026.",
           "bitis_tarihi": "2026-12-03",
           "suresi_dolmus": true
         },
@@ -7557,6 +7557,13 @@
         "command": "ajan2_oneri ekle",
         "started_at": "2026-12-27T19:54:53Z",
         "finished_at": "2026-12-27T19:54:53Z",
+        "exit_code": 0
+      },
+      {
+        "tool": "python",
+        "command": "ajan2_oneri ekle",
+        "started_at": "2026-12-30T18:12:09Z",
+        "finished_at": "2026-12-30T18:12:09Z",
         "exit_code": 0
       }
     ]
