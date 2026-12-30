@@ -826,7 +826,9 @@ def format_tr_number(val: Any, fmt: str) -> str:
     if val is None or val == "":
         return "—"
     try:
-        num = float(str(val).strip().replace(",", ".")) if isinstance(val, str) else val
+        num = float(str(val).strip().replace(",", ".")) if isinstance(val, str) else float(val)
+        if num != num:
+            return "—"
         return format(num, fmt).replace(".", ",")
     except (ValueError, TypeError):
         return str(val)
