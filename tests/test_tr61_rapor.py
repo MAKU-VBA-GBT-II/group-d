@@ -675,6 +675,65 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertIn("white-space:nowrap", footer.replace(" ", ""))
         self.assertIn("Eğitim amaçlıdır", footer)
 
+    def test_07_v3_arayuz_ve_pdf_temiz_alanlar(self):
+        """V3'te DASK/Konut öneri, tek ilçe kararı, boş genel öneri ve Kasko bina yaşı gizlenir."""
+        from streamlit.testing.v1 import AppTest
+        from tr61_rapor import build_tr61_pdf_html, format_decision_distribution, format_policy_meta_parts
+
+        rec_path = BASE_DIR / "runs" / "oturum_claude-code_20261227T195036Z_76bf3982" / "oturum_birlesik.json"
+        record = json.loads(rec_path.read_text(encoding="utf-8"))
+        bundle = extract_tr61_display_bundle(record, BASE_DIR)
+        assert bundle is not None
+
+        for row in bundle["rows"]:
+            v2o = row.get("v2_ozet") or {}
+            self.assertIn("DASK adet", v2o)
+            self.assertIn("Konut adet", v2o)
+            self.assertNotIn("DASK öneri", v2o)
+            self.assertNotIn("Konut öneri", v2o)
+            self.assertNotIn("İş Yeri öneri", v2o)
+
+        html_out = build_tr61_pdf_html(bundle)
+        self.assertIn("Poliçe kararlarının dağılımı:", html_out)
+        self.assertNotIn("Bina yaşı: —", html_out)
+        self.assertNotIn("Veri yok", html_out)
+        self.assertIn("Teminat Önerisi", html_out)
+
+        # Genel ilçe önerisi tüm satırlarda boşsa Teminat Önerisi sütunu açılmaz.
+        empty_rec_bundle = json.loads(json.dumps(bundle, ensure_ascii=False))
+        for row in empty_rec_bundle["rows"]:
+            row["police_onerisi"] = ""
+        html_no_rec = build_tr61_pdf_html(empty_rec_bundle)
+        self.assertNotIn("<th>Teminat Önerisi</th>", html_no_rec)
+
+        self.assertEqual(
+            format_decision_distribution({"artır": 2, "koru": 2, "azalt": 0}),
+            "Artır: 2 · Koru: 2 · Azalt: 0",
+        )
+        self.assertEqual(
+            format_policy_meta_parts({"police_turu": "Kasko", "bina_yasi": "—", "deprem_teminati": "Var"}),
+            ["Deprem teminatı: Var"],
+        )
+
+        # Streamlit arayüzü seçili V3 koşusunda tabloyu ve ilçe detayını temiz göstermelidir.
+        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=20)
+        at.run()
+        saved_sb = [sb for sb in at.sidebar.selectbox if sb.key == "saved_run_select"][0]
+        saved_sb.select("oturum_claude-code_20261227T195036Z_76bf3982").run()
+        self.assertFalse(at.exception, str(at.exception))
+
+        df_cols = list(at.dataframe[0].value.columns)
+        self.assertIn("DASK adet", df_cols)
+        self.assertIn("Konut adet", df_cols)
+        self.assertNotIn("DASK öneri", df_cols)
+        self.assertNotIn("Konut öneri", df_cols)
+        self.assertNotIn("İş Yeri öneri", df_cols)
+
+        md_text = "\n".join(str(m.value) for m in at.markdown)
+        self.assertIn("Poliçe kararlarının dağılımı:", md_text)
+        self.assertNotIn("İlçe Teminat Kararı", md_text)
+        self.assertNotIn("Bina yaşı: —", md_text)
+
 
 if __name__ == "__main__":
     unittest.main()
