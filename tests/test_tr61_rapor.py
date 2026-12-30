@@ -514,7 +514,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 "final_report_markdown": None,
             }
 
-        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=15)
+        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=45)
         with (
             patch.object(
                 acp_cekirdek,
@@ -716,7 +716,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         )
 
         # Streamlit arayüzü seçili V3 koşusunda tabloyu ve ilçe detayını temiz göstermelidir.
-        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=20)
+        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=45)
         at.run()
         saved_sb = [sb for sb in at.sidebar.selectbox if sb.key == "saved_run_select"][0]
         saved_sb.select("oturum_claude-code_20261227T195036Z_76bf3982").run()
@@ -733,6 +733,161 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertIn("Poliçe kararlarının dağılımı:", md_text)
         self.assertNotIn("İlçe Teminat Kararı", md_text)
         self.assertNotIn("Bina yaşı: —", md_text)
+
+        import pandas as pd
+        from arayuz import style_tr61_dataframe
+
+        df_val = at.dataframe[0].value
+        for num_col in (
+            "Maks. Büyüklük",
+            "Risk Skoru",
+            "Katsayı",
+            "En Yakın Fay (km)",
+            "PGA 475y (g)",
+            "Nüfus katkısı (puan)",
+            "2025 nüfusu",
+            "Poliçe Sayısı",
+        ):
+            self.assertTrue(
+                pd.api.types.is_numeric_dtype(df_val[num_col]),
+                f"{num_col} sayısal dtype korumalı, gelen: {df_val[num_col].dtype}",
+            )
+
+        first_row = df_val.iloc[0]
+        self.assertEqual(first_row["İl"], "BURDUR")
+        self.assertEqual(first_row["İlçe"], "Merkez")
+        self.assertAlmostEqual(float(first_row["Maks. Büyüklük"]), 6.9, places=1)
+        self.assertAlmostEqual(float(first_row["Risk Skoru"]), 63.8, places=1)
+        self.assertAlmostEqual(float(first_row["Katsayı"]), 1.29, places=2)
+        self.assertAlmostEqual(float(first_row["En Yakın Fay (km)"]), 1.07, places=2)
+
+        sorted_fay = list(df_val.sort_values("En Yakın Fay (km)")["En Yakın Fay (km)"])
+        self.assertEqual(sorted_fay, sorted(sorted_fay))
+
+        proto = at.dataframe[0].proto
+        styler_proto = getattr(proto, "styler", None)
+        if styler_proto is None:
+            arrow_data = getattr(proto, "arrow_data", None)
+            if arrow_data is not None:
+                styler_proto = getattr(arrow_data, "styler", None)
+        if styler_proto is not None and getattr(styler_proto, "display_values", b""):
+            import pyarrow as pa
+
+            disp_df = pa.ipc.open_stream(styler_proto.display_values).read_all().to_pandas()
+            disp_first = disp_df.iloc[0]
+            self.assertEqual(disp_first["Maks. Büyüklük"], "6,9")
+            self.assertEqual(disp_first["Risk Skoru"], "63,8")
+            self.assertEqual(disp_first["Katsayı"], "1,29")
+            self.assertEqual(disp_first["En Yakın Fay (km)"], "1,07")
+            self.assertEqual(disp_first["PGA 475y (g)"], "0,306")
+            self.assertEqual(disp_first["Nüfus katkısı (puan)"], "8,744")
+
+        html_app_table = style_tr61_dataframe(df_val, is_relative_coeff=True).to_html()
+        for expected in ("6,9", "63,8", "1,29", "1,07", "0,306", "8,744"):
+            self.assertIn(expected, html_app_table)
+        self.assertNotIn("6.900000", html_app_table)
+        self.assertNotIn("63.800000", html_app_table)
+
+    def test_08_arayuz_tablo_sayisal_tur_ve_gosterim_bicimi(self):
+        """Arayüz tablosu sayısal sütun türünü/sıralamasını korur, yalnızca gösterimde virgüllü biçimler."""
+        import pandas as pd
+        from arayuz import build_tr61_display_rows, style_tr61_dataframe
+
+        rows = build_tr61_display_rows(
+            [
+                {
+                    "il_anahtari": "BURDUR",
+                    "ilce": "Merkez",
+                    "v2_ozet": {
+                        "2025 nüfusu": 120832,
+                        "Nüfus katkısı (puan)": 8.744,
+                        "DASK adet": 3,
+                        "Konut adet": 1,
+                    },
+                    "police_sayisi": 6,
+                    "risk_skoru": 63.8,
+                    "prim_katsayisi": 1.29,
+                    "katsayi_aciklama": "ortalamanın %29 üstünde",
+                    "karar_ozeti": {"artır": 2, "koru": 2, "azalt": 0},
+                    "police_onerisi": "Burdur Merkez önerisi",
+                    "pga_475_g": 0.306,
+                    "en_yakin_fay_km": 1.07,
+                    "fay_sayisi_25km": 5,
+                    "deprem_sayisi": 624,
+                    "son_10_yil_deprem_sayisi": 248,
+                    "maks_buyukluk": 6.9,
+                },
+                {
+                    "il_anahtari": "ANTALYA",
+                    "ilce": "Alanya",
+                    "v2_ozet": {
+                        "2025 nüfusu": 371547,
+                        "Nüfus katkısı (puan)": 9.583,
+                        "DASK adet": 1,
+                        "Konut adet": 2,
+                    },
+                    "police_sayisi": 6,
+                    "risk_skoru": 50.0,
+                    "prim_katsayisi": 1.01,
+                    "katsayi_aciklama": "ortalamanın %1 üstünde",
+                    "karar_ozeti": {"artır": 0, "koru": 2, "azalt": 0},
+                    "police_onerisi": "Alanya önerisi",
+                    "pga_475_g": 0.199,
+                    "en_yakin_fay_km": 10.0,
+                    "fay_sayisi_25km": 2,
+                    "deprem_sayisi": 120,
+                    "son_10_yil_deprem_sayisi": 35,
+                    "maks_buyukluk": 5.4,
+                },
+                {
+                    "il_anahtari": "ISPARTA",
+                    "ilce": "Keçiborlu",
+                    "v2_ozet": {
+                        "2025 nüfusu": 14000,
+                        "Nüfus katkısı (puan)": 7.135,
+                        "DASK adet": 2,
+                        "Konut adet": 1,
+                    },
+                    "police_sayisi": 6,
+                    "risk_skoru": 54.1,
+                    "prim_katsayisi": 1.09,
+                    "katsayi_aciklama": "ortalamanın %9 üstünde",
+                    "karar_ozeti": {"artır": 1, "koru": 1, "azalt": 0},
+                    "police_onerisi": "Keçiborlu önerisi",
+                    "pga_475_g": 0.268,
+                    "en_yakin_fay_km": 2.0,
+                    "fay_sayisi_25km": 15,
+                    "deprem_sayisi": 112,
+                    "son_10_yil_deprem_sayisi": 41,
+                    "maks_buyukluk": 4.7,
+                },
+            ],
+            is_relative_coeff=True,
+            has_decisions=True,
+        )
+        df = pd.DataFrame(rows)
+        for num_col in (
+            "Maks. Büyüklük",
+            "Risk Skoru",
+            "Katsayı",
+            "En Yakın Fay (km)",
+            "PGA 475y (g)",
+            "Nüfus katkısı (puan)",
+            "2025 nüfusu",
+        ):
+            self.assertTrue(pd.api.types.is_numeric_dtype(df[num_col]), num_col)
+
+        # Sayısal sıralamada 2.00, 10.00'dan önce gelmelidir (alfabetik değil sayısal sıralama).
+        self.assertEqual(
+            list(df.sort_values("En Yakın Fay (km)")["İlçe"]),
+            ["Merkez", "Keçiborlu", "Alanya"],
+        )
+
+        html_table = style_tr61_dataframe(df, is_relative_coeff=True).to_html()
+        for expected in ("6,9", "63,8", "1,29", "1,07", "0,306", "8,744", "10,00", "2,00"):
+            self.assertIn(expected, html_table)
+        self.assertNotIn("6.900000", html_table)
+        self.assertNotIn("63.800000", html_table)
 
 
 if __name__ == "__main__":

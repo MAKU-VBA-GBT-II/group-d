@@ -36,10 +36,118 @@ from tr61_rapor import (  # noqa: E402
     extract_tr61_display_bundle,
     format_decision_distribution,
     format_policy_meta_parts,
+    format_tr_number,
     generate_tr61_district_pdf,
     inspect_policy_catalog,
     prepare_policy_csv_for_chain,
 )
+
+
+TR_TABLE_NUMBER_FORMATS: Dict[str, str] = {
+    "Nüfus katkısı (puan)": ".3f",
+    "Risk Skoru": ".1f",
+    "Katsayı": ".2f",
+    "PGA 475y (g)": ".3f",
+    "En Yakın Fay (km)": ".2f",
+    "Maks. Büyüklük": ".1f",
+}
+
+
+def _to_float_or_none(val: Any, *, ndigits: Optional[int] = None) -> Optional[float]:
+    if val is None or val == "":
+        return None
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return None
+    return round(num, ndigits) if ndigits is not None else num
+
+
+def build_tr61_display_rows(
+    rows: List[Dict[str, Any]],
+    *,
+    is_relative_coeff: bool,
+    has_decisions: bool,
+) -> List[Dict[str, Any]]:
+    """TR61 özet tablosu satırlarını sayısal sütun türlerini koruyarak hazırlar."""
+    has_district_recs = any(str(r.get("police_onerisi") or "").strip() for r in rows)
+    display_rows: List[Dict[str, Any]] = []
+    for r in rows:
+        v2_clean: Dict[str, Any] = {}
+        for k, v in r.get("v2_ozet", {}).items():
+            if k.endswith(" TL") or (is_relative_coeff and k.endswith(" öneri")):
+                continue
+            v2_clean[k] = _to_float_or_none(v, ndigits=3) if k == "Nüfus katkısı (puan)" else v
+        karar_ozeti = r.get("karar_ozeti") or {}
+        non_zero_k = [
+            f"{k.capitalize()}: {int(karar_ozeti.get(k, 0))}"
+            for k in ("artır", "koru", "azalt")
+            if int(karar_ozeti.get(k, 0)) > 0
+        ]
+        karar_val = " · ".join(non_zero_k) if non_zero_k else str(r.get("teminat_karari") or "").strip().capitalize()
+        row_dict = {
+            "İl": r["il_anahtari"],
+            "İlçe": r["ilce"],
+            **v2_clean,
+            "Poliçe Sayısı": r["police_sayisi"],
+            "Risk Skoru": _to_float_or_none(r.get("risk_skoru"), ndigits=1),
+            "Katsayı": _to_float_or_none(r.get("prim_katsayisi"), ndigits=2),
+            **({"Katsayı Açıklaması": r.get("katsayi_aciklama", "")} if is_relative_coeff else {}),
+            **({"Karar": karar_val or "—"} if has_decisions else {}),
+            **({"Teminat Önerisi": str(r.get("police_onerisi") or "").strip() or "—"} if has_district_recs else {}),
+            "PGA 475y (g)": _to_float_or_none(r.get("pga_475_g")),
+            "En Yakın Fay (km)": _to_float_or_none(r.get("en_yakin_fay_km")),
+            "25 km Fay Sayısı": r["fay_sayisi_25km"],
+            "Tarihsel Deprem": r["deprem_sayisi"],
+            "Son 10 Yıl": r["son_10_yil_deprem_sayisi"],
+            "Maks. Büyüklük": _to_float_or_none(r.get("maks_buyukluk"), ndigits=1),
+        }
+        display_rows.append(row_dict)
+    return display_rows
+
+
+def style_tr61_dataframe(df: Any, *, is_relative_coeff: bool):
+    """Sayısal DataFrame'e yalnızca gösterimde Türkçe ondalık biçimi ve renk vurgusu uygular."""
+    def _coeff_css(val: Any) -> str:
+        try:
+            num = round(float(str(val).strip().replace(",", ".")), 2)
+        except (TypeError, ValueError):
+            return ""
+        if num < 1.0:
+            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
+        if num > 1.0:
+            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
+        return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
+
+    def _decision_css(val: Any) -> str:
+        s = str(val or "").strip().lower()
+        if s.startswith("artır") and "koru" not in s and "azalt" not in s:
+            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
+        if s.startswith("koru") and "artır" not in s and "azalt" not in s:
+            return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
+        if s.startswith("azalt") and "artır" not in s and "koru" not in s:
+            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
+        if "artır" in s:
+            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
+        if "azalt" in s:
+            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
+        if "koru" in s:
+            return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
+        return ""
+
+    styler = df.style
+    fmt_map = {
+        col: (lambda v, f=fmt: format_tr_number(v, f))
+        for col, fmt in TR_TABLE_NUMBER_FORMATS.items()
+        if col in df.columns
+    }
+    if fmt_map:
+        styler = styler.format(fmt_map)
+    if is_relative_coeff and "Katsayı" in df.columns:
+        styler = styler.map(_coeff_css, subset=["Katsayı"])
+    if "Karar" in df.columns:
+        styler = styler.map(_decision_css, subset=["Karar"])
+    return styler
 
 
 class UiBridge:
@@ -506,71 +614,11 @@ def main() -> None:
                 if tr61_bundle.get("nufus_kaynagi"):
                     st.caption(f'Nüfus kaynağı · [TÜİK ADNKS 2025]({tr61_bundle["nufus_kaynagi"]})')
 
-                has_district_recs = any(str(r.get("police_onerisi") or "").strip() for r in rows)
-                display_rows = []
-                for r in rows:
-                    v2_clean = {
-                        k: v
-                        for k, v in r.get("v2_ozet", {}).items()
-                        if not k.endswith(" TL")
-                        and not (is_relative_coeff and k.endswith(" öneri"))
-                    }
-                    karar_ozeti = r.get("karar_ozeti") or {}
-                    non_zero_k = [f"{k.capitalize()}: {int(karar_ozeti.get(k, 0))}" for k in ("artır", "koru", "azalt") if int(karar_ozeti.get(k, 0)) > 0]
-                    karar_val = " · ".join(non_zero_k) if non_zero_k else str(r.get("teminat_karari") or "").strip().capitalize()
-                    row_dict = {
-                        "İl": r["il_anahtari"],
-                        "İlçe": r["ilce"],
-                        **v2_clean,
-                        "Poliçe Sayısı": r["police_sayisi"],
-                        "Risk Skoru": round(float(r["risk_skoru"]), 1),
-                        "Katsayı": round(float(r["prim_katsayisi"]), 2),
-                        **({"Katsayı Açıklaması": r.get("katsayi_aciklama", "")} if is_relative_coeff else {}),
-                        **({"Karar": karar_val or "—"} if has_decisions else {}),
-                        **({"Teminat Önerisi": str(r.get("police_onerisi") or "").strip() or "—"} if has_district_recs else {}),
-                        "PGA 475y (g)": r["pga_475_g"],
-                        "En Yakın Fay (km)": r["en_yakin_fay_km"],
-                        "25 km Fay Sayısı": r["fay_sayisi_25km"],
-                        "Tarihsel Deprem": r["deprem_sayisi"],
-                        "Son 10 Yıl": r["son_10_yil_deprem_sayisi"],
-                        "Maks. Büyüklük": r["maks_buyukluk"],
-                    }
-                    display_rows.append(row_dict)
-
-                def _style_coeff_and_decision(df: pd.DataFrame):
-                    def _coeff_css(val: Any) -> str:
-                        try:
-                            num = round(float(val), 2)
-                        except (TypeError, ValueError):
-                            return ""
-                        if num < 1.0:
-                            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
-                        if num > 1.0:
-                            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
-                        return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
-
-                    def _decision_css(val: Any) -> str:
-                        s = str(val or "").strip().lower()
-                        if s.startswith("artır") and "koru" not in s and "azalt" not in s:
-                            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
-                        if s.startswith("koru") and "artır" not in s and "azalt" not in s:
-                            return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
-                        if s.startswith("azalt") and "artır" not in s and "koru" not in s:
-                            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
-                        if "artır" in s:
-                            return "background-color: #FAEBE4; color: #BF4F26; font-weight: 600;"
-                        if "azalt" in s:
-                            return "background-color: #E5F0F6; color: #0B6699; font-weight: 600;"
-                        if "koru" in s:
-                            return "background-color: #F3F5F6; color: #5B6870; font-weight: 600;"
-                        return ""
-
-                    styler = df.style
-                    if is_relative_coeff:
-                        styler = styler.map(_coeff_css, subset=["Katsayı"])
-                    if "Karar" in df.columns:
-                        styler = styler.map(_decision_css, subset=["Karar"])
-                    return styler
+                display_rows = build_tr61_display_rows(
+                    rows,
+                    is_relative_coeff=is_relative_coeff,
+                    has_decisions=has_decisions,
+                )
 
                 df_display = pd.DataFrame(display_rows)
                 st.markdown("### TR61 İlçe Risk, Katsayı ve Deprem/Fay Özeti")
@@ -580,7 +628,7 @@ def main() -> None:
                 if "Katsayı Açıklaması" in df_display.columns:
                     col_cfg["Katsayı Açıklaması"] = st.column_config.TextColumn("Katsayı Açıklaması", width="medium")
                 st.dataframe(
-                    _style_coeff_and_decision(df_display),
+                    style_tr61_dataframe(df_display, is_relative_coeff=is_relative_coeff),
                     use_container_width=True,
                     hide_index=True,
                     column_config=col_cfg,
