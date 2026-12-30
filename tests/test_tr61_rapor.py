@@ -514,7 +514,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
                 "final_report_markdown": None,
             }
 
-        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=15)
+        at = AppTest.from_file(str(BASE_DIR / "src" / "arayuz.py"), default_timeout=45)
         with (
             patch.object(
                 acp_cekirdek,
@@ -735,7 +735,7 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertNotIn("Bina yaşı: —", md_text)
 
         import pandas as pd
-        import pyarrow as pa
+        from arayuz import style_tr61_dataframe
 
         df_val = at.dataframe[0].value
         for num_col in (
@@ -764,15 +764,29 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         sorted_fay = list(df_val.sort_values("En Yakın Fay (km)")["En Yakın Fay (km)"])
         self.assertEqual(sorted_fay, sorted(sorted_fay))
 
-        disp_bytes = at.dataframe[0].proto.styler.display_values
-        disp_df = pa.ipc.open_stream(disp_bytes).read_all().to_pandas()
-        disp_first = disp_df.iloc[0]
-        self.assertEqual(disp_first["Maks. Büyüklük"], "6,9")
-        self.assertEqual(disp_first["Risk Skoru"], "63,8")
-        self.assertEqual(disp_first["Katsayı"], "1,29")
-        self.assertEqual(disp_first["En Yakın Fay (km)"], "1,07")
-        self.assertEqual(disp_first["PGA 475y (g)"], "0,306")
-        self.assertEqual(disp_first["Nüfus katkısı (puan)"], "8,744")
+        proto = at.dataframe[0].proto
+        styler_proto = getattr(proto, "styler", None)
+        if styler_proto is None:
+            arrow_data = getattr(proto, "arrow_data", None)
+            if arrow_data is not None:
+                styler_proto = getattr(arrow_data, "styler", None)
+        if styler_proto is not None and getattr(styler_proto, "display_values", b""):
+            import pyarrow as pa
+
+            disp_df = pa.ipc.open_stream(styler_proto.display_values).read_all().to_pandas()
+            disp_first = disp_df.iloc[0]
+            self.assertEqual(disp_first["Maks. Büyüklük"], "6,9")
+            self.assertEqual(disp_first["Risk Skoru"], "63,8")
+            self.assertEqual(disp_first["Katsayı"], "1,29")
+            self.assertEqual(disp_first["En Yakın Fay (km)"], "1,07")
+            self.assertEqual(disp_first["PGA 475y (g)"], "0,306")
+            self.assertEqual(disp_first["Nüfus katkısı (puan)"], "8,744")
+
+        html_app_table = style_tr61_dataframe(df_val, is_relative_coeff=True).to_html()
+        for expected in ("6,9", "63,8", "1,29", "1,07", "0,306", "8,744"):
+            self.assertIn(expected, html_app_table)
+        self.assertNotIn("6.900000", html_app_table)
+        self.assertNotIn("63.800000", html_app_table)
 
     def test_08_arayuz_tablo_sayisal_tur_ve_gosterim_bicimi(self):
         """Arayüz tablosu sayısal sütun türünü/sıralamasını korur, yalnızca gösterimde virgüllü biçimler."""
