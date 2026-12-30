@@ -889,6 +889,29 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertNotIn("6.900000", html_table)
         self.assertNotIn("63.800000", html_table)
 
+    def test_09_windows_streamlit_pdf_subprocess_yedek_yolu(self):
+        """Windows/Tornado SelectorEventLoop NotImplementedError durumunda PDF yardımcı alt süreçten üretilir."""
+        import tr61_rapor
+
+        sample_pdf = tr61_rapor._render_pdf_via_subprocess(
+            "<html><body><p>TR61 PDF Test</p></body></html>",
+            "<div></div>",
+            "<div></div>",
+        )
+        self.assertTrue(sample_pdf.startswith(b"%PDF-"))
+
+        with (
+            patch.object(tr61_rapor.sys, "platform", "win32"),
+            patch.object(tr61_rapor, "_render_pdf_from_strings", side_effect=NotImplementedError),
+            patch.object(tr61_rapor, "_render_pdf_via_subprocess", return_value=sample_pdf) as mocked_sub,
+        ):
+            out = tr61_rapor._render_html_to_pdf_bytes(
+                "<html><body><p>Deneme</p></body></html>",
+                {"session_slug": "test-slug"},
+            )
+            self.assertTrue(out.startswith(b"%PDF-"))
+            mocked_sub.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
