@@ -821,13 +821,18 @@ def _fmt_int(val: Any) -> str:
         return str(val)
 
 
-def _fmt_opt(val: Any, fmt: str) -> str:
+def format_tr_number(val: Any, fmt: str) -> str:
+    """Sayısal değeri Türkçe virgüllü ondalık biçiminde yazar."""
     if val is None or val == "":
         return "—"
     try:
-        return format(val, fmt).replace(".", ",")
+        num = float(str(val).strip().replace(",", ".")) if isinstance(val, str) else val
+        return format(num, fmt).replace(".", ",")
     except (ValueError, TypeError):
         return str(val)
+
+
+_fmt_opt = format_tr_number
 
 
 def _coeff_color(yon: str) -> str:

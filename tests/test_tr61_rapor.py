@@ -734,6 +734,58 @@ class TestTr61RaporVeArayuz(unittest.TestCase):
         self.assertNotIn("İlçe Teminat Kararı", md_text)
         self.assertNotIn("Bina yaşı: —", md_text)
 
+        df_val = at.dataframe[0].value
+        first_row = df_val.iloc[0]
+        self.assertEqual(first_row["İl"], "BURDUR")
+        self.assertEqual(first_row["İlçe"], "Merkez")
+        self.assertEqual(first_row["Maks. Büyüklük"], "6,9")
+        self.assertEqual(first_row["Risk Skoru"], "63,8")
+        self.assertEqual(first_row["Katsayı"], "1,29")
+        self.assertEqual(first_row["En Yakın Fay (km)"], "1,07")
+        self.assertEqual(first_row["PGA 475y (g)"], "0,306")
+        self.assertEqual(first_row["Nüfus katkısı (puan)"], "8,744")
+
+    def test_08_arayuz_tablo_fazla_sifirsiz_turkce_ondalik(self):
+        """Arayüz tablosu sayısal sütunları fazla sıfır olmadan Türkçe virgülle biçimlendirir."""
+        from arayuz import build_tr61_display_rows
+
+        rows = build_tr61_display_rows(
+            [
+                {
+                    "il_anahtari": "BURDUR",
+                    "ilce": "Merkez",
+                    "v2_ozet": {
+                        "2025 nüfusu": 120832,
+                        "Nüfus katkısı (puan)": 8.744,
+                        "DASK adet": 3,
+                        "Konut adet": 1,
+                    },
+                    "police_sayisi": 6,
+                    "risk_skoru": 63.8,
+                    "prim_katsayisi": 1.29,
+                    "katsayi_aciklama": "ortalamanın %29 üstünde",
+                    "karar_ozeti": {"artır": 2, "koru": 2, "azalt": 0},
+                    "police_onerisi": "Burdur Merkez önerisi",
+                    "pga_475_g": 0.306,
+                    "en_yakin_fay_km": 1.07,
+                    "fay_sayisi_25km": 5,
+                    "deprem_sayisi": 624,
+                    "son_10_yil_deprem_sayisi": 248,
+                    "maks_buyukluk": 6.9,
+                }
+            ],
+            is_relative_coeff=True,
+            has_decisions=True,
+        )
+        r = rows[0]
+        self.assertEqual(r["Maks. Büyüklük"], "6,9")
+        self.assertEqual(r["Risk Skoru"], "63,8")
+        self.assertEqual(r["Katsayı"], "1,29")
+        self.assertEqual(r["En Yakın Fay (km)"], "1,07")
+        self.assertEqual(r["PGA 475y (g)"], "0,306")
+        self.assertEqual(r["Nüfus katkısı (puan)"], "8,744")
+        self.assertEqual(r["2025 nüfusu"], 120832)
+
 
 if __name__ == "__main__":
     unittest.main()
