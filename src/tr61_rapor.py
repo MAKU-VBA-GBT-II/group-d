@@ -21,6 +21,8 @@ import io
 import json
 import os
 import re
+import subprocess
+import sys
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -1560,31 +1562,7 @@ def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
 </div>"""
 
     def _run_playwright() -> bytes:
-        with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as tf:
-            tf.write(html_text)
-            html_file = Path(tf.name)
-        try:
-            with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
-                try:
-                    page = browser.new_page()
-                    page.goto(html_file.as_uri(), wait_until="load")
-                    return page.pdf(
-                        format="A4",
-                        landscape=False,
-                        print_background=True,
-                        display_header_footer=True,
-                        header_template=header_tpl,
-                        footer_template=footer_tpl,
-                        margin={"top": "22mm", "right": "18mm", "bottom": "18mm", "left": "18mm"},
-                    )
-                finally:
-                    browser.close()
-        finally:
-            try:
-                os.unlink(html_file)
-            except OSError:
-                pass
+        return _render_pdf_from_strings(html_text, header_tpl, footer_tpl)
 
     # Streamlit gibi çalışan asyncio döngüsü içindeysek Sync API çakışmasını önlemek için ayrı iş parçacığında çalıştır
     try:
@@ -1593,23 +1571,74 @@ def _render_html_to_pdf_bytes(html_text: str, bundle: Dict[str, Any]) -> bytes:
     except RuntimeError:
         in_running_loop = False
 
-    if not in_running_loop:
-        return _run_playwright()
+    try:
+        if not in_running_loop:
+            return _run_playwright()
 
-    box: Dict[str, Any] = {}
+        box: Dict[str, Any] = {}
 
-    def _worker() -> None:
+        def _worker() -> None:
+            try:
+                box["pdf"] = _run_playwright()
+            except BaseException as exc:  # pragma: no cover
+                box["error"] = exc
+
+        t = threading.Thread(target=_worker, daemon=True)
+        t.start()
+        t.join()
+        if "error" in box:
+            raise box["error"]
+        return box["pdf"]
+    except NotImplementedError:
+        # Windows'ta Streamlit/Tornado süreç genelinde SelectorEventLoopPolicy ayarladığında
+        # Playwright alt süreci için temiz ProactorEventLoop'lu yardımcı süreç kullan.
+        if sys.platform != "win32":
+            raise
+        return _render_pdf_via_subprocess(html_text, header_tpl, footer_tpl)
+
+
+def _render_pdf_from_strings(html_text: str, header_tpl: str, footer_tpl: str) -> bytes:
+    with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as tf:
+        tf.write(html_text)
+        html_file = Path(tf.name)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.goto(html_file.as_uri(), wait_until="load")
+                return page.pdf(
+                    format="A4",
+                    landscape=False,
+                    print_background=True,
+                    display_header_footer=True,
+                    header_template=header_tpl,
+                    footer_template=footer_tpl,
+                    margin={"top": "22mm", "right": "18mm", "bottom": "18mm", "left": "18mm"},
+                )
+            finally:
+                browser.close()
+    finally:
         try:
-            box["pdf"] = _run_playwright()
-        except BaseException as exc:  # pragma: no cover
-            box["error"] = exc
+            os.unlink(html_file)
+        except OSError:
+            pass
 
-    t = threading.Thread(target=_worker, daemon=True)
-    t.start()
-    t.join()
-    if "error" in box:
-        raise box["error"]
-    return box["pdf"]
+
+def _render_pdf_via_subprocess(html_text: str, header_tpl: str, footer_tpl: str) -> bytes:
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        payload_path = tmp_path / "pdf_payload.json"
+        out_pdf_path = tmp_path / "out.pdf"
+        payload_path.write_text(
+            json.dumps({"html": html_text, "header": header_tpl, "footer": footer_tpl}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--pdf-worker", str(payload_path), str(out_pdf_path)],
+            check=True,
+        )
+        return out_pdf_path.read_bytes()
 
 
 def generate_tr61_district_pdf(bundle: Dict[str, Any]) -> bytes:
@@ -1624,3 +1653,10 @@ def generate_tr61_district_pdf(bundle: Dict[str, Any]) -> bytes:
 
     html_text = build_tr61_pdf_html(bundle)
     return _render_html_to_pdf_bytes(html_text, bundle)
+
+
+if __name__ == "__main__" and len(sys.argv) == 4 and sys.argv[1] == "--pdf-worker":
+    _payload = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    Path(sys.argv[3]).write_bytes(
+        _render_pdf_from_strings(_payload["html"], _payload["header"], _payload["footer"])
+    )
