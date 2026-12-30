@@ -34,6 +34,8 @@ from acp_zincir import DEFAULT_TR61_TASK, DEFAULT_USER_TASK, run_chain  # noqa: 
 from ajan2_tr61 import PolicyValidationError  # noqa: E402
 from tr61_rapor import (  # noqa: E402
     extract_tr61_display_bundle,
+    format_decision_distribution,
+    format_policy_meta_parts,
     generate_tr61_district_pdf,
     inspect_policy_catalog,
     prepare_policy_csv_for_chain,
@@ -504,12 +506,14 @@ def main() -> None:
                 if tr61_bundle.get("nufus_kaynagi"):
                     st.caption(f'Nüfus kaynağı · [TÜİK ADNKS 2025]({tr61_bundle["nufus_kaynagi"]})')
 
+                has_district_recs = any(str(r.get("police_onerisi") or "").strip() for r in rows)
                 display_rows = []
                 for r in rows:
                     v2_clean = {
                         k: v
                         for k, v in r.get("v2_ozet", {}).items()
                         if not k.endswith(" TL")
+                        and not (is_relative_coeff and k.endswith(" öneri"))
                     }
                     karar_ozeti = r.get("karar_ozeti") or {}
                     non_zero_k = [f"{k.capitalize()}: {int(karar_ozeti.get(k, 0))}" for k in ("artır", "koru", "azalt") if int(karar_ozeti.get(k, 0)) > 0]
@@ -523,7 +527,7 @@ def main() -> None:
                         "Katsayı": round(float(r["prim_katsayisi"]), 2),
                         **({"Katsayı Açıklaması": r.get("katsayi_aciklama", "")} if is_relative_coeff else {}),
                         **({"Karar": karar_val or "—"} if has_decisions else {}),
-                        "Teminat Önerisi": r["police_onerisi"],
+                        **({"Teminat Önerisi": str(r.get("police_onerisi") or "").strip() or "—"} if has_district_recs else {}),
                         "PGA 475y (g)": r["pga_475_g"],
                         "En Yakın Fay (km)": r["en_yakin_fay_km"],
                         "25 km Fay Sayısı": r["fay_sayisi_25km"],
@@ -570,7 +574,9 @@ def main() -> None:
 
                 df_display = pd.DataFrame(display_rows)
                 st.markdown("### TR61 İlçe Risk, Katsayı ve Deprem/Fay Özeti")
-                col_cfg = {"Teminat Önerisi": st.column_config.TextColumn("Teminat Önerisi", width="large")}
+                col_cfg = {}
+                if "Teminat Önerisi" in df_display.columns:
+                    col_cfg["Teminat Önerisi"] = st.column_config.TextColumn("Teminat Önerisi", width="large")
                 if "Katsayı Açıklaması" in df_display.columns:
                     col_cfg["Katsayı Açıklaması"] = st.column_config.TextColumn("Katsayı Açıklaması", width="medium")
                 st.dataframe(
@@ -598,10 +604,16 @@ def main() -> None:
                             f"{k_desc}· "
                             f"**Risk Skoru:** `{float(sel_row['risk_skoru']):.1f}/100`"
                         )
-                        if sel_row.get("teminat_karari"):
-                            st.write(f"**İlçe Teminat Kararı:** `{sel_row['teminat_karari'].capitalize()}`")
-                        st.write(f"**İlçe Önerisi:** {sel_row.get('police_onerisi') or '—'}")
-                        if sel_row.get("v2_ozet"):
+                        dist_text = format_decision_distribution(
+                            sel_row.get("karar_ozeti"),
+                            fallback_decision=str(sel_row.get("teminat_karari") or ""),
+                        )
+                        if dist_text:
+                            st.write(f"**Poliçe kararlarının dağılımı:** {dist_text}")
+                        ilce_oneri_txt = str(sel_row.get("police_onerisi") or "").strip()
+                        if ilce_oneri_txt:
+                            st.write(f"**Teminat Önerisi:** {ilce_oneri_txt}")
+                        if sel_row.get("v2_ozet") and not is_relative_coeff:
                             v2o = sel_row["v2_ozet"]
                             for bname in ("DASK", "Konut", "İş Yeri"):
                                 rec_txt = v2o.get(bname + " öneri")
@@ -611,10 +623,11 @@ def main() -> None:
                             st.markdown("**Poliçe Bazındaki Öneriler:**")
                             for pr in sel_row["police_onerileri"]:
                                 k_tag = f" `[{pr['karar'].capitalize()}]`" if pr.get("karar") else ""
-                                dep_txt = f", Deprem teminatı: {pr['deprem_teminati']}" if pr.get("deprem_teminati") and pr["deprem_teminati"] != "—" else ""
+                                meta = format_policy_meta_parts(pr)
+                                meta_txt = f" ({', '.join(meta)})" if meta else ""
                                 oneri_suffix = f": {pr['oneri']}" if pr.get("oneri") else ""
                                 st.write(
-                                    f"- **{pr['police_turu']}** (Bina yaşı: {pr['bina_yasi']}{dep_txt}){k_tag}{oneri_suffix}"
+                                    f"- **{pr['police_turu']}**{meta_txt}{k_tag}{oneri_suffix}"
                                 )
 
                 pdf_bytes = generate_tr61_district_pdf(tr61_bundle)

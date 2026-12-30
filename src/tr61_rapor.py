@@ -335,8 +335,8 @@ def _find_latest_step_artifact(record: Dict[str, Any], agent_name: str, repo_roo
     return None
 
 
-def v2_ozet(row: Dict[str, Any]) -> Dict[str, Any]:
-    """İlçe satırındaki 2025 nüfus ve branş bilgilerini özetler; mevcut TL alanları varsa korur."""
+def v2_ozet(row: Dict[str, Any], *, include_branch_recommendations: bool = True) -> Dict[str, Any]:
+    """İlçe satırındaki 2025 nüfus ve branş bilgilerini özetler; V2 TL/öneri alanlarını korur."""
     n = row.get("nufus") or {}
     fields: Dict[str, Any] = {
         "2025 nüfusu": n.get("deger", 0),
@@ -356,12 +356,40 @@ def v2_ozet(row: Dict[str, Any]) -> Dict[str, Any]:
         if "ortalama_onerilen_prim_tl" in group:
             v_rec = group.get("ortalama_onerilen_prim_tl")
             fields[name + " önerilen TL"] = v_rec if v_rec is not None else "Veri yok"
-        oneri = group.get("police_onerisi")
-        fields[name + " öneri"] = oneri if oneri not in (None, "") else "Veri yok"
+        if include_branch_recommendations:
+            oneri = group.get("police_onerisi")
+            fields[name + " öneri"] = oneri if oneri not in (None, "") else "Veri yok"
         karar = normalize_decision_label(group.get("teminat_karari") or group.get("karar"))
         if karar:
             fields[name + " karar"] = karar
     return fields
+
+
+def format_decision_distribution(
+    karar_ozeti: Optional[Dict[str, Any]],
+    *,
+    fallback_decision: str = "",
+) -> str:
+    """İlçe altındaki poliçe karar sayılarını `Artır: X · Koru: Y · Azalt: Z` metnine çevirir."""
+    if isinstance(karar_ozeti, dict):
+        counts = [(k, int(karar_ozeti.get(k, 0) or 0)) for k in ("artır", "koru", "azalt")]
+        if any(cnt > 0 for _, cnt in counts):
+            return " · ".join(f"{k.capitalize()}: {cnt}" for k, cnt in counts)
+    fb = str(fallback_decision or "").strip()
+    return fb.capitalize() if fb else ""
+
+
+def format_policy_meta_parts(pr: Dict[str, Any]) -> List[str]:
+    """Poliçe detayı parantez bilgilerini oluşturur; Kasko'da boş bina yaşını gizler."""
+    parts: List[str] = []
+    turu = str(pr.get("police_turu") or "").strip().lower()
+    yas = str(pr.get("bina_yasi") or "").strip()
+    if turu != "kasko" and yas and yas != "—":
+        parts.append(f"Bina yaşı: {yas}")
+    dep = str(pr.get("deprem_teminati") or "").strip()
+    if dep and dep != "—":
+        parts.append(f"Deprem teminatı: {dep}")
+    return parts
 
 
 def _sanitize_policy_recommendations(raw_items: Any) -> List[Dict[str, str]]:
@@ -555,7 +583,7 @@ def extract_tr61_display_bundle(record: Dict[str, Any], repo_root: Path) -> Opti
 
         joined_rows.append(
             {
-                **({"v2_ozet": v2_ozet(row)} if "nufus" in row and "branslar" in row else {}),
+                **({"v2_ozet": v2_ozet(row, include_branch_recommendations=not model_name.startswith("tr61-v3"))} if "nufus" in row and "branslar" in row else {}),
                 "il_anahtari": key[0],
                 "ilce_anahtari": key[1],
                 "ilce": str(row.get("ilce") or h.get("ilce") or key[1]),
@@ -1028,6 +1056,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
 
     decision_counts = stats.get("decision_counts") or {"artır": 0, "koru": 0, "azalt": 0}
     has_decisions = any(decision_counts.values()) or any(r.get("teminat_karari") for r in rows)
+    has_district_recs = any(str(r.get("police_onerisi") or "").strip() for r in rows)
 
     report_no = str(bundle.get("session_slug") or bundle.get("run_id") or "TR61-RAPOR")
     audit_date = str(bundle.get("audit_time") or "")[:10] or datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -1065,6 +1094,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
                 karar_cell = "<td>—</td>"
         else:
             karar_cell = ""
+        rec_td = f'<td class="rec-cell">{html.escape(str(row.get("police_onerisi") or "").strip() or "—")}</td>' if has_district_recs else ""
         table_rows_html.append(
             "<tr>"
             f"<td><strong>{html.escape(str(row.get('il_anahtari', '')))}</strong><br/>{html.escape(str(row.get('ilce', '')))}</td>"
@@ -1076,11 +1106,12 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
             f'<td class="sayi">{_fmt_opt(row.get("en_yakin_fay_km"), ".2f")}</td>'
             f'<td class="sayi">{_fmt_int(row.get("deprem_sayisi"))}</td>'
             f'<td class="sayi">{_fmt_opt(row.get("maks_buyukluk"), ".1f")}</td>'
-            f'<td class="rec-cell">{html.escape(str(row.get("police_onerisi") or "—"))}</td>'
+            f"{rec_td}"
             "</tr>"
         )
 
     decision_th = "<th>Karar</th>" if has_decisions else ""
+    rec_th = "<th>Teminat Önerisi</th>" if has_district_recs else ""
     decision_kpi = ""
     if has_decisions:
         t_ozet = stats.get("teminat_ozeti") or {}
@@ -1114,25 +1145,29 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
                 f"<strong>DASK:</strong> {v2.get('DASK adet', 0)} poliçe &nbsp;·&nbsp; "
                 f"<strong>Konut:</strong> {v2.get('Konut adet', 0)} poliçe"
             )
-            for bname in ("DASK", "Konut", "İş Yeri"):
-                oneri_txt = v2.get(bname + " öneri")
-                if oneri_txt and oneri_txt != "Veri yok":
-                    parts.append(f"<strong>{bname}:</strong> {html.escape(str(oneri_txt))}")
-        elif row.get("police_onerisi"):
+            if not is_relative_coeff:
+                for bname in ("DASK", "Konut", "İş Yeri"):
+                    oneri_txt = v2.get(bname + " öneri")
+                    if oneri_txt and oneri_txt != "Veri yok":
+                        parts.append(f"<strong>{bname}:</strong> {html.escape(str(oneri_txt))}")
+        elif str(row.get("police_onerisi") or "").strip():
             parts.append(html.escape(str(row["police_onerisi"])))
 
+        dist_txt = format_decision_distribution(row.get("karar_ozeti"))
+        if dist_txt:
+            parts.append(f"<strong>Poliçe kararlarının dağılımı:</strong> {html.escape(dist_txt)}")
+
         if policy_recs:
-            rec_items = "".join(
-                f"<li><strong>{html.escape(pr['police_turu'])}</strong> "
-                f"(Bina yaşı: {html.escape(pr['bina_yasi'])}"
-                + (f", Deprem teminatı: {html.escape(pr['deprem_teminati'])}" if pr.get("deprem_teminati") and pr["deprem_teminati"] != "—" else "")
-                + ")"
-                + (f" {_badge_html(pr['karar'].capitalize(), pr['karar'])}" if pr.get("karar") else "")
-                + (f": {html.escape(pr['oneri'])}" if pr.get("oneri") else "")
-                + "</li>"
-                for pr in policy_recs
-            )
-            parts.append(f'<ul class="policy-list">{rec_items}</ul>')
+            rec_items_list: List[str] = []
+            for pr in policy_recs:
+                meta = format_policy_meta_parts(pr)
+                meta_html = f" ({html.escape(', '.join(meta))})" if meta else ""
+                badge = f" {_badge_html(pr['karar'].capitalize(), pr['karar'])}" if pr.get("karar") else ""
+                oneri_html = f": {html.escape(pr['oneri'])}" if pr.get("oneri") else ""
+                rec_items_list.append(
+                    f"<li><strong>{html.escape(pr['police_turu'])}</strong>{meta_html}{badge}{oneri_html}</li>"
+                )
+            parts.append(f'<ul class="policy-list">{"".join(rec_items_list)}</ul>')
 
         if parts:
             k_val = float(row.get("prim_katsayisi", 1.0))
@@ -1469,7 +1504,7 @@ def build_tr61_pdf_html(bundle: Dict[str, Any]) -> str:
       <th class="sayi">Fay (km)</th>
       <th class="sayi">Deprem</th>
       <th class="sayi">Maks. M</th>
-      <th>Teminat Önerisi</th>
+      {rec_th}
     </tr>
   </thead>
   <tbody>
